@@ -39,7 +39,6 @@ use App\Http\Controllers\Api\CityController;
 
 Route::prefix('frontend')->group(function () {
     Route::post('/theme-config', [ThemeConfigController::class, 'getConfig']);
-    Route::post('/theme-config/clear-cache', [ThemeConfigController::class, 'clearCache']);
 });
 
 Route::prefix('company')->group(function () {

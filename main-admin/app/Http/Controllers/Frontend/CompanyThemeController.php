@@ -7,6 +7,7 @@ use App\Models\Theme;
 use App\Models\Component;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class CompanyThemeController extends Controller
@@ -56,6 +57,7 @@ class CompanyThemeController extends Controller
      */
     public function update(Request $request)
     {
+
         $user = Auth::user();
         $company = $user->company;
 
@@ -149,6 +151,9 @@ class CompanyThemeController extends Controller
 
             DB::commit();
 
+            // Clear theme config cache for this company
+            $this->clearThemeCache($company);
+
             // Debug: Log what we saved
             \Log::info('Saved theme selections for company ' . $company->id, [
                 'theme_id' => $validated['theme_id'],
@@ -163,5 +168,73 @@ class CompanyThemeController extends Controller
             \Log::error('Failed to save theme selections: ' . $e->getMessage());
             return back()->with('error', 'Failed to update theme selections. Please try again.');
         }
+    }
+
+    /**
+     * Clear theme config cache for a company
+     *
+     * @param \App\Models\Company $company
+     * @return void
+     */
+    private function clearThemeCache($company)
+    {
+
+        try {
+            // Get all possible hostname variations for this company
+            $hostnames = $this->getCompanyHostnames($company);
+
+            foreach ($hostnames as $hostname) {
+                $cacheKey = "theme_config:{$hostname}";
+                Cache::forget($cacheKey);
+            }
+
+            \Log::info('Cleared theme cache for company ' . $company->id, [
+                'hostnames' => $hostnames,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to clear theme cache for company ' . $company->id . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Get all possible hostname variations for a company
+     *
+     * @param \App\Models\Company $company
+     * @return array
+     */
+    private function getCompanyHostnames($company)
+    {
+        $hostnames = [];
+
+        // Add subdomain variations
+        if ($company->subdomain) {
+            $host = $company->subdomain;
+            $hostnames[] = $host;
+
+            if (!str_starts_with($host, 'www.')) {
+                $hostnames[] = 'www.' . $host;
+            }
+        }
+
+        // Add website variations
+        if ($company->website) {
+            $website = $company->website;
+
+            // Parse hostname
+            $parsedHost = parse_url($website, PHP_URL_HOST);
+
+            if (!$parsedHost) {
+                $parsedHost = str_replace(['http://', 'https://'], '', $website);
+                $parsedHost = rtrim($parsedHost, '/');
+            }
+
+            $hostnames[] = $parsedHost;
+
+            if (!str_starts_with($parsedHost, 'www.')) {
+                $hostnames[] = 'www.' . $parsedHost;
+            }
+        }
+
+        return array_filter(array_unique($hostnames));
     }
 }

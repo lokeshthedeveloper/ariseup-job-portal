@@ -31,9 +31,11 @@ class ThemeConfigController extends Controller
         // Try to get from Redis cache first
         $cacheKey = "theme_config:{$hostname}";
 
-        $config = Cache::remember($cacheKey, now()->addHours(24), function () use ($hostname) {
-            return $this->fetchThemeConfig($hostname);
-        });
+        // $config = Cache::remember($cacheKey, now()->addHours(24), function () use ($hostname) {
+        //     return $this->fetchThemeConfig($hostname);
+        // });
+
+        $config = $this->fetchThemeConfig($hostname);
 
         if (!$config) {
             return response()->json([
@@ -161,30 +163,5 @@ class ThemeConfigController extends Controller
             Log::error("Error fetching theme config for {$hostname}: " . $e->getMessage());
             return null;
         }
-    }
-
-    /**
-     * Clear cache for a specific hostname
-     * 
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function clearCache(Request $request)
-    {
-        $request->validate([
-            'hostname' => 'required|string',
-        ]);
-
-        $hostname = $request->input('hostname');
-        $hostname = rtrim($hostname, '/');
-        $hostname = parse_url($hostname, PHP_URL_HOST) ?: $hostname;
-        $cacheKey = "theme_config:{$hostname}";
-
-        Cache::forget($cacheKey);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Cache cleared successfully',
-        ]);
     }
 }
