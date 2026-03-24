@@ -3,6 +3,7 @@
     <!-- Theme Layout -->
     <div class="theme-layout">
       <!-- Dynamic Header -->
+
       <component :is="headerComponent" v-if="headerComponent" />
 
       <!-- Dynamic Navigation (if separate from header) -->

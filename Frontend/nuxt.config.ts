@@ -2,10 +2,10 @@
 export default defineNuxtConfig({
   compatibilityDate: '2024-12-01',
   devtools: { enabled: true },
-  
+
   // Server-side rendering configuration
   ssr: true,
-  
+
   // Runtime config for environment variables
   runtimeConfig: {
     // Private keys (server-side only)
@@ -14,24 +14,24 @@ export default defineNuxtConfig({
     dbDatabase: process.env.DB_DATABASE || 'job-portal',
     dbUsername: process.env.DB_USERNAME || 'root',
     dbPassword: process.env.DB_PASSWORD || 'root',
-    
+
     // Public keys (exposed to client)
     public: {
       apiUrl: process.env.API_URL || 'http://localhost:8000',
     }
   },
-  
+
   // Modules
   modules: [
     '@nuxtjs/tailwindcss',
     '@pinia/nuxt',
   ],
-  
+
   // CSS
   css: [
     '~/assets/css/main.css',
   ],
-  
+
   // App configuration
   app: {
     head: {
@@ -46,13 +46,13 @@ export default defineNuxtConfig({
       ]
     }
   },
-  
+
   // Development server configuration
   devServer: {
     host: '0.0.0.0',
     port: 3000
   },
-  
+
   // Vite configuration for multi-tenant virtual hosts
   vite: {
     server: {

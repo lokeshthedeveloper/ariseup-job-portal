@@ -41,18 +41,46 @@ const error = ref<string | null>(null)
 
 export const useThemeConfig = () => {
   const config = useRuntimeConfig()
-  
+
+  /**
+   * Get current hostname - works on both server and client
+   */
+  const getCurrentHostname = (): string => {
+    // Try to get hostname from request event (server-side)
+    try {
+      const event = useRequestEvent()
+      if (event) {
+        // Get from headers
+        const host = event.node.req.headers.host || event.node.req.headers[':authority'] as string
+        if (host) {
+          // Remove port if present
+          return host.split(':')[0]
+        }
+      }
+    } catch (e) {
+      // Not on server or request event not available
+    }
+
+    // Fallback to client-side window
+    if (import.meta.client) {
+      return window.location.hostname
+    }
+
+    // Final fallback
+    return 'localhost'
+  }
+
   /**
    * Fetch theme configuration from API
    */
   const fetchThemeConfig = async (hostname?: string): Promise<ThemeConfig | null> => {
     loading.value = true
     error.value = null
-    
+
     try {
-      // Get hostname from window if not provided (client-side only)
-      const currentHostname = hostname || (process.client ? window.location.hostname : 'localhost')
-      
+      // Get hostname from parameter or detect it automatically
+      const currentHostname = hostname || getCurrentHostname()
+
       const response = await $fetch<ThemeConfigResponse>(
         `${config.public.apiUrl}/api/frontend/theme-config`,
         {
@@ -62,7 +90,7 @@ export const useThemeConfig = () => {
           }
         }
       )
-      
+
       if (response.success && response.data) {
         themeConfig.value = response.data
         return response.data
@@ -84,8 +112,8 @@ export const useThemeConfig = () => {
    */
   const clearThemeCache = async (hostname?: string): Promise<boolean> => {
     try {
-      const currentHostname = hostname || (process.client ? window.location.hostname : 'localhost')
-      
+      const currentHostname = hostname || getCurrentHostname()
+
       const response = await $fetch<{ success: boolean }>(
         `${config.public.apiUrl}/api/frontend/theme-config/clear-cache`,
         {
@@ -95,12 +123,12 @@ export const useThemeConfig = () => {
           }
         }
       )
-      
+
       if (response.success) {
         // Refetch after clearing cache
         await fetchThemeConfig(hostname)
       }
-      
+
       return response.success
     } catch (err) {
       console.error('Error clearing theme cache:', err)
