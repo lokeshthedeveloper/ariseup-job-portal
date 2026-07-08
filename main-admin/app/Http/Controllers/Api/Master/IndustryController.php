@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreEducationLevelRequest;
-use App\Http\Requests\UpdateEducationLevelRequest;
-use App\Models\EducationLevel;
+use App\Http\Requests\StoreIndustryRequest;
+use App\Http\Requests\UpdateIndustryRequest;
+use App\Models\Industry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class EducationLevelController extends Controller
+class IndustryController extends Controller
 {
     /**
-     * Display a listing of education levels with pagination, search, and filters.
+     * Display a listing of industries with pagination, search, and filters.
      */
     public function index(Request $request): JsonResponse
     {
@@ -23,7 +23,7 @@ class EducationLevelController extends Controller
             $search = $request->input('search');
             $status = $request->input('status');
 
-            $query = EducationLevel::query();
+            $query = Industry::query();
 
             // Apply search filter
             if ($search) {
@@ -41,203 +41,203 @@ class EducationLevelController extends Controller
             // Order by latest first
             $query->orderBy('created_at', 'desc');
 
-            $educationLevels = $query->paginate($perPage);
+            $industries = $query->paginate($perPage);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education levels retrieved successfully',
-                'data' => $educationLevels,
+                'message' => 'Industries retrieved successfully',
+                'data' => $industries,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching education levels: ' . $e->getMessage());
+            Log::error('Error fetching industries: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve education levels',
+                'message' => 'Failed to retrieve industries',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get all active education levels (for dropdown).
+     * Get all active industries (for dropdown).
      */
     public function active(): JsonResponse
     {
         try {
-            $educationLevels = EducationLevel::active()
+            $industries = Industry::active()
                 ->orderBy('name', 'asc')
                 ->get(['id', 'name', 'description']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Active education levels retrieved successfully',
-                'data' => $educationLevels,
+                'message' => 'Active industries retrieved successfully',
+                'data' => $industries,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active education levels: ' . $e->getMessage());
+            Log::error('Error fetching active industries: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve active education levels',
+                'message' => 'Failed to retrieve active industries',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Store a newly created education level.
+     * Store a newly created industry.
      */
-    public function store(StoreEducationLevelRequest $request): JsonResponse
+    public function store(StoreIndustryRequest $request): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::create($request->validated());
+            $industry = Industry::create($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level created successfully',
-                'data' => $educationLevel,
+                'message' => 'Industry created successfully',
+                'data' => $industry,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating education level: ' . $e->getMessage());
+            Log::error('Error creating industry: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create education level',
+                'message' => 'Failed to create industry',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Display the specified education level.
+     * Display the specified industry.
      */
     public function show($id): JsonResponse
     {
         try {
-            $educationLevel = EducationLevel::findOrFail($id);
+            $industry = Industry::findOrFail($id);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level retrieved successfully',
-                'data' => $educationLevel,
+                'message' => 'Industry retrieved successfully',
+                'data' => $industry,
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching education level: ' . $e->getMessage());
+            Log::error('Error fetching industry: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve education level',
+                'message' => 'Failed to retrieve industry',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Update the specified education level.
+     * Update the specified industry.
      */
-    public function update(UpdateEducationLevelRequest $request, $id): JsonResponse
+    public function update(UpdateIndustryRequest $request, $id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::findOrFail($id);
-            $educationLevel->update($request->validated());
+            $industry = Industry::findOrFail($id);
+            $industry->update($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level updated successfully',
-                'data' => $educationLevel->fresh(),
+                'message' => 'Industry updated successfully',
+                'data' => $industry->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating education level: ' . $e->getMessage());
+            Log::error('Error updating industry: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update education level',
+                'message' => 'Failed to update industry',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Toggle the status of the specified education level.
+     * Toggle the status of the specified industry.
      */
     public function toggleStatus($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::findOrFail($id);
-            $educationLevel->toggleStatus();
+            $industry = Industry::findOrFail($id);
+            $industry->toggleStatus();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level status updated successfully',
-                'data' => $educationLevel->fresh(),
+                'message' => 'Industry status updated successfully',
+                'data' => $industry->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling education level status: ' . $e->getMessage());
+            Log::error('Error toggling industry status: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update education level status',
+                'message' => 'Failed to update industry status',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Remove the specified education level (soft delete).
+     * Remove the specified industry (soft delete).
      */
     public function destroy($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::findOrFail($id);
-            $educationLevel->delete();
+            $industry = Industry::findOrFail($id);
+            $industry->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level deleted successfully',
+                'message' => 'Industry deleted successfully',
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting education level: ' . $e->getMessage());
+            Log::error('Error deleting industry: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete education level',
+                'message' => 'Failed to delete industry',
                 'error' => $e->getMessage(),
             ], 500);
         }

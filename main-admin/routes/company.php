@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\Company\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Frontend\CompanyController;
 use App\Http\Controllers\Frontend\CompanyThemeController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +15,7 @@ use App\Http\Controllers\Frontend\CompanyThemeController;
 | These routes are prefixed with 'company' and use the company middleware.
 |
 */
+
 
 // Company Registration OTP Verification Route
 Route::get('/company-registration/verify-otp', [CompanyController::class, 'showVerifyOtp'])->name('company.verify-otp');
@@ -34,11 +37,11 @@ Route::prefix('company')->name('company.')->group(function () {
     Route::post('/register', [CompanyController::class, 'registerSubmit'])->name('register.submit');
 
     // API-style routes moved to Web for Session Auth
-    Route::post('/register-step1', [\App\Http\Controllers\Api\CompanyAuthController::class, 'registerStep1'])->name('register.step1');
-    Route::post('/register-step2', [\App\Http\Controllers\Api\CompanyAuthController::class, 'registerStep2'])->name('register.step2');
-    Route::post('/verify-otp', [\App\Http\Controllers\Api\CompanyAuthController::class, 'verifyOtp'])->name('verify.otp.submit');
-    Route::post('/verify-both-otps', [\App\Http\Controllers\Api\CompanyAuthController::class, 'verifyBothOtps'])->name('verify.both.otps');
-    Route::post('/resend-otp', [\App\Http\Controllers\Api\CompanyAuthController::class, 'resendOtp'])->name('resend.otp');
+    Route::post('/register-step1', [AuthController::class, 'registerStep1'])->name('register.step1');
+    Route::post('/register-step2', [AuthController::class, 'registerStep2'])->name('register.step2');
+    Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->name('verify.otp.submit');
+    Route::post('/verify-both-otps', [AuthController::class, 'verifyBothOtps'])->name('verify.both.otps');
+    Route::post('/resend-otp', [AuthController::class, 'resendOtp'])->name('resend.otp');
 
     // Location AJAX Routes (accessible to all)
     Route::get('/get-states/{country_id}', [CompanyController::class, 'getStates'])->name('get-states');

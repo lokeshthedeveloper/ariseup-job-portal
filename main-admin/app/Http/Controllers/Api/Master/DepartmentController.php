@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreRoleCategoryRequest;
-use App\Http\Requests\UpdateRoleCategoryRequest;
-use App\Models\RoleCategory;
+use App\Http\Requests\StoreDepartmentRequest;
+use App\Http\Requests\UpdateDepartmentRequest;
+use App\Models\Department;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class RoleCategoryController extends Controller
+class DepartmentController extends Controller
 {
     /**
-     * Display a listing of role categories with pagination, search, and filters.
+     * Display a listing of departments with pagination, search, and filters.
      */
     public function index(Request $request): JsonResponse
     {
@@ -23,7 +23,7 @@ class RoleCategoryController extends Controller
             $search = $request->input('search');
             $status = $request->input('status');
 
-            $query = RoleCategory::query();
+            $query = Department::query();
 
             // Apply search filter
             if ($search) {
@@ -41,203 +41,203 @@ class RoleCategoryController extends Controller
             // Order by latest first
             $query->orderBy('created_at', 'desc');
 
-            $roleCategories = $query->paginate($perPage);
+            $departments = $query->paginate($perPage);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Role categories retrieved successfully',
-                'data' => $roleCategories,
+                'message' => 'Departments retrieved successfully',
+                'data' => $departments,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching role categories: ' . $e->getMessage());
+            Log::error('Error fetching departments: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve role categories',
+                'message' => 'Failed to retrieve departments',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get all active role categories (for dropdown).
+     * Get all active departments (for dropdown).
      */
     public function active(): JsonResponse
     {
         try {
-            $roleCategories = RoleCategory::active()
+            $departments = Department::active()
                 ->orderBy('name', 'asc')
                 ->get(['id', 'name', 'description']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Active role categories retrieved successfully',
-                'data' => $roleCategories,
+                'message' => 'Active departments retrieved successfully',
+                'data' => $departments,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active role categories: ' . $e->getMessage());
+            Log::error('Error fetching active departments: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve active role categories',
+                'message' => 'Failed to retrieve active departments',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Store a newly created role category.
+     * Store a newly created department.
      */
-    public function store(StoreRoleCategoryRequest $request): JsonResponse
+    public function store(StoreDepartmentRequest $request): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $roleCategory = RoleCategory::create($request->validated());
+            $department = Department::create($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Role category created successfully',
-                'data' => $roleCategory,
+                'message' => 'Department created successfully',
+                'data' => $department,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating role category: ' . $e->getMessage());
+            Log::error('Error creating department: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create role category',
+                'message' => 'Failed to create department',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Display the specified role category.
+     * Display the specified department.
      */
     public function show($id): JsonResponse
     {
         try {
-            $roleCategory = RoleCategory::findOrFail($id);
+            $department = Department::findOrFail($id);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Role category retrieved successfully',
-                'data' => $roleCategory,
+                'message' => 'Department retrieved successfully',
+                'data' => $department,
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Role category not found',
+                'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching role category: ' . $e->getMessage());
+            Log::error('Error fetching department: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve role category',
+                'message' => 'Failed to retrieve department',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Update the specified role category.
+     * Update the specified department.
      */
-    public function update(UpdateRoleCategoryRequest $request, $id): JsonResponse
+    public function update(UpdateDepartmentRequest $request, $id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $roleCategory = RoleCategory::findOrFail($id);
-            $roleCategory->update($request->validated());
+            $department = Department::findOrFail($id);
+            $department->update($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Role category updated successfully',
-                'data' => $roleCategory->fresh(),
+                'message' => 'Department updated successfully',
+                'data' => $department->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Role category not found',
+                'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating role category: ' . $e->getMessage());
+            Log::error('Error updating department: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update role category',
+                'message' => 'Failed to update department',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Toggle the status of the specified role category.
+     * Toggle the status of the specified department.
      */
     public function toggleStatus($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $roleCategory = RoleCategory::findOrFail($id);
-            $roleCategory->toggleStatus();
+            $department = Department::findOrFail($id);
+            $department->toggleStatus();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Role category status updated successfully',
-                'data' => $roleCategory->fresh(),
+                'message' => 'Department status updated successfully',
+                'data' => $department->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Role category not found',
+                'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling role category status: ' . $e->getMessage());
+            Log::error('Error toggling department status: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update role category status',
+                'message' => 'Failed to update department status',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Remove the specified role category (soft delete).
+     * Remove the specified department (soft delete).
      */
     public function destroy($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $roleCategory = RoleCategory::findOrFail($id);
-            $roleCategory->delete();
+            $department = Department::findOrFail($id);
+            $department->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Role category deleted successfully',
+                'message' => 'Department deleted successfully',
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Role category not found',
+                'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting role category: ' . $e->getMessage());
+            Log::error('Error deleting department: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete role category',
+                'message' => 'Failed to delete department',
                 'error' => $e->getMessage(),
             ], 500);
         }

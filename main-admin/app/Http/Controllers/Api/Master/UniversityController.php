@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreDepartmentRequest;
-use App\Http\Requests\UpdateDepartmentRequest;
-use App\Models\Department;
+use App\Http\Requests\StoreUniversityRequest;
+use App\Http\Requests\UpdateUniversityRequest;
+use App\Models\University;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class DepartmentController extends Controller
+class UniversityController extends Controller
 {
     /**
-     * Display a listing of departments with pagination, search, and filters.
+     * Display a listing of universities with pagination, search, and filters.
      */
     public function index(Request $request): JsonResponse
     {
@@ -22,14 +22,18 @@ class DepartmentController extends Controller
             $perPage = $request->input('per_page', 15);
             $search = $request->input('search');
             $status = $request->input('status');
+            $type = $request->input('type');
+            $country = $request->input('country');
+            $state = $request->input('state');
 
-            $query = Department::query();
+            $query = University::query();
 
             // Apply search filter
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                      ->orWhere('state', 'like', "%{$search}%")
+                      ->orWhere('country', 'like', "%{$search}%");
                 });
             }
 
@@ -38,206 +42,221 @@ class DepartmentController extends Controller
                 $query->where('status', $status);
             }
 
+            // Apply type filter
+            if ($type) {
+                $query->where('type', $type);
+            }
+
+            // Apply country filter
+            if ($country) {
+                $query->where('country', $country);
+            }
+
+            // Apply state filter
+            if ($state) {
+                $query->where('state', $state);
+            }
+
             // Order by latest first
             $query->orderBy('created_at', 'desc');
 
-            $departments = $query->paginate($perPage);
+            $universities = $query->paginate($perPage);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Departments retrieved successfully',
-                'data' => $departments,
+                'message' => 'Universities retrieved successfully',
+                'data' => $universities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching departments: ' . $e->getMessage());
+            Log::error('Error fetching universities: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve departments',
+                'message' => 'Failed to retrieve universities',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get all active departments (for dropdown).
+     * Get all active universities (for dropdown).
      */
     public function active(): JsonResponse
     {
         try {
-            $departments = Department::active()
+            $universities = University::active()
                 ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'description']);
+                ->get(['id', 'name', 'state', 'country']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Active departments retrieved successfully',
-                'data' => $departments,
+                'message' => 'Active universities retrieved successfully',
+                'data' => $universities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active departments: ' . $e->getMessage());
+            Log::error('Error fetching active universities: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve active departments',
+                'message' => 'Failed to retrieve active universities',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Store a newly created department.
+     * Store a newly created university.
      */
-    public function store(StoreDepartmentRequest $request): JsonResponse
+    public function store(StoreUniversityRequest $request): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $department = Department::create($request->validated());
+            $university = University::create($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Department created successfully',
-                'data' => $department,
+                'message' => 'University created successfully',
+                'data' => $university,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating department: ' . $e->getMessage());
+            Log::error('Error creating university: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create department',
+                'message' => 'Failed to create university',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Display the specified department.
+     * Display the specified university.
      */
     public function show($id): JsonResponse
     {
         try {
-            $department = Department::findOrFail($id);
+            $university = University::findOrFail($id);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Department retrieved successfully',
-                'data' => $department,
+                'message' => 'University retrieved successfully',
+                'data' => $university,
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Department not found',
+                'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching department: ' . $e->getMessage());
+            Log::error('Error fetching university: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve department',
+                'message' => 'Failed to retrieve university',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Update the specified department.
+     * Update the specified university.
      */
-    public function update(UpdateDepartmentRequest $request, $id): JsonResponse
+    public function update(UpdateUniversityRequest $request, $id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $department = Department::findOrFail($id);
-            $department->update($request->validated());
+            $university = University::findOrFail($id);
+            $university->update($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Department updated successfully',
-                'data' => $department->fresh(),
+                'message' => 'University updated successfully',
+                'data' => $university->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Department not found',
+                'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating department: ' . $e->getMessage());
+            Log::error('Error updating university: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update department',
+                'message' => 'Failed to update university',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Toggle the status of the specified department.
+     * Toggle the status of the specified university.
      */
     public function toggleStatus($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $department = Department::findOrFail($id);
-            $department->toggleStatus();
+            $university = University::findOrFail($id);
+            $university->toggleStatus();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Department status updated successfully',
-                'data' => $department->fresh(),
+                'message' => 'University status updated successfully',
+                'data' => $university->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Department not found',
+                'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling department status: ' . $e->getMessage());
+            Log::error('Error toggling university status: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update department status',
+                'message' => 'Failed to update university status',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Remove the specified department (soft delete).
+     * Remove the specified university (soft delete).
      */
     public function destroy($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $department = Department::findOrFail($id);
-            $department->delete();
+            $university = University::findOrFail($id);
+            $university->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Department deleted successfully',
+                'message' => 'University deleted successfully',
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Department not found',
+                'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting department: ' . $e->getMessage());
+            Log::error('Error deleting university: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete department',
+                'message' => 'Failed to delete university',
                 'error' => $e->getMessage(),
             ], 500);
         }

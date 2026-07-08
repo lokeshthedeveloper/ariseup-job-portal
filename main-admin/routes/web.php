@@ -9,9 +9,6 @@ Route::get('/', function () {
     return view('frontend.home');
 })->name('home');
 
-Route::get('/test-route', function () {
-    return 'Test route works!';
-});
 
 // Blog Routes
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

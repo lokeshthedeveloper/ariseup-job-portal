@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreCountryRequest;
-use App\Http\Requests\UpdateCountryRequest;
-use App\Models\Country;
+use App\Http\Requests\StoreEducationLevelRequest;
+use App\Http\Requests\UpdateEducationLevelRequest;
+use App\Models\EducationLevel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class CountryController extends Controller
+class EducationLevelController extends Controller
 {
     /**
-     * Display a listing of countries with pagination, search, and filters.
+     * Display a listing of education levels with pagination, search, and filters.
      */
     public function index(Request $request): JsonResponse
     {
@@ -23,13 +23,13 @@ class CountryController extends Controller
             $search = $request->input('search');
             $status = $request->input('status');
 
-            $query = Country::query();
+            $query = EducationLevel::query();
 
             // Apply search filter
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('code', 'like', "%{$search}%");
+                      ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -41,203 +41,203 @@ class CountryController extends Controller
             // Order by latest first
             $query->orderBy('created_at', 'desc');
 
-            $countries = $query->paginate($perPage);
+            $educationLevels = $query->paginate($perPage);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Countries retrieved successfully',
-                'data' => $countries,
+                'message' => 'Education levels retrieved successfully',
+                'data' => $educationLevels,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching countries: ' . $e->getMessage());
+            Log::error('Error fetching education levels: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve countries',
+                'message' => 'Failed to retrieve education levels',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get all active countries (for dropdown).
+     * Get all active education levels (for dropdown).
      */
     public function active(): JsonResponse
     {
         try {
-            $countries = Country::active()
+            $educationLevels = EducationLevel::active()
                 ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'code']);
+                ->get(['id', 'name', 'description']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Active countries retrieved successfully',
-                'data' => $countries,
+                'message' => 'Active education levels retrieved successfully',
+                'data' => $educationLevels,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active countries: ' . $e->getMessage());
+            Log::error('Error fetching active education levels: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve active countries',
+                'message' => 'Failed to retrieve active education levels',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Store a newly created country.
+     * Store a newly created education level.
      */
-    public function store(StoreCountryRequest $request): JsonResponse
+    public function store(StoreEducationLevelRequest $request): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $country = Country::create($request->validated());
+            $educationLevel = EducationLevel::create($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Country created successfully',
-                'data' => $country,
+                'message' => 'Education level created successfully',
+                'data' => $educationLevel,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating country: ' . $e->getMessage());
+            Log::error('Error creating education level: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create country',
+                'message' => 'Failed to create education level',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Display the specified country.
+     * Display the specified education level.
      */
     public function show($id): JsonResponse
     {
         try {
-            $country = Country::findOrFail($id);
+            $educationLevel = EducationLevel::findOrFail($id);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Country retrieved successfully',
-                'data' => $country,
+                'message' => 'Education level retrieved successfully',
+                'data' => $educationLevel,
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Country not found',
+                'message' => 'Education level not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching country: ' . $e->getMessage());
+            Log::error('Error fetching education level: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve country',
+                'message' => 'Failed to retrieve education level',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Update the specified country.
+     * Update the specified education level.
      */
-    public function update(UpdateCountryRequest $request, $id): JsonResponse
+    public function update(UpdateEducationLevelRequest $request, $id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $country = Country::findOrFail($id);
-            $country->update($request->validated());
+            $educationLevel = EducationLevel::findOrFail($id);
+            $educationLevel->update($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Country updated successfully',
-                'data' => $country->fresh(),
+                'message' => 'Education level updated successfully',
+                'data' => $educationLevel->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Country not found',
+                'message' => 'Education level not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating country: ' . $e->getMessage());
+            Log::error('Error updating education level: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update country',
+                'message' => 'Failed to update education level',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Toggle the status of the specified country.
+     * Toggle the status of the specified education level.
      */
     public function toggleStatus($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $country = Country::findOrFail($id);
-            $country->toggleStatus();
+            $educationLevel = EducationLevel::findOrFail($id);
+            $educationLevel->toggleStatus();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Country status updated successfully',
-                'data' => $country->fresh(),
+                'message' => 'Education level status updated successfully',
+                'data' => $educationLevel->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Country not found',
+                'message' => 'Education level not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling country status: ' . $e->getMessage());
+            Log::error('Error toggling education level status: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update country status',
+                'message' => 'Failed to update education level status',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Remove the specified country (soft delete).
+     * Remove the specified education level (soft delete).
      */
     public function destroy($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $country = Country::findOrFail($id);
-            $country->delete();
+            $educationLevel = EducationLevel::findOrFail($id);
+            $educationLevel->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Country deleted successfully',
+                'message' => 'Education level deleted successfully',
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Country not found',
+                'message' => 'Education level not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting country: ' . $e->getMessage());
+            Log::error('Error deleting education level: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete country',
+                'message' => 'Failed to delete education level',
                 'error' => $e->getMessage(),
             ], 500);
         }

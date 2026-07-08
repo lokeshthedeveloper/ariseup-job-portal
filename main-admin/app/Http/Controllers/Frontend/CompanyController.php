@@ -34,8 +34,8 @@ class CompanyController extends Controller
 
         // Attempt to log in using the 'web' guard (since users table is shared)
         // Assuming 'role' check is needed or if we use a separate guard
-        if (\Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
-            $user = \Auth::user();
+        if (Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
+            $user = Auth::user();
             if ($user->role === 'company') {
                 // Check registration status
                 if (!$user->company) {
@@ -50,7 +50,7 @@ class CompanyController extends Controller
                 return redirect()->route('company.dashboard');
             }
 
-            \Auth::logout();
+            Auth::logout();
             return back()->withErrors(['email' => 'Unauthorized access.']);
         }
 
@@ -62,7 +62,7 @@ class CompanyController extends Controller
      */
     public function logout(Request $request)
     {
-        \Auth::logout();
+        Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect()->route('company.login');
@@ -74,8 +74,8 @@ class CompanyController extends Controller
     public function register(Request $request)
     {
         $initialStep = 1;
-        if (\Auth::check()) {
-            $user = \Auth::user();
+        if (Auth::check()) {
+            $user = Auth::user();
 
             // Check if user has completed all registration steps
             if ($user->company && ($user->company->email_verified || $user->company->phone_verified_at)) {
@@ -96,7 +96,7 @@ class CompanyController extends Controller
             $initialStep = (int) $request->step;
         }
 
-        $userId = \Auth::id();
+        $userId = Auth::id();
 
         $countries = \App\Models\Country::where('status', 1)->get();
         return view('company.auth.register', compact('countries', 'initialStep', 'userId'));
@@ -107,7 +107,7 @@ class CompanyController extends Controller
      */
     public function showVerifyOtp()
     {
-        $user = \Auth::user();
+        $user = Auth::user();
         if (!$user) {
             return redirect()->route('company.login');
         }
@@ -222,9 +222,9 @@ class CompanyController extends Controller
         $request->validate(['email' => 'required|email']);
 
         // Logic to send reset link (using standard Laravel PasswordBroker)
-        $status = \Password::sendResetLink($request->only('email'));
+        $status = Password::sendResetLink($request->only('email'));
 
-        if ($status === \Password::RESET_LINK_SENT) {
+        if ($status === Password::RESET_LINK_SENT) {
             return back()->with('status', __($status));
         }
 
@@ -250,20 +250,20 @@ class CompanyController extends Controller
             'password' => 'required|confirmed|min:8',
         ]);
 
-        $status = \Password::reset(
+        $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) {
                 $user->forceFill([
                     'password' => $password
-                ])->setRememberToken(\Str::random(60));
+                ])->setRememberToken(Str::random(60));
 
                 $user->save();
 
-                \Auth::login($user);
+                Auth::login($user);
             }
         );
 
-        if ($status === \Password::PASSWORD_RESET) {
+        if ($status === Password::PASSWORD_RESET) {
             return redirect()->route('company.login')->with('status', __($status));
         }
 
@@ -275,7 +275,7 @@ class CompanyController extends Controller
      */
     public function dashboard()
     {
-        $user = \Auth::user();
+        $user = Auth::user();
 
         // Check if user has completed company details
         if (!$user->company) {
@@ -307,7 +307,7 @@ class CompanyController extends Controller
      */
     public function profile()
     {
-        $user = \Auth::user();
+        $user = Auth::user();
 
         // Check if user has completed registration
         if (!$user->company) {
@@ -334,7 +334,7 @@ class CompanyController extends Controller
      */
     public function updateProfile(Request $request)
     {
-        $user = \Auth::user();
+        $user = Auth::user();
         $company = $user->company;
 
         if (!$company) {

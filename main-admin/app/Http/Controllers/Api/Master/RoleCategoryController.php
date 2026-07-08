@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreJobTitleRequest;
-use App\Http\Requests\UpdateJobTitleRequest;
-use App\Models\JobTitle;
+use App\Http\Requests\StoreRoleCategoryRequest;
+use App\Http\Requests\UpdateRoleCategoryRequest;
+use App\Models\RoleCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class JobTitleController extends Controller
+class RoleCategoryController extends Controller
 {
     /**
-     * Display a listing of job titles with pagination, search, and filters.
+     * Display a listing of role categories with pagination, search, and filters.
      */
     public function index(Request $request): JsonResponse
     {
@@ -22,9 +22,8 @@ class JobTitleController extends Controller
             $perPage = $request->input('per_page', 15);
             $search = $request->input('search');
             $status = $request->input('status');
-            $industryId = $request->input('industry_id');
 
-            $query = JobTitle::query();
+            $query = RoleCategory::query();
 
             // Apply search filter
             if ($search) {
@@ -39,237 +38,206 @@ class JobTitleController extends Controller
                 $query->where('status', $status);
             }
 
-            // Apply industry filter
-            if ($industryId) {
-                $query->where('industry_id', $industryId);
-            }
-
             // Order by latest first
             $query->orderBy('created_at', 'desc');
 
-            $jobTitles = $query->paginate($perPage);
+            $roleCategories = $query->paginate($perPage);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Job titles retrieved successfully',
-                'data' => $jobTitles,
+                'message' => 'Role categories retrieved successfully',
+                'data' => $roleCategories,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching job titles: ' . $e->getMessage());
+            Log::error('Error fetching role categories: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve job titles',
+                'message' => 'Failed to retrieve role categories',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get all active job titles (for dropdown).
+     * Get all active role categories (for dropdown).
      */
     public function active(): JsonResponse
     {
         try {
-            $jobTitles = JobTitle::active()
+            $roleCategories = RoleCategory::active()
                 ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'industry_id', 'description']);
+                ->get(['id', 'name', 'description']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Active job titles retrieved successfully',
-                'data' => $jobTitles,
+                'message' => 'Active role categories retrieved successfully',
+                'data' => $roleCategories,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active job titles: ' . $e->getMessage());
+            Log::error('Error fetching active role categories: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve active job titles',
+                'message' => 'Failed to retrieve active role categories',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get job titles by industry.
+     * Store a newly created role category.
      */
-    public function getByIndustry($industryId): JsonResponse
-    {
-        try {
-            $jobTitles = JobTitle::active()
-                ->where('industry_id', $industryId)
-                ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'industry_id', 'description']);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Job titles retrieved successfully',
-                'data' => $jobTitles,
-            ], 200);
-        } catch (\Exception $e) {
-            Log::error('Error fetching job titles by industry: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to retrieve job titles',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
-    }
-
-    /**
-     * Store a newly created job title.
-     */
-    public function store(StoreJobTitleRequest $request): JsonResponse
+    public function store(StoreRoleCategoryRequest $request): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $jobTitle = JobTitle::create($request->validated());
+            $roleCategory = RoleCategory::create($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Job title created successfully',
-                'data' => $jobTitle,
+                'message' => 'Role category created successfully',
+                'data' => $roleCategory,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating job title: ' . $e->getMessage());
+            Log::error('Error creating role category: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create job title',
+                'message' => 'Failed to create role category',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Display the specified job title.
+     * Display the specified role category.
      */
     public function show($id): JsonResponse
     {
         try {
-            $jobTitle = JobTitle::findOrFail($id);
+            $roleCategory = RoleCategory::findOrFail($id);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Job title retrieved successfully',
-                'data' => $jobTitle,
+                'message' => 'Role category retrieved successfully',
+                'data' => $roleCategory,
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Job title not found',
+                'message' => 'Role category not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching job title: ' . $e->getMessage());
+            Log::error('Error fetching role category: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve job title',
+                'message' => 'Failed to retrieve role category',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Update the specified job title.
+     * Update the specified role category.
      */
-    public function update(UpdateJobTitleRequest $request, $id): JsonResponse
+    public function update(UpdateRoleCategoryRequest $request, $id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $jobTitle = JobTitle::findOrFail($id);
-            $jobTitle->update($request->validated());
+            $roleCategory = RoleCategory::findOrFail($id);
+            $roleCategory->update($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Job title updated successfully',
-                'data' => $jobTitle->fresh(),
+                'message' => 'Role category updated successfully',
+                'data' => $roleCategory->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Job title not found',
+                'message' => 'Role category not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating job title: ' . $e->getMessage());
+            Log::error('Error updating role category: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update job title',
+                'message' => 'Failed to update role category',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Toggle the status of the specified job title.
+     * Toggle the status of the specified role category.
      */
     public function toggleStatus($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $jobTitle = JobTitle::findOrFail($id);
-            $jobTitle->toggleStatus();
+            $roleCategory = RoleCategory::findOrFail($id);
+            $roleCategory->toggleStatus();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Job title status updated successfully',
-                'data' => $jobTitle->fresh(),
+                'message' => 'Role category status updated successfully',
+                'data' => $roleCategory->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Job title not found',
+                'message' => 'Role category not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling job title status: ' . $e->getMessage());
+            Log::error('Error toggling role category status: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update job title status',
+                'message' => 'Failed to update role category status',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Remove the specified job title (soft delete).
+     * Remove the specified role category (soft delete).
      */
     public function destroy($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $jobTitle = JobTitle::findOrFail($id);
-            $jobTitle->delete();
+            $roleCategory = RoleCategory::findOrFail($id);
+            $roleCategory->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Job title deleted successfully',
+                'message' => 'Role category deleted successfully',
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Job title not found',
+                'message' => 'Role category not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting job title: ' . $e->getMessage());
+            Log::error('Error deleting role category: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete job title',
+                'message' => 'Failed to delete role category',
                 'error' => $e->getMessage(),
             ], 500);
         }
