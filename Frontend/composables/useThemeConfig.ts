@@ -1,46 +1,46 @@
-import { ref, computed } from 'vue'
-import type { Ref } from 'vue'
+import { ref, computed } from "vue";
+import type { Ref } from "vue";
 
 export interface ThemeComponent {
-  id: number
-  name: string
-  slug: string
+  id: number;
+  name: string;
+  slug: string;
   theme: {
-    id: number
-    name: string
-    slug: string
-  }
+    id: number;
+    name: string;
+    slug: string;
+  };
 }
 
 export interface ThemeConfig {
   company: {
-    id: number
-    name: string
-    logo: string | null
-    website: string | null
-    subdomain: string | null
-  }
+    id: number;
+    name: string;
+    logo: string | null;
+    website: string | null;
+    subdomain: string | null;
+  };
   theme: {
-    id: number
-    name: string
-    slug: string
-  }
-  components: Record<string, ThemeComponent>
-  cached_at: string
+    id: number;
+    name: string;
+    slug: string;
+  };
+  components: Record<string, ThemeComponent>;
+  cached_at: string;
 }
 
 export interface ThemeConfigResponse {
-  success: boolean
-  message: string
-  data: ThemeConfig | null
+  success: boolean;
+  message: string;
+  data: ThemeConfig | null;
 }
 
-const themeConfig: Ref<ThemeConfig | null> = ref(null)
-const loading = ref(false)
-const error = ref<string | null>(null)
+const themeConfig: Ref<ThemeConfig | null> = ref(null);
+const loading = ref(false);
+const error = ref<string | null>(null);
 
 export const useThemeConfig = () => {
-  const config = useRuntimeConfig()
+  const config = useRuntimeConfig();
 
   const componentSlugAliases: Record<string, string[]> = {
     "employee-login": ["employee-login", "employeelogin", "employee_login"],
@@ -54,7 +54,7 @@ export const useThemeConfig = () => {
       "employeedashboard",
       "employee_dashboard",
     ],
-  }
+  };
 
   /**
    * Get current hostname - works on both server and client
@@ -62,13 +62,15 @@ export const useThemeConfig = () => {
   const getCurrentHostname = (): string => {
     // Try to get hostname from request event (server-side)
     try {
-      const event = useRequestEvent()
+      const event = useRequestEvent();
       if (event) {
         // Get from headers
-        const host = event.node.req.headers.host || event.node.req.headers[':authority'] as string
+        const host =
+          event.node.req.headers.host ||
+          (event.node.req.headers[":authority"] as string);
         if (host) {
           // Remove port if present
-          return host.split(':')[0]
+          return host.split(":")[0];
         }
       }
     } catch (e) {
@@ -77,129 +79,131 @@ export const useThemeConfig = () => {
 
     // Fallback to client-side window
     if (import.meta.client) {
-      return window.location.hostname
+      return window.location.hostname;
     }
 
     // Final fallback
-    return 'localhost'
-  }
+    return "localhost";
+  };
 
   /**
    * Fetch theme configuration from API
    */
-  const fetchThemeConfig = async (hostname?: string): Promise<ThemeConfig | null> => {
-    loading.value = true
-    error.value = null
+  const fetchThemeConfig = async (
+    hostname?: string,
+  ): Promise<ThemeConfig | null> => {
+    loading.value = true;
+    error.value = null;
 
     try {
       // Get hostname from parameter or detect it automatically
-      const currentHostname = hostname || getCurrentHostname()
+      const currentHostname = hostname || getCurrentHostname();
 
       const response = await $fetch<ThemeConfigResponse>(
         `${config.public.apiUrl}/api/frontend/theme-config`,
         {
-          method: 'POST',
+          method: "POST",
           body: {
-            hostname: currentHostname
-          }
-        }
-      )
+            hostname: currentHostname,
+          },
+        },
+      );
 
       if (response.success && response.data) {
-        themeConfig.value = response.data
-        return response.data
+        themeConfig.value = response.data;
+        return response.data;
       } else {
-        error.value = response.message || 'Failed to load theme configuration'
-        return null
+        error.value = response.message || "Failed to load theme configuration";
+        return null;
       }
     } catch (err: any) {
-      error.value = err.message || 'Error fetching theme configuration'
-      console.error('Theme config error:', err)
-      return null
+      error.value = err.message || "Error fetching theme configuration";
+      console.error("Theme config error:", err);
+      return null;
     } finally {
-      loading.value = false
+      loading.value = false;
     }
-  }
+  };
 
   /**
    * Clear theme cache on the server
    */
   const clearThemeCache = async (hostname?: string): Promise<boolean> => {
     try {
-      const currentHostname = hostname || getCurrentHostname()
+      const currentHostname = hostname || getCurrentHostname();
 
       const response = await $fetch<{ success: boolean }>(
         `${config.public.apiUrl}/api/frontend/theme-config/clear-cache`,
         {
-          method: 'POST',
+          method: "POST",
           body: {
-            hostname: currentHostname
-          }
-        }
-      )
+            hostname: currentHostname,
+          },
+        },
+      );
 
       if (response.success) {
         // Refetch after clearing cache
-        await fetchThemeConfig(hostname)
+        await fetchThemeConfig(hostname);
       }
 
-      return response.success
+      return response.success;
     } catch (err) {
-      console.error('Error clearing theme cache:', err)
-      return false
+      console.error("Error clearing theme cache:", err);
+      return false;
     }
-  }
+  };
 
   /**
    * Check if a component is enabled for the current theme
    */
   const hasComponent = (componentSlug: string): boolean => {
-    if (!themeConfig.value) return false
-    return getComponent(componentSlug) !== null
-  }
+    if (!themeConfig.value) return false;
+    return getComponent(componentSlug) !== null;
+  };
 
   /**
    * Get component by slug
    */
   const getComponent = (componentSlug: string): ThemeComponent | null => {
-    if (!themeConfig.value) return null
+    if (!themeConfig.value) return null;
 
-    const aliases = componentSlugAliases[componentSlug] || [componentSlug]
+    const aliases = componentSlugAliases[componentSlug] || [componentSlug];
 
     for (const alias of aliases) {
       if (themeConfig.value.components[alias]) {
-        return themeConfig.value.components[alias]
+        return themeConfig.value.components[alias];
       }
     }
 
-    return null
-  }
+    return null;
+  };
 
   /**
    * Get theme slug for a specific component
    */
   const getComponentTheme = (componentSlug: string): string | null => {
-    const component = getComponent(componentSlug)
-    return component?.theme?.slug || null
-  }
+    const component = getComponent(componentSlug);
+    return component?.theme?.slug || null;
+  };
 
   /**
    * Get theme slug
    */
-  const themeSlug = computed(() => themeConfig.value?.theme.slug || null)
+  const themeSlug = computed(() => themeConfig.value?.theme.slug || null);
 
   /**
    * Get company info
    */
-  const company = computed(() => themeConfig.value?.company || null)
+  const company = computed(() => themeConfig.value?.company || null);
 
   /**
    * Get all enabled components
    */
   const enabledComponents = computed(() => {
-    if (!themeConfig.value) return []
-    return Object.values(themeConfig.value.components)
-  })
+    if (!themeConfig.value) return [];
+    return Object.values(themeConfig.value.components);
+  });
 
   return {
     themeConfig,
@@ -212,6 +216,6 @@ export const useThemeConfig = () => {
     getComponentTheme,
     themeSlug,
     company,
-    enabledComponents
-  }
-}
+    enabledComponents,
+  };
+};
