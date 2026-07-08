@@ -35,8 +35,9 @@
         </nav>
 
         <!-- CTA Button -->
-        <div class="hidden md:block">
-          <NuxtLink to="/post-job" class="btn-primary"> Post a Job </NuxtLink>
+        <div class="hidden md:flex items-center space-x-3">
+          <NuxtLink to="/employee/login" class="btn-secondary-outline">Login</NuxtLink>
+          <NuxtLink to="/employee/register" class="btn-primary">Sign Up</NuxtLink>
         </div>
 
         <!-- Mobile Menu Button -->
@@ -77,8 +78,11 @@
           </NuxtLink>
           <NuxtLink to="/about" class="nav-link-mobile">About</NuxtLink>
           <NuxtLink to="/contact" class="nav-link-mobile">Contact</NuxtLink>
-          <NuxtLink to="/post-job" class="btn-primary mt-4 text-center">
-            Post a Job
+          <NuxtLink to="/employee/login" class="btn-secondary-outline mt-4 text-center">
+            Login
+          </NuxtLink>
+          <NuxtLink to="/employee/register" class="btn-primary text-center">
+            Sign Up
           </NuxtLink>
         </nav>
       </div>
@@ -106,5 +110,9 @@ const mobileMenuOpen = ref(false);
 
 .btn-primary {
   @apply bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200;
+}
+
+.btn-secondary-outline {
+  @apply border border-blue-200 text-blue-700 px-5 py-2 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors duration-200;
 }
 </style>

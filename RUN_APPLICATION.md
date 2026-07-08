@@ -5,8 +5,8 @@
 ### Step 1: Start Docker Containers
 
 ```bash
-# Navigate to the project root
-cd /Users/lokeshsalvi/Workspace/demo-portal
+# Navigate to the backend directory
+cd /Users/lokeshsalvi/Workspace/demo-portal/main-admin
 
 # Start the Docker containers
 docker-compose up -d
@@ -181,8 +181,8 @@ If you prefer to run without Docker:
 
 ### Steps
 ```bash
-# Navigate to job-backend
-cd job-backend
+# Navigate to main-admin
+cd main-admin
 
 # Install dependencies (if not already done)
 composer install

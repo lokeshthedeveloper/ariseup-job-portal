@@ -5,12 +5,35 @@
 
 @section('content')
     <div class="container-fluid">
+        <div class="theme-hero mb-4">
+            <div class="theme-hero__content">
+                <div>
+                    <span class="theme-hero__eyebrow">Portal Customizer</span>
+                    <h2 class="theme-hero__title">Shape the employee journey on your own domain</h2>
+                    <p class="theme-hero__copy mb-0">
+                        Select a base theme, then mix headers, footers, navigation, employee registration, and employee
+                        dashboard layouts from any active theme.
+                    </p>
+                </div>
+                <div class="theme-hero__stats">
+                    <div class="theme-pill">
+                        <span class="theme-pill__value">{{ $themes->count() }}</span>
+                        <span class="theme-pill__label">Active themes</span>
+                    </div>
+                    <div class="theme-pill">
+                        <span class="theme-pill__value">{{ count($selectedComponents) }}</span>
+                        <span class="theme-pill__label">Selected components</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
             <div class="col-md-12">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-primary text-white">
+                <div class="card shadow-sm theme-card-shell border-0">
+                    <div class="card-header theme-card-header border-0">
                         <h5 class="mb-0"><i class="fa-solid fa-palette me-2"></i>Customize Your Portal Experience</h5>
-                        <p class="mb-0 small mt-1">Select a theme and customize with components of your choice</p>
+                        <p class="mb-0 small mt-1">Pick the visual system and the exact layouts your users should see.</p>
                     </div>
                     <div class="card-body p-0">
                         <!-- Success/Error Messages -->
@@ -116,10 +139,11 @@
                                                 Selected Theme: <span id="selected-theme-name"></span>
                                             </div>
                                         </div>
-                                        <p class="text-muted small mb-4">
-                                            <i class="fa-solid fa-info-circle me-1"></i>
-                                            <strong>Tip:</strong> You can mix and match components from different themes!
-                                            Switch between themes and select the components you want from each one.
+                                        <p class="text-muted small mb-4 component-tip">
+                                            <i class="fa-solid fa-sparkles me-1"></i>
+                                            Employee login, employee registration, and employee dashboard layouts are
+                                            selectable here too, so each domain can have a distinct auth and post-login
+                                            experience.
                                         </p>
 
                                         <!-- Components Container -->
@@ -262,6 +286,98 @@
     </div>
 
     <style>
+        .theme-hero {
+            border-radius: 28px;
+            padding: 2px;
+            background: linear-gradient(135deg, #1d4ed8, #0f172a 52%, #0ea5e9);
+            box-shadow: 0 28px 60px rgba(15, 23, 42, 0.14);
+        }
+
+        .theme-hero__content {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: center;
+            padding: 28px 32px;
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 28%),
+                linear-gradient(135deg, #eff6ff, #ffffff 48%, #eefafc);
+        }
+
+        .theme-hero__eyebrow {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(29, 78, 216, 0.08);
+            color: #1d4ed8;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .theme-hero__title {
+            margin: 14px 0 10px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .theme-hero__copy {
+            max-width: 760px;
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        .theme-hero__stats {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .theme-pill {
+            min-width: 150px;
+            padding: 16px 18px;
+            border-radius: 20px;
+            background: #0f172a;
+            color: white;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+        }
+
+        .theme-pill__value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .theme-pill__label {
+            display: block;
+            margin-top: 4px;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.82rem;
+        }
+
+        .theme-card-shell {
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        .theme-card-header {
+            padding: 24px 28px;
+            color: white;
+            background: linear-gradient(135deg, #0f172a, #1d4ed8 55%, #0ea5e9);
+        }
+
+        .component-tip {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #eff6ff;
+            color: #1e3a8a !important;
+        }
+
         /* Theme Items */
         .theme-item {
             transition: all 0.3s ease;
@@ -274,22 +390,24 @@
         }
 
         .theme-card-horizontal {
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
+            border: 1px solid #dbe4f0;
+            border-radius: 18px;
             background: white;
             transition: all 0.3s ease;
             position: relative;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
         }
 
         .theme-card-horizontal:hover {
-            border-color: #0d6efd;
-            box-shadow: 0 2px 8px rgba(13, 110, 253, 0.15);
+            border-color: #60a5fa;
+            box-shadow: 0 18px 34px rgba(37, 99, 235, 0.12);
+            transform: translateY(-2px);
         }
 
         .theme-item.selected .theme-card-horizontal {
-            border-color: #0d6efd;
-            background: linear-gradient(135deg, #f8f9ff 0%, #e7f0ff 100%);
-            box-shadow: 0 3px 12px rgba(13, 110, 253, 0.25);
+            border-color: #2563eb;
+            background: linear-gradient(135deg, #f8fbff 0%, #eef6ff 100%);
+            box-shadow: 0 20px 36px rgba(37, 99, 235, 0.18);
         }
 
         .theme-icon-box {
@@ -320,21 +438,23 @@
 
         /* Component Items */
         .component-item {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 14px;
             background: white;
             transition: all 0.2s ease;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.04);
         }
 
         .component-item:hover {
-            border-color: #0d6efd;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            border-color: #60a5fa;
+            box-shadow: 0 20px 30px rgba(37, 99, 235, 0.1);
+            transform: translateY(-2px);
         }
 
         .component-item:has(.form-check-input:checked) {
-            border-color: #0d6efd;
-            background: #f8f9ff;
+            border-color: #2563eb;
+            background: linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%);
         }
 
         .component-icon {
@@ -370,6 +490,11 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .theme-hero__content {
+                padding: 22px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
 
             .col-md-5,
             .col-md-7 {

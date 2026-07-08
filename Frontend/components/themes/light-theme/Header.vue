@@ -36,10 +36,10 @@
 
         <!-- Auth Buttons -->
         <div class="hidden md:flex items-center space-x-4">
-          <NuxtLink to="/login" class="px-5 py-2 text-emerald-600 hover:text-emerald-700 font-medium transition">
+          <NuxtLink to="/employee/login" class="px-5 py-2 text-emerald-600 hover:text-emerald-700 font-medium transition">
             Login
           </NuxtLink>
-          <NuxtLink to="/register" class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl hover:from-emerald-600 hover:to-teal-600 transition transform hover:scale-105 shadow-md hover:shadow-lg">
+          <NuxtLink to="/employee/register" class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl hover:from-emerald-600 hover:to-teal-600 transition transform hover:scale-105 shadow-md hover:shadow-lg">
             Sign Up
           </NuxtLink>
         </div>
@@ -69,10 +69,10 @@
             About
           </NuxtLink>
           <div class="flex flex-col space-y-2 pt-4 border-t border-emerald-200">
-            <NuxtLink to="/login" class="px-4 py-2 text-center text-emerald-600 hover:text-emerald-700 font-medium transition border border-emerald-500 rounded-xl">
+            <NuxtLink to="/employee/login" class="px-4 py-2 text-center text-emerald-600 hover:text-emerald-700 font-medium transition border border-emerald-500 rounded-xl">
               Login
             </NuxtLink>
-            <NuxtLink to="/register" class="px-4 py-2 text-center bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl hover:from-emerald-600 hover:to-teal-600 transition">
+            <NuxtLink to="/employee/register" class="px-4 py-2 text-center bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl hover:from-emerald-600 hover:to-teal-600 transition">
               Sign Up
             </NuxtLink>
           </div>

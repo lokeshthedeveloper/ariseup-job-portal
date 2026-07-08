@@ -42,6 +42,20 @@ const error = ref<string | null>(null)
 export const useThemeConfig = () => {
   const config = useRuntimeConfig()
 
+  const componentSlugAliases: Record<string, string[]> = {
+    "employee-login": ["employee-login", "employeelogin", "employee_login"],
+    "employee-registration": [
+      "employee-registration",
+      "employeeregistration",
+      "employee_registration",
+    ],
+    "employee-dashboard": [
+      "employee-dashboard",
+      "employeedashboard",
+      "employee_dashboard",
+    ],
+  }
+
   /**
    * Get current hostname - works on both server and client
    */
@@ -141,7 +155,7 @@ export const useThemeConfig = () => {
    */
   const hasComponent = (componentSlug: string): boolean => {
     if (!themeConfig.value) return false
-    return componentSlug in themeConfig.value.components
+    return getComponent(componentSlug) !== null
   }
 
   /**
@@ -149,7 +163,16 @@ export const useThemeConfig = () => {
    */
   const getComponent = (componentSlug: string): ThemeComponent | null => {
     if (!themeConfig.value) return null
-    return themeConfig.value.components[componentSlug] || null
+
+    const aliases = componentSlugAliases[componentSlug] || [componentSlug]
+
+    for (const alias of aliases) {
+      if (themeConfig.value.components[alias]) {
+        return themeConfig.value.components[alias]
+      }
+    }
+
+    return null
   }
 
   /**

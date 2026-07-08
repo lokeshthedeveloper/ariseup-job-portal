@@ -10,7 +10,7 @@
             </svg>
           </div>
           <NuxtLink to="/" class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent hover:from-purple-300 hover:to-pink-300 transition">
-            {{ company?.name || 'Job Portal' }} TEST
+            {{ company?.name || 'Job Portal' }}
           </NuxtLink>
         </div>
 
@@ -32,10 +32,10 @@
 
         <!-- Auth Buttons -->
         <div class="hidden md:flex items-center space-x-4">
-          <NuxtLink to="/login" class="px-4 py-2 text-purple-400 hover:text-purple-300 font-medium transition">
+          <NuxtLink to="/employee/login" class="px-4 py-2 text-purple-400 hover:text-purple-300 font-medium transition">
             Login
           </NuxtLink>
-          <NuxtLink to="/register" class="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-500 hover:to-pink-500 transition transform hover:scale-105 shadow-lg hover:shadow-purple-500/50">
+          <NuxtLink to="/employee/register" class="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-500 hover:to-pink-500 transition transform hover:scale-105 shadow-lg hover:shadow-purple-500/50">
             Sign Up
           </NuxtLink>
         </div>
@@ -65,10 +65,10 @@
             About
           </NuxtLink>
           <div class="flex flex-col space-y-2 pt-4 border-t border-gray-700">
-            <NuxtLink to="/login" class="px-4 py-2 text-center text-purple-400 hover:text-purple-300 font-medium transition border border-purple-600 rounded-lg">
+            <NuxtLink to="/employee/login" class="px-4 py-2 text-center text-purple-400 hover:text-purple-300 font-medium transition border border-purple-600 rounded-lg">
               Login
             </NuxtLink>
-            <NuxtLink to="/register" class="px-4 py-2 text-center bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-500 hover:to-pink-500 transition">
+            <NuxtLink to="/employee/register" class="px-4 py-2 text-center bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-500 hover:to-pink-500 transition">
               Sign Up
             </NuxtLink>
           </div>

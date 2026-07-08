@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
+use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class ThemeConfigController extends Controller
 {
+    public function __construct(private readonly CompanyResolver $companyResolver)
+    {
+    }
+
     /**
      * Get theme configuration for a company based on hostname/subdomain
      * 
@@ -61,43 +65,8 @@ class ThemeConfigController extends Controller
     private function fetchThemeConfig(string $hostname)
     {
         try {
-            // Extract potential subdomain (e.g., 'xyz' from 'xyz.abc.local')
-            $cleanHost = str_replace('www.', '', $hostname);
-            $parts = explode('.', $cleanHost);
-            $subdomainPart = (count($parts) > 2) ? $parts[0] : null;
-
-            // Find company by website or subdomain
-            $company = Company::where('is_active', true)
-                ->where(function ($query) use ($hostname, $cleanHost, $subdomainPart) {
-                    // Variations of the original hostname
-                    $query->where('website', $hostname)
-                        ->orWhere('website', 'http://' . $hostname)
-                        ->orWhere('website', 'https://' . $hostname)
-                        ->orWhere('website', 'http://' . $hostname . '/')
-                        ->orWhere('website', 'https://' . $hostname . '/')
-                        ->orWhere('website', 'www.' . $hostname)
-                        ->orWhere('website', 'http://www.' . $hostname)
-                        ->orWhere('website', 'https://www.' . $hostname);
-
-                    // Variations of the clean hostname (without www)
-                    if ($cleanHost !== $hostname) {
-                        $query->orWhere('website', $cleanHost)
-                            ->orWhere('website', 'http://' . $cleanHost)
-                            ->orWhere('website', 'https://' . $cleanHost)
-                            ->orWhere('website', 'http://' . $cleanHost . '/')
-                            ->orWhere('website', 'https://' . $cleanHost . '/');
-                    }
-
-                    // Subdomain checks
-                    $query->orWhere('subdomain', $hostname)
-                        ->orWhere('subdomain', $cleanHost);
-
-                    if ($subdomainPart) {
-                        $query->orWhere('subdomain', $subdomainPart);
-                    }
-                })
-                ->with(['selectedComponents.themes'])
-                ->first();
+            $company = $this->companyResolver
+                ->resolveByHostname($hostname)?->load(['selectedComponents.themes']);
 
             if (!$company) {
                 Log::warning("Company not found for hostname: {$hostname}");

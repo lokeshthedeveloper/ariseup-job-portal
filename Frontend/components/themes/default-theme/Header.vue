@@ -32,10 +32,10 @@
 
         <!-- Auth Buttons -->
         <div class="hidden md:flex items-center space-x-4">
-          <NuxtLink to="/login" class="px-4 py-2 text-blue-600 hover:text-blue-700 font-medium transition">
+          <NuxtLink to="/employee/login" class="px-4 py-2 text-blue-600 hover:text-blue-700 font-medium transition">
             Login
           </NuxtLink>
-          <NuxtLink to="/register" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition transform hover:scale-105 shadow-md">
+          <NuxtLink to="/employee/register" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition transform hover:scale-105 shadow-md">
             Sign Up
           </NuxtLink>
         </div>
@@ -65,10 +65,10 @@
             About
           </NuxtLink>
           <div class="flex flex-col space-y-2 pt-4 border-t border-gray-200">
-            <NuxtLink to="/login" class="px-4 py-2 text-center text-blue-600 hover:text-blue-700 font-medium transition border border-blue-600 rounded-lg">
+            <NuxtLink to="/employee/login" class="px-4 py-2 text-center text-blue-600 hover:text-blue-700 font-medium transition border border-blue-600 rounded-lg">
               Login
             </NuxtLink>
-            <NuxtLink to="/register" class="px-4 py-2 text-center bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+            <NuxtLink to="/employee/register" class="px-4 py-2 text-center bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
               Sign Up
             </NuxtLink>
           </div>

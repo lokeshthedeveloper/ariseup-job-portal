@@ -41,6 +41,8 @@ Route::prefix('frontend')->group(function () {
     Route::post('/theme-config', [ThemeConfigController::class, 'getConfig']);
 });
 
+require __DIR__ . '/employee.php';
+
 Route::prefix('company')->group(function () {
     // Public routes (no authentication required)
     Route::post('/register', [CompanyAuthController::class, 'register']);

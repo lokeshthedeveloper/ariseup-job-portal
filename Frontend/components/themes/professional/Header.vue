@@ -12,10 +12,10 @@
             </span>
           </div>
           <div class="flex items-center space-x-4">
-            <NuxtLink to="/login" class="text-gray-600 hover:text-gray-900"
+            <NuxtLink to="/employee/login" class="text-gray-600 hover:text-gray-900"
               >Login</NuxtLink
             >
-            <NuxtLink to="/register" class="text-gray-600 hover:text-gray-900"
+            <NuxtLink to="/employee/register" class="text-gray-600 hover:text-gray-900"
               >Register</NuxtLink
             >
           </div>
