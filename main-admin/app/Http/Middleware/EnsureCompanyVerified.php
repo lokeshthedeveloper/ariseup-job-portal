@@ -12,29 +12,24 @@ class EnsureCompanyVerified
     /**
      * Handle an incoming request.
      *
+     * The guard's user IS the Company model directly, so we read
+     * email_verified_at and phone_verified_at straight from it.
+     *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = Auth::user();
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
 
-        // Only apply to company users
-        if (!$user || $user->role !== 'company') {
+        if (!$company) {
             return $next($request);
         }
 
-        // Check if user has a company
-        if (!$user->company) {
-            return redirect()->route('company.register')
-                ->with('error', 'Please complete your company registration.');
-        }
-
-        // Check if email or phone is not verified
-        $emailVerified = $user->email_verified_at !== null;
-        $phoneVerified = $user->company->phone_verified_at !== null;
+        $emailVerified = $company->email_verified_at !== null;
+        $phoneVerified = $company->phone_verified_at !== null;
 
         if (!$emailVerified || !$phoneVerified) {
-            // Store which verifications are needed in session
             session([
                 'verification_needed' => [
                     'email' => !$emailVerified,

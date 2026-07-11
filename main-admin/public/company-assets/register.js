@@ -260,7 +260,7 @@ async function registerStep1() {
                 "X-CSRF-TOKEN": csrfToken,
             },
             body: JSON.stringify({
-                name: formData.name,
+                contact_name: formData.contact_name,
                 email: formData.email,
                 password: formData.password,
                 password_confirmation: formData.password_confirmation,
@@ -271,7 +271,7 @@ async function registerStep1() {
         const data = await response.json();
 
         if (response.ok && data.success) {
-            formData.user_id = data.user_id;
+            formData.user_id = data.company_id;
             btn.disabled = false;
             btn.innerHTML = originalText;
             return true;
@@ -331,8 +331,8 @@ async function registerStep2() {
                 "X-CSRF-TOKEN": csrfToken,
             },
             body: JSON.stringify({
-                user_id: formData.user_id,
-                company_name: formData.company_name,
+                company_id: formData.user_id,
+                name: formData.company_name,
                 company_type: formData.company_type,
                 industry: formData.industry,
                 company_size: formData.company_size,
@@ -355,7 +355,9 @@ async function registerStep2() {
             // Handle errors
             if (data.errors) {
                 Object.keys(data.errors).forEach((key) => {
-                    const input = document.querySelector(`[name="${key}"]`);
+                    let inputKey = key;
+                    if (key === 'name') inputKey = 'company_name';
+                    const input = document.querySelector(`[name="${inputKey}"]`);
                     if (input) {
                         showError(input, data.errors[key][0]);
                     }
@@ -426,8 +428,8 @@ document
                     Accept: "application/json",
                 },
                 body: JSON.stringify({
-                    user_id: formData.user_id,
-                    company_name: formData.company_name,
+                    company_id: formData.user_id,
+                    name: formData.company_name,
                     company_type: formData.company_type,
                     verification_method: formData.verification_method,
                     // Additional company fields
@@ -455,7 +457,7 @@ document
                                 ? formData.email
                                 : formData.phone,
                         type: formData.verification_method,
-                        user_id: data.user_id,
+                        company_id: data.company_id,
                     })
                 );
 
@@ -526,7 +528,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     } else {
         // Focus first input
-        document.getElementById("name").focus();
+        const firstInput = document.getElementById("contact_name");
+        if (firstInput) firstInput.focus();
     }
 
     // Disable back buttons if user is authenticated (resuming registration)

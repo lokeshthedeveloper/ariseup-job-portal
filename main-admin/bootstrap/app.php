@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\IsAdmin::class,
+            'admin'            => \App\Http\Middleware\IsAdmin::class,
+            'is_company'       => \App\Http\Middleware\IsCompany::class,
+            'is_employer'      => \App\Http\Middleware\IsEmployer::class,
+            'is_employee'      => \App\Http\Middleware\IsEmployee::class,
             'company.verified' => \App\Http\Middleware\EnsureCompanyVerified::class,
         ]);
 
@@ -29,11 +32,21 @@ return Application::configure(basePath: dirname(__DIR__))
             'company/resend-otp',
         ]);
 
-        // Redirect unauthenticated users to appropriate login page
+        // Redirect unauthenticated users to the appropriate login page
+        // based on which guard / route group they belong to.
         $middleware->redirectGuestsTo(function ($request) {
             if ($request->is('company/*') || $request->routeIs('company.*')) {
                 return route('company.login');
             }
+
+            if ($request->is('employer/*') || $request->routeIs('employer.*')) {
+                return route('employer.login');
+            }
+
+            if ($request->is('employee/*') || $request->routeIs('employee.*')) {
+                return route('employee.login');
+            }
+
             return route('login');
         });
     })

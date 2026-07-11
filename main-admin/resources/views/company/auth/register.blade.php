@@ -67,7 +67,7 @@
 
                                     <div class="form-group mb-0">
                                         <label class="form-label">Full Name<span class="text-danger">*</span></label>
-                                        <input type="text" id="name" name="name" class="form-control"
+                                        <input type="text" id="contact_name" name="contact_name" class="form-control"
                                             placeholder="Enter your full name" required>
                                         <div class="error-message text-danger small mt-1"></div>
                                     </div>
@@ -506,9 +506,9 @@
     <script>
         // Set these BEFORE loading register.js so they're available immediately
         window.initialStep = {{ $initialStep ?? 1 }};
-        window.userId = {{ $userId ?? 'null' }};
+        window.userId = {{ $companyId ?? 'null' }};
         console.log('Initial Step from Backend:', window.initialStep);
-        console.log('User ID from Backend:', window.userId);
+        console.log('Company ID from Backend:', window.userId);
     </script>
     <script src="{{ asset('company-assets/register.js') }}?v={{ time() }}"></script>
     <script>

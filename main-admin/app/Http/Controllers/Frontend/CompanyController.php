@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use App\Models\User;
-use App\Models\Company;
-
 
 class CompanyController extends Controller
 {
@@ -24,34 +22,30 @@ class CompanyController extends Controller
 
     /**
      * Handle company login submission.
+     *
+     * The company guard now authenticates directly against the companies table,
+     * so Auth::guard('company')->user() returns a Company instance.
      */
     public function loginSubmit(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'email'    => 'required|email',
             'password' => 'required',
         ]);
 
-        // Attempt to log in using the 'web' guard (since users table is shared)
-        // Assuming 'role' check is needed or if we use a separate guard
-        if (Auth::attempt($request->only('email', 'password'), $request->filled('remember'))) {
-            $user = Auth::user();
-            if ($user->role === 'company') {
-                // Check registration status
-                if (!$user->company) {
-                    return redirect()->route('company.register', ['step' => 2]);
-                }
+        if (Auth::guard('company')->attempt(
+            $request->only('email', 'password'),
+            $request->filled('remember')
+        )) {
+            /** @var \App\Models\Company $company */
+            $company = Auth::guard('company')->user();
 
-                // Check verification
-                if (!$user->company->email_verified && !$user->company->phone_verified_at) {
-                    return redirect()->route('company.verify-otp');
-                }
-
-                return redirect()->route('company.dashboard');
+            // Check verification
+            if (!$company->email_verified_at && !$company->phone_verified_at) {
+                return redirect()->route('company.verify-otp');
             }
 
-            Auth::logout();
-            return back()->withErrors(['email' => 'Unauthorized access.']);
+            return redirect()->route('company.dashboard');
         }
 
         return back()->withErrors(['email' => 'The provided credentials are incorrect.']);
@@ -62,7 +56,7 @@ class CompanyController extends Controller
      */
     public function logout(Request $request)
     {
-        Auth::logout();
+        Auth::guard('company')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect()->route('company.login');
@@ -74,32 +68,33 @@ class CompanyController extends Controller
     public function register(Request $request)
     {
         $initialStep = 1;
-        if (Auth::check()) {
-            $user = Auth::user();
 
-            // Check if user has completed all registration steps
-            if ($user->company && ($user->company->email_verified || $user->company->phone_verified_at)) {
-                // User is fully registered - don't allow them to go back
+        if (Auth::guard('company')->check()) {
+            /** @var \App\Models\Company $company */
+            $company = Auth::guard('company')->user();
+
+            // Already fully verified → send to dashboard
+            if ($company->email_verified_at || $company->phone_verified_at) {
                 return redirect()->route('company.dashboard')
                     ->with('info', 'Your profile is already complete. If you need to make changes, please contact the administrator.');
             }
 
-            if (!$user->company) {
-                $initialStep = 2;
-            } elseif (!$user->company->email_verified && !$user->company->phone_verified_at) {
-                // User has company but not verified - redirect to OTP verification
+            // Has a name but not verified → OTP step
+            if ($company->name && !$company->email_verified_at && !$company->phone_verified_at) {
                 return redirect()->route('company.verify-otp');
             }
+
+            $initialStep = 2;
         }
 
         if ($request->has('step')) {
             $initialStep = (int) $request->step;
         }
 
-        $userId = Auth::id();
-
+        $companyId = Auth::guard('company')->id();
         $countries = \App\Models\Country::where('status', 1)->get();
-        return view('company.auth.register', compact('countries', 'initialStep', 'userId'));
+
+        return view('company.auth.register', compact('countries', 'initialStep', 'companyId'));
     }
 
     /**
@@ -107,122 +102,123 @@ class CompanyController extends Controller
      */
     public function showVerifyOtp()
     {
-        $user = Auth::user();
-        if (!$user) {
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
+
+        if (!$company) {
             return redirect()->route('company.login');
         }
 
-        // Check which verifications are needed
-        $emailVerified = $user->email_verified_at !== null;
-        $phoneVerified = $user->company && $user->company->phone_verified_at !== null;
+        $emailVerified = $company->email_verified_at !== null;
+        $phoneVerified = $company->phone_verified_at !== null;
 
-        // If both are already verified, redirect to dashboard
         if ($emailVerified && $phoneVerified) {
             return redirect()->route('company.dashboard')
                 ->with('success', 'Your account is already verified.');
         }
 
-        // Get verification needs from session (set by middleware) or determine from user
         $verificationNeeded = session('verification_needed', [
             'email' => !$emailVerified,
             'phone' => !$phoneVerified,
         ]);
 
         return view('company.auth.verify-otp', [
-            'email' => $user->email,
-            'phone' => $user->phone ?? $user->company->phone ?? '',
-            'emailVerified' => $emailVerified,
-            'phoneVerified' => $phoneVerified,
+            'email'              => $company->email,
+            'phone'              => $company->phone ?? '',
+            'emailVerified'      => $emailVerified,
+            'phoneVerified'      => $phoneVerified,
             'verificationNeeded' => $verificationNeeded,
         ]);
     }
 
+    // -------------------------------------------------------------------------
+    // Location AJAX helpers
+    // -------------------------------------------------------------------------
+
     public function getStates($country_id)
     {
-        $states = \App\Models\State::where('country_id', $country_id)->where('status', 1)->get();
-        return response()->json($states);
+        return response()->json(
+            \App\Models\State::where('country_id', $country_id)->where('status', 1)->get()
+        );
     }
 
     public function getDistricts($state_id)
     {
-        $districts = \App\Models\District::where('state_id', $state_id)->where('status', 1)->get();
-        return response()->json($districts);
+        return response()->json(
+            \App\Models\District::where('state_id', $state_id)->where('status', 1)->get()
+        );
     }
 
     public function getCities($district_id)
     {
-        $cities = \App\Models\City::where('district_id', $district_id)->where('status', 1)->get();
-        return response()->json($cities);
+        return response()->json(
+            \App\Models\City::where('district_id', $district_id)->where('status', 1)->get()
+        );
     }
+
+    // -------------------------------------------------------------------------
+    // Registration (web form — single-step)
+    // -------------------------------------------------------------------------
 
     /**
      * Handle company registration submission.
+     *
+     * Creates the Company record directly with auth fields.
+     * No separate User record is needed.
      */
     public function registerSubmit(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'company_name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'country' => 'required|exists:countries,id',
-            'state' => 'required|exists:states,id',
-            'district' => 'required|exists:districts,id',
-            'city' => 'required|exists:cities,id',
+            'contact_name' => 'required|string|max:255',
+            'email'        => 'required|string|email|max:255|unique:companies,email',
+            'password'     => 'required|string|min:8|confirmed',
+            'name'         => 'required|string|max:255',
+            'phone'        => 'required|string|max:20',
+            'country'      => 'required|exists:countries,id',
+            'state'        => 'required|exists:states,id',
+            'district'     => 'required|exists:districts,id',
+            'city'         => 'required|exists:cities,id',
         ]);
 
-        // Create User
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => $request->password,
-            'role' => 'company', // Ensure role is set
-        ]);
-
-        // Get Location Names
-        $country = \App\Models\Country::find($request->country)->name;
-        $state = \App\Models\State::find($request->state)->name;
+        $country  = \App\Models\Country::find($request->country)->name;
+        $state    = \App\Models\State::find($request->state)->name;
         $district = \App\Models\District::find($request->district)->name;
-        $city = \App\Models\City::find($request->city)->name;
+        $city     = \App\Models\City::find($request->city)->name;
 
-        // Create Company
-        Company::create([
-            'user_id' => $user->id,
-            'name' => $request->company_name,
-            'phone' => $request->phone,
-            'company_email' => $request->email, // Default to user email
-            'country' => $country,
-            'state' => $state,
-            'district' => $district,
-            'city' => $city,
-            'address' => "$city, $state, $country", // Default address
-            'is_active' => true, // Or false if approval needed
+        $company = Company::create([
+            'contact_name'  => $request->contact_name,
+            'email'         => $request->email,
+            'password'      => $request->password, // hashed by model cast
+            'name'          => $request->name,
+            'phone'         => $request->phone,
+            'company_email' => $request->email,
+            'country'       => $country,
+            'state'         => $state,
+            'district'      => $district,
+            'city'          => $city,
+            'address'       => "$city, $state, $country",
+            'is_active'     => true,
         ]);
 
-        // Login User
-        Auth::login($user);
+        Auth::guard('company')->login($company);
 
         return redirect()->route('company.dashboard')->with('success', 'Registration successful!');
     }
 
-    /**
-     * Show the forgot password form.
-     */
+    // -------------------------------------------------------------------------
+    // Password reset
+    // -------------------------------------------------------------------------
+
     public function forgotPassword()
     {
         return view('company.auth.forgot-password');
     }
 
-    /**
-     * Handle forgot password submission.
-     */
     public function forgotPasswordSubmit(Request $request)
     {
         $request->validate(['email' => 'required|email']);
 
-        // Logic to send reset link (using standard Laravel PasswordBroker)
-        $status = Password::sendResetLink($request->only('email'));
+        $status = Password::broker('companies')->sendResetLink($request->only('email'));
 
         if ($status === Password::RESET_LINK_SENT) {
             return back()->with('status', __($status));
@@ -231,35 +227,28 @@ class CompanyController extends Controller
         return back()->withErrors(['email' => __($status)]);
     }
 
-    /**
-     * Show the reset password form.
-     */
     public function resetPassword($token)
     {
         return view('company.auth.reset-password', ['token' => $token]);
     }
 
-    /**
-     * Handle reset password submission.
-     */
     public function resetPasswordSubmit(Request $request)
     {
         $request->validate([
-            'token' => 'required',
-            'email' => 'required|email',
+            'token'    => 'required',
+            'email'    => 'required|email',
             'password' => 'required|confirmed|min:8',
         ]);
 
-        $status = Password::reset(
+        $status = Password::broker('companies')->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, $password) {
-                $user->forceFill([
-                    'password' => $password
+            function (Company $company, string $password) {
+                $company->forceFill([
+                    'password' => $password,
                 ])->setRememberToken(Str::random(60));
+                $company->save();
 
-                $user->save();
-
-                Auth::login($user);
+                Auth::guard('company')->login($company);
             }
         );
 
@@ -270,116 +259,87 @@ class CompanyController extends Controller
         return back()->withErrors(['email' => __($status)]);
     }
 
-    /**
-     * Show the company dashboard.
-     */
+    // -------------------------------------------------------------------------
+    // Dashboard & profile
+    // -------------------------------------------------------------------------
+
     public function dashboard()
     {
-        $user = Auth::user();
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
 
-        // Check if user has completed company details
-        if (!$user->company) {
-            return redirect()->route('company.register', ['step' => 2])
-                ->with('error', 'Please complete your company details first.');
-        }
-
-        // Check if user has verified their account
-        if (!$user->company->email_verified && !$user->company->phone_verified_at) {
+        if (!$company->email_verified_at && !$company->phone_verified_at) {
             return redirect()->route('company.verify-otp')
                 ->with('error', 'Please verify your account first.');
         }
 
         $data = [
-            'employee_count' => 120,
-            'employer_count' => 43,
-            'referral_count' => 89,
-            'total_earning' => 24500,
-            'total_post_jobs' => 65,
-            'active_jobs' => 42,
-            'inactive_jobs' => 23,
+            'employee_count'   => 120,
+            'employer_count'   => 43,
+            'referral_count'   => 89,
+            'total_earning'    => 24500,
+            'total_post_jobs'  => 65,
+            'active_jobs'      => 42,
+            'inactive_jobs'    => 23,
         ];
 
         return view('company.dashboard', compact('data'));
     }
 
-    /**
-     * Show the company profile edit form.
-     */
     public function profile()
     {
-        $user = Auth::user();
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
 
-        // Check if user has completed registration
-        if (!$user->company) {
-            return redirect()->route('company.register', ['step' => 2])
-                ->with('error', 'Please complete your company details first.');
-        }
-
-        if (!$user->company->email_verified && !$user->company->phone_verified_at) {
+        if (!$company->email_verified_at && !$company->phone_verified_at) {
             return redirect()->route('company.verify-otp')
                 ->with('error', 'Please verify your account first.');
         }
 
-        $company = $user->company;
-
-        if (!$company) {
-            return redirect()->route('company.dashboard')->with('error', 'Company profile not found.');
-        }
-
-        return view('company.profile.edit', compact('company', 'user'));
+        return view('company.profile.edit', compact('company'));
     }
 
-    /**
-     * Update the company profile.
-     */
     public function updateProfile(Request $request)
     {
-        $user = Auth::user();
-        $company = $user->company;
-
-        if (!$company) {
-            return redirect()->route('company.dashboard')->with('error', 'Company profile not found.');
-        }
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'company_email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:20',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'address' => 'nullable|string|max:255',
-            'city' => 'nullable|string|max:100',
-            'state' => 'nullable|string|max:100',
-            'country' => 'nullable|string|max:100',
-            'facebook' => 'nullable|url',
-            'linkedin' => 'nullable|url',
-            'youtube' => 'nullable|url',
-            'twitter' => 'nullable|url',
+            'name'         => 'required|string|max:255',
+            'contact_name' => 'nullable|string|max:255',
+            'company_email'=> 'nullable|email|max:255',
+            'phone'        => 'nullable|string|max:20',
+            'logo'         => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'address'      => 'nullable|string|max:255',
+            'city'         => 'nullable|string|max:100',
+            'state'        => 'nullable|string|max:100',
+            'country'      => 'nullable|string|max:100',
+            'facebook'     => 'nullable|url',
+            'linkedin'     => 'nullable|url',
+            'youtube'      => 'nullable|url',
+            'twitter'      => 'nullable|url',
         ]);
 
-        // Handle Logo Upload
         if ($request->hasFile('logo')) {
             $imageName = time() . '.' . $request->logo->extension();
             $request->logo->move(public_path('uploads/company/logos'), $imageName);
             $company->logo = 'uploads/company/logos/' . $imageName;
         }
 
-        // Update Company Details
-        $company->name = $request->name;
+        $company->name          = $request->name;
+        $company->contact_name  = $request->contact_name;
         $company->company_email = $request->company_email;
-        $company->phone = $request->phone;
-        $company->address = $request->address;
-        $company->city = $request->city;
-        $company->state = $request->state;
-        $company->country = $request->country;
-
-        // Update Social Media Links
-        $socialMedia = [
+        $company->phone         = $request->phone;
+        $company->address       = $request->address;
+        $company->city          = $request->city;
+        $company->state         = $request->state;
+        $company->country       = $request->country;
+        $company->social_media_links = [
             'facebook' => $request->facebook,
             'linkedin' => $request->linkedin,
-            'youtube' => $request->youtube,
-            'twitter' => $request->twitter,
+            'youtube'  => $request->youtube,
+            'twitter'  => $request->twitter,
         ];
-        $company->social_media_links = $socialMedia;
 
         $company->save();
 

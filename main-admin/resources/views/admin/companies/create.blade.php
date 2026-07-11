@@ -21,8 +21,56 @@
             @csrf
 
             <div class="row">
-                <!-- Basic Information -->
+                <!-- Account Credentials -->
                 <div class="col-md-12 mb-4">
+                    <h5 class="border-bottom pb-2"><i class="bi bi-person-lock"></i> Account Credentials</h5>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="contact_name" class="form-label">Contact Person Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('contact_name') is-invalid @enderror"
+                           id="contact_name" name="contact_name" value="{{ old('contact_name') }}" required>
+                    @error('contact_name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label">Login Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control @error('email') is-invalid @enderror"
+                           id="email" name="email" value="{{ old('email') }}" required>
+                    @error('email')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control @error('password') is-invalid @enderror"
+                           id="password" name="password" autocomplete="new-password" required>
+                    <small class="text-muted">Minimum 8 characters</small>
+                    @error('password')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="password_confirmation" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" id="password_confirmation"
+                           name="password_confirmation" autocomplete="new-password" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="text" class="form-control @error('phone') is-invalid @enderror"
+                           id="phone" name="phone" value="{{ old('phone') }}">
+                    @error('phone')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <!-- Basic Information -->
+                <div class="col-md-12 mb-4 mt-2">
                     <h5 class="border-bottom pb-2"><i class="bi bi-info-circle"></i> Basic Information</h5>
                 </div>
 

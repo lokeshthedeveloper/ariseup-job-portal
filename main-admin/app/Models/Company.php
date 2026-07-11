@@ -2,19 +2,32 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
-class Company extends Model
+class Company extends Authenticatable
 {
-    use SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
+    /**
+     * The attributes that are mass assignable.
+     */
     protected $fillable = [
-        'user_id',
+        // Auth / contact fields
+        'contact_name',
+        'email',
+        'password',
+        'email_verified_at',
+        // Company profile fields
         'theme_id',
         'name',
+        'slug',
         'company_type',
         'phone',
         'phone_verified_at',
@@ -48,25 +61,34 @@ class Company extends Model
         'company_email',
     ];
 
-    protected $casts = [
-        'phone_verified_at' => 'datetime',
-        'email_verified' => 'boolean',
-        'social_media_links' => 'array',
-        'job_categories' => 'array',
-        'contact_info' => 'array',
-        'is_active' => 'boolean',
+    /**
+     * The attributes that should be hidden for serialization.
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
     ];
 
     /**
-     * Get the user that owns the company
+     * The attributes that should be cast.
      */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
+    protected $casts = [
+        'email_verified_at'  => 'datetime',
+        'phone_verified_at'  => 'datetime',
+        'email_verified'     => 'boolean',
+        'social_media_links' => 'array',
+        'job_categories'     => 'array',
+        'contact_info'       => 'array',
+        'is_active'          => 'boolean',
+        'password'           => 'hashed',
+    ];
+
+    // -------------------------------------------------------------------------
+    // Relationships
+    // -------------------------------------------------------------------------
 
     /**
-     * Get the theme associated with the company
+     * Get the theme associated with the company.
      */
     public function theme(): BelongsTo
     {
@@ -74,7 +96,7 @@ class Company extends Model
     }
 
     /**
-     * Get the selected theme for this company
+     * Get the selected theme for this company.
      */
     public function selectedTheme()
     {
@@ -83,7 +105,7 @@ class Company extends Model
     }
 
     /**
-     * Get the selected components with their theme information
+     * Get the selected components with their theme information.
      */
     public function selectedComponents()
     {
@@ -92,8 +114,21 @@ class Company extends Model
             ->withTimestamps();
     }
 
+    /**
+     * Employers who work under this company.
+     */
+    public function employers(): HasMany
+    {
+        return $this->hasMany(Employer::class);
+    }
+
+    /**
+     * Employees who belong to this company.
+     */
     public function employees(): HasMany
     {
         return $this->hasMany(Employee::class);
     }
+
+
 }

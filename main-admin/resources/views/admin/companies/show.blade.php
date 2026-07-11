@@ -60,33 +60,62 @@
     <div class="col-md-9 mb-4">
         <div class="card shadow-sm">
             <div class="card-body">
-                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-info-circle"></i> Basic Information</h5>
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-person-lock"></i> Account Credentials</h5>
 
                 <div class="row mb-3">
-                    <div class="col-md-4">
-                        <strong>Company Size:</strong>
-                    </div>
+                    <div class="col-md-4"><strong>Contact Person:</strong></div>
+                    <div class="col-md-8">{{ $company->contact_name ?? 'N/A' }}</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Login Email:</strong></div>
+                    <div class="col-md-8">{{ $company->email ?? 'N/A' }}</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Phone:</strong></div>
+                    <div class="col-md-8">{{ $company->phone ?? 'N/A' }}</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Email Verified:</strong></div>
                     <div class="col-md-8">
-                        {{ $company->company_size ?? 'N/A' }}
+                        @if($company->email_verified_at)
+                            <span class="badge bg-success">Verified</span>
+                            <small class="text-muted ms-1">{{ $company->email_verified_at->format('M d, Y') }}</small>
+                        @else
+                            <span class="badge bg-warning text-dark">Not Verified</span>
+                        @endif
                     </div>
                 </div>
 
                 <div class="row mb-3">
-                    <div class="col-md-4">
-                        <strong>Location:</strong>
-                    </div>
+                    <div class="col-md-4"><strong>Phone Verified:</strong></div>
                     <div class="col-md-8">
-                        {{ $company->location ?? 'N/A' }}
+                        @if($company->phone_verified_at)
+                            <span class="badge bg-success">Verified</span>
+                            <small class="text-muted ms-1">{{ $company->phone_verified_at->format('M d, Y') }}</small>
+                        @else
+                            <span class="badge bg-warning text-dark">Not Verified</span>
+                        @endif
                     </div>
                 </div>
 
+                <h5 class="border-bottom pb-2 mb-3 mt-4"><i class="bi bi-info-circle"></i> Basic Information</h5>
+
                 <div class="row mb-3">
-                    <div class="col-md-4">
-                        <strong>Description:</strong>
-                    </div>
-                    <div class="col-md-8">
-                        {{ $company->description ?? 'N/A' }}
-                    </div>
+                    <div class="col-md-4"><strong>Company Size:</strong></div>
+                    <div class="col-md-8">{{ $company->company_size ?? 'N/A' }}</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Location:</strong></div>
+                    <div class="col-md-8">{{ $company->location ?? 'N/A' }}</div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4"><strong>Description:</strong></div>
+                    <div class="col-md-8">{{ $company->description ?? 'N/A' }}</div>
                 </div>
 
                 @if($company->about_us)

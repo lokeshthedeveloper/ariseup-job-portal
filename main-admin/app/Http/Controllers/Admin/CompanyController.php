@@ -47,23 +47,27 @@ class CompanyController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'description' => 'nullable|string',
-            'industry' => 'nullable|string|max:255',
+            'name'         => 'required|string|max:255',
+            'contact_name' => 'nullable|string|max:255',
+            'email'        => 'required|email|max:255|unique:companies,email',
+            'password'     => 'required|string|min:8|confirmed',
+            'phone'        => 'nullable|string|max:20',
+            'logo'         => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'description'  => 'nullable|string',
+            'industry'     => 'nullable|string|max:255',
             'company_size' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'website' => 'nullable|url|max:255',
-            'about_us' => 'nullable|string',
-            'open_positions_note' => 'nullable|string',
-            'employee_benefits' => 'nullable|string',
-            'work_culture' => 'nullable|string',
-            'notable_clients_projects' => 'nullable|string',
-            'employee_reviews' => 'nullable|string',
-            'diversity_inclusion' => 'nullable|string',
-            'company_video' => 'nullable|url|max:255',
-            'application_process' => 'nullable|string',
-            'legal_information' => 'nullable|string',
+            'location'     => 'nullable|string|max:255',
+            'website'      => 'nullable|url|max:255',
+            'about_us'                => 'nullable|string',
+            'open_positions_note'     => 'nullable|string',
+            'employee_benefits'       => 'nullable|string',
+            'work_culture'            => 'nullable|string',
+            'notable_clients_projects'=> 'nullable|string',
+            'employee_reviews'        => 'nullable|string',
+            'diversity_inclusion'     => 'nullable|string',
+            'company_video'           => 'nullable|url|max:255',
+            'application_process'     => 'nullable|string',
+            'legal_information'       => 'nullable|string',
         ]);
 
         // Handle checkbox - checkboxes don't send value when unchecked
@@ -106,24 +110,27 @@ class CompanyController extends Controller
     public function update(Request $request, Company $company)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'description' => 'nullable|string',
-            'industry' => 'nullable|string|max:255',
+            'name'         => 'required|string|max:255',
+            'contact_name' => 'nullable|string|max:255',
+            'email'        => 'required|email|max:255|unique:companies,email,' . $company->id,
+            'password'     => 'nullable|string|min:8|confirmed',
+            'phone'        => 'nullable|string|max:20',
+            'logo'         => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'description'  => 'nullable|string',
+            'industry'     => 'nullable|string|max:255',
             'company_size' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'website' => 'nullable|url|max:255',
-            'about_us' => 'nullable|string',
-            'open_positions_note' => 'nullable|string',
-            'employee_benefits' => 'nullable|string',
-            'work_culture' => 'nullable|string',
-            'notable_clients_projects' => 'nullable|string',
-            'employee_reviews' => 'nullable|string',
-            'diversity_inclusion' => 'nullable|string',
-            'company_video' => 'nullable|url|max:255',
-            'application_process' => 'nullable|string',
-            'legal_information' => 'nullable|string',
-            'password' => 'nullable|string|min:8|confirmed',
+            'location'     => 'nullable|string|max:255',
+            'website'      => 'nullable|url|max:255',
+            'about_us'                => 'nullable|string',
+            'open_positions_note'     => 'nullable|string',
+            'employee_benefits'       => 'nullable|string',
+            'work_culture'            => 'nullable|string',
+            'notable_clients_projects'=> 'nullable|string',
+            'employee_reviews'        => 'nullable|string',
+            'diversity_inclusion'     => 'nullable|string',
+            'company_video'           => 'nullable|url|max:255',
+            'application_process'     => 'nullable|string',
+            'legal_information'       => 'nullable|string',
         ]);
 
         // Handle checkbox - checkboxes don't send value when unchecked
@@ -143,17 +150,14 @@ class CompanyController extends Controller
         $validated['job_categories'] = $request->input('job_categories', []);
         $validated['contact_info'] = $request->input('contact_info', []);
 
-        // Remove password from company data
-        unset($validated['password']);
+        // Handle password update directly on company
+        if ($request->filled('password')) {
+            $validated['password'] = bcrypt($request->password);
+        } else {
+            unset($validated['password']);
+        }
 
         $company->update($validated);
-
-        // Update associated user's password if provided
-        if ($request->filled('password')) {
-            $company->user->update([
-                'password' => bcrypt($request->password)
-            ]);
-        }
 
         return redirect()->route('admin.companies.index')->with('success', 'Company updated successfully.');
     }

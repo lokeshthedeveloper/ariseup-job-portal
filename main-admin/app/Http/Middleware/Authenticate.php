@@ -18,6 +18,16 @@ class Authenticate extends Middleware
                 return route('company.login');
             }
 
+            // Check if the request is for employer routes
+            if ($request->is('employer/*') || $request->routeIs('employer.*')) {
+                return route('employer.login');
+            }
+
+            // Check if the request is for employee routes
+            if ($request->is('employee/*') || $request->routeIs('employee.*')) {
+                return route('employee.login');
+            }
+
             // Default redirect for other routes
             return route('login');
         }

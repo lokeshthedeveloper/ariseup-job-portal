@@ -22,8 +22,8 @@ Route::get('/company-registration/verify-otp', [CompanyController::class, 'showV
 
 // Company Authentication Routes
 Route::prefix('company')->name('company.')->group(function () {
-    // Guest routes (not authenticated)
-    Route::middleware('guest')->group(function () {
+    // Guest routes (not authenticated on company guard)
+    Route::middleware('guest:company')->group(function () {
         Route::get('/login', [CompanyController::class, 'login'])->name('login');
         Route::post('/login', [CompanyController::class, 'loginSubmit'])->name('login.submit');
         Route::get('/forgot-password', [CompanyController::class, 'forgotPassword'])->name('forgot-password');
@@ -48,8 +48,8 @@ Route::prefix('company')->name('company.')->group(function () {
     Route::get('/get-districts/{state_id}', [CompanyController::class, 'getDistricts'])->name('get-districts');
     Route::get('/get-cities/{district_id}', [CompanyController::class, 'getCities'])->name('get-cities');
 
-    // Protected routes (require authentication and verification)
-    Route::middleware(['auth', 'company.verified'])->group(function () {
+    // Protected routes (require company guard authentication and verification)
+    Route::middleware(['auth:company', 'is_company', 'company.verified'])->group(function () {
         // Dashboard
         Route::get('/dashboard', [CompanyController::class, 'dashboard'])->name('dashboard');
 

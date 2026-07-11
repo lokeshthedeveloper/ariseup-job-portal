@@ -14,7 +14,13 @@ class Employee extends Authenticatable
     use HasFactory;
     use Notifiable;
 
+    /**
+     * The table associated with the model.
+     */
+    protected $table = 'employees';
+
     protected $fillable = [
+        'employer_id',
         'company_id',
         'fullname',
         'email',
@@ -34,6 +40,17 @@ class Employee extends Authenticatable
         ];
     }
 
+    /**
+     * The employer this employee belongs to.
+     */
+    public function employer(): BelongsTo
+    {
+        return $this->belongsTo(Employer::class);
+    }
+
+    /**
+     * The company this employee belongs to (through employer).
+     */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);

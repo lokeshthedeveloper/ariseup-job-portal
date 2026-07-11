@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\Employer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Employee;
+use App\Models\Employer;
 use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,7 +21,7 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'hostname' => 'required|string',
             'fullname' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:employees,email',
+            'email' => 'required|string|email|max:255|unique:employers,email',
             'password' => 'required|string|min:8|confirmed',
             'mobileNumber' => 'required|string|max:20',
         ]);
@@ -42,7 +42,7 @@ class AuthController extends Controller
             ], 404);
         }
 
-        $employee = Employee::create([
+        $employer = Employer::create([
             'company_id' => $company->id,
             'fullname' => $request->string('fullname')->toString(),
             'email' => $request->string('email')->toString(),
@@ -50,14 +50,14 @@ class AuthController extends Controller
             'mobile_number' => $request->string('mobileNumber')->toString(),
         ]);
 
-        $token = $employee->createToken('employee_portal')->plainTextToken;
+        $token = $employer->createToken('employer_portal')->plainTextToken;
 
         return response()->json([
             'success' => true,
-            'message' => 'Employee account created successfully.',
+            'message' => 'Employer account created successfully.',
             'data' => [
                 'token' => $token,
-                'employee' => $employee->load('company'),
+                'employer' => $employer->load('company'),
             ],
         ], 201);
     }
@@ -86,34 +86,34 @@ class AuthController extends Controller
             ], 404);
         }
 
-        $employee = Employee::where('email', $request->string('email')->toString())
+        $employer = Employer::where('email', $request->string('email')->toString())
             ->where('company_id', $company->id)
             ->first();
 
-        if (!$employee || !Hash::check($request->string('password')->toString(), $employee->password)) {
+        if (!$employer || !Hash::check($request->string('password')->toString(), $employer->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
-        $employee->tokens()->delete();
-        $token = $employee->createToken('employee_portal')->plainTextToken;
+        $employer->tokens()->delete();
+        $token = $employer->createToken('employer_portal')->plainTextToken;
 
         return response()->json([
             'success' => true,
-            'message' => 'Employee logged in successfully.',
+            'message' => 'Employer logged in successfully.',
             'data' => [
                 'token' => $token,
-                'employee' => $employee->load('company'),
+                'employer' => $employer->load('company'),
             ],
         ]);
     }
 
     public function me(Request $request)
     {
-        /** @var Employee $employee */
-        $employee = $request->user();
-        $company = $employee->company;
+        /** @var Employer $employer */
+        $employer = $request->user();
+        $company = $employer->company;
         $hostname = $request->header('X-Portal-Hostname');
 
         if ($hostname) {
@@ -121,7 +121,7 @@ class AuthController extends Controller
             if (!$resolvedCompany || $resolvedCompany->id !== $company?->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'This employee account does not belong to the current portal.',
+                    'message' => 'This employer account does not belong to the current portal.',
                 ], 403);
             }
         }
@@ -129,21 +129,21 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'data' => [
-                'employee' => $employee->load('company'),
+                'employer' => $employer->load('company'),
             ],
         ]);
     }
 
     public function dashboard(Request $request)
     {
-        /** @var Employee $employee */
-        $employee = $request->user();
-        $company = $employee->company;
+        /** @var Employer $employer */
+        $employer = $request->user();
+        $company = $employer->company;
 
         return response()->json([
             'success' => true,
             'data' => [
-                'employee' => $employee->load('company'),
+                'employer' => $employer->load('company'),
                 'stats' => [
                     'profileCompletion' => 72,
                     'recommendedJobs' => 18,
@@ -160,13 +160,13 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        /** @var Employee $employee */
-        $employee = $request->user();
-        $employee->currentAccessToken()?->delete();
+        /** @var Employer $employer */
+        $employer = $request->user();
+        $employer->currentAccessToken()?->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Employee logged out successfully.',
+            'message' => 'Employer logged out successfully.',
         ]);
     }
 }

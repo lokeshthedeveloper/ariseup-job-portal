@@ -44,6 +44,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('companies');
+        // Use CASCADE to handle FK constraints from dependent tables (e.g. company_themes)
+        // This is necessary for PostgreSQL which enforces referential integrity strictly.
+        \Illuminate\Support\Facades\DB::statement('DROP TABLE IF EXISTS companies CASCADE');
     }
 };
