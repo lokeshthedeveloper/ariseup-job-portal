@@ -13,14 +13,45 @@ return new class extends Migration
     {
         Schema::create('companies', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+
+            // Theme relationship (foreign key added in a later migration)
+            $table->unsignedBigInteger('theme_id')->nullable();
+
+            // Auth / Contact fields
+            $table->string('contact_name')->nullable();
+            $table->string('email')->nullable()->unique();
+            $table->string('password')->nullable();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->rememberToken();
+
+            // Profile fields
+            $table->string('name')->nullable();
+            $table->string('slug')->nullable()->unique();
+            $table->enum('company_type', ['company', 'consultancy'])->default('company');
+            $table->string('phone')->nullable();
+            $table->timestamp('phone_verified_at')->nullable();
+            $table->boolean('email_verified')->default(false);
+
             $table->string('logo')->nullable();
             $table->text('description')->nullable();
             $table->string('industry')->nullable();
             $table->string('company_size')->nullable();
+
+            // Location fields
+            $table->unsignedBigInteger('country')->nullable();
+            $table->unsignedBigInteger('state')->nullable();
+            $table->unsignedBigInteger('district')->nullable();
+            $table->unsignedBigInteger('city')->nullable();
+            $table->string('address')->nullable();
+            $table->string('company_email')->nullable();
             $table->string('location')->nullable();
+
+            // Web presence
             $table->string('website')->nullable();
+            $table->string('subdomain')->nullable()->unique();
             $table->json('social_media_links')->nullable();
+
+            // Company details
             $table->json('job_categories')->nullable();
             $table->text('about_us')->nullable();
             $table->text('open_positions_note')->nullable();
@@ -33,6 +64,7 @@ return new class extends Migration
             $table->string('company_video')->nullable();
             $table->text('application_process')->nullable();
             $table->text('legal_information')->nullable();
+            
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();

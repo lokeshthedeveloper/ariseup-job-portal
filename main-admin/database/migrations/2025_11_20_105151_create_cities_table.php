@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->foreignId('state_id')->constrained('states')->onDelete('cascade');
+            $table->foreignId('district_id')->nullable()->constrained('districts')->onDelete('cascade');
             $table->foreignId('country_id')->constrained('countries')->onDelete('cascade');
             $table->tinyInteger('status')->default(1)->comment('1=active, 0=inactive');
             $table->timestamps();
@@ -22,6 +23,7 @@ return new class extends Migration
 
             $table->index('name');
             $table->index('state_id');
+            $table->index('district_id');
             $table->index('country_id');
             $table->index('status');
         });

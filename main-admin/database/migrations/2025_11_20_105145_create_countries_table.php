@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('countries', function (Blueprint $table) {
             $table->id();
+            $table->string('sortname')->nullable();
             $table->string('name');
+            $table->integer('phonecode')->nullable();
             $table->string('code', 10)->unique();
             $table->tinyInteger('status')->default(1)->comment('1=active, 0=inactive');
             $table->timestamps();

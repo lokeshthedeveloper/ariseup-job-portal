@@ -6,23 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-            $table->string('district')->nullable()->after('state');
+            $table->foreign('theme_id')->references('id')->on('themes')->onDelete('set null');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-            $table->dropColumn('district');
+            $table->dropForeign(['theme_id']);
         });
     }
 };
