@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use App\Notifications\CompanyResetPassword;
 
 class Company extends Authenticatable
 {
@@ -82,6 +83,19 @@ class Company extends Authenticatable
         'is_active'          => 'boolean',
         'password'           => 'hashed',
     ];
+
+    // -------------------------------------------------------------------------
+
+    /**
+     * Send the password reset notification.
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new CompanyResetPassword($token));
+    }
 
     // -------------------------------------------------------------------------
     // Relationships

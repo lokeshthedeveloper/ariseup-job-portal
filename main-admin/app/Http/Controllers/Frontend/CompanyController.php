@@ -17,6 +17,10 @@ class CompanyController extends Controller
      */
     public function login()
     {
+        if (Auth::guard('company')->check()) {
+            return redirect()->route('company.dashboard');
+        }
+
         return view('company.auth.login');
     }
 
@@ -220,8 +224,8 @@ class CompanyController extends Controller
 
         $status = Password::broker('companies')->sendResetLink($request->only('email'));
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+        if ($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER) {
+            return back()->with('status', 'If a company is registered with this email, a password reset link has been sent.');
         }
 
         return back()->withErrors(['email' => __($status)]);
@@ -247,8 +251,6 @@ class CompanyController extends Controller
                     'password' => $password,
                 ])->setRememberToken(Str::random(60));
                 $company->save();
-
-                Auth::guard('company')->login($company);
             }
         );
 

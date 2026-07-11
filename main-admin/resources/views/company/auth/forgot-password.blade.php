@@ -25,6 +25,22 @@
                             <p class="text-muted text-center mb-4">Enter your email address and we'll send you a link to
                                 reset your password.</p>
 
+                            @if (session('status'))
+                                <div class="alert alert-success">
+                                    {{ session('status') }}
+                                </div>
+                            @endif
+
+                            @if ($errors->any())
+                                <div class="alert alert-danger">
+                                    <ul class="mb-0">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
                             <form action="{{ route('company.forgot-password.submit') }}" method="POST">
                                 @csrf
                                 <div class="mb-3">
