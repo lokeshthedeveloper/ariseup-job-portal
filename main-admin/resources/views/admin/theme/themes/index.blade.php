@@ -24,7 +24,6 @@
                             <th>ID</th>
                             <th>Name</th>
                             <th>Slug</th>
-                            <th>Components</th>
                             <th>Status</th>
                             <th>Created</th>
                             <th width="200">Actions</th>
@@ -36,11 +35,6 @@
                                 <td>{{ $theme->id }}</td>
                                 <td><strong>{{ $theme->name }}</strong></td>
                                 <td><code>{{ $theme->slug }}</code></td>
-                                <td>
-                                    <span class="badge bg-info">
-                                        {{ $theme->components_count }} component(s)
-                                    </span>
-                                </td>
                                 <td>
                                     <form action="{{ route('admin.themes.toggle-status', $theme) }}" method="POST"
                                         style="display: inline;">
@@ -73,7 +67,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4">
+                                <td colspan="6" class="text-center py-4">
                                     <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
                                     <p class="text-muted mt-2">No themes found.</p>
                                     <a href="{{ route('admin.themes.create') }}" class="btn btn-primary">

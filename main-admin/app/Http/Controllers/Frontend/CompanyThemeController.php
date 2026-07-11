@@ -17,39 +17,32 @@ class CompanyThemeController extends Controller
      */
     public function index()
     {
-        $user = Auth::user();
-        $company = $user->company;
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
 
         if (!$company) {
             return redirect()->route('company.dashboard')
                 ->with('error', 'Company profile not found.');
         }
 
-        // Get all active themes with their components
-        $themes = Theme::where('status', true)
-            ->with(['components' => function ($query) {
-                $query->where('status', true);
-            }])
-            ->get();
+        // Get all active themes
+        $themes = Theme::where('status', true)->get();
+        
+        // Get all active components
+        $components = Component::where('status', true)->get();
 
-        // Get company's current selections
+        // Get company's current theme selection
         $selectedTheme = DB::table('company_selected_themes')
             ->where('company_id', $company->id)
             ->value('theme_id');
 
+        // Get company's current component selections
         $selectedComponents = DB::table('company_selected_components')
             ->where('company_id', $company->id)
-            ->get(['component_id', 'theme_id'])
-            ->pluck('theme_id', 'component_id')
+            ->pluck('component_id')
             ->toArray();
 
-        // Debug: Log what we're loading
-        \Log::info('Loading theme selections for company ' . $company->id, [
-            'selected_theme' => $selectedTheme,
-            'selected_components' => $selectedComponents,
-        ]);
-
-        return view('company.theme.index', compact('themes', 'selectedTheme', 'selectedComponents', 'company'));
+        return view('company.theme.index', compact('themes', 'components', 'selectedTheme', 'selectedComponents', 'company'));
     }
 
     /**
@@ -57,28 +50,18 @@ class CompanyThemeController extends Controller
      */
     public function update(Request $request)
     {
-
-        $user = Auth::user();
-        $company = $user->company;
+        /** @var \App\Models\Company $company */
+        $company = Auth::guard('company')->user();
 
         if (!$company) {
             return redirect()->route('company.dashboard')
                 ->with('error', 'Company profile not found.');
         }
 
-        // Debug: Log what we received in the request
-        \Log::info('Received theme update request', [
-            'company_id' => $company->id,
-            'theme_id' => $request->input('theme_id'),
-            'components' => $request->input('components'),
-            'all_request_data' => $request->all(),
-        ]);
-
         $validated = $request->validate([
             'theme_id' => 'required|exists:themes,id',
             'components' => 'nullable|array',
-            'components.*.component_id' => 'required|exists:components,id',
-            'components.*.theme_id' => 'required|exists:themes,id',
+            'components.*' => 'exists:components,id',
         ]);
 
         // Verify selected theme is active
@@ -111,36 +94,20 @@ class CompanyThemeController extends Controller
 
             if (!empty($validated['components'])) {
                 $componentData = [];
-                foreach ($validated['components'] as $componentSelection) {
-                    $componentId = $componentSelection['component_id'];
-                    $themeId = $componentSelection['theme_id'];
-
+                // Process each component ID
+                foreach ($validated['components'] as $componentId) {
                     // Verify component exists and is active
                     $component = Component::where('id', $componentId)
                         ->where('status', true)
                         ->first();
 
-                    // Verify theme exists and is active
-                    $componentTheme = Theme::where('id', $themeId)
-                        ->where('status', true)
-                        ->first();
-
-                    if ($component && $componentTheme) {
-                        // Verify the component belongs to the selected theme
-                        $themeComponent = DB::table('theme_components')
-                            ->where('theme_id', $themeId)
-                            ->where('component_id', $componentId)
-                            ->exists();
-
-                        if ($themeComponent) {
-                            $componentData[] = [
-                                'company_id' => $company->id,
-                                'component_id' => $componentId,
-                                'theme_id' => $themeId,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ];
-                        }
+                    if ($component) {
+                        $componentData[] = [
+                            'company_id' => $company->id,
+                            'component_id' => $componentId,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
                     }
                 }
 
@@ -153,13 +120,6 @@ class CompanyThemeController extends Controller
 
             // Clear theme config cache for this company
             $this->clearThemeCache($company);
-
-            // Debug: Log what we saved
-            \Log::info('Saved theme selections for company ' . $company->id, [
-                'theme_id' => $validated['theme_id'],
-                'components' => $validated['components'] ?? [],
-                'component_count' => count($componentData ?? []),
-            ]);
 
             return redirect()->route('company.theme.index')
                 ->with('success', 'Theme and components updated successfully!');
@@ -178,7 +138,6 @@ class CompanyThemeController extends Controller
      */
     private function clearThemeCache($company)
     {
-
         try {
             // Get all possible hostname variations for this company
             $hostnames = $this->getCompanyHostnames($company);
@@ -187,10 +146,6 @@ class CompanyThemeController extends Controller
                 $cacheKey = "theme_config:{$hostname}";
                 Cache::forget($cacheKey);
             }
-
-            \Log::info('Cleared theme cache for company ' . $company->id, [
-                'hostnames' => $hostnames,
-            ]);
         } catch (\Exception $e) {
             \Log::error('Failed to clear theme cache for company ' . $company->id . ': ' . $e->getMessage());
         }

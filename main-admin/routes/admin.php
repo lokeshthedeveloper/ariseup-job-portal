@@ -123,11 +123,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('components.toggle-status');
 
         // Theme-Component Management Routes
-        Route::get('theme-components', [\App\Http\Controllers\Admin\Theme\ThemeComponentController::class, 'index'])
-            ->name('theme-components.index');
-        Route::get('theme-components/{theme}/edit', [\App\Http\Controllers\Admin\Theme\ThemeComponentController::class, 'edit'])
-            ->name('theme-components.edit');
-        Route::put('theme-components/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeComponentController::class, 'update'])
-            ->name('theme-components.update');
     });
 });

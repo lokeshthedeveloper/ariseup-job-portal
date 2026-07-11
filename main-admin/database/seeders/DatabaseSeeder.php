@@ -20,7 +20,6 @@ class DatabaseSeeder extends Seeder
             CompanySeeder::class,
             ThemeSeeder::class,
             ComponentSeeder::class,
-            ThemeComponentSeeder::class,
             LocationSeeder::class,
         ]);
     }

@@ -71,8 +71,7 @@
                 </div>
                 <div class="card-body">
                     <p><strong>Created:</strong> {{ $theme->created_at->format('M d, Y') }}</p>
-                    <p><strong>Last Updated:</strong> {{ $theme->updated_at->format('M d, Y') }}</p>
-                    <p><strong>Components:</strong> {{ $theme->components->count() }}</p>
+                    <p class="mb-0"><strong>Last Updated:</strong> {{ $theme->updated_at->format('M d, Y') }}</p>
                 </div>
             </div>
 

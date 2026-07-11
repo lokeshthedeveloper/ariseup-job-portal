@@ -150,7 +150,7 @@
                             </ul>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle {{ request()->routeIs('admin.themes.*') || request()->routeIs('admin.components.*') || request()->routeIs('admin.theme-components.*') ? 'active' : '' }}"
+                            <a class="nav-link dropdown-toggle {{ request()->routeIs('admin.themes.*') || request()->routeIs('admin.components.*') ? 'active' : '' }}"
                                 href="#" id="themeDropdown" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-palette"></i> Theme
                             </a>
@@ -165,15 +165,6 @@
                                     <a class="dropdown-item {{ request()->routeIs('admin.components.*') ? 'active' : '' }}"
                                         href="{{ route('admin.components.index') }}">
                                         <i class="bi bi-puzzle"></i> Components
-                                    </a>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <a class="dropdown-item {{ request()->routeIs('admin.theme-components.*') ? 'active' : '' }}"
-                                        href="{{ route('admin.theme-components.index') }}">
-                                        <i class="bi bi-link-45deg"></i> Theme Components
                                     </a>
                                 </li>
                             </ul>

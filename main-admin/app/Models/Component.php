@@ -40,11 +40,4 @@ class Component extends Model
         });
     }
 
-    /**
-     * Get the themes associated with this component.
-     */
-    public function themes()
-    {
-        return $this->belongsToMany(Theme::class, 'theme_components');
-    }
 }
