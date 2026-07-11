@@ -19,9 +19,18 @@
     <link href="{{ asset('company-assets/css/styles.css') }}" rel="stylesheet">
     <link href="{{ asset('company-assets/css/colors.css') }}" rel="stylesheet">
 
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 
     <style>
+        /* Prevent Tailwind's .collapse utility from hiding the Bootstrap sidebar on desktop */
+        @media (min-width: 992px) {
+            #MobNav.collapse {
+                visibility: visible !important;
+                display: block !important;
+            }
+        }
+
         /* Fix header and dashboard spacing */
         .header {
             margin-bottom: 0 !important;

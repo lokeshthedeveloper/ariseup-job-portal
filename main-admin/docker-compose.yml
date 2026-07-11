@@ -11,6 +11,7 @@ services:
       - ./storage:/var/www/html/storage
     ports:
       - "8000:80"
+      - "5173:5173"
     environment:
       - DB_CONNECTION=pgsql
       - DB_HOST=db

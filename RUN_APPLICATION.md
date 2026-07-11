@@ -13,6 +13,7 @@ docker-compose up -d
 ```
 
 This will start:
+
 - **App Container** (Laravel) on port 8000
 - **Database Container** (MySQL) on port 3307
 
@@ -37,6 +38,7 @@ docker-compose exec app chown -R www-data:www-data storage bootstrap/cache
 ### Step 4: Access Your Application
 
 Open your browser and visit:
+
 - **Frontend Home**: http://localhost:8000/
 - **Blog Listing**: http://localhost:8000/blog
 - **Blog Detail**: http://localhost:8000/blog/top-10-tips-for-writing-a-winning-resume
@@ -49,6 +51,7 @@ Open your browser and visit:
 ## 🔄 If Changes Still Don't Show
 
 ### Option 1: Restart Containers
+
 ```bash
 # Stop containers
 docker-compose down
@@ -61,6 +64,7 @@ docker-compose exec app php artisan optimize:clear
 ```
 
 ### Option 2: Rebuild Containers (if needed)
+
 ```bash
 # Stop and remove containers
 docker-compose down
@@ -77,11 +81,13 @@ docker-compose exec app php artisan optimize:clear
 ## 📋 Useful Docker Commands
 
 ### Check Container Status
+
 ```bash
 docker-compose ps
 ```
 
 ### View Logs
+
 ```bash
 # All logs
 docker-compose logs
@@ -94,6 +100,7 @@ docker-compose logs -f app
 ```
 
 ### Access Container Shell
+
 ```bash
 # Access the app container
 docker-compose exec app bash
@@ -104,16 +111,19 @@ php artisan cache:clear
 ```
 
 ### Stop Containers
+
 ```bash
 docker-compose stop
 ```
 
 ### Start Containers
+
 ```bash
 docker-compose start
 ```
 
 ### Restart Containers
+
 ```bash
 docker-compose restart
 ```
@@ -123,46 +133,60 @@ docker-compose restart
 ## 🐛 Troubleshooting
 
 ### Issue: "Connection refused" or "502 Bad Gateway"
+
 **Solution**: Wait 30 seconds after starting containers, then try again. The app container needs time to initialize.
 
 ### Issue: Assets (CSS/JS/Images) not loading
+
 **Solution**:
+
 1. Check if files exist:
+
 ```bash
 docker-compose exec app ls -la public/frontend-assets
 ```
 
 2. Fix permissions:
+
 ```bash
 docker-compose exec app chmod -R 755 public/frontend-assets
 ```
 
 ### Issue: Page shows but without styles
+
 **Solution**:
+
 1. Clear browser cache (Ctrl+Shift+R or Cmd+Shift+R)
 2. Check browser console for errors (F12)
 3. Verify assets path in browser: http://localhost:8000/frontend-assets/css/main.css
 
 ### Issue: "View not found" error
+
 **Solution**:
+
 ```bash
 docker-compose exec app php artisan view:clear
 docker-compose exec app php artisan config:clear
 ```
 
 ### Issue: Database connection error
+
 **Solution**:
+
 1. Make sure database container is running:
+
 ```bash
 docker-compose ps
 ```
 
 2. Check database logs:
+
 ```bash
 docker-compose logs db
 ```
 
 3. If needed, restart:
+
 ```bash
 docker-compose restart db
 ```
@@ -174,12 +198,14 @@ docker-compose restart db
 If you prefer to run without Docker:
 
 ### Prerequisites
+
 - PHP 8.1 or higher
 - Composer
 - MySQL
 - Node.js (for assets, if needed)
 
 ### Steps
+
 ```bash
 # Navigate to main-admin
 cd main-admin
@@ -230,20 +256,26 @@ After starting the application, verify:
 
 ## 📞 Quick Reference
 
-| What | Command |
-|------|---------|
-| Start app | `docker-compose up -d` |
-| Stop app | `docker-compose down` |
-| View logs | `docker-compose logs -f app` |
-| Clear cache | `docker-compose exec app php artisan optimize:clear` |
-| Access shell | `docker-compose exec app bash` |
-| Restart | `docker-compose restart` |
+| What         | Command                                              |
+| ------------ | ---------------------------------------------------- |
+| Start app    | `docker-compose up -d`                               |
+| Stop app     | `docker-compose down`                                |
+| View logs    | `docker-compose logs -f app`                         |
+| Clear cache  | `docker-compose exec app php artisan optimize:clear` |
+| Access shell | `docker-compose exec app bash`                       |
+| Restart      | `docker-compose restart`                             |
 
 ---
 
 ## 🎯 Common Workflow
 
-**Daily Development:**
+**Daily Development (Frontend/Vue changes):**
+```bash
+# Keep this running in a separate terminal tab while working on Vue/Tailwind
+docker-compose exec app npm run dev
+```
+
+**Daily Development (Backend changes):**
 ```bash
 # Start containers in the morning
 docker-compose up -d
@@ -261,6 +293,7 @@ docker-compose stop
 ```
 
 **After Pulling Code Changes:**
+
 ```bash
 # Restart containers
 docker-compose restart
@@ -273,6 +306,10 @@ docker-compose exec app composer install
 
 # If migrations changed
 docker-compose exec app php artisan migrate
+
+# If frontend assets (Vue/Tailwind) changed
+docker-compose exec app npm install
+docker-compose exec app npm run build
 ```
 
 ---

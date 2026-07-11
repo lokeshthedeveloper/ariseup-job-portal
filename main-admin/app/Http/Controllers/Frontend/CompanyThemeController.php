@@ -39,7 +39,11 @@ class CompanyThemeController extends Controller
         // Get company's current component selections
         $selectedComponents = DB::table('company_selected_components')
             ->where('company_id', $company->id)
-            ->pluck('component_id')
+            ->get(['component_id', 'theme_id'])
+            ->keyBy('component_id')
+            ->map(function ($item) {
+                return $item->theme_id;
+            })
             ->toArray();
 
         return view('company.theme.index', compact('themes', 'components', 'selectedTheme', 'selectedComponents', 'company'));
@@ -59,34 +63,18 @@ class CompanyThemeController extends Controller
         }
 
         $validated = $request->validate([
-            'theme_id' => 'required|exists:themes,id',
+            'primary_color' => 'nullable|string|max:20',
+            'secondary_color' => 'nullable|string|max:20',
             'components' => 'nullable|array',
-            'components.*' => 'exists:components,id',
+            'components.*' => 'exists:themes,id', // the values are theme IDs
         ]);
-
-        // Verify selected theme is active
-        $theme = Theme::where('id', $validated['theme_id'])
-            ->where('status', true)
-            ->first();
-
-        if (!$theme) {
-            return back()->with('error', 'Selected theme is not available.');
-        }
 
         DB::beginTransaction();
         try {
-            // Update theme selection (delete old and insert new)
-            DB::table('company_selected_themes')
-                ->where('company_id', $company->id)
-                ->delete();
-
-            DB::table('company_selected_themes')->insert([
-                'company_id' => $company->id,
-                'theme_id' => $validated['theme_id'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
+            // Update company colors
+            $company->primary_color = $validated['primary_color'] ?? null;
+            $company->secondary_color = $validated['secondary_color'] ?? null;
+            $company->save();
             // Update component selections
             DB::table('company_selected_components')
                 ->where('company_id', $company->id)
@@ -94,17 +82,26 @@ class CompanyThemeController extends Controller
 
             if (!empty($validated['components'])) {
                 $componentData = [];
-                // Process each component ID
-                foreach ($validated['components'] as $componentId) {
+                // Fetch all themes to get their slugs
+                $themes = Theme::whereIn('id', array_values($validated['components']))->get()->keyBy('id');
+
+                // Process each component ID => theme ID
+                foreach ($validated['components'] as $componentId => $componentThemeId) {
                     // Verify component exists and is active
                     $component = Component::where('id', $componentId)
                         ->where('status', true)
                         ->first();
+                        
+                    $theme = $themes->get($componentThemeId);
 
-                    if ($component) {
+                    if ($component && $theme) {
+                        $componentPath = "{$theme->slug}.components.{$component->slug}";
+                        
                         $componentData[] = [
                             'company_id' => $company->id,
                             'component_id' => $componentId,
+                            'theme_id' => $componentThemeId,
+                            'component_path' => $componentPath,
                             'created_at' => now(),
                             'updated_at' => now(),
                         ];
@@ -121,11 +118,26 @@ class CompanyThemeController extends Controller
             // Clear theme config cache for this company
             $this->clearThemeCache($company);
 
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Theme and components updated successfully!'
+                ]);
+            }
+
             return redirect()->route('company.theme.index')
                 ->with('success', 'Theme and components updated successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
             \Log::error('Failed to save theme selections: ' . $e->getMessage());
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to update theme selections. Please try again.'
+                ], 500);
+            }
+
             return back()->with('error', 'Failed to update theme selections. Please try again.');
         }
     }
