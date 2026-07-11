@@ -35,6 +35,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Redirect unauthenticated users to the appropriate login page
         // based on which guard / route group they belong to.
         $middleware->redirectGuestsTo(function ($request) {
+            if ($request->is('admin/*') || $request->routeIs('admin.*')) {
+                return route('admin.login');
+            }
+
             if ($request->is('company/*') || $request->routeIs('company.*')) {
                 return route('company.login');
             }
