@@ -16,12 +16,6 @@ class LocationSeeder extends Seeder
         // Disable foreign key checks
         Schema::disableForeignKeyConstraints();
 
-        // Truncate tables
-        DB::table('cities')->truncate();
-        DB::table('districts')->truncate();
-        DB::table('states')->truncate();
-        DB::table('countries')->truncate();
-
         // Import Countries
         $this->importCsv('database/seeders/data/countries.csv', 'countries');
 
@@ -61,16 +55,30 @@ class LocationSeeder extends Seeder
             $data[] = $rowData;
 
             if (count($data) >= $chunkSize) {
-                DB::table($table)->insert($data);
+                $this->insertNewRows($table, $data);
                 $data = [];
             }
         }
 
         if (!empty($data)) {
-            DB::table($table)->insert($data);
+            $this->insertNewRows($table, $data);
         }
 
         fclose($file);
         $this->command->info("Imported $table from $path");
+    }
+
+    private function insertNewRows($table, $data)
+    {
+        $chunkIds = array_column($data, 'id');
+        $existingIds = DB::table($table)->whereIn('id', $chunkIds)->pluck('id')->toArray();
+        
+        $newRows = array_filter($data, function ($row) use ($existingIds) {
+            return !in_array($row['id'], $existingIds);
+        });
+
+        if (!empty($newRows)) {
+            DB::table($table)->insert(array_values($newRows));
+        }
     }
 }
