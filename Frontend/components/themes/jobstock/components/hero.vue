@@ -110,7 +110,7 @@ const handleSearch = () => {
 
 <style scoped>
 .hero-section {
-  @apply bg-gradient-to-br from-blue-50 via-white to-purple-50;
+  @apply bg-gradient-to-br from-primary-50 via-white to-purple-50;
 }
 
 .hero-title {
@@ -138,11 +138,11 @@ const handleSearch = () => {
 }
 
 .search-input {
-  @apply w-full pl-12 pr-4 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+  @apply w-full pl-12 pr-4 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
 }
 
 .search-btn {
-  @apply bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition-colors duration-200 font-semibold whitespace-nowrap;
+  @apply bg-primary-600 text-white px-8 py-4 rounded-lg hover:bg-primary-700 transition-colors duration-200 font-semibold whitespace-nowrap;
 }
 
 .stats-grid {
@@ -154,7 +154,7 @@ const handleSearch = () => {
 }
 
 .stat-number {
-  @apply text-3xl font-bold text-blue-600 mb-2;
+  @apply text-3xl font-bold text-primary-600 mb-2;
 }
 
 .stat-label {

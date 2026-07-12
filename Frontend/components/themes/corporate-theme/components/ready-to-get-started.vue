@@ -1,16 +1,16 @@
 <template>
-  <section class="bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-700 py-20 text-white shadow-inner">
+  <section class="bg-gradient-to-r from-primary-600 via-indigo-600 to-primary-700 py-20 text-white shadow-inner">
     <div class="container mx-auto px-4 text-center max-w-4xl">
       <h2 class="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
         Ready to Get Started?
       </h2>
-      <p class="text-xl text-sky-100 mb-10 max-w-2xl mx-auto leading-relaxed">
+      <p class="text-xl text-primary-100 mb-10 max-w-2xl mx-auto leading-relaxed">
         Join thousands of professionals and top employers. Create your free account and find your perfect job match today.
       </p>
       <div class="flex flex-wrap justify-center gap-4">
         <NuxtLink
           to="/register"
-          class="bg-white text-sky-600 font-bold py-3.5 px-10 rounded-xl hover:bg-sky-50 transition transform hover:scale-[1.03] shadow-lg shadow-sky-900/20"
+          class="bg-white text-primary-600 font-bold py-3.5 px-10 rounded-xl hover:bg-primary-50 transition transform hover:scale-[1.03] shadow-lg shadow-primary-900/20"
         >
           Create Free Account
         </NuxtLink>

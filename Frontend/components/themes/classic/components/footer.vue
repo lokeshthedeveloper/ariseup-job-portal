@@ -12,9 +12,9 @@
           </p>
           <div class="flex space-x-4">
             <!-- Simple clean round icons -->
-            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white hover:bg-blue-600 transition">F</a>
-            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white hover:bg-blue-600 transition">T</a>
-            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white hover:bg-blue-600 transition">L</a>
+            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white hover:bg-primary-600 transition">F</a>
+            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white hover:bg-primary-600 transition">T</a>
+            <a href="#" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-white hover:bg-primary-600 transition">L</a>
           </div>
         </div>
 

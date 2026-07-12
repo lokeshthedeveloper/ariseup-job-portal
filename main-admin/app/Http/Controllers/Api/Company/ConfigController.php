@@ -137,12 +137,18 @@ class ConfigController extends Controller
                     'logo' => $company->logo,
                     'website' => $company->website,
                     'subdomain' => $company->subdomain,
+                    'primary_color' => $company->primary_color ?? '#2563eb',
+                    'secondary_color' => $company->secondary_color ?? '#4f46e5',
                 ],
                 'theme' => $selectedThemeData ? [
                     'id' => $selectedThemeData->id,
                     'name' => $selectedThemeData->name,
                     'slug' => $selectedThemeData->slug,
-                ] : null,
+                ] : [
+                    'id' => 0,
+                    'name' => 'Default Theme',
+                    'slug' => 'default-theme',
+                ],
                 'components' => $components,
                 'cached_at' => now()->toIso8601String(),
             ];

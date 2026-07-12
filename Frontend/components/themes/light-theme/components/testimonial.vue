@@ -24,7 +24,7 @@
             </p>
           </div>
           <div class="flex items-center space-x-4 border-t border-gray-100 pt-6">
-            <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center font-bold text-emerald-600 text-lg">
+            <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center font-bold text-primary-600 text-lg">
               JS
             </div>
             <div>
@@ -70,7 +70,7 @@
             </p>
           </div>
           <div class="flex items-center space-x-4 border-t border-gray-100 pt-6">
-            <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center font-bold text-emerald-600 text-lg">
+            <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center font-bold text-primary-600 text-lg">
               AL
             </div>
             <div>

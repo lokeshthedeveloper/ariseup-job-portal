@@ -20,7 +20,7 @@
           <h2 class="text-3xl font-bold text-gray-900">Latest Job Openings</h2>
           <NuxtLink
             to="/jobs"
-            class="text-blue-600 hover:text-blue-700 font-medium"
+            class="text-primary-600 hover:text-primary-700 font-medium"
           >
             View All →
           </NuxtLink>
@@ -39,7 +39,7 @@
             <p class="text-gray-600 mb-4">Company Name</p>
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-500">Location</span>
-              <span class="text-sm font-medium text-blue-600">$50k-$80k</span>
+              <span class="text-sm font-medium text-primary-600">$50k-$80k</span>
             </div>
           </div>
         </div>

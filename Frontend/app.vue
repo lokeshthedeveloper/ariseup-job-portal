@@ -53,6 +53,87 @@
 </template>
 
 <script setup lang="ts">
+import { useThemeStore } from "~/stores/theme";
+
+// Helper functions for dynamic styles generation (fully decoupled from Pinia during SSR)
+function hexToRgb(hex: string): [number, number, number] {
+  if (!hex) return [37, 99, 235];
+  hex = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{3,8}$/.test(hex)) return [37, 99, 235];
+  let r = 37, g = 99, b = 235;
+  if (hex.length === 3) {
+    r = parseInt(hex.charAt(0) + hex.charAt(0), 16);
+    g = parseInt(hex.charAt(1) + hex.charAt(1), 16);
+    b = parseInt(hex.charAt(2) + hex.charAt(2), 16);
+  } else if (hex.length === 6 || hex.length === 8) {
+    r = parseInt(hex.substring(0, 2), 16);
+    g = parseInt(hex.substring(2, 4), 16);
+    b = parseInt(hex.substring(4, 6), 16);
+  }
+  return [r, g, b];
+}
+
+function mixRgb(c1: [number, number, number], c2: [number, number, number], w: number): string {
+  const r = Math.round(c1[0] * (1 - w) + c2[0] * w);
+  const g = Math.round(c1[1] * (1 - w) + c2[1] * w);
+  const b = Math.round(c1[2] * (1 - w) + c2[2] * w);
+  return `${r}, ${g}, ${b}`;
+}
+
+function getPalette(hex: string): Record<string, string> {
+  const base = hexToRgb(hex);
+  const white: [number, number, number] = [255, 255, 255];
+  const black: [number, number, number] = [0, 0, 0];
+  return {
+    '50': mixRgb(base, white, 0.95),
+    '100': mixRgb(base, white, 0.9),
+    '200': mixRgb(base, white, 0.7),
+    '300': mixRgb(base, white, 0.5),
+    '400': mixRgb(base, white, 0.3),
+    '500': mixRgb(base, white, 0.1),
+    '600': mixRgb(base, black, 0.0),
+    '700': mixRgb(base, black, 0.2),
+    '800': mixRgb(base, black, 0.4),
+    '900': mixRgb(base, black, 0.6),
+    '950': mixRgb(base, black, 0.7),
+    'DEFAULT': mixRgb(base, black, 0.0),
+  };
+}
+
+const themeStore = useThemeStore();
+const themeConfig = useState<any>('themeConfig');
+
+// Global app setup and style variables injection (must be before await to keep Vue SSR context)
+useHead(() => {
+  const config = themeConfig.value;
+  const pColor = config?.company?.primary_color || '#2563eb';
+  const sColor = config?.company?.secondary_color || '#4f46e5';
+
+  const pShades = getPalette(pColor);
+  const sShades = getPalette(sColor);
+
+  let css = ':root {\n';
+  for (const [shade, rgb] of Object.entries(pShades)) {
+    css += `  --color-primary-${shade}: ${rgb};\n`;
+  }
+  for (const [shade, rgb] of Object.entries(sShades)) {
+    css += `  --color-secondary-${shade}: ${rgb};\n`;
+  }
+  css += '}';
+
+  console.log('DEBUG useHead CSS variables generated in app.vue successfully!');
+
+  return {
+    titleTemplate: (title) => (title ? `${title} - Job Portal` : "Job Portal"),
+    style: [
+      {
+        id: 'theme-colors',
+        innerHTML: css
+      }
+    ]
+  };
+});
+
 // SSR-compatible theme config fetching
 const { data, pending, error, refresh } = await useAsyncData(
   'theme-config',
@@ -66,11 +147,6 @@ const { data, pending, error, refresh } = await useAsyncData(
     default: () => null
   }
 )
-
-// Global app setup
-useHead({
-  titleTemplate: (title) => (title ? `${title} - Job Portal` : "Job Portal"),
-})
 </script>
 
 <style>

@@ -7,7 +7,7 @@
           <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">{{ title }}</h1>
           <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{{ subtitle }}</p>
           <div class="mt-8 rounded-[1.5rem] bg-[#0f4c81] px-6 py-5 text-white shadow-xl shadow-[#0f4c81]/20">
-            <p class="text-sm text-blue-100">Portal</p>
+            <p class="text-sm text-secondary-100">Portal</p>
             <p class="mt-2 text-xl font-semibold">{{ company?.name || "Your company" }}</p>
           </div>
         </div>

@@ -6,6 +6,11 @@ export default defineNuxtConfig({
   // Server-side rendering configuration
   ssr: true,
 
+  // Force inline CSS styles during SSR to prevent FOUC (unstyled flash on refresh)
+  features: {
+    inlineStyles: true
+  },
+
   // Runtime config for environment variables
   runtimeConfig: {
     // Private keys (server-side only)

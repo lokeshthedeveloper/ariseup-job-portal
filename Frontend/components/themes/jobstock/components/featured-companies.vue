@@ -13,7 +13,7 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
         <!-- Company 1 -->
         <div class="bg-gray-50 border border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:shadow-md transition">
-          <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center font-bold text-blue-600 text-2xl mb-4">
+          <div class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center font-bold text-primary-600 text-2xl mb-4">
             TS
           </div>
           <h4 class="font-bold text-gray-900 mb-1">Tech Solutions</h4>

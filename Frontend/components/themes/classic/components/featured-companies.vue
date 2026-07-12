@@ -13,7 +13,7 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto font-sans">
         <!-- Company 1 -->
         <div class="bg-white border border-slate-100 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:shadow-lg transition">
-          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-blue-900 text-xl mb-4 border border-slate-200">
+          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-primary-900 text-xl mb-4 border border-slate-200">
             TS
           </div>
           <h4 class="font-bold text-slate-900 mb-1">Tech Solutions Inc.</h4>
@@ -22,7 +22,7 @@
 
         <!-- Company 2 -->
         <div class="bg-white border border-slate-100 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:shadow-lg transition">
-          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-blue-900 text-xl mb-4 border border-slate-200">
+          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-primary-900 text-xl mb-4 border border-slate-200">
             GM
           </div>
           <h4 class="font-bold text-slate-900 mb-1">Global Marketing</h4>
@@ -31,7 +31,7 @@
 
         <!-- Company 3 -->
         <div class="bg-white border border-slate-100 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:shadow-lg transition">
-          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-blue-900 text-xl mb-4 border border-slate-200">
+          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-primary-900 text-xl mb-4 border border-slate-200">
             HP
           </div>
           <h4 class="font-bold text-slate-900 mb-1">HealthCare Plus</h4>
@@ -40,7 +40,7 @@
 
         <!-- Company 4 -->
         <div class="bg-white border border-slate-100 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:shadow-lg transition">
-          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-blue-900 text-xl mb-4 border border-slate-200">
+          <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center font-bold text-primary-900 text-xl mb-4 border border-slate-200">
             FN
           </div>
           <h4 class="font-bold text-slate-900 mb-1">Finance Network</h4>

@@ -22,8 +22,12 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useThemeStore } from "~/stores/theme";
 
+const themeStore = useThemeStore();
 const { themeSlug, hasComponent, getComponentPath, getThemeComponent } = useThemeConfig();
+
+
 
 // Dynamic component loading based on component-specific theme
 const headerComponent = computed(() => {

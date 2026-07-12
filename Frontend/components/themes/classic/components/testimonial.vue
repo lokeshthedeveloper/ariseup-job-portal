@@ -24,7 +24,7 @@
             </p>
           </div>
           <div class="flex items-center space-x-4 border-t border-slate-100 pt-6">
-            <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center font-bold text-blue-900 text-lg border border-blue-100">
+            <div class="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center font-bold text-primary-900 text-lg border border-primary-100">
               JS
             </div>
             <div>
@@ -47,7 +47,7 @@
             </p>
           </div>
           <div class="flex items-center space-x-4 border-t border-slate-100 pt-6">
-            <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center font-bold text-blue-900 text-lg border border-blue-100">
+            <div class="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center font-bold text-primary-900 text-lg border border-primary-100">
               MD
             </div>
             <div>
@@ -70,7 +70,7 @@
             </p>
           </div>
           <div class="flex items-center space-x-4 border-t border-slate-100 pt-6">
-            <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center font-bold text-blue-900 text-lg border border-blue-100">
+            <div class="w-12 h-12 bg-primary-50 rounded-full flex items-center justify-center font-bold text-primary-900 text-lg border border-primary-100">
               AL
             </div>
             <div>

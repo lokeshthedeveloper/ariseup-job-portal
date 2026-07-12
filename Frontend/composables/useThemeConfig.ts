@@ -1,33 +1,7 @@
 import { ref, computed, defineAsyncComponent } from "vue";
 import type { Ref } from "vue";
-
-export interface ThemeComponent {
-  slug: string;
-  component_path: string;
-}
-
-export interface ThemeConfig {
-  company: {
-    id: number;
-    name: string;
-    logo: string | null;
-    website: string | null;
-    subdomain: string | null;
-  };
-  theme: {
-    id: number;
-    name: string;
-    slug: string;
-  };
-  components: Record<string, ThemeComponent>;
-  cached_at: string;
-}
-
-export interface ThemeConfigResponse {
-  success: boolean;
-  message: string;
-  data: ThemeConfig | null;
-}
+import type { ThemeComponent, ThemeConfig, ThemeConfigResponse } from "~/types/theme";
+import { useThemeStore } from "~/stores/theme";
 
 const themeComponents = import.meta.glob("~/components/themes/**/*.vue");
 
@@ -148,6 +122,14 @@ export const useThemeConfig = () => {
 
       if (response.success && response.data) {
         themeConfig.value = response.data;
+        
+        // Sync with Pinia store for CSS variables
+        try {
+          useThemeStore().setConfig(response.data);
+        } catch (e) {
+          console.warn('Pinia store sync failed', e);
+        }
+        
         return response.data;
       } else {
         error.value = response.message || "Failed to load theme configuration";

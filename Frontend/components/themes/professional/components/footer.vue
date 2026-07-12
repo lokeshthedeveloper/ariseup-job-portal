@@ -43,7 +43,7 @@
                 </svg>
                 <a
                   :href="`https://${company.website}`"
-                  class="hover:text-indigo-600"
+                  class="hover:text-primary-600"
                 >
                   {{ company.website }}
                 </a>
@@ -67,7 +67,7 @@
                 </svg>
                 <a
                   :href="`mailto:${company.company_email}`"
-                  class="hover:text-indigo-600"
+                  class="hover:text-primary-600"
                 >
                   {{ company.company_email }}
                 </a>
@@ -183,7 +183,7 @@ const currentYear = new Date().getFullYear();
 }
 
 .footer-links a {
-  @apply text-gray-600 hover:text-indigo-600 text-sm transition-colors duration-200 block;
+  @apply text-gray-600 hover:text-primary-600 text-sm transition-colors duration-200 block;
 }
 
 .footer-bottom {
@@ -191,6 +191,6 @@ const currentYear = new Date().getFullYear();
 }
 
 .social-link {
-  @apply text-gray-400 hover:text-indigo-600 transition-colors duration-200;
+  @apply text-gray-400 hover:text-primary-600 transition-colors duration-200;
 }
 </style>
