@@ -18,10 +18,16 @@ class ThemeSeeder extends Seeder
             ['name' => 'Dark Theme', 'slug' => 'dark-theme', 'status' => true],
             ['name' => 'Light Theme', 'slug' => 'light-theme', 'status' => true],
             ['name' => 'Corporate Theme', 'slug' => 'corporate-theme', 'status' => true],
-            ['name' => 'Creative Theme', 'slug' => 'creative-theme', 'status' => false],
+            ['name' => 'Creative Theme', 'slug' => 'creative', 'status' => true],
             ['name' => 'Bold Theme', 'slug' => 'bold', 'status' => true],
             ['name' => 'Classic Theme', 'slug' => 'classic', 'status' => true],
+            ['name' => 'Modern Theme', 'slug' => 'modern', 'status' => true],
+            ['name' => 'Professional Theme', 'slug' => 'professional', 'status' => true],
         ];
+
+        // Clean up themes that are not in Frontend
+        $slugs = array_column($themes, 'slug');
+        Theme::whereNotIn('slug', $slugs)->delete();
 
         foreach ($themes as $theme) {
             Theme::updateOrCreate(

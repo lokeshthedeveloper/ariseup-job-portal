@@ -19,17 +19,19 @@ class ComponentSeeder extends Seeder
             ['name' => 'Sidebar', 'slug' => 'sidebar', 'status' => true],
             ['name' => 'Navigation', 'slug' => 'navigation', 'status' => true],
             ['name' => 'Hero Section', 'slug' => 'hero-section', 'status' => true],
-            ['name' => 'About Section', 'slug' => 'about-section', 'status' => true],
-            ['name' => 'Services Section', 'slug' => 'services-section', 'status' => true],
-            ['name' => 'Contact Form', 'slug' => 'contact-form', 'status' => true],
-            ['name' => 'Testimonials', 'slug' => 'testimonials', 'status' => true],
-            ['name' => 'Blog Section', 'slug' => 'blog-section', 'status' => false],
+            ['name' => 'Candidate Login', 'slug' => 'employee-login', 'status' => true],
+            ['name' => 'Candidate Registration', 'slug' => 'employee-registration', 'status' => true],
+            ['name' => 'Candidate Dashboard', 'slug' => 'employee-dashboard', 'status' => true],
             ['name' => 'Banner with Search Job Form', 'slug' => 'banner-with-search-job-form', 'status' => true],
             ['name' => 'Why Choose Us', 'slug' => 'why-choose-us', 'status' => true],
             ['name' => 'Testimonial', 'slug' => 'testimonial', 'status' => true],
             ['name' => 'Ready to Get Started', 'slug' => 'ready-to-get-started', 'status' => true],
             ['name' => 'Featured Companies', 'slug' => 'featured-companies', 'status' => true],
         ];
+
+        // Clean up components that are not in Frontend
+        $slugs = array_column($components, 'slug');
+        Component::whereNotIn('slug', $slugs)->delete();
 
         foreach ($components as $component) {
             Component::updateOrCreate(
