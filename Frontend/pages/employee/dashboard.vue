@@ -78,22 +78,15 @@ definePageMeta({
   middleware: ["employee-auth"],
 });
 
-const { getComponentTheme } = useThemeConfig();
+const { getComponentPath, getThemeComponent } = useThemeConfig();
 const { employee, dashboardStats, portalInfo, fetchDashboard, logout } = useEmployeeAuth();
 
 await fetchDashboard();
 
-const dashboardLayout = computed(() =>
-  defineAsyncComponent(() =>
-    import(
-      `~/components/themes/${
-        getComponentTheme("employee-dashboard") || "default-theme"
-      }/EmployeeDashboard.vue`
-    ).catch(() =>
-      import("~/components/themes/default-theme/EmployeeDashboard.vue")
-    )
-  )
-);
+const dashboardLayout = computed(() => {
+  const path = getComponentPath("employee-dashboard") || "default-theme.components.employee-dashboard";
+  return getThemeComponent(path) || getThemeComponent("default-theme.components.employee-dashboard");
+});
 
 const statCards = computed(() => [
   {

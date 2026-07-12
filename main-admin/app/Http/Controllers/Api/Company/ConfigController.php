@@ -101,7 +101,7 @@ class ConfigController extends Controller
                 return null;
             }
 
-            // Get selected components with their theme information
+            // Get selected components with their path information
             $components = [];
             $selectedComponentsData = DB::table('company_selected_components')
                 ->where('company_id', $company->id)
@@ -110,25 +110,15 @@ class ConfigController extends Controller
                 ->where('components.status', true)
                 ->where('themes.status', true)
                 ->select(
-                    'components.id as component_id',
-                    'components.name as component_name',
                     'components.slug as component_slug',
-                    'themes.id as theme_id',
-                    'themes.name as theme_name',
-                    'themes.slug as theme_slug'
+                    'company_selected_components.component_path as component_path'
                 )
                 ->get();
 
             foreach ($selectedComponentsData as $component) {
                 $components[$component->component_slug] = [
-                    'id' => $component->component_id,
-                    'name' => $component->component_name,
                     'slug' => $component->component_slug,
-                    'theme' => [
-                        'id' => $component->theme_id,
-                        'name' => $component->theme_name,
-                        'slug' => $component->theme_slug,
-                    ],
+                    'component_path' => $component->component_path,
                 ];
             }
 

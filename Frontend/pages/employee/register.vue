@@ -105,24 +105,17 @@ definePageMeta({
   layout: false,
 });
 
-const { company, getComponentTheme } = useThemeConfig();
+const { company, getComponentPath, getThemeComponent } = useThemeConfig();
 const { register, loading, authError, token } = useEmployeeAuth();
 
 if (token.value) {
   await navigateTo("/employee/dashboard");
 }
 
-const registrationLayout = computed(() =>
-  defineAsyncComponent(() =>
-    import(
-      `~/components/themes/${
-        getComponentTheme("employee-registration") || "default-theme"
-      }/EmployeeRegistration.vue`
-    ).catch(() =>
-      import("~/components/themes/default-theme/EmployeeRegistration.vue")
-    )
-  )
-);
+const registrationLayout = computed(() => {
+  const path = getComponentPath("employee-registration") || "default-theme.components.employee-registration";
+  return getThemeComponent(path) || getThemeComponent("default-theme.components.employee-registration");
+});
 
 const form = reactive({
   fullname: "",

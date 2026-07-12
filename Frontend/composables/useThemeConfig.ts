@@ -1,15 +1,9 @@
-import { ref, computed } from "vue";
+import { ref, computed, defineAsyncComponent } from "vue";
 import type { Ref } from "vue";
 
 export interface ThemeComponent {
-  id: number;
-  name: string;
   slug: string;
-  theme: {
-    id: number;
-    name: string;
-    slug: string;
-  };
+  component_path: string;
 }
 
 export interface ThemeConfig {
@@ -34,6 +28,43 @@ export interface ThemeConfigResponse {
   message: string;
   data: ThemeConfig | null;
 }
+
+const themeComponents = import.meta.glob("~/components/themes/**/*.vue");
+
+const componentFileNames: Record<string, string> = {
+  "header": "header.vue",
+  "footer": "footer.vue",
+  "navigation": "navigation.vue",
+  "sidebar": "sidebar.vue",
+  "hero-section": "hero.vue",
+  "employee-login": "employee-login.vue",
+  "employee-registration": "employee-registration.vue",
+  "employee-dashboard": "employee-dashboard.vue",
+};
+
+export const getThemeComponent = (componentPath: string) => {
+  if (!componentPath) return null;
+
+  const segments = componentPath.split(".");
+  const theme = segments[0];
+  const subfolder = segments[1] || "components";
+  const slug = segments[2];
+
+  if (!theme || !slug) return null;
+
+  const filename = componentFileNames[slug] || (slug.charAt(0).toUpperCase() + slug.slice(1) + ".vue");
+  const normalizedSearch = `/${theme}/${subfolder}/${filename}`.toLowerCase();
+
+  const matchedKey = Object.keys(themeComponents).find((key) =>
+    key.toLowerCase().endsWith(normalizedSearch)
+  );
+
+  if (matchedKey) {
+    return defineAsyncComponent(themeComponents[matchedKey] as any);
+  }
+
+  return null;
+};
 
 export const useThemeConfig = () => {
   const themeConfig = useState<ThemeConfig | null>('themeConfig', () => null);
@@ -157,24 +188,16 @@ export const useThemeConfig = () => {
   };
 
   /**
-   * Check if a component is enabled for the current theme
+   * Get component path by slug
    */
-  const hasComponent = (componentSlug: string): boolean => {
-    if (!themeConfig.value) return false;
-    return getComponent(componentSlug) !== null;
-  };
-
-  /**
-   * Get component by slug
-   */
-  const getComponent = (componentSlug: string): ThemeComponent | null => {
+  const getComponentPath = (componentSlug: string): string | null => {
     if (!themeConfig.value) return null;
 
     const aliases = componentSlugAliases[componentSlug] || [componentSlug];
 
     for (const alias of aliases) {
-      if (themeConfig.value.components[alias]) {
-        return themeConfig.value.components[alias];
+      if (themeConfig.value.components[alias]?.component_path) {
+        return themeConfig.value.components[alias].component_path;
       }
     }
 
@@ -182,11 +205,10 @@ export const useThemeConfig = () => {
   };
 
   /**
-   * Get theme slug for a specific component
+   * Check if a component is enabled for the current theme
    */
-  const getComponentTheme = (componentSlug: string): string | null => {
-    const component = getComponent(componentSlug);
-    return component?.theme?.slug || null;
+  const hasComponent = (componentSlug: string): boolean => {
+    return getComponentPath(componentSlug) !== null;
   };
 
   /**
@@ -199,14 +221,6 @@ export const useThemeConfig = () => {
    */
   const company = computed(() => themeConfig.value?.company || null);
 
-  /**
-   * Get all enabled components
-   */
-  const enabledComponents = computed(() => {
-    if (!themeConfig.value) return [];
-    return Object.values(themeConfig.value.components);
-  });
-
   return {
     themeConfig,
     loading,
@@ -214,10 +228,9 @@ export const useThemeConfig = () => {
     fetchThemeConfig,
     clearThemeCache,
     hasComponent,
-    getComponent,
-    getComponentTheme,
+    getComponentPath,
+    getThemeComponent,
     themeSlug,
     company,
-    enabledComponents,
   };
 };

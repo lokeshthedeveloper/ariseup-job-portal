@@ -158,25 +158,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from "vue";
+import { computed } from "vue";
 
-const { company, themeSlug, hasComponent } = useThemeConfig();
+const { company, themeSlug, hasComponent, getComponentPath, getThemeComponent } = useThemeConfig();
 
 // Dynamically load hero component based on theme
 const heroComponent = computed(() => {
-  if (!themeSlug.value) return null;
-
-  try {
-    return defineAsyncComponent(
-      () =>
-        import(`~/components/themes/${themeSlug.value}/Hero.vue`).catch(
-          () => import("~/components/themes/jobstock/Hero.vue")
-        ) // Fallback
-    );
-  } catch (e) {
-    console.error("Failed to load hero component:", e);
-    return null;
-  }
+  const path = getComponentPath("hero-section") || "jobstock.components.hero-section";
+  return getThemeComponent(path) || getThemeComponent("jobstock.components.hero-section");
 });
 
 // Set page meta

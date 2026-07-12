@@ -80,7 +80,6 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useThemeConfig } from '../../../composables/useThemeConfig';
 
 const { company } = useThemeConfig();
 const isMenuOpen = ref(false);

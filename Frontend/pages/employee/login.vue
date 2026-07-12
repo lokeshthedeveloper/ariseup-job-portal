@@ -70,24 +70,17 @@ definePageMeta({
   layout: false,
 });
 
-const { company, getComponentTheme } = useThemeConfig();
+const { company, getComponentPath, getThemeComponent } = useThemeConfig();
 const { login, loading, authError, token } = useEmployeeAuth();
 
 if (token.value) {
   await navigateTo("/employee/dashboard");
 }
 
-const loginLayout = computed(() =>
-  defineAsyncComponent(() =>
-    import(
-      `~/components/themes/${
-        getComponentTheme("employee-login") || "default-theme"
-      }/EmployeeLogin.vue`
-    ).catch(() =>
-      import("~/components/themes/default-theme/EmployeeLogin.vue")
-    )
-  )
-);
+const loginLayout = computed(() => {
+  const path = getComponentPath("employee-login") || "default-theme.components.employee-login";
+  return getThemeComponent(path) || getThemeComponent("default-theme.components.employee-login");
+});
 
 const form = reactive({
   email: "",

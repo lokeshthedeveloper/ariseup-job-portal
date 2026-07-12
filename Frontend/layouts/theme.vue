@@ -21,48 +21,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from "vue";
+import { computed } from "vue";
 
-const { themeSlug, hasComponent, getComponentTheme } = useThemeConfig();
+const { themeSlug, hasComponent, getComponentPath, getThemeComponent } = useThemeConfig();
 
 // Dynamic component loading based on component-specific theme
 const headerComponent = computed(() => {
-  if (!hasComponent("header")) return null;
-  const compTheme = getComponentTheme("header");
-  if (!compTheme) return null;
-
-  return defineAsyncComponent(
-    () =>
-      import(`~/components/themes/${compTheme}/Header.vue`).catch(
-        () => import("~/components/themes/default-theme/Header.vue")
-      )
-  );
+  const path = getComponentPath("header") || "default-theme.components.header";
+  return getThemeComponent(path) || getThemeComponent("default-theme.components.header");
 });
 
 const navComponent = computed(() => {
-  if (!hasComponent("navigation")) return null;
-  const compTheme = getComponentTheme("navigation");
-  if (!compTheme) return null;
-
-  return defineAsyncComponent(
-    () =>
-      import(`~/components/themes/${compTheme}/Navigation.vue`).catch(
-        () => null // Navigation is optional
-      )
-  );
+  const path = getComponentPath("navigation");
+  return path ? getThemeComponent(path) : null;
 });
 
 const footerComponent = computed(() => {
-  if (!hasComponent("footer")) return null;
-  const compTheme = getComponentTheme("footer");
-  if (!compTheme) return null;
-
-  return defineAsyncComponent(
-    () =>
-      import(`~/components/themes/${compTheme}/Footer.vue`).catch(
-        () => import("~/components/themes/default-theme/Footer.vue")
-      )
-  );
+  const path = getComponentPath("footer") || "default-theme.components.footer";
+  return getThemeComponent(path) || getThemeComponent("default-theme.components.footer");
 });
 </script>
 
