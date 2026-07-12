@@ -35,11 +35,11 @@ export interface ThemeConfigResponse {
   data: ThemeConfig | null;
 }
 
-const themeConfig: Ref<ThemeConfig | null> = ref(null);
-const loading = ref(false);
-const error = ref<string | null>(null);
-
 export const useThemeConfig = () => {
+  const themeConfig = useState<ThemeConfig | null>('themeConfig', () => null);
+  const loading = useState<boolean>('themeLoading', () => false);
+  const error = useState<string | null>('themeError', () => null);
+
   const config = useRuntimeConfig();
 
   const componentSlugAliases: Record<string, string[]> = {
@@ -100,7 +100,7 @@ export const useThemeConfig = () => {
       const currentHostname = hostname || getCurrentHostname();
 
       const response = await $fetch<ThemeConfigResponse>(
-        `${config.public.apiUrl}/api/frontend/theme-config`,
+        `${config.public.apiUrl}/api/company/config`,
         {
           method: "POST",
           body: {
@@ -117,9 +117,11 @@ export const useThemeConfig = () => {
         return null;
       }
     } catch (err: any) {
-      error.value = err.message || "Error fetching theme configuration";
+      const errorMessage = err.data?.message || err.message || "Error fetching theme configuration";
+      error.value = errorMessage;
       console.error("Theme config error:", err);
-      return null;
+      // Throw error so useAsyncData captures it
+      throw new Error(errorMessage);
     } finally {
       loading.value = false;
     }
@@ -133,7 +135,7 @@ export const useThemeConfig = () => {
       const currentHostname = hostname || getCurrentHostname();
 
       const response = await $fetch<{ success: boolean }>(
-        `${config.public.apiUrl}/api/frontend/theme-config/clear-cache`,
+        `${config.public.apiUrl}/api/company/config/clear-cache`,
         {
           method: "POST",
           body: {
@@ -190,7 +192,7 @@ export const useThemeConfig = () => {
   /**
    * Get theme slug
    */
-  const themeSlug = computed(() => themeConfig.value?.theme.slug || null);
+  const themeSlug = computed(() => themeConfig.value?.theme?.slug || null);
 
   /**
    * Get company info

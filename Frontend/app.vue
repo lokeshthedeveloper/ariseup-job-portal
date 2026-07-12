@@ -39,7 +39,7 @@
           </svg>
         </div>
         <h2 class="text-2xl font-bold text-gray-800 mb-3">Configuration Error</h2>
-        <p class="text-gray-600 mb-6">{{ error }}</p>
+        <p class="text-gray-600 mb-6">{{ error?.message || error }}</p>
       </div>
     </div>
 

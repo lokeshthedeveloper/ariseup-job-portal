@@ -48,6 +48,27 @@ Open your browser and visit:
 
 ---
 
+## 🎨 Nuxt White-Label Frontend (Multi-Tenant)
+
+The Nuxt frontend runs in a separate Docker environment on port 80 (mapping `abc.local` or `xyz.local` dynamically).
+
+### Start/Rebuild the Frontend
+If you just started/restarted Docker, or get native binary compatibility errors (e.g. `Failed to load native binding` errors for `oxc-parser`), run this command to build and start the frontend container cleanly:
+```bash
+# Navigate to the frontend directory
+cd /Users/lokeshsalvi/Workspace/demo-portal/Frontend
+
+# Build and start frontend container
+docker-compose up -d --build --force-recreate frontend
+```
+
+Once running, the application will be accessible at:
+- **Tenant A**: http://abc.local/
+- **Tenant B**: http://xyz.local/
+
+---
+
+
 ## 🔄 If Changes Still Don't Show
 
 ### Option 1: Restart Containers

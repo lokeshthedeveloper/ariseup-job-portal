@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Company;
 
 use App\Http\Controllers\Controller;
 use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
-class ThemeConfigController extends Controller
+class ConfigController extends Controller
 {
     public function __construct(private readonly CompanyResolver $companyResolver)
     {
@@ -57,6 +58,33 @@ class ThemeConfigController extends Controller
     }
 
     /**
+     * Clear theme configuration cache for a company
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function clearCache(Request $request)
+    {
+        $request->validate([
+            'hostname' => 'required|string',
+        ]);
+
+        $hostname = $request->input('hostname');
+
+        // Remove protocol and trailing slash if present
+        $hostname = rtrim($hostname, '/');
+        $hostname = parse_url($hostname, PHP_URL_HOST) ?: $hostname;
+
+        $cacheKey = "theme_config:{$hostname}";
+        Cache::forget($cacheKey);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Cache cleared successfully'
+        ]);
+    }
+
+    /**
      * Fetch theme configuration from database
      * 
      * @param string $hostname
@@ -66,7 +94,7 @@ class ThemeConfigController extends Controller
     {
         try {
             $company = $this->companyResolver
-                ->resolveByHostname($hostname)?->load(['selectedComponents.themes']);
+                ->resolveByHostname($hostname);
 
             if (!$company) {
                 Log::warning("Company not found for hostname: {$hostname}");
@@ -75,7 +103,7 @@ class ThemeConfigController extends Controller
 
             // Get selected components with their theme information
             $components = [];
-            $selectedComponentsData = \DB::table('company_selected_components')
+            $selectedComponentsData = DB::table('company_selected_components')
                 ->where('company_id', $company->id)
                 ->join('components', 'company_selected_components.component_id', '=', 'components.id')
                 ->join('themes', 'company_selected_components.theme_id', '=', 'themes.id')
@@ -105,7 +133,7 @@ class ThemeConfigController extends Controller
             }
 
             // Get the main selected theme
-            $selectedThemeData = \DB::table('company_selected_themes')
+            $selectedThemeData = DB::table('company_selected_themes')
                 ->where('company_id', $company->id)
                 ->join('themes', 'company_selected_themes.theme_id', '=', 'themes.id')
                 ->where('themes.status', true)

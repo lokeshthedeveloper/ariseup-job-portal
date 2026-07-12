@@ -23,8 +23,10 @@ use App\Http\Controllers\Api\ThemeConfigController;
 | Routes for white-label multi-tenant theme configuration
 */
 
-Route::prefix('frontend')->group(function () {
-    Route::post('/theme-config', [ThemeConfigController::class, 'getConfig']);
+
+Route::prefix('company')->group(function () {
+    Route::post('/config', [\App\Http\Controllers\Api\Company\ConfigController::class, 'getConfig']);
+    Route::post('/config/clear-cache', [\App\Http\Controllers\Api\Company\ConfigController::class, 'clearCache']);
 });
 
 

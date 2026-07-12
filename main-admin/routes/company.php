@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Company\AuthController;
+use App\Http\Controllers\Api\Company\ConfigController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Frontend\CompanyController;
 use App\Http\Controllers\Frontend\CompanyThemeController;
