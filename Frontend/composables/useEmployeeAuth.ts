@@ -30,6 +30,7 @@ interface EmployeeAuthResponse {
 
 export const useEmployeeAuth = () => {
   const config = useRuntimeConfig();
+  const apiBaseUrl = (import.meta.server ? config.apiUrl : config.public.apiUrl) || config.public.apiUrl;
   const token = useCookie<string | null>("employee_portal_token", {
     sameSite: "lax",
   });
@@ -90,7 +91,7 @@ export const useEmployeeAuth = () => {
 
     try {
       const response = await $fetch<EmployeeAuthResponse>(
-        `${config.public.apiUrl}/api/employee/register`,
+        `${apiBaseUrl}/api/employee/register`,
         {
           method: "POST",
           body: {
@@ -120,7 +121,7 @@ export const useEmployeeAuth = () => {
 
     try {
       const response = await $fetch<EmployeeAuthResponse>(
-        `${config.public.apiUrl}/api/employee/login`,
+        `${apiBaseUrl}/api/employee/login`,
         {
           method: "POST",
           body: {
@@ -155,7 +156,7 @@ export const useEmployeeAuth = () => {
 
     try {
       const response = await $fetch<EmployeeAuthResponse>(
-        `${config.public.apiUrl}/api/employee/me`,
+        `${apiBaseUrl}/api/employee/me`,
         {
           headers: authHeaders(),
         }
@@ -175,7 +176,7 @@ export const useEmployeeAuth = () => {
     }
 
     const response = await $fetch<EmployeeAuthResponse>(
-      `${config.public.apiUrl}/api/employee/dashboard`,
+      `${apiBaseUrl}/api/employee/dashboard`,
       {
         headers: authHeaders(),
       }
@@ -191,7 +192,7 @@ export const useEmployeeAuth = () => {
   const logout = async () => {
     try {
       if (token.value) {
-        await $fetch(`${config.public.apiUrl}/api/employee/logout`, {
+        await $fetch(`${apiBaseUrl}/api/employee/logout`, {
           method: "POST",
           headers: authHeaders(),
         });

@@ -9,6 +9,7 @@ export default defineNuxtConfig({
   // Runtime config for environment variables
   runtimeConfig: {
     // Private keys (server-side only)
+    apiUrl: process.env.API_URL || 'http://localhost:8000',
     dbHost: process.env.DB_HOST || 'localhost',
     dbPort: process.env.DB_PORT || '3306',
     dbDatabase: process.env.DB_DATABASE || 'job-portal',
@@ -17,7 +18,7 @@ export default defineNuxtConfig({
 
     // Public keys (exposed to client)
     public: {
-      apiUrl: process.env.API_URL || 'http://localhost:8000',
+      apiUrl: process.env.PUBLIC_API_URL || 'http://localhost:8000',
     }
   },
 
@@ -56,9 +57,11 @@ export default defineNuxtConfig({
   // Vite configuration for multi-tenant virtual hosts
   vite: {
     server: {
-      hmr: {
-        clientPort: 3000,
+      watch: {
+        usePolling: true,
+        ignored: ['**/node_modules/**', '**/.git/**', '**/.nuxt/**', '**/.output/**'],
       },
+      hmr: true,
       allowedHosts: [
         'localhost',
         '127.0.0.1',

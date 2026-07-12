@@ -40,6 +40,11 @@ const componentFileNames: Record<string, string> = {
   "employee-login": "employee-login.vue",
   "employee-registration": "employee-registration.vue",
   "employee-dashboard": "employee-dashboard.vue",
+  "banner-with-search-job-form": "banner-with-search-job-form.vue",
+  "why-choose-us": "why-choose-us.vue",
+  "testimonial": "testimonial.vue",
+  "ready-to-get-started": "ready-to-get-started.vue",
+  "featured-companies": "featured-companies.vue",
 };
 
 export const getThemeComponent = (componentPath: string) => {
@@ -72,6 +77,7 @@ export const useThemeConfig = () => {
   const error = useState<string | null>('themeError', () => null);
 
   const config = useRuntimeConfig();
+  const apiBaseUrl = (import.meta.server ? config.apiUrl : config.public.apiUrl) || config.public.apiUrl;
 
   const componentSlugAliases: Record<string, string[]> = {
     "employee-login": ["employee-login", "employeelogin", "employee_login"],
@@ -131,7 +137,7 @@ export const useThemeConfig = () => {
       const currentHostname = hostname || getCurrentHostname();
 
       const response = await $fetch<ThemeConfigResponse>(
-        `${config.public.apiUrl}/api/company/config`,
+        `${apiBaseUrl}/api/company/config`,
         {
           method: "POST",
           body: {
@@ -166,7 +172,7 @@ export const useThemeConfig = () => {
       const currentHostname = hostname || getCurrentHostname();
 
       const response = await $fetch<{ success: boolean }>(
-        `${config.public.apiUrl}/api/company/config/clear-cache`,
+        `${apiBaseUrl}/api/company/config/clear-cache`,
         {
           method: "POST",
           body: {

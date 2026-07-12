@@ -19,6 +19,8 @@ class ThemeSeeder extends Seeder
             ['name' => 'Light Theme', 'slug' => 'light-theme', 'status' => true],
             ['name' => 'Corporate Theme', 'slug' => 'corporate-theme', 'status' => true],
             ['name' => 'Creative Theme', 'slug' => 'creative-theme', 'status' => false],
+            ['name' => 'Bold Theme', 'slug' => 'bold', 'status' => true],
+            ['name' => 'Classic Theme', 'slug' => 'classic', 'status' => true],
         ];
 
         foreach ($themes as $theme) {

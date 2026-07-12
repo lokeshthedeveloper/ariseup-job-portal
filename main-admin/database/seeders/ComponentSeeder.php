@@ -24,6 +24,11 @@ class ComponentSeeder extends Seeder
             ['name' => 'Contact Form', 'slug' => 'contact-form', 'status' => true],
             ['name' => 'Testimonials', 'slug' => 'testimonials', 'status' => true],
             ['name' => 'Blog Section', 'slug' => 'blog-section', 'status' => false],
+            ['name' => 'Banner with Search Job Form', 'slug' => 'banner-with-search-job-form', 'status' => true],
+            ['name' => 'Why Choose Us', 'slug' => 'why-choose-us', 'status' => true],
+            ['name' => 'Testimonial', 'slug' => 'testimonial', 'status' => true],
+            ['name' => 'Ready to Get Started', 'slug' => 'ready-to-get-started', 'status' => true],
+            ['name' => 'Featured Companies', 'slug' => 'featured-companies', 'status' => true],
         ];
 
         foreach ($components as $component) {

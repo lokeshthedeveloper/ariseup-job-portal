@@ -1,6 +1,6 @@
 <template>
-  <header class="professional-header">
-    <div class="top-bar">
+  <header class="bg-white shadow sticky top-0 z-50">
+    <div class="bg-gray-50 border-b border-gray-200">
       <div class="container mx-auto px-4">
         <div class="flex justify-between items-center h-10 text-sm">
           <div class="flex items-center space-x-6 text-gray-600">
@@ -23,7 +23,7 @@
       </div>
     </div>
 
-    <div class="main-header">
+    <div class="bg-white">
       <div class="container mx-auto px-4">
         <div class="flex items-center justify-between h-24">
           <!-- Logo -->
@@ -43,25 +43,40 @@
 
           <!-- Navigation -->
           <nav class="hidden lg:flex items-center space-x-10">
-            <NuxtLink to="/" class="nav-link">Home</NuxtLink>
+            <NuxtLink to="/" class="text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-200 text-base">Home</NuxtLink>
             <NuxtLink
               v-if="hasComponent('jobs-listing')"
               to="/jobs"
-              class="nav-link"
+              class="text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-200 text-base"
             >
               Find Jobs
             </NuxtLink>
-            <NuxtLink to="/employers" class="nav-link">Employers</NuxtLink>
-            <NuxtLink v-if="hasComponent('blog')" to="/blog" class="nav-link">
+            
+            <!-- Employers Dropdown Section -->
+            <div class="relative group">
+              <button class="flex items-center gap-1 text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-200 text-base focus:outline-none">
+                <span>Employers</span>
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="absolute left-0 mt-2 w-48 bg-white border border-gray-100 rounded-md shadow-lg hidden group-hover:block transition duration-200 py-1 z-50">
+                <a :href="`${backendUrl}/company/login`" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition">Employer Login</a>
+                <a :href="`${backendUrl}/company/register`" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition">Employer Register</a>
+              <a :href="`${backendUrl}/company/logout`" class="block px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition">Employer Logout</a>
+              </div>
+            </div>
+
+            <NuxtLink v-if="hasComponent('blog')" to="/blog" class="text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-200 text-base">
               Resources
             </NuxtLink>
-            <NuxtLink to="/contact" class="nav-link">Contact</NuxtLink>
+            <NuxtLink to="/contact" class="text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-200 text-base">Contact</NuxtLink>
           </nav>
 
           <!-- Actions -->
           <div class="hidden lg:flex items-center space-x-4">
-            <NuxtLink to="/post-job" class="btn-outline"> Post Job </NuxtLink>
-            <NuxtLink to="/submit-resume" class="btn-solid">
+            <NuxtLink to="/post-job" class="border-2 border-indigo-600 text-indigo-600 px-6 py-2.5 rounded-md hover:bg-indigo-50 transition-all duration-200 font-medium"> Post Job </NuxtLink>
+            <NuxtLink to="/submit-resume" class="bg-indigo-600 text-white px-6 py-2.5 rounded-md hover:bg-indigo-700 transition-colors duration-200 font-medium shadow-md">
               Submit Resume
             </NuxtLink>
           </div>
@@ -94,31 +109,38 @@
     </div>
 
     <!-- Mobile Menu -->
-    <div v-show="mobileMenuOpen" class="mobile-menu lg:hidden">
+    <div v-show="mobileMenuOpen" class="bg-white border-t shadow-lg lg:hidden">
       <div class="container mx-auto px-4 py-6">
         <nav class="flex flex-col space-y-4">
-          <NuxtLink to="/" class="nav-link-mobile">Home</NuxtLink>
+          <NuxtLink to="/" class="text-gray-700 hover:text-indigo-600 font-medium py-2">Home</NuxtLink>
           <NuxtLink
             v-if="hasComponent('jobs-listing')"
             to="/jobs"
-            class="nav-link-mobile"
+            class="text-gray-700 hover:text-indigo-600 font-medium py-2"
           >
             Find Jobs
           </NuxtLink>
-          <NuxtLink to="/employers" class="nav-link-mobile">Employers</NuxtLink>
+          
+          <div class="flex flex-col space-y-2 py-2 border-y border-gray-100 my-2">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">For Employers</span>
+            <a :href="`${backendUrl}/company/login`" class="text-gray-700 hover:text-indigo-600 font-medium py-1">Employer Login</a>
+            <a :href="`${backendUrl}/company/register`" class="text-gray-700 hover:text-indigo-600 font-medium py-1">Employer Register</a>
+              <a :href="`${backendUrl}/company/logout`" class="text-red-600 hover:text-red-700 font-medium py-1">Employer Logout</a>
+          </div>
+
           <NuxtLink
             v-if="hasComponent('blog')"
             to="/blog"
-            class="nav-link-mobile"
+            class="text-gray-700 hover:text-indigo-600 font-medium py-2"
           >
             Resources
           </NuxtLink>
-          <NuxtLink to="/contact" class="nav-link-mobile">Contact</NuxtLink>
+          <NuxtLink to="/contact" class="text-gray-700 hover:text-indigo-600 font-medium py-2">Contact</NuxtLink>
           <div class="flex flex-col space-y-3 pt-4 border-t">
-            <NuxtLink to="/post-job" class="btn-outline text-center">
+            <NuxtLink to="/post-job" class="border-2 border-indigo-600 text-indigo-600 px-6 py-2.5 rounded-md hover:bg-indigo-50 transition-all duration-200 font-medium text-center">
               Post Job
             </NuxtLink>
-            <NuxtLink to="/submit-resume" class="btn-solid text-center">
+            <NuxtLink to="/submit-resume" class="bg-indigo-600 text-white px-6 py-2.5 rounded-md hover:bg-indigo-700 transition-colors duration-200 font-medium shadow-md text-center">
               Submit Resume
             </NuxtLink>
           </div>
@@ -129,40 +151,16 @@
 </template>
 
 <script setup lang="ts">
+import { ref, computed } from 'vue';
+
 const { company, hasComponent } = useThemeConfig();
 const mobileMenuOpen = ref(false);
+
+const backendUrl = computed(() => {
+  if (import.meta.client) {
+    const host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8000' : `${window.location.protocol}//${host}:8000`;
+  }
+  return 'http://localhost:8000';
+});
 </script>
-
-<style scoped>
-.professional-header {
-  @apply bg-white shadow sticky top-0 z-50;
-}
-
-.top-bar {
-  @apply bg-gray-50 border-b border-gray-200;
-}
-
-.main-header {
-  @apply bg-white;
-}
-
-.nav-link {
-  @apply text-gray-700 hover:text-indigo-600 font-medium transition-colors duration-200 text-base;
-}
-
-.nav-link-mobile {
-  @apply text-gray-700 hover:text-indigo-600 font-medium py-3;
-}
-
-.btn-outline {
-  @apply border-2 border-indigo-600 text-indigo-600 px-6 py-2.5 rounded-md hover:bg-indigo-50 transition-all duration-200 font-medium;
-}
-
-.btn-solid {
-  @apply bg-indigo-600 text-white px-6 py-2.5 rounded-md hover:bg-indigo-700 transition-colors duration-200 font-medium shadow-md;
-}
-
-.mobile-menu {
-  @apply bg-white border-t shadow-lg;
-}
-</style>

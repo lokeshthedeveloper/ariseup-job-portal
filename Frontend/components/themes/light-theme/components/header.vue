@@ -32,6 +32,21 @@
             <span>About</span>
             <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-500 group-hover:w-full transition-all duration-200"></span>
           </NuxtLink>
+
+          <!-- Employers Dropdown -->
+          <div class="relative group">
+            <button class="flex items-center gap-1 text-gray-700 hover:text-emerald-600 font-medium transition focus:outline-none">
+              <span>Employers</span>
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="absolute left-0 mt-2 w-48 bg-white border border-gray-100 rounded-lg shadow-lg hidden group-hover:block transition duration-200 py-1 z-50">
+              <a :href="`${backendUrl}/company/login`" class="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition">Employer Login</a>
+              <a :href="`${backendUrl}/company/register`" class="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition">Employer Register</a>
+              <a :href="`${backendUrl}/company/logout`" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition">Employer Logout</a>
+            </div>
+          </div>
         </div>
 
         <!-- Auth Buttons -->
@@ -68,6 +83,14 @@
           <NuxtLink to="/about" class="text-gray-700 hover:text-emerald-600 font-medium transition px-2 py-1 rounded hover:bg-emerald-50">
             About
           </NuxtLink>
+
+          <div class="flex flex-col space-y-2 pt-2 border-t border-emerald-100">
+            <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider px-2">For Employers</span>
+            <a :href="`${backendUrl}/company/login`" class="text-gray-700 hover:text-emerald-600 font-medium transition px-2 py-1 rounded hover:bg-emerald-50">Employer Login</a>
+            <a :href="`${backendUrl}/company/register`" class="text-gray-700 hover:text-emerald-600 font-medium transition px-2 py-1 rounded hover:bg-emerald-50">Employer Register</a>
+              <a :href="`${backendUrl}/company/logout`" class="text-red-600 hover:text-red-700 font-medium transition px-2 py-1 rounded hover:bg-red-50">Employer Logout</a>
+          </div>
+
           <div class="flex flex-col space-y-2 pt-4 border-t border-emerald-200">
             <NuxtLink to="/employee/login" class="px-4 py-2 text-center text-emerald-600 hover:text-emerald-700 font-medium transition border border-emerald-500 rounded-xl">
               Login
@@ -83,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 const { company } = useThemeConfig();
 const isMenuOpen = ref(false);
@@ -91,4 +114,12 @@ const isMenuOpen = ref(false);
 const toggleMenu = () => {
   isMenuOpen.value = !isMenuOpen.value;
 };
+
+const backendUrl = computed(() => {
+  if (import.meta.client) {
+    const host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8000' : `${window.location.protocol}//${host}:8000`;
+  }
+  return 'http://localhost:8000';
+});
 </script>

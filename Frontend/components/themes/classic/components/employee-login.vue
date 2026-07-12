@@ -1,0 +1,13 @@
+<template>
+  <div class="max-w-md w-full bg-white border border-gray-150 rounded-2xl p-8 shadow-md font-serif">
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-blue-900 mb-2">Candidate Login</h2>
+      <p class="text-gray-500 text-sm font-sans">Please enter your credentials to enter the portal</p>
+    </div>
+    <slot />
+  </div>
+</template>
+
+<script setup lang="ts">
+// Employee Login wrapper for classic theme
+</script>
