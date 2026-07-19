@@ -1,12 +1,12 @@
 <template>
-  <section class="py-20 bg-white font-serif border-b border-gray-100">
+  <section class="py-20 bg-white font-serif border-b border-gray-100" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-6">
       <div class="text-center max-w-2xl mx-auto mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-          Why Partner With Us?
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4" :style="headingStyle">
+          {{ headingText }}
         </h2>
-        <p class="text-lg text-slate-500 font-sans">
-          Providing a secure, efficient, and transparent career ecosystem.
+        <p class="text-lg text-slate-500 font-sans" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
       </div>
 
@@ -19,7 +19,7 @@
             </svg>
           </div>
           <h3 class="text-lg font-bold text-slate-900 mb-3 uppercase tracking-wide">Vast Job Directory</h3>
-          <p class="text-slate-600 leading-relaxed text-sm">
+          <p class="text-slate-600 leading-relaxed text-sm" :style="subheadingStyle">
             Access hundreds of exclusive and curated vacancies from verified local and global companies.
           </p>
         </div>
@@ -32,7 +32,7 @@
             </svg>
           </div>
           <h3 class="text-lg font-bold text-slate-900 mb-3 uppercase tracking-wide">Streamlined Workflow</h3>
-          <p class="text-slate-600 leading-relaxed text-sm">
+          <p class="text-slate-600 leading-relaxed text-sm" :style="subheadingStyle">
             Apply to relevant listings smoothly with a single template, keeping tabs on your applications easily.
           </p>
         </div>
@@ -45,7 +45,7 @@
             </svg>
           </div>
           <h3 class="text-lg font-bold text-slate-900 mb-3 uppercase tracking-wide">Vetted Corporate Base</h3>
-          <p class="text-slate-600 leading-relaxed text-sm">
+          <p class="text-slate-600 leading-relaxed text-sm" :style="subheadingStyle">
             Our team confirms the credentials of each corporate account to ensure legitimacy and security.
           </p>
         </div>
@@ -55,5 +55,15 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('why-choose-us', {
+  heading_text: 'Why Choose Us?',
+  subheading_text: 'We provide a simplified, transparent, and direct job searching experience.',
+  bg_color: '#ffffff',
+  heading_color: '#1c1917',
+  subheading_color: '#57534e'
+});
+
 // Classic theme why choose us
 </script>

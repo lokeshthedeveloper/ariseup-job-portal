@@ -1,5 +1,5 @@
 <template>
-  <header class="bg-white text-slate-900 border-b-4 border-primary-500 sticky top-0 z-50 shadow-sm">
+  <header class="bg-white text-slate-900 border-b-4 border-primary-500 sticky top-0 z-50 shadow-sm" v-if="isVisible" :style="containerStyle">
     <nav class="container mx-auto px-4 py-5">
       <div class="flex items-center justify-between">
         <!-- Logo -->
@@ -10,7 +10,7 @@
             </svg>
           </div>
           <NuxtLink to="/" class="text-3xl font-black uppercase tracking-wider text-slate-900 hover:text-primary-600 transition">
-            {{ company?.name || 'Job Portal' }}
+            {{ headingText || company?.name || "Job Portal" }}
           </NuxtLink>
         </div>
 
@@ -23,7 +23,7 @@
           
           <!-- Employers Dropdown Section -->
           <div class="relative group">
-            <button class="flex items-center gap-1 hover:text-primary-600 transition focus:outline-none uppercase font-black">
+            <button class="flex items-center gap-1 hover:text-primary-600 transition focus:outline-none uppercase font-black" :style="buttonStyle">
               <span>Employers</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
@@ -39,16 +39,12 @@
 
         <!-- Auth Buttons -->
         <div class="hidden lg:flex items-center space-x-4">
-          <NuxtLink to="/employee/login" class="px-5 py-2.5 font-black uppercase text-slate-700 hover:text-primary-600 transition">
-            Login
-          </NuxtLink>
-          <NuxtLink to="/employee/register" class="px-6 py-2.5 bg-secondary-500 text-white border-4 border-primary-500 font-black uppercase rounded-none hover:bg-primary-500 hover:text-white transition shadow-[3px_3px_0px_0px_rgba(var(--color-primary-500),1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]">
-            Sign Up
-          </NuxtLink>
+          <NuxtLink to="/employee/login" class="px-5 py-2.5 font-black uppercase text-slate-700 hover:text-primary-600 transition">{{ secondaryButtonText || "Login" }}</NuxtLink>
+          <NuxtLink to="/employee/register" class="px-6 py-2.5 bg-secondary-500 text-white border-4 border-primary-500 font-black uppercase rounded-none hover:bg-primary-500 hover:text-white transition shadow-[3px_3px_0px_0px_rgba(var(--color-primary-500),1)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]">{{ buttonText || "Sign Up" }}</NuxtLink>
         </div>
 
         <!-- Mobile Menu Button -->
-        <button @click="toggleMenu" class="lg:hidden text-slate-900 hover:text-primary-600 transition">
+        <button @click="toggleMenu" class="lg:hidden text-slate-900 hover:text-primary-600 transition" :style="buttonStyle">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path v-if="!isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 6h16M4 12h16M4 18h16" />
             <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" />
@@ -72,8 +68,8 @@
           </div>
 
           <div class="border-t-2 border-primary-100 pt-4 flex flex-col space-y-3">
-            <NuxtLink to="/employee/login" class="hover:text-primary-600 transition" @click="toggleMenu">Candidate Login</NuxtLink>
-            <NuxtLink to="/employee/register" class="bg-secondary-500 text-white border-4 border-primary-500 py-3 text-center transition shadow-[3px_3px_0px_0px_rgba(var(--color-primary-500),1)]" @click="toggleMenu">Candidate Sign Up</NuxtLink>
+            <NuxtLink to="/employee/login" class="hover:text-primary-600 transition" @click="toggleMenu">{{ secondaryButtonText || "Candidate Login" }}</NuxtLink>
+            <NuxtLink to="/employee/register" class="bg-secondary-500 text-white border-4 border-primary-500 py-3 text-center transition shadow-[3px_3px_0px_0px_rgba(var(--color-primary-500),1)]" @click="toggleMenu">{{ buttonText || "Candidate Sign Up" }}</NuxtLink>
           </div>
         </div>
       </div>
@@ -82,6 +78,18 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, secondaryButtonText} = useComponentSettings('header', {
+  heading_text: 'Company Portal',
+  button_text: 'Get Started',
+  secondary_button_text: 'Login',
+  bg_color: '#ffffff',
+  heading_color: '#0f172a',
+  button_bg_color: '#0f172a',
+  button_text_color: '#ffffff'
+});
+
 import { ref, computed } from 'vue';
 
 const { company } = useThemeConfig();
@@ -91,11 +99,5 @@ const toggleMenu = () => {
   isMenuOpen.value = !isMenuOpen.value;
 };
 
-const backendUrl = computed(() => {
-  if (import.meta.client) {
-    const host = window.location.hostname;
-    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8000' : `${window.location.protocol}//${host}:8000`;
-  }
-  return 'http://localhost:8000';
-});
+const backendUrl = useBackendUrl();
 </script>

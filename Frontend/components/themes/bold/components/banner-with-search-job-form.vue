@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-gradient-to-br from-primary-50 to-secondary-50 text-slate-900 py-28 border-b-4 border-primary-500 relative overflow-hidden">
+  <section class="bg-gradient-to-br from-primary-50 to-secondary-50 text-slate-900 py-28 border-b-4 border-primary-500 relative overflow-hidden" v-if="isVisible" :style="containerStyle">
     <!-- Grid pattern background using primary brand color -->
     <div class="absolute inset-0 opacity-[0.04] pointer-events-none" style="background-image: radial-gradient(circle, rgb(var(--color-primary-500)) 2px, transparent 2px); background-size: 24px 24px;"></div>
 
@@ -8,11 +8,11 @@
         <span class="inline-block px-5 py-2 bg-secondary-500 text-white border-4 border-primary-500 font-black uppercase text-sm tracking-widest mb-8 shadow-[3px_3px_0px_0px_rgba(var(--color-primary-600),1)]">
           Zero Fluff. Just Careers.
         </span>
-        <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tight leading-none mb-8 text-primary-950">
-          FIND YOUR <span class="bg-primary-400 text-white px-4 py-1 border-4 border-primary-600 inline-block transform -rotate-1 shadow-[4px_4px_0px_0px_rgba(var(--color-secondary-500),1)]">DREAM JOB</span> NOW
+        <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tight leading-none mb-8 text-primary-950" :style="headingStyle">
+          {{ headingText }}
         </h1>
-        <p class="text-lg text-secondary-900/80 font-bold uppercase tracking-wide mb-12 max-w-2xl mx-auto leading-relaxed">
-          Connect with top employers and seize opportunities that match your potential.
+        <p class="text-lg text-secondary-900/80 font-bold uppercase tracking-wide mb-12 max-w-2xl mx-auto leading-relaxed" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
 
         <!-- Search Bar Form -->
@@ -41,7 +41,7 @@
                 class="w-full bg-transparent outline-none text-primary-950 placeholder-primary-300 font-black uppercase tracking-wider text-sm"
               />
             </div>
-            <button type="submit" class="bg-secondary-500 hover:bg-secondary-600 text-white border-4 border-primary-500 font-black uppercase px-10 py-4.5 rounded-none transition shadow-[4px_4px_0px_0px_rgba(var(--color-primary-600),1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] flex items-center justify-center gap-2">
+            <button type="submit" class="bg-secondary-500 hover:bg-secondary-600 text-white border-4 border-primary-500 font-black uppercase px-10 py-4.5 rounded-none transition shadow-[4px_4px_0px_0px_rgba(var(--color-primary-600),1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] flex items-center justify-center gap-2" :style="buttonStyle">
               <span>SEARCH</span>
             </button>
           </form>
@@ -59,6 +59,19 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, searchPlaceholder, locationPlaceholder} = useComponentSettings('banner-with-search-job-form', {
+  heading_text: 'Find Your Dream Job Today',
+  subheading_text: 'Connect with top employers and discover opportunities tailored for you',
+  button_text: 'Search Jobs',
+  bg_color: '#ffffff',
+  heading_color: '#0f172a',
+  subheading_color: '#334155',
+  button_bg_color: '#f59e0b',
+  button_text_color: '#ffffff'
+});
+
 import { ref } from 'vue';
 
 const searchQuery = ref('');

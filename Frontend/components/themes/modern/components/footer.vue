@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-gray-50 border-t border-gray-200 py-12">
+  <footer class="bg-gray-50 border-t border-gray-200 py-12" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <!-- Company Info -->
@@ -10,9 +10,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
-            <h3 class="text-xl font-bold text-gray-800">{{ company?.name || 'Job Portal' }}</h3>
+            <h3 class="text-xl font-bold text-gray-800">{{ headingText || company?.name || "Job Portal" }}</h3>
           </div>
-          <p class="text-gray-600 mb-4 max-w-md">
+          <p class="text-gray-600 mb-4 max-w-md" :style="subheadingStyle">
             Your trusted partner in finding the perfect career opportunity. Connect with top employers and discover jobs that match your skills.
           </p>
           <div class="flex space-x-4">
@@ -59,8 +59,8 @@
 
       <!-- Bottom Bar -->
       <div class="pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center">
-        <p class="text-gray-600 text-sm">
-          © {{ new Date().getFullYear() }} {{ company?.name || 'Job Portal' }}. All rights reserved.
+        <p class="text-gray-600 text-sm" :style="subheadingStyle">
+          © {{ new Date().getFullYear() }} {{ headingText || company?.name || "Job Portal" }}. All rights reserved.
         </p>
         <div class="flex space-x-6 mt-4 md:mt-0">
           <NuxtLink to="/privacy" class="text-gray-600 hover:text-slate-600 text-sm transition">Privacy Policy</NuxtLink>
@@ -72,5 +72,16 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+  heading_text: 'Footer Title',
+  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  copyright_text: 'All rights reserved.',
+  bg_color: '#f8fafc',
+  heading_color: '#0f172a',
+  subheading_color: '#64748b'
+});
+
 const { company } = useThemeConfig();
 </script>

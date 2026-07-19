@@ -46,7 +46,17 @@ class CompanyThemeController extends Controller
             })
             ->toArray();
 
-        return view('company.theme.index', compact('themes', 'components', 'selectedTheme', 'selectedComponents', 'company'));
+        // Get company's current component settings
+        $componentSettings = DB::table('company_selected_components')
+            ->where('company_id', $company->id)
+            ->get(['component_id', 'settings'])
+            ->keyBy('component_id')
+            ->map(function ($item) {
+                return $item->settings ? json_decode($item->settings, true) : null;
+            })
+            ->toArray();
+
+        return view('company.theme.index', compact('themes', 'components', 'selectedTheme', 'selectedComponents', 'componentSettings', 'company'));
     }
 
     /**
@@ -66,7 +76,8 @@ class CompanyThemeController extends Controller
             'primary_color' => 'nullable|string|max:20',
             'secondary_color' => 'nullable|string|max:20',
             'components' => 'nullable|array',
-            'components.*' => 'exists:themes,id', // the values are theme IDs
+            'components.*' => 'nullable', // theme IDs or null
+            'component_settings' => 'nullable|array',
         ]);
 
         DB::beginTransaction();
@@ -75,37 +86,47 @@ class CompanyThemeController extends Controller
             $company->primary_color = $validated['primary_color'] ?? null;
             $company->secondary_color = $validated['secondary_color'] ?? null;
             $company->save();
+
             // Update component selections
             DB::table('company_selected_components')
                 ->where('company_id', $company->id)
                 ->delete();
 
-            if (!empty($validated['components'])) {
+            $componentsInput = $validated['components'] ?? [];
+            $settingsInput = $validated['component_settings'] ?? [];
+
+            $allComponentIds = array_unique(array_merge(
+                array_keys($componentsInput),
+                array_keys($settingsInput)
+            ));
+
+            if (!empty($allComponentIds)) {
+                $activeComponents = Component::whereIn('id', $allComponentIds)->where('status', true)->get()->keyBy('id');
+                $themeIds = array_filter(array_values($componentsInput));
+                $themes = !empty($themeIds) ? Theme::whereIn('id', $themeIds)->get()->keyBy('id') : collect();
+
                 $componentData = [];
-                // Fetch all themes to get their slugs
-                $themes = Theme::whereIn('id', array_values($validated['components']))->get()->keyBy('id');
 
-                // Process each component ID => theme ID
-                foreach ($validated['components'] as $componentId => $componentThemeId) {
-                    // Verify component exists and is active
-                    $component = Component::where('id', $componentId)
-                        ->where('status', true)
-                        ->first();
-                        
-                    $theme = $themes->get($componentThemeId);
-
-                    if ($component && $theme) {
-                        $componentPath = "{$theme->slug}.components.{$component->slug}";
-                        
-                        $componentData[] = [
-                            'company_id' => $company->id,
-                            'component_id' => $componentId,
-                            'theme_id' => $componentThemeId,
-                            'component_path' => $componentPath,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ];
+                foreach ($allComponentIds as $componentId) {
+                    $component = $activeComponents->get($componentId);
+                    if (!$component) {
+                        continue;
                     }
+
+                    $componentThemeId = $componentsInput[$componentId] ?? null;
+                    $theme = $componentThemeId ? $themes->get($componentThemeId) : null;
+                    $componentPath = $theme ? "{$theme->slug}.components.{$component->slug}" : "default-theme.components.{$component->slug}";
+                    $settingsJson = isset($settingsInput[$componentId]) ? json_encode($settingsInput[$componentId]) : null;
+
+                    $componentData[] = [
+                        'company_id' => $company->id,
+                        'component_id' => $componentId,
+                        'theme_id' => $componentThemeId,
+                        'component_path' => $componentPath,
+                        'settings' => $settingsJson,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
                 }
 
                 if (!empty($componentData)) {

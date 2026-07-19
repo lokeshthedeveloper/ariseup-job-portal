@@ -1,12 +1,12 @@
 <template>
-  <section class="py-20 bg-slate-50 font-serif border-b border-gray-100">
+  <section class="py-20 bg-slate-50 font-serif border-b border-gray-100" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-6">
       <div class="text-center max-w-2xl mx-auto mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-          Trusted Hiring Partners
+        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4" :style="headingStyle">
+          {{ headingText }}
         </h2>
-        <p class="text-lg text-slate-500 font-sans">
-          Collaborate with distinguished organizations committed to growth and excellence.
+        <p class="text-lg text-slate-500 font-sans" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
       </div>
 
@@ -52,5 +52,15 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('featured-companies', {
+  heading_text: 'Featured Companies',
+  subheading_text: 'Work with industry leaders who are actively hiring.',
+  bg_color: '#ffffff',
+  heading_color: '#1c1917',
+  subheading_color: '#57534e'
+});
+
 // Classic theme featured companies
 </script>

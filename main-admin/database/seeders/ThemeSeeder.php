@@ -14,15 +14,15 @@ class ThemeSeeder extends Seeder
     public function run(): void
     {
         $themes = [
-            ['name' => 'Default Theme', 'slug' => 'default-theme', 'status' => true],
-            ['name' => 'Dark Theme', 'slug' => 'dark-theme', 'status' => true],
-            ['name' => 'Light Theme', 'slug' => 'light-theme', 'status' => true],
-            ['name' => 'Corporate Theme', 'slug' => 'corporate-theme', 'status' => true],
-            ['name' => 'Creative Theme', 'slug' => 'creative', 'status' => true],
-            ['name' => 'Bold Theme', 'slug' => 'bold', 'status' => true],
-            ['name' => 'Classic Theme', 'slug' => 'classic', 'status' => true],
-            ['name' => 'Modern Theme', 'slug' => 'modern', 'status' => true],
-            ['name' => 'Professional Theme', 'slug' => 'professional', 'status' => true],
+            ['name' => 'Default', 'slug' => 'default-theme', 'status' => true],
+            ['name' => 'Dark', 'slug' => 'dark-theme', 'status' => true],
+            ['name' => 'Light', 'slug' => 'light-theme', 'status' => true],
+            ['name' => 'Corporate', 'slug' => 'corporate-theme', 'status' => true],
+            ['name' => 'Creative', 'slug' => 'creative', 'status' => true],
+            ['name' => 'Bold', 'slug' => 'bold', 'status' => true],
+            ['name' => 'Classic', 'slug' => 'classic', 'status' => true],
+            ['name' => 'Modern', 'slug' => 'modern', 'status' => true],
+            ['name' => 'Professional', 'slug' => 'professional', 'status' => true],
         ];
 
         // Clean up themes that are not in Frontend

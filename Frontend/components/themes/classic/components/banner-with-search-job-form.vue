@@ -1,15 +1,15 @@
 <template>
-  <section class="bg-gradient-to-b from-primary-50 to-white py-24 font-serif border-b border-gray-100">
+  <section class="bg-gradient-to-b from-primary-50 to-white py-24 font-serif border-b border-gray-100" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-6">
       <div class="text-center max-w-3xl mx-auto">
         <span class="text-primary-900 font-sans font-bold text-xs uppercase tracking-widest bg-primary-50 border border-primary-100 px-4 py-1.5 rounded-full inline-block mb-6">
           Find Your Career Path
         </span>
-        <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-6 leading-tight">
-          Explore Your Next Professional Chapter
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-6 leading-tight" :style="headingStyle">
+          {{ headingText }}
         </h1>
-        <p class="text-lg text-slate-600 font-sans max-w-xl mx-auto mb-12">
-          Discover vetted employment opportunities and connect directly with trusted local and international hiring managers.
+        <p class="text-lg text-slate-600 font-sans max-w-xl mx-auto mb-12" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
 
         <!-- Search Bar Card -->
@@ -38,7 +38,7 @@
                 class="w-full bg-transparent outline-none text-slate-700 placeholder-slate-400"
               />
             </div>
-            <button type="submit" class="bg-primary-900 hover:bg-primary-850 text-white font-semibold px-8 py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+            <button type="submit" class="bg-primary-900 hover:bg-primary-850 text-white font-semibold px-8 py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2" :style="buttonStyle">
               <span>Find Jobs</span>
             </button>
           </form>
@@ -56,6 +56,19 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, searchPlaceholder, locationPlaceholder} = useComponentSettings('banner-with-search-job-form', {
+  heading_text: 'Find Your Dream Job Today',
+  subheading_text: 'Connect with top employers and discover opportunities tailored for you',
+  button_text: 'Search Jobs',
+  bg_color: '#fafaf9',
+  heading_color: '#1c1917',
+  subheading_color: '#57534e',
+  button_bg_color: '#b45309',
+  button_text_color: '#ffffff'
+});
+
 import { ref } from 'vue';
 
 const searchQuery = ref('');

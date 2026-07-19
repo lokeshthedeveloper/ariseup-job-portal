@@ -1,12 +1,12 @@
 <template>
-  <section class="py-24 bg-gradient-to-br from-primary-50 to-secondary-50 text-slate-900 border-b-4 border-primary-500">
+  <section class="py-24 bg-gradient-to-br from-primary-50 to-secondary-50 text-slate-900 border-b-4 border-primary-500" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-20">
-        <h2 class="text-4xl md:text-5xl font-black uppercase tracking-wider mb-4 text-primary-950">
-          FEATURED COMPANIES
+        <h2 class="text-4xl md:text-5xl font-black uppercase tracking-wider mb-4 text-primary-950" :style="headingStyle">
+          {{ headingText }}
         </h2>
-        <p class="text-lg text-secondary-800/80 font-bold uppercase tracking-wide">
-          PARTNER WITH LOUD AND GROWING BRANDS.
+        <p class="text-lg text-secondary-800/80 font-bold uppercase tracking-wide" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
       </div>
 
@@ -52,5 +52,15 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('featured-companies', {
+  heading_text: 'Featured Companies',
+  subheading_text: 'Work with industry leaders who are actively hiring.',
+  bg_color: '#ffffff',
+  heading_color: '#0f172a',
+  subheading_color: '#334155'
+});
+
 // Bold theme featured companies
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-gradient-to-b from-primary-50 to-secondary-50 border-t border-primary-100 py-12">
+  <footer class="bg-gradient-to-b from-primary-50 to-secondary-50 border-t border-primary-100 py-12" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <!-- Company Info -->
@@ -10,9 +10,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             </div>
-            <h3 class="text-2xl font-bold text-primary-700">{{ company?.name || 'Job Portal' }}</h3>
+            <h3 class="text-2xl font-bold text-primary-700">{{ headingText || company?.name || "Job Portal" }}</h3>
           </div>
-          <p class="text-gray-600 mb-6 max-w-md leading-relaxed">
+          <p class="text-gray-600 mb-6 max-w-md leading-relaxed" :style="subheadingStyle">
             Illuminating career paths and connecting bright talent with forward-thinking companies. Your success story begins here.
           </p>
           <div class="flex space-x-3">
@@ -110,8 +110,8 @@
 
       <!-- Bottom Bar -->
       <div class="pt-8 border-t border-primary-200 flex flex-col md:flex-row justify-between items-center">
-        <p class="text-gray-600 text-sm">
-          © {{ new Date().getFullYear() }} {{ company?.name || 'Job Portal' }}. All rights reserved.
+        <p class="text-gray-600 text-sm" :style="subheadingStyle">
+          © {{ new Date().getFullYear() }} {{ headingText || company?.name || "Job Portal" }}. All rights reserved.
         </p>
         <div class="flex space-x-6 mt-4 md:mt-0">
           <NuxtLink to="/privacy" class="text-gray-600 hover:text-primary-600 text-sm transition">Privacy Policy</NuxtLink>
@@ -124,5 +124,16 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+  heading_text: 'Footer Title',
+  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  copyright_text: 'All rights reserved.',
+  bg_color: '#f8fafc',
+  heading_color: '#0f172a',
+  subheading_color: '#475569'
+});
+
 const { company } = useThemeConfig();
 </script>

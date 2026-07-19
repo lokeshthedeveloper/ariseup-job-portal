@@ -12,6 +12,7 @@
                 :components="{{ Js::from($components) }}"
                 :selected-theme="{{ json_encode($selectedTheme) }}"
                 :selected-components="{{ Js::from($selectedComponents) }}"
+                :component-settings="{{ Js::from($componentSettings) }}"
                 primary-color="{{ Auth::guard('company')->user()->primary_color ?? '#4f46e5' }}"
                 secondary-color="{{ Auth::guard('company')->user()->secondary_color ?? '#1e293b' }}"
                 submit-url="{{ route('company.theme.update') }}">

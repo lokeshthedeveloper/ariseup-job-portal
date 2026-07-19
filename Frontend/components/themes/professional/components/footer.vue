@@ -1,5 +1,5 @@
 <template>
-  <footer class="professional-footer">
+  <footer class="professional-footer" v-if="isVisible" :style="containerStyle">
     <!-- Main Footer -->
     <div class="footer-main">
       <div class="container mx-auto px-4 py-12">
@@ -14,10 +14,10 @@
                 class="h-12 w-auto mb-4"
               />
               <h3 v-else class="text-2xl font-bold text-gray-900">
-                {{ company?.name || "Professional" }}
+                {{ headingText || company?.name || "Job Portal" }}
               </h3>
             </div>
-            <p class="text-gray-600 text-sm mb-4">
+            <p class="text-gray-600 text-sm mb-4" :style="subheadingStyle">
               Building careers, connecting talent with opportunity.
             </p>
             <div
@@ -42,7 +42,7 @@
                   />
                 </svg>
                 <a
-                  :href="`https://${company.website}`"
+                  :href="company?.website?.startsWith('http') ? company.website : `https://${company?.website || ''}`"
                   class="hover:text-primary-600"
                 >
                   {{ company.website }}
@@ -126,9 +126,9 @@
         <div
           class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0"
         >
-          <p class="text-sm text-gray-500">
+          <p class="text-sm text-gray-500" :style="subheadingStyle">
             © {{ currentYear }}
-            {{ company?.name || "Professional Job Portal" }}. All rights
+            {{ headingText || company?.name || "Job Portal" }}. All rights
             reserved.
           </p>
           <div class="flex space-x-6">
@@ -161,36 +161,17 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+  heading_text: 'Footer Title',
+  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  copyright_text: 'All rights reserved.',
+  bg_color: '#f9fafb',
+  heading_color: '#111827',
+  subheading_color: '#4b5563'
+});
+
 const { company, hasComponent } = useThemeConfig();
 const currentYear = new Date().getFullYear();
 </script>
-
-<style scoped>
-.professional-footer {
-  @apply bg-white border-t border-gray-200;
-}
-
-.footer-main {
-  @apply bg-gray-50;
-}
-
-.footer-heading {
-  @apply text-gray-900 font-semibold text-lg mb-4;
-}
-
-.footer-links {
-  @apply space-y-3;
-}
-
-.footer-links a {
-  @apply text-gray-600 hover:text-primary-600 text-sm transition-colors duration-200 block;
-}
-
-.footer-bottom {
-  @apply bg-white border-t border-gray-100;
-}
-
-.social-link {
-  @apply text-gray-400 hover:text-primary-600 transition-colors duration-200;
-}
-</style>

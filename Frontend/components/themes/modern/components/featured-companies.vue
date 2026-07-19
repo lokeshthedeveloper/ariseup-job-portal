@@ -1,12 +1,12 @@
 <template>
-  <section class="py-20 bg-white">
+  <section class="py-20 bg-white" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Featured Companies
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4" :style="headingStyle">
+          {{ headingText }}
         </h2>
-        <p class="text-lg text-gray-600">
-          Work with industry leaders who are actively hiring.
+        <p class="text-lg text-gray-600" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
       </div>
 
@@ -52,5 +52,15 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('featured-companies', {
+  heading_text: 'Featured Companies',
+  subheading_text: 'Work with industry leaders who are actively hiring.',
+  bg_color: '#ffffff',
+  heading_color: '#0f172a',
+  subheading_color: '#64748b'
+});
+
 // Default theme featured companies
 </script>

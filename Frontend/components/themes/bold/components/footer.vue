@@ -1,13 +1,13 @@
 <template>
-  <footer class="bg-white text-slate-800 border-t-4 border-primary-500 py-16">
+  <footer class="bg-white text-slate-800 border-t-4 border-primary-500 py-16" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
         <!-- Brand -->
         <div class="md:col-span-2">
           <h3 class="text-3xl font-black uppercase tracking-wider mb-6 text-slate-900">
-            {{ company?.name || 'Job Portal' }}
+            {{ headingText || company?.name || "Job Portal" }}
           </h3>
-          <p class="text-slate-600 max-w-sm leading-relaxed mb-6 font-medium">
+          <p class="text-slate-600 max-w-sm leading-relaxed mb-6 font-medium" :style="subheadingStyle">
             The loudest and fastest platform to find your next professional challenge or recruit top talent. No fluff, just opportunities.
           </p>
           <div class="flex space-x-3">
@@ -39,7 +39,7 @@
       </div>
 
       <div class="border-t-2 border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500 font-bold uppercase tracking-wider">
-        <p>&copy; {{ new Date().getFullYear() }} {{ company?.name || 'Job Portal' }}. All rights reserved.</p>
+        <p :style="subheadingStyle">&copy; {{ new Date().getFullYear() }} {{ headingText || company?.name || "Job Portal" }}. All rights reserved.</p>
         <div class="flex space-x-6 mt-4 md:mt-0">
           <a href="#" class="hover:text-slate-800 transition">Privacy Policy</a>
           <a href="#" class="hover:text-slate-800 transition">Terms of Service</a>
@@ -50,15 +50,20 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+  heading_text: 'Footer Title',
+  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  copyright_text: 'All rights reserved.',
+  bg_color: '#ffffff',
+  heading_color: '#0f172a',
+  subheading_color: '#334155'
+});
+
 import { computed } from 'vue';
 
 const { company } = useThemeConfig();
 
-const backendUrl = computed(() => {
-  if (import.meta.client) {
-    const host = window.location.hostname;
-    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8000' : `${window.location.protocol}//${host}:8000`;
-  }
-  return 'http://localhost:8000';
-});
+const backendUrl = useBackendUrl();
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <header class="bg-white shadow-md sticky top-0 z-50">
+  <header class="bg-white shadow-md sticky top-0 z-50" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="flex items-center justify-between h-20">
         <!-- Logo -->
@@ -30,7 +30,7 @@
 
           <!-- Employers Dropdown Section -->
           <div class="relative group">
-            <button class="flex items-center gap-1 text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200 focus:outline-none">
+            <button class="flex items-center gap-1 text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200 focus:outline-none" :style="buttonStyle">
               <span>Employers</span>
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -52,12 +52,12 @@
 
         <!-- CTA Button -->
         <div class="hidden md:flex items-center space-x-3">
-          <NuxtLink to="/employee/login" class="border border-primary-200 text-primary-700 px-5 py-2 rounded-lg hover:border-primary-300 hover:bg-primary-50 transition-colors duration-200">Login</NuxtLink>
-          <NuxtLink to="/employee/register" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-200">Sign Up</NuxtLink>
+          <NuxtLink to="/employee/login" class="border border-primary-200 text-primary-700 px-5 py-2 rounded-lg hover:border-primary-300 hover:bg-primary-50 transition-colors duration-200">{{ secondaryButtonText || "Login" }}</NuxtLink>
+          <NuxtLink to="/employee/register" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-200">{{ buttonText || "Sign Up" }}</NuxtLink>
         </div>
 
         <!-- Mobile Menu Button -->
-        <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2">
+        <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2" :style="buttonStyle">
           <svg
             class="w-6 h-6"
             fill="none"
@@ -102,12 +102,8 @@
           </NuxtLink>
           <NuxtLink to="/about" class="text-gray-700 hover:text-primary-600 font-medium py-2">About</NuxtLink>
           <NuxtLink to="/contact" class="text-gray-700 hover:text-primary-600 font-medium py-2">Contact</NuxtLink>
-          <NuxtLink to="/employee/login" class="border border-primary-200 text-primary-700 px-5 py-2 rounded-lg hover:border-primary-300 hover:bg-primary-50 transition-colors duration-200 mt-4 text-center">
-            Login
-          </NuxtLink>
-          <NuxtLink to="/employee/register" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-200 text-center">
-            Sign Up
-          </NuxtLink>
+          <NuxtLink to="/employee/login" class="border border-primary-200 text-primary-700 px-5 py-2 rounded-lg hover:border-primary-300 hover:bg-primary-50 transition-colors duration-200 mt-4 text-center">{{ secondaryButtonText || "Login" }}</NuxtLink>
+          <NuxtLink to="/employee/register" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-200 text-center">{{ buttonText || "Sign Up" }}</NuxtLink>
         </nav>
       </div>
     </div>
@@ -115,16 +111,22 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, secondaryButtonText} = useComponentSettings('header', {
+  heading_text: 'Company Portal',
+  button_text: 'Get Started',
+  secondary_button_text: 'Login',
+  bg_color: '#ffffff',
+  heading_color: '#581c87',
+  button_bg_color: '#9333ea',
+  button_text_color: '#ffffff'
+});
+
 import { ref, computed } from 'vue';
 
 const { company, hasComponent } = useThemeConfig();
 const mobileMenuOpen = ref(false);
 
-const backendUrl = computed(() => {
-  if (import.meta.client) {
-    const host = window.location.hostname;
-    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8000' : `${window.location.protocol}//${host}:8000`;
-  }
-  return 'http://localhost:8000';
-});
+const backendUrl = useBackendUrl();
 </script>

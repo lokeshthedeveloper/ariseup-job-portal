@@ -1,5 +1,5 @@
 <template>
-  <section class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50 py-16 px-4">
+  <section class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50 py-16 px-4" v-if="isVisible" :style="containerStyle">
     <!-- Neon brand grids in the background -->
     <div class="absolute inset-0 opacity-[0.04] pointer-events-none" style="background-image: radial-gradient(circle, rgb(var(--color-primary-500)) 2px, transparent 2px); background-size: 20px 20px;"></div>
 
@@ -8,8 +8,8 @@
         <span class="inline-block bg-secondary-500 text-white border-2 border-primary-500 font-black uppercase text-xs px-3 py-1 shadow-[3px_3px_0px_0px_rgba(var(--color-primary-600),1)]">
           {{ company?.name || 'Portal' }}
         </span>
-        <h2 class="text-3xl font-black uppercase tracking-wider mt-4 text-primary-700">{{ title }}</h2>
-        <p class="text-secondary-600 font-bold mt-2 text-sm">{{ subtitle }}</p>
+        <h2 class="text-3xl font-black uppercase tracking-wider mt-4 text-primary-700">{{ headingText || title }}</h2>
+        <p class="text-secondary-600 font-bold mt-2 text-sm" :style="subheadingStyle">{{ subheadingText || subtitle }}</p>
       </div>
       <slot />
     </div>
@@ -17,6 +17,19 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('employee-login', {
+  heading_text: 'Candidate Sign In',
+  subheading_text: 'Enter your credentials to access your account',
+  button_text: 'Sign In',
+  bg_color: '#ffffff',
+  heading_color: '#0f172a',
+  subheading_color: '#334155',
+  button_bg_color: '#f59e0b',
+  button_text_color: '#ffffff'
+});
+
 defineProps<{
   company?: {
     name?: string | null;

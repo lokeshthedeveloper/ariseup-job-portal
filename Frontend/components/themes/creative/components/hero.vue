@@ -1,11 +1,12 @@
 <template>
-  <section class="hero-section">
+  <section class="hero-section" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4 py-20">
       <div class="text-center max-w-4xl mx-auto">
-        <h1 class="hero-title">Find Your Dream Job Today</h1>
-        <p class="hero-subtitle">
-          Discover thousands of job opportunities from top companies around the
-          world
+        <h1 class="hero-title" :style="headingStyle">
+          {{ headingText }}
+        </h1>
+        <p class="hero-subtitle" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
 
         <!-- Search Bar -->
@@ -28,7 +29,7 @@
               <input
                 v-model="searchQuery"
                 type="text"
-                placeholder="Job title, keywords, or company"
+                :placeholder="searchPlaceholder || 'Job title, keywords, or company'"
                 class="search-input"
               />
             </div>
@@ -61,8 +62,8 @@
               />
             </div>
 
-            <button @click="handleSearch" class="search-btn">
-              Search Jobs
+            <button @click="handleSearch" class="search-btn" :style="buttonStyle">
+              {{ buttonText }}
             </button>
           </div>
         </div>
@@ -88,6 +89,19 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, searchPlaceholder, locationPlaceholder} = useComponentSettings('hero-section', {
+  heading_text: 'Find Your Dream Job Today',
+  subheading_text: 'Discover thousands of job opportunities from top companies around the world',
+  button_text: 'Search Jobs',
+  bg_color: '#faf5ff',
+  heading_color: '#581c87',
+  subheading_color: '#7e22ce',
+  button_bg_color: '#9333ea',
+  button_text_color: '#ffffff'
+});
+
 const searchQuery = ref("");
 const location = ref("");
 
@@ -107,57 +121,3 @@ const handleSearch = () => {
   });
 };
 </script>
-
-<style scoped>
-.hero-section {
-  @apply bg-gradient-to-br from-primary-50 via-white to-purple-50;
-}
-
-.hero-title {
-  @apply text-5xl md:text-6xl font-bold text-gray-900 mb-6;
-}
-
-.hero-subtitle {
-  @apply text-xl text-gray-600 mb-12;
-}
-
-.search-container {
-  @apply mb-12;
-}
-
-.search-wrapper {
-  @apply bg-white rounded-2xl shadow-xl p-4 flex flex-col md:flex-row gap-4;
-}
-
-.search-input-group {
-  @apply flex-1 relative;
-}
-
-.search-icon {
-  @apply absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400;
-}
-
-.search-input {
-  @apply w-full pl-12 pr-4 py-4 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
-}
-
-.search-btn {
-  @apply bg-primary-600 text-white px-8 py-4 rounded-lg hover:bg-primary-700 transition-colors duration-200 font-semibold whitespace-nowrap;
-}
-
-.stats-grid {
-  @apply grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl mx-auto;
-}
-
-.stat-item {
-  @apply text-center;
-}
-
-.stat-number {
-  @apply text-3xl font-bold text-primary-600 mb-2;
-}
-
-.stat-label {
-  @apply text-gray-600;
-}
-</style>

@@ -1,12 +1,12 @@
 <template>
-  <section class="py-20 bg-white">
+  <section class="py-20 bg-white" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Why Choose Us?
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4" :style="headingStyle">
+          {{ headingText }}
         </h2>
-        <p class="text-lg text-gray-600">
-          We provide a simplified, transparent, and direct job searching experience.
+        <p class="text-lg text-gray-600" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
       </div>
 
@@ -19,7 +19,7 @@
             </svg>
           </div>
           <h3 class="text-xl font-bold text-gray-900 mb-3">Thousands of Jobs</h3>
-          <p class="text-gray-600 leading-relaxed">
+          <p class="text-gray-600 leading-relaxed" :style="subheadingStyle">
             Access a vast database of job opportunities from top companies worldwide, updated daily.
           </p>
         </div>
@@ -32,7 +32,7 @@
             </svg>
           </div>
           <h3 class="text-xl font-bold text-gray-900 mb-3">Easy Application</h3>
-          <p class="text-gray-600 leading-relaxed">
+          <p class="text-gray-600 leading-relaxed" :style="subheadingStyle">
             Apply to multiple positions with a single click using your stored profile details and resume.
           </p>
         </div>
@@ -45,7 +45,7 @@
             </svg>
           </div>
           <h3 class="text-xl font-bold text-gray-900 mb-3">Verified Companies</h3>
-          <p class="text-gray-600 leading-relaxed">
+          <p class="text-gray-600 leading-relaxed" :style="subheadingStyle">
             Every employer profile is thoroughly checked to guarantee safe and legitimate opportunities.
           </p>
         </div>
@@ -55,5 +55,15 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('why-choose-us', {
+  heading_text: 'Why Choose Us?',
+  subheading_text: 'We provide a simplified, transparent, and direct job searching experience.',
+  bg_color: '#ffffff',
+  heading_color: '#581c87',
+  subheading_color: '#7e22ce'
+});
+
 // Default theme why choose us
 </script>

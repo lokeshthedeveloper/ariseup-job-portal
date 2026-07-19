@@ -1,12 +1,12 @@
 <template>
-  <section class="py-24 bg-gradient-to-br from-primary-50 to-secondary-50 text-slate-900 border-b-4 border-primary-500">
+  <section class="py-24 bg-gradient-to-br from-primary-50 to-secondary-50 text-slate-900 border-b-4 border-primary-500" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-20">
-        <h2 class="text-4xl md:text-5xl font-black uppercase tracking-wider mb-4 text-primary-950">
-          WHY CHOOSE US?
+        <h2 class="text-4xl md:text-5xl font-black uppercase tracking-wider mb-4 text-primary-950" :style="headingStyle">
+          {{ headingText }}
         </h2>
-        <p class="text-lg text-secondary-800/80 font-bold uppercase tracking-wide">
-          NO TRICKS, NO DELAYS. ONLY REIFIED RESULTS.
+        <p class="text-lg text-secondary-800/80 font-bold uppercase tracking-wide" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
       </div>
 
@@ -17,7 +17,7 @@
             01
           </div>
           <h3 class="text-2xl font-black uppercase tracking-wider mb-4 text-slate-900">THOUSANDS OF JOBS</h3>
-          <p class="text-slate-600 font-medium leading-relaxed">
+          <p class="text-slate-600 font-medium leading-relaxed" :style="subheadingStyle">
             Gain immediate access to verified listings from premium global employers. Updated every single day.
           </p>
         </div>
@@ -28,7 +28,7 @@
             02
           </div>
           <h3 class="text-2xl font-black uppercase tracking-wider mb-4 text-slate-900">EASY APPLICATION</h3>
-          <p class="text-slate-600 font-medium leading-relaxed">
+          <p class="text-slate-600 font-medium leading-relaxed" :style="subheadingStyle">
             Skip complex login screens. Apply with your verified profile credentials instantly.
           </p>
         </div>
@@ -39,7 +39,7 @@
             03
           </div>
           <h3 class="text-2xl font-black uppercase tracking-wider mb-4 text-slate-900">VERIFIED COMPANIES</h3>
-          <p class="text-slate-600 font-medium leading-relaxed">
+          <p class="text-slate-600 font-medium leading-relaxed" :style="subheadingStyle">
             We vet each employer profile rigorously to defend you against fraud or ghost positions.
           </p>
         </div>
@@ -49,5 +49,15 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('why-choose-us', {
+  heading_text: 'Why Choose Us?',
+  subheading_text: 'We provide a simplified, transparent, and direct job searching experience.',
+  bg_color: '#f8fafc',
+  heading_color: '#0f172a',
+  subheading_color: '#334155'
+});
+
 // Bold theme why choose us
 </script>

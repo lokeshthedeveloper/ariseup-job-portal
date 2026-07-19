@@ -1,6 +1,25 @@
+export interface ComponentSettings {
+  heading_text?: string;
+  subheading_text?: string;
+  button_text?: string;
+  secondary_button_text?: string;
+  search_placeholder?: string;
+  location_placeholder?: string;
+  copyright_text?: string;
+  is_visible?: boolean;
+  bg_color?: string;
+  text_color?: string;
+  heading_color?: string;
+  subheading_color?: string;
+  button_bg_color?: string;
+  button_text_color?: string;
+  [key: string]: any;
+}
+
 export interface ThemeComponent {
   slug: string;
   component_path: string;
+  settings?: ComponentSettings | null;
 }
 
 export interface ThemeConfig {

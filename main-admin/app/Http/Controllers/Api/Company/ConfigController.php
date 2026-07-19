@@ -106,12 +106,12 @@ class ConfigController extends Controller
             $selectedComponentsData = DB::table('company_selected_components')
                 ->where('company_id', $company->id)
                 ->join('components', 'company_selected_components.component_id', '=', 'components.id')
-                ->join('themes', 'company_selected_components.theme_id', '=', 'themes.id')
+                ->leftJoin('themes', 'company_selected_components.theme_id', '=', 'themes.id')
                 ->where('components.status', true)
-                ->where('themes.status', true)
                 ->select(
                     'components.slug as component_slug',
-                    'company_selected_components.component_path as component_path'
+                    'company_selected_components.component_path as component_path',
+                    'company_selected_components.settings as settings'
                 )
                 ->get();
 
@@ -119,6 +119,7 @@ class ConfigController extends Controller
                 $components[$component->component_slug] = [
                     'slug' => $component->component_slug,
                     'component_path' => $component->component_path,
+                    'settings' => $component->settings ? json_decode($component->settings, true) : null,
                 ];
             }
 

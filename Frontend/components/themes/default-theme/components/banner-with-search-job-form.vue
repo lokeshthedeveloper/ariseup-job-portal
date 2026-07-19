@@ -1,15 +1,15 @@
 <template>
-  <section class="bg-gradient-to-br from-primary-50 via-indigo-50 to-white py-24 border-b border-gray-100">
+  <section class="bg-gradient-to-br from-primary-50 via-indigo-50 to-white py-24 border-b border-gray-100" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="text-center max-w-4xl mx-auto">
         <span class="px-4 py-1.5 bg-primary-50 text-primary-600 text-sm font-semibold rounded-full uppercase tracking-wider inline-block mb-6">
           Find your future
         </span>
-        <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 tracking-tight leading-tight">
-          Find Your Dream Job Today
+        <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6 tracking-tight leading-tight" :style="headingStyle">
+          {{ headingText }}
         </h1>
-        <p class="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
-          Connect with top employers and discover opportunities that match your skills and aspirations.
+        <p class="text-xl text-gray-600 mb-10 max-w-2xl mx-auto" :style="subheadingStyle">
+          {{ subheadingText }}
         </p>
 
         <!-- Search Bar -->
@@ -22,7 +22,7 @@
               <input
                 v-model="searchQuery"
                 type="text"
-                placeholder="Job title, keywords, or company"
+                :placeholder="searchPlaceholder || 'Job title, keywords, or company'"
                 class="w-full bg-transparent outline-none text-gray-700 placeholder-gray-400"
               />
             </div>
@@ -34,12 +34,12 @@
               <input
                 v-model="locationQuery"
                 type="text"
-                placeholder="City, state, or remote"
+                :placeholder="locationPlaceholder || 'City, state, or remote'"
                 class="w-full bg-transparent outline-none text-gray-700 placeholder-gray-400"
               />
             </div>
-            <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-8 py-3.5 rounded-xl transition transform hover:scale-[1.02] shadow-md shadow-primary-200 flex items-center justify-center gap-2">
-              <span>Search Jobs</span>
+            <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-8 py-3.5 rounded-xl transition transform hover:scale-[1.02] shadow-md shadow-primary-200 flex items-center justify-center gap-2" :style="buttonStyle">
+              <span>{{ buttonText }}</span>
             </button>
           </form>
         </div>
@@ -56,6 +56,19 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, searchPlaceholder, locationPlaceholder} = useComponentSettings('banner-with-search-job-form', {
+  heading_text: 'Find Your Dream Job Today',
+  subheading_text: 'Connect with top employers and discover opportunities tailored for you',
+  button_text: 'Search Jobs',
+  bg_color: '#ffffff',
+  heading_color: '#111827',
+  subheading_color: '#4b5563',
+  button_bg_color: '#2563eb',
+  button_text_color: '#ffffff'
+});
+
 import { ref } from 'vue';
 
 const searchQuery = ref('');

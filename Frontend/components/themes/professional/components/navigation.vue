@@ -1,5 +1,5 @@
 <template>
-  <nav class="bg-primary-50 border-b border-primary-100 py-3">
+  <nav class="bg-primary-50 border-b border-primary-100 py-3" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-6">
@@ -31,4 +31,14 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle} = useComponentSettings('navigation', {
+  heading_text: 'Navigation',
+  subheading_text: 'Quick Links',
+  bg_color: '#ffffff',
+  heading_color: '#111827',
+  subheading_color: '#4b5563'
+});
+
 </script>

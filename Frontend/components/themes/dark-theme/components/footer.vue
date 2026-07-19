@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-gradient-to-b from-gray-900 to-black text-gray-300 py-16">
+  <footer class="bg-gradient-to-b from-gray-900 to-black text-gray-300 py-16" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
         <!-- Company Info -->
@@ -11,10 +11,10 @@
               </svg>
             </div>
             <h3 class="text-2xl font-bold bg-gradient-to-r from-primary-400 to-secondary-400 bg-clip-text text-transparent">
-              {{ company?.name || 'Job Portal' }}
+              {{ headingText || company?.name || "Job Portal" }}
             </h3>
           </div>
-          <p class="text-gray-400 mb-6 max-w-md leading-relaxed">
+          <p class="text-gray-400 mb-6 max-w-md leading-relaxed" :style="subheadingStyle">
             Empowering careers, connecting talent. Your journey to the perfect job starts here with cutting-edge technology and personalized matching.
           </p>
           <div class="flex space-x-4">
@@ -96,8 +96,8 @@
 
       <!-- Bottom Bar -->
       <div class="pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center">
-        <p class="text-gray-500 text-sm">
-          © {{ new Date().getFullYear() }} {{ company?.name || 'Job Portal' }}. All rights reserved.
+        <p class="text-gray-500 text-sm" :style="subheadingStyle">
+          © {{ new Date().getFullYear() }} {{ headingText || company?.name || "Job Portal" }}. All rights reserved.
         </p>
         <div class="flex space-x-6 mt-4 md:mt-0">
           <NuxtLink to="/privacy" class="text-gray-500 hover:text-primary-400 text-sm transition">Privacy Policy</NuxtLink>
@@ -110,5 +110,16 @@
 </template>
 
 <script setup lang="ts">
+import { useComponentSettings } from '~/composables/useComponentSettings';
+
+const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+  heading_text: 'Footer Title',
+  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  copyright_text: 'All rights reserved.',
+  bg_color: '#030712',
+  heading_color: '#f9fafb',
+  subheading_color: '#9ca3af'
+});
+
 const { company } = useThemeConfig();
 </script>
