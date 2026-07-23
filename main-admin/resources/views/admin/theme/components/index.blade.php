@@ -21,7 +21,7 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>#</th>
                             <th>Name</th>
                             <th>Slug</th>
                             <th>Status</th>
@@ -32,7 +32,7 @@
                     <tbody>
                         @forelse($components as $component)
                             <tr>
-                                <td>{{ $component->id }}</td>
+                                <td>{{ ($components->currentPage() - 1) * $components->perPage() + $loop->iteration }}</td>
                                 <td><strong>{{ $component->name }}</strong></td>
                                 <td><code>{{ $component->slug }}</code></td>
                                 <td>

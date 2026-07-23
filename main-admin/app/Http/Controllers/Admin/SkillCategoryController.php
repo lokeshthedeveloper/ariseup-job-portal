@@ -17,17 +17,17 @@ class SkillCategoryController extends Controller
         $query = SkillCategory::query();
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
-            $query->where('name', 'like', "%{$search}%");
+            $query->where('name', 'ilike', "%{$search}%");
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $categories = $query->withCount('skills')->orderBy('created_at', 'desc')->paginate(15);
+        $categories = $query->withCount('skills')->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
         return view('admin.skill-categories.index', compact('categories'));
     }

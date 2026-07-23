@@ -15,28 +15,28 @@ class SpecializationController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Specialization::with('course.educationLevel');
+        $query = Specialization::with('course.education');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         // Course filter
-        if ($request->has('course_id') && $request->course_id !== '') {
+        if ($request->filled('course_id')) {
             $query->where('course_id', $request->course_id);
         }
 
-        $specializations = $query->orderBy('created_at', 'desc')->paginate(15);
+        $specializations = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
         // Get courses for filter
         $courses = Course::where('status', 1)->orderBy('name')->get();
@@ -86,7 +86,7 @@ class SpecializationController extends Controller
      */
     public function show(Specialization $specialization)
     {
-        $specialization->load('course.educationLevel');
+        $specialization->load('course.education');
         return view('admin.specializations.show', compact('specialization'));
     }
 

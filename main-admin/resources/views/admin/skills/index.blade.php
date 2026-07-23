@@ -56,7 +56,7 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>Code</th>
                         <th>Category</th>
@@ -68,7 +68,7 @@
                 <tbody>
                     @forelse($skills as $skill)
                         <tr>
-                            <td>{{ $skill->id }}</td>
+                            <td>{{ ($skills->currentPage() - 1) * $skills->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $skill->name }}</strong></td>
                             <td>
                                 @if($skill->code)

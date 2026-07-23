@@ -64,7 +64,7 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>State</th>
                         <th>Country</th>
@@ -77,7 +77,7 @@
                 <tbody>
                     @forelse($universities as $university)
                         <tr>
-                            <td>{{ $university->id }}</td>
+                            <td>{{ ($universities->currentPage() - 1) * $universities->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $university->name }}</strong></td>
                             <td>{{ $university->state }}</td>
                             <td>{{ $university->country }}</td>

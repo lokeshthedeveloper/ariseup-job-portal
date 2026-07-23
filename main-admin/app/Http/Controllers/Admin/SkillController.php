@@ -19,25 +19,25 @@ class SkillController extends Controller
         $query = Skill::with('category');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('code', 'ilike', "%{$search}%");
             });
         }
 
         // Category filter
-        if ($request->has('category_id') && $request->category_id !== '') {
+        if ($request->filled('category_id')) {
             $query->where('skill_category_id', $request->category_id);
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $skills = $query->orderBy('created_at', 'desc')->paginate(15);
+        $skills = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
         $categories = SkillCategory::active()->orderBy('name')->get();
 
         return view('admin.skills.index', compact('skills', 'categories'));

@@ -53,11 +53,11 @@
 
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <strong>Education Level:</strong>
+                        <strong>Education:</strong>
                     </div>
                     <div class="col-md-8">
                         <span class="badge bg-secondary">
-                            {{ $specialization->course->educationLevel->name }}
+                            {{ $specialization->course->education->name }}
                         </span>
                     </div>
                 </div>
@@ -147,8 +147,8 @@
                     {{ $specialization->course->name }}
                 </p>
                 <p class="mb-2 small">
-                    <i class="bi bi-mortarboard"></i> <strong>Education Level:</strong>
-                    {{ $specialization->course->educationLevel->name }}
+                    <i class="bi bi-mortarboard"></i> <strong>Education:</strong>
+                    {{ $specialization->course->education->name }}
                 </p>
                 <p class="mb-0 small">
                     <i class="bi bi-clock-history"></i> <strong>In system for:</strong>

@@ -37,17 +37,17 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="education_level_id" class="form-label">Education Level <span class="text-danger">*</span></label>
-                        <select class="form-select @error('education_level_id') is-invalid @enderror"
-                                id="education_level_id" name="education_level_id" required>
-                            <option value="">Select Education Level</option>
-                            @foreach($educationLevels as $level)
-                                <option value="{{ $level->id }}" {{ old('education_level_id', $course->education_level_id) == $level->id ? 'selected' : '' }}>
+                        <label for="education_id" class="form-label">Education <span class="text-danger">*</span></label>
+                        <select class="form-select @error('education_id') is-invalid @enderror"
+                                id="education_id" name="education_id" required>
+                            <option value="">Select Education</option>
+                            @foreach($educations as $level)
+                                <option value="{{ $level->id }}" {{ old('education_id', $course->education_id) == $level->id ? 'selected' : '' }}>
                                     {{ $level->name }}
                                 </option>
                             @endforeach
                         </select>
-                        @error('education_level_id')
+                        @error('education_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>

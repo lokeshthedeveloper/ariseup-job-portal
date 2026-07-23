@@ -21,7 +21,7 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>#</th>
                             <th>Name</th>
                             <th>Slug</th>
                             <th>Status</th>
@@ -32,7 +32,7 @@
                     <tbody>
                         @forelse($themes as $theme)
                             <tr>
-                                <td>{{ $theme->id }}</td>
+                                <td>{{ ($themes->currentPage() - 1) * $themes->perPage() + $loop->iteration }}</td>
                                 <td><strong>{{ $theme->name }}</strong></td>
                                 <td><code>{{ $theme->slug }}</code></td>
                                 <td>

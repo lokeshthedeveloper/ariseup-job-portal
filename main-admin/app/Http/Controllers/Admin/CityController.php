@@ -19,31 +19,31 @@ class CityController extends Controller
         $query = City::with('state.country');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         // State filter
-        if ($request->has('state_id') && $request->state_id !== '') {
+        if ($request->filled('state_id')) {
             $query->where('state_id', $request->state_id);
         }
 
         // Country filter
-        if ($request->has('country_id') && $request->country_id !== '') {
+        if ($request->filled('country_id')) {
             $query->whereHas('state', function ($q) use ($request) {
                 $q->where('country_id', $request->country_id);
             });
         }
 
-        $cities = $query->orderBy('created_at', 'desc')->paginate(15);
+        $cities = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
         // Get states and countries for filter
         $states = State::where('status', 1)->orderBy('name')->get();

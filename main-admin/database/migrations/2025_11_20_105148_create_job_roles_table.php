@@ -14,13 +14,13 @@ return new class extends Migration
         Schema::create('job_roles', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->foreignId('role_category_id')->constrained('role_categories')->onDelete('cascade');
+            $table->foreignId('department_role_id')->constrained('department_roles')->onDelete('cascade');
             $table->tinyInteger('status')->default(1)->comment('1=active, 0=inactive');
             $table->timestamps();
             $table->softDeletes();
 
             $table->index('name');
-            $table->index('role_category_id');
+            $table->index('department_role_id');
             $table->index('status');
         });
     }

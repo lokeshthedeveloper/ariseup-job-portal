@@ -46,7 +46,7 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>Code</th>
                         <th>Job Titles Count</th>
@@ -57,7 +57,7 @@
                 <tbody>
                     @forelse($industries as $industry)
                         <tr>
-                            <td>{{ $industry->id }}</td>
+                            <td>{{ ($industries->currentPage() - 1) * $industries->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $industry->name }}</strong></td>
                             <td><code>{{ $industry->code }}</code></td>
                             <td>

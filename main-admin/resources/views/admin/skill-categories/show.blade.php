@@ -76,7 +76,7 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th>#</th>
                                 <th>Name</th>
                                 <th>Code</th>
                                 <th>Status</th>
@@ -87,7 +87,7 @@
                         <tbody>
                             @foreach($skillCategory->skills as $skill)
                             <tr>
-                                <td>{{ $skill->id }}</td>
+                                <td>{{ $loop->iteration }}</td>
                                 <td><strong>{{ $skill->name }}</strong></td>
                                 <td>
                                     @if($skill->code)

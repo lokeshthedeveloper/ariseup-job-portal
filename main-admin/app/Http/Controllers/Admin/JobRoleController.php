@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\JobRole;
-use App\Models\RoleCategory;
+use App\Models\DepartmentRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,33 +15,33 @@ class JobRoleController extends Controller
      */
     public function index(Request $request)
     {
-        $query = JobRole::with('roleCategory');
+        $query = JobRole::with('departmentRole');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Role category filter
-        if ($request->has('role_category_id') && $request->role_category_id !== '') {
-            $query->where('role_category_id', $request->role_category_id);
+        // Department role filter
+        if ($request->filled('department_role_id')) {
+            $query->where('department_role_id', $request->department_role_id);
         }
 
-        $jobRoles = $query->orderBy('created_at', 'desc')->paginate(15);
+        $jobRoles = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
-        // Get role categories for filter
-        $roleCategories = RoleCategory::where('status', 1)->orderBy('name')->get();
+        // Get department roles for filter
+        $departmentRoles = DepartmentRole::where('status', 1)->orderBy('role_name')->get();
 
-        return view('admin.job-roles.index', compact('jobRoles', 'roleCategories'));
+        return view('admin.job-roles.index', compact('jobRoles', 'departmentRoles'));
     }
 
     /**
@@ -49,8 +49,8 @@ class JobRoleController extends Controller
      */
     public function create()
     {
-        $roleCategories = RoleCategory::where('status', 1)->orderBy('name')->get();
-        return view('admin.job-roles.create', compact('roleCategories'));
+        $departmentRoles = DepartmentRole::where('status', 1)->orderBy('role_name')->get();
+        return view('admin.job-roles.create', compact('departmentRoles'));
     }
 
     /**
@@ -60,7 +60,7 @@ class JobRoleController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'role_category_id' => 'required|exists:role_categories,id',
+            'department_role_id' => 'required|exists:department_roles,id',
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);
@@ -86,7 +86,7 @@ class JobRoleController extends Controller
      */
     public function show(JobRole $jobRole)
     {
-        $jobRole->load('roleCategory');
+        $jobRole->load('departmentRole');
         return view('admin.job-roles.show', compact('jobRole'));
     }
 
@@ -95,8 +95,8 @@ class JobRoleController extends Controller
      */
     public function edit(JobRole $jobRole)
     {
-        $roleCategories = RoleCategory::where('status', 1)->orderBy('name')->get();
-        return view('admin.job-roles.edit', compact('jobRole', 'roleCategories'));
+        $departmentRoles = DepartmentRole::where('status', 1)->orderBy('role_name')->get();
+        return view('admin.job-roles.edit', compact('jobRole', 'departmentRoles'));
     }
 
     /**
@@ -106,7 +106,7 @@ class JobRoleController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'role_category_id' => 'required|exists:role_categories,id',
+            'department_role_id' => 'required|exists:department_roles,id',
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);

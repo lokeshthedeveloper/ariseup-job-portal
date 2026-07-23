@@ -18,25 +18,25 @@ class StateController extends Controller
         $query = State::with('country');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('code', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         // Country filter
-        if ($request->has('country_id') && $request->country_id !== '') {
+        if ($request->filled('country_id')) {
             $query->where('country_id', $request->country_id);
         }
 
-        $states = $query->orderBy('created_at', 'desc')->paginate(15);
+        $states = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
         // Get countries for filter
         $countries = Country::where('status', 1)->orderBy('name')->get();

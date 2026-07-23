@@ -46,7 +46,7 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>Skills Count</th>
                         <th>Status</th>
@@ -57,7 +57,7 @@
                 <tbody>
                     @forelse($categories as $category)
                         <tr>
-                            <td>{{ $category->id }}</td>
+                            <td>{{ ($categories->currentPage() - 1) * $categories->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $category->name }}</strong></td>
                             <td>
                                 <span class="badge bg-info">{{ $category->skills_count ?? 0 }} skills</span>

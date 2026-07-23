@@ -14,7 +14,7 @@ class ThemeController extends Controller
      */
     public function index()
     {
-        $themes = Theme::latest()->paginate(15);
+        $themes = Theme::latest()->orderBy('id', 'desc')->paginate(15);
         return view('admin.theme.themes.index', compact('themes'));
     }
 

@@ -27,9 +27,9 @@ class StoreJobRoleRequest extends FormRequest
                 'string',
                 'max:255',
             ],
-            'role_category_id' => [
+            'department_role_id' => [
                 'required',
-                'exists:role_categories,id',
+                'exists:department_roles,id',
             ],
             'status' => [
                 'nullable',
@@ -49,8 +49,8 @@ class StoreJobRoleRequest extends FormRequest
         return [
             'name.required' => 'The job role name is required.',
             'name.max' => 'The job role name must not exceed 255 characters.',
-            'role_category_id.required' => 'The role category is required.',
-            'role_category_id.exists' => 'The selected role category does not exist.',
+            'department_role_id.required' => 'The department role is required.',
+            'department_role_id.exists' => 'The selected department role does not exist.',
             'status.integer' => 'The status must be an integer.',
             'status.in' => 'The status must be either 0 (inactive) or 1 (active).',
         ];

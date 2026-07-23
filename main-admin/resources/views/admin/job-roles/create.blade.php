@@ -36,17 +36,17 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="role_category_id" class="form-label">Role Category <span class="text-danger">*</span></label>
-                        <select class="form-select @error('role_category_id') is-invalid @enderror"
-                                id="role_category_id" name="role_category_id" required>
-                            <option value="">Select Role Category</option>
-                            @foreach($roleCategories as $roleCategory)
-                                <option value="{{ $roleCategory->id }}" {{ old('role_category_id') == $roleCategory->id ? 'selected' : '' }}>
-                                    {{ $roleCategory->name }}
+                        <label for="department_role_id" class="form-label">Department Role <span class="text-danger">*</span></label>
+                        <select class="form-select @error('department_role_id') is-invalid @enderror"
+                                id="department_role_id" name="department_role_id" required>
+                            <option value="">Select Department Role</option>
+                            @foreach($departmentRoles as $departmentRole)
+                                <option value="{{ $departmentRole->id }}" {{ old('department_role_id') == $departmentRole->id ? 'selected' : '' }}>
+                                    {{ $departmentRole->role_name }}
                                 </option>
                             @endforeach
                         </select>
-                        @error('role_category_id')
+                        @error('department_role_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -85,13 +85,9 @@
                 <h6>Field Descriptions:</h6>
                 <ul class="small">
                     <li><strong>Job Role Name:</strong> Name of the job role (e.g., Senior Manager, Team Lead)</li>
-                    <li><strong>Role Category:</strong> The category this job role belongs to</li>
+                    <li><strong>Department Role:</strong> The department role this job role belongs to</li>
                     <li><strong>Status:</strong> Active job roles are visible to users, inactive ones are hidden</li>
                 </ul>
-
-                <div class="alert alert-info small">
-                    <i class="bi bi-lightbulb"></i> <strong>Tip:</strong> Make sure to select the appropriate role category for accurate categorization.
-                </div>
             </div>
         </div>
     </div>

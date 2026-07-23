@@ -1,24 +1,24 @@
 @extends('layouts.admin')
 
-@section('title', 'Education Level Details')
+@section('title', 'Education Details')
 
 @section('content')
 <div class="row mb-4">
     <div class="col-md-8">
-        <h2><i class="bi bi-mortarboard"></i> Education Level Details</h2>
+        <h2><i class="bi bi-mortarboard"></i> Education Details</h2>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.education-levels.index') }}">Education Levels</a></li>
-                <li class="breadcrumb-item active">{{ $educationLevel->name }}</li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.educations.index') }}">Educations</a></li>
+                <li class="breadcrumb-item active">{{ $education->name }}</li>
             </ol>
         </nav>
     </div>
     <div class="col-md-4 text-end">
-        <a href="{{ route('admin.education-levels.edit', $educationLevel) }}" class="btn btn-warning">
+        <a href="{{ route('admin.educations.edit', $education) }}" class="btn btn-warning">
             <i class="bi bi-pencil"></i> Edit
         </a>
-        <a href="{{ route('admin.education-levels.index') }}" class="btn btn-secondary">
+        <a href="{{ route('admin.educations.index') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> Back
         </a>
     </div>
@@ -28,15 +28,15 @@
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Education Level Information</h5>
+                <h5 class="mb-0">Education Information</h5>
             </div>
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <strong>Education Level Name:</strong>
+                        <strong>Education Name:</strong>
                     </div>
                     <div class="col-md-8">
-                        {{ $educationLevel->name }}
+                        {{ $education->name }}
                     </div>
                 </div>
 
@@ -45,8 +45,8 @@
                         <strong>Status:</strong>
                     </div>
                     <div class="col-md-8">
-                        <span class="badge bg-{{ $educationLevel->status ? 'success' : 'secondary' }}">
-                            {{ $educationLevel->status ? 'Active' : 'Inactive' }}
+                        <span class="badge bg-{{ $education->status ? 'success' : 'secondary' }}">
+                            {{ $education->status ? 'Active' : 'Inactive' }}
                         </span>
                     </div>
                 </div>
@@ -57,7 +57,7 @@
                     </div>
                     <div class="col-md-8">
                         <span class="badge bg-info">
-                            {{ $educationLevel->courses_count ?? 0 }} courses
+                            {{ $education->courses_count ?? 0 }} courses
                         </span>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                         <strong>Created At:</strong>
                     </div>
                     <div class="col-md-8">
-                        {{ $educationLevel->created_at->format('F d, Y h:i A') }}
+                        {{ $education->created_at->format('F d, Y h:i A') }}
                     </div>
                 </div>
 
@@ -76,7 +76,7 @@
                         <strong>Last Updated:</strong>
                     </div>
                     <div class="col-md-8">
-                        {{ $educationLevel->updated_at->format('F d, Y h:i A') }}
+                        {{ $education->updated_at->format('F d, Y h:i A') }}
                     </div>
                 </div>
             </div>
@@ -90,27 +90,27 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{{ route('admin.education-levels.edit', $educationLevel) }}" class="btn btn-warning">
-                        <i class="bi bi-pencil"></i> Edit Education Level
+                    <a href="{{ route('admin.educations.edit', $education) }}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit Education
                     </a>
 
-                    <form action="{{ route('admin.education-levels.toggle-status', $educationLevel) }}"
+                    <form action="{{ route('admin.educations.toggle-status', $education) }}"
                           method="POST">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="btn btn-{{ $educationLevel->status ? 'secondary' : 'success' }} w-100">
-                            <i class="bi bi-toggle-{{ $educationLevel->status ? 'off' : 'on' }}"></i>
-                            {{ $educationLevel->status ? 'Deactivate' : 'Activate' }}
+                        <button type="submit" class="btn btn-{{ $education->status ? 'secondary' : 'success' }} w-100">
+                            <i class="bi bi-toggle-{{ $education->status ? 'off' : 'on' }}"></i>
+                            {{ $education->status ? 'Deactivate' : 'Activate' }}
                         </button>
                     </form>
 
-                    <form action="{{ route('admin.education-levels.destroy', $educationLevel) }}"
+                    <form action="{{ route('admin.educations.destroy', $education) }}"
                           method="POST"
-                          onsubmit="return confirm('Are you sure you want to delete this education level?');">
+                          onsubmit="return confirm('Are you sure you want to delete this education?');">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger w-100">
-                            <i class="bi bi-trash"></i> Delete Education Level
+                            <i class="bi bi-trash"></i> Delete Education
                         </button>
                     </form>
                 </div>
@@ -124,11 +124,11 @@
             <div class="card-body">
                 <p class="mb-2 small">
                     <i class="bi bi-book"></i> <strong>Total Courses:</strong>
-                    {{ $educationLevel->courses_count ?? 0 }}
+                    {{ $education->courses_count ?? 0 }}
                 </p>
                 <p class="mb-0 small">
                     <i class="bi bi-clock-history"></i> <strong>In system for:</strong>
-                    {{ $educationLevel->created_at->diffForHumans() }}
+                    {{ $education->created_at->diffForHumans() }}
                 </p>
             </div>
         </div>

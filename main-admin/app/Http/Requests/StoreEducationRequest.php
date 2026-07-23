@@ -3,16 +3,15 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
-class UpdateRoleCategoryRequest extends FormRequest
+class StoreEducationRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return true; // Update with your authorization logic
+        return true;
     }
 
     /**
@@ -27,10 +26,10 @@ class UpdateRoleCategoryRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('role_categories', 'name')->ignore($this->route('role_category')),
+                'unique:educations,name',
             ],
             'status' => [
-                'required',
+                'nullable',
                 'integer',
                 'in:0,1',
             ],
@@ -45,12 +44,23 @@ class UpdateRoleCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'The role category name is required.',
-            'name.max' => 'The role category name must not exceed 255 characters.',
-            'name.unique' => 'This role category name already exists.',
-            'status.required' => 'The status is required.',
+            'name.required' => 'The education name is required.',
+            'name.max' => 'The education name must not exceed 255 characters.',
+            'name.unique' => 'This education name already exists.',
             'status.integer' => 'The status must be an integer.',
             'status.in' => 'The status must be either 0 (inactive) or 1 (active).',
         ];
+    }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (!$this->has('status')) {
+            $this->merge([
+                'status' => 1,
+            ]);
+        }
     }
 }

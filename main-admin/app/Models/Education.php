@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class EducationLevel extends Model
+class Education extends Model
 {
     use HasFactory, SoftDeletes;
 
@@ -15,7 +15,7 @@ class EducationLevel extends Model
      *
      * @var string
      */
-    protected $table = 'education_levels';
+    protected $table = 'educations';
 
     /**
      * The attributes that are mass assignable.
@@ -40,7 +40,7 @@ class EducationLevel extends Model
     ];
 
     /**
-     * Scope a query to only include active education levels.
+     * Scope a query to only include active records.
      */
     public function scopeActive($query)
     {
@@ -48,7 +48,7 @@ class EducationLevel extends Model
     }
 
     /**
-     * Scope a query to only include inactive education levels.
+     * Scope a query to only include inactive records.
      */
     public function scopeInactive($query)
     {
@@ -56,7 +56,7 @@ class EducationLevel extends Model
     }
 
     /**
-     * Check if the education level is active.
+     * Check if active.
      */
     public function isActive(): bool
     {
@@ -64,7 +64,7 @@ class EducationLevel extends Model
     }
 
     /**
-     * Toggle the status of the education level.
+     * Toggle status.
      */
     public function toggleStatus(): bool
     {
@@ -77,6 +77,6 @@ class EducationLevel extends Model
      */
     public function courses()
     {
-        return $this->hasMany(Course::class);
+        return $this->hasMany(Course::class, 'education_id');
     }
 }

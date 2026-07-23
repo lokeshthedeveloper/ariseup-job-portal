@@ -3,36 +3,36 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\RoleCategory;
+use App\Models\Education;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class RoleCategoryController extends Controller
+class EducationController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $query = RoleCategory::query();
+        $query = Education::query();
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $roleCategories = $query->orderBy('created_at', 'desc')->paginate(15);
+        $educations = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
-        return view('admin.role-categories.index', compact('roleCategories'));
+        return view('admin.educations.index', compact('educations'));
     }
 
     /**
@@ -40,7 +40,7 @@ class RoleCategoryController extends Controller
      */
     public function create()
     {
-        return view('admin.role-categories.create');
+        return view('admin.educations.create');
     }
 
     /**
@@ -49,7 +49,7 @@ class RoleCategoryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:role_categories,name',
+            'name' => 'required|string|max:255|unique:educations,name',
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);
@@ -57,42 +57,42 @@ class RoleCategoryController extends Controller
         try {
             DB::beginTransaction();
 
-            RoleCategory::create($validated);
+            Education::create($validated);
 
             DB::commit();
 
-            return redirect()->route('admin.role-categories.index')
-                ->with('success', 'Role category created successfully.');
+            return redirect()->route('admin.educations.index')
+                ->with('success', 'Education created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withInput()
-                ->with('error', 'Failed to create role category: ' . $e->getMessage());
+                ->with('error', 'Failed to create education: ' . $e->getMessage());
         }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(RoleCategory $roleCategory)
+    public function show(Education $education)
     {
-        return view('admin.role-categories.show', compact('roleCategory'));
+        return view('admin.educations.show', compact('education'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(RoleCategory $roleCategory)
+    public function edit(Education $education)
     {
-        return view('admin.role-categories.edit', compact('roleCategory'));
+        return view('admin.educations.edit', compact('education'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, RoleCategory $roleCategory)
+    public function update(Request $request, Education $education)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:role_categories,name,' . $roleCategory->id,
+            'name' => 'required|string|max:255|unique:educations,name,' . $education->id,
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);
@@ -100,26 +100,26 @@ class RoleCategoryController extends Controller
         try {
             DB::beginTransaction();
 
-            $roleCategory->update($validated);
+            $education->update($validated);
 
             DB::commit();
 
-            return redirect()->route('admin.role-categories.index')
-                ->with('success', 'Role category updated successfully.');
+            return redirect()->route('admin.educations.index')
+                ->with('success', 'Education updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withInput()
-                ->with('error', 'Failed to update role category: ' . $e->getMessage());
+                ->with('error', 'Failed to update education: ' . $e->getMessage());
         }
     }
 
     /**
      * Toggle the status of the specified resource.
      */
-    public function toggleStatus(RoleCategory $roleCategory)
+    public function toggleStatus(Education $education)
     {
         try {
-            $roleCategory->toggleStatus();
+            $education->toggleStatus();
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
             return back()->with('error', 'Failed to update status: ' . $e->getMessage());
@@ -129,18 +129,18 @@ class RoleCategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(RoleCategory $roleCategory)
+    public function destroy(Education $education)
     {
         try {
             DB::beginTransaction();
-            $roleCategory->delete();
+            $education->delete();
             DB::commit();
 
-            return redirect()->route('admin.role-categories.index')
-                ->with('success', 'Role category deleted successfully.');
+            return redirect()->route('admin.educations.index')
+                ->with('success', 'Education deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete role category: ' . $e->getMessage());
+            return back()->with('error', 'Failed to delete education: ' . $e->getMessage());
         }
     }
 }

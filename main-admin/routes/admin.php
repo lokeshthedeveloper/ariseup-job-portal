@@ -6,13 +6,13 @@ use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\SkillCategoryController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\UniversityController;
-use App\Http\Controllers\Admin\EducationLevelController;
+use App\Http\Controllers\Admin\EducationController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\SpecializationController;
 use App\Http\Controllers\Admin\IndustryController;
 use App\Http\Controllers\Admin\JobTitleController;
 use App\Http\Controllers\Admin\DepartmentController;
-use App\Http\Controllers\Admin\RoleCategoryController;
+use App\Http\Controllers\Admin\DepartmentRoleController;
 use App\Http\Controllers\Admin\JobRoleController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\StateController;
@@ -57,10 +57,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('universities/{university}/toggle-status', [UniversityController::class, 'toggleStatus'])
             ->name('universities.toggle-status');
 
-        // Education Level management routes
-        Route::resource('education-levels', EducationLevelController::class);
-        Route::patch('education-levels/{educationLevel}/toggle-status', [EducationLevelController::class, 'toggleStatus'])
-            ->name('education-levels.toggle-status');
+        // Education management routes
+        Route::resource('educations', EducationController::class);
+        Route::patch('educations/{education}/toggle-status', [EducationController::class, 'toggleStatus'])
+            ->name('educations.toggle-status');
 
         // Course management routes
         Route::resource('courses', CourseController::class);
@@ -87,10 +87,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('departments/{department}/toggle-status', [DepartmentController::class, 'toggleStatus'])
             ->name('departments.toggle-status');
 
-        // Role Category management routes
-        Route::resource('role-categories', RoleCategoryController::class);
-        Route::patch('role-categories/{roleCategory}/toggle-status', [RoleCategoryController::class, 'toggleStatus'])
-            ->name('role-categories.toggle-status');
+        // Department Role management routes
+        Route::resource('department-roles', DepartmentRoleController::class);
+        Route::patch('department-roles/{departmentRole}/toggle-status', [DepartmentRoleController::class, 'toggleStatus'])
+            ->name('department-roles.toggle-status');
 
         // Job Role management routes
         Route::resource('job-roles', JobRoleController::class);

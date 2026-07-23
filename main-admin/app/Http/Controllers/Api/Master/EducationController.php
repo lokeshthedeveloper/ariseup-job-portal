@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreEducationLevelRequest;
-use App\Http\Requests\UpdateEducationLevelRequest;
-use App\Models\EducationLevel;
+use App\Http\Requests\StoreEducationRequest;
+use App\Http\Requests\UpdateEducationRequest;
+use App\Models\Education;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class EducationLevelController extends Controller
+class EducationController extends Controller
 {
     /**
-     * Display a listing of education levels with pagination, search, and filters.
+     * Display a listing of educations with pagination, search, and filters.
      */
     public function index(Request $request): JsonResponse
     {
@@ -23,7 +23,7 @@ class EducationLevelController extends Controller
             $search = $request->input('search');
             $status = $request->input('status');
 
-            $query = EducationLevel::query();
+            $query = Education::query();
 
             // Apply search filter
             if ($search) {
@@ -41,203 +41,203 @@ class EducationLevelController extends Controller
             // Order by latest first
             $query->orderBy('created_at', 'desc');
 
-            $educationLevels = $query->paginate($perPage);
+            $educations = $query->paginate($perPage);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education levels retrieved successfully',
-                'data' => $educationLevels,
+                'message' => 'Educations retrieved successfully',
+                'data' => $educations,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching education levels: ' . $e->getMessage());
+            Log::error('Error fetching educations: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve education levels',
+                'message' => 'Failed to retrieve educations',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Get all active education levels (for dropdown).
+     * Get all active educations (for dropdown).
      */
     public function active(): JsonResponse
     {
         try {
-            $educationLevels = EducationLevel::active()
+            $educations = Education::active()
                 ->orderBy('name', 'asc')
                 ->get(['id', 'name', 'description']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Active education levels retrieved successfully',
-                'data' => $educationLevels,
+                'message' => 'Active educations retrieved successfully',
+                'data' => $educations,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active education levels: ' . $e->getMessage());
+            Log::error('Error fetching active educations: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve active education levels',
+                'message' => 'Failed to retrieve active educations',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Store a newly created education level.
+     * Store a newly created education.
      */
-    public function store(StoreEducationLevelRequest $request): JsonResponse
+    public function store(StoreEducationRequest $request): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::create($request->validated());
+            $education = Education::create($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level created successfully',
-                'data' => $educationLevel,
+                'message' => 'Education created successfully',
+                'data' => $education,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating education level: ' . $e->getMessage());
+            Log::error('Error creating education: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create education level',
+                'message' => 'Failed to create education',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Display the specified education level.
+     * Display the specified education.
      */
     public function show($id): JsonResponse
     {
         try {
-            $educationLevel = EducationLevel::findOrFail($id);
+            $education = Education::findOrFail($id);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level retrieved successfully',
-                'data' => $educationLevel,
+                'message' => 'Education retrieved successfully',
+                'data' => $education,
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Education not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching education level: ' . $e->getMessage());
+            Log::error('Error fetching education: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve education level',
+                'message' => 'Failed to retrieve education',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Update the specified education level.
+     * Update the specified education.
      */
-    public function update(UpdateEducationLevelRequest $request, $id): JsonResponse
+    public function update(UpdateEducationRequest $request, $id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::findOrFail($id);
-            $educationLevel->update($request->validated());
+            $education = Education::findOrFail($id);
+            $education->update($request->validated());
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level updated successfully',
-                'data' => $educationLevel->fresh(),
+                'message' => 'Education updated successfully',
+                'data' => $education->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Education not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating education level: ' . $e->getMessage());
+            Log::error('Error updating education: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update education level',
+                'message' => 'Failed to update education',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Toggle the status of the specified education level.
+     * Toggle the status of the specified education.
      */
     public function toggleStatus($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::findOrFail($id);
-            $educationLevel->toggleStatus();
+            $education = Education::findOrFail($id);
+            $education->toggleStatus();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level status updated successfully',
-                'data' => $educationLevel->fresh(),
+                'message' => 'Education status updated successfully',
+                'data' => $education->fresh(),
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Education not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling education level status: ' . $e->getMessage());
+            Log::error('Error toggling education status: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update education level status',
+                'message' => 'Failed to update education status',
                 'error' => $e->getMessage(),
             ], 500);
         }
     }
 
     /**
-     * Remove the specified education level (soft delete).
+     * Remove the specified education (soft delete).
      */
     public function destroy($id): JsonResponse
     {
         try {
             DB::beginTransaction();
 
-            $educationLevel = EducationLevel::findOrFail($id);
-            $educationLevel->delete();
+            $education = Education::findOrFail($id);
+            $education->delete();
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Education level deleted successfully',
+                'message' => 'Education deleted successfully',
             ], 200);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Education level not found',
+                'message' => 'Education not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting education level: ' . $e->getMessage());
+            Log::error('Error deleting education: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete education level',
+                'message' => 'Failed to delete education',
                 'error' => $e->getMessage(),
             ], 500);
         }

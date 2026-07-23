@@ -4,13 +4,13 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Master\SkillCategoryController;
 use App\Http\Controllers\Api\Master\SkillController;
 use App\Http\Controllers\Api\Master\UniversityController;
-use App\Http\Controllers\Api\Master\EducationLevelController;
+use App\Http\Controllers\Api\Master\EducationController;
 use App\Http\Controllers\Api\Master\CourseController;
 use App\Http\Controllers\Api\Master\SpecializationController;
 use App\Http\Controllers\Api\Master\IndustryController;
 use App\Http\Controllers\Api\Master\JobTitleController;
 use App\Http\Controllers\Api\Master\DepartmentController;
-use App\Http\Controllers\Api\Master\RoleCategoryController;
+use App\Http\Controllers\Api\Master\DepartmentRoleController;
 use App\Http\Controllers\Api\Master\JobRoleController;
 use App\Http\Controllers\Api\Master\CountryController;
 use App\Http\Controllers\Api\Master\StateController;
@@ -79,17 +79,17 @@ Route::prefix('universities')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Education Level Routes
+| Education Routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('education-levels')->group(function () {
-    Route::get('/', [EducationLevelController::class, 'index']);
-    Route::get('/active', [EducationLevelController::class, 'active']);
-    Route::get('/{id}', [EducationLevelController::class, 'show']);
-    Route::post('/', [EducationLevelController::class, 'store']);
-    Route::put('/{id}', [EducationLevelController::class, 'update']);
-    Route::patch('/{id}/toggle-status', [EducationLevelController::class, 'toggleStatus']);
-    Route::delete('/{id}', [EducationLevelController::class, 'destroy']);
+Route::prefix('educations')->group(function () {
+    Route::get('/', [EducationController::class, 'index']);
+    Route::get('/active', [EducationController::class, 'active']);
+    Route::get('/{id}', [EducationController::class, 'show']);
+    Route::post('/', [EducationController::class, 'store']);
+    Route::put('/{id}', [EducationController::class, 'update']);
+    Route::patch('/{id}/toggle-status', [EducationController::class, 'toggleStatus']);
+    Route::delete('/{id}', [EducationController::class, 'destroy']);
 });
 
 /*
@@ -101,7 +101,7 @@ Route::prefix('courses')->group(function () {
     Route::get('/', [CourseController::class, 'index']);
     Route::get('/active', [CourseController::class, 'active']);
     Route::get('/{id}', [CourseController::class, 'show']);
-    Route::get('/education-level/{educationLevelId}', [CourseController::class, 'getByEducationLevel']);
+    Route::get('/education/{educationId}', [CourseController::class, 'getByEducation']);
     Route::post('/', [CourseController::class, 'store']);
     Route::put('/{id}', [CourseController::class, 'update']);
     Route::patch('/{id}/toggle-status', [CourseController::class, 'toggleStatus']);
@@ -172,17 +172,17 @@ Route::prefix('departments')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Role Category Routes
+| Department Role Routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('role-categories')->group(function () {
-    Route::get('/', [RoleCategoryController::class, 'index']);
-    Route::get('/active', [RoleCategoryController::class, 'active']);
-    Route::get('/{id}', [RoleCategoryController::class, 'show']);
-    Route::post('/', [RoleCategoryController::class, 'store']);
-    Route::put('/{id}', [RoleCategoryController::class, 'update']);
-    Route::patch('/{id}/toggle-status', [RoleCategoryController::class, 'toggleStatus']);
-    Route::delete('/{id}', [RoleCategoryController::class, 'destroy']);
+Route::prefix('department-roles')->group(function () {
+    Route::get('/', [DepartmentRoleController::class, 'index']);
+    Route::get('/active', [DepartmentRoleController::class, 'active']);
+    Route::get('/{id}', [DepartmentRoleController::class, 'show']);
+    Route::post('/', [DepartmentRoleController::class, 'store']);
+    Route::put('/{id}', [DepartmentRoleController::class, 'update']);
+    Route::patch('/{id}/toggle-status', [DepartmentRoleController::class, 'toggleStatus']);
+    Route::delete('/{id}', [DepartmentRoleController::class, 'destroy']);
 });
 
 /*

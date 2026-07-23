@@ -1,0 +1,51 @@
+id,name,code,status
+1,Investment & Finance,INVESTMENT_FINANCE,1
+2,Customer Success & Operations,CUSTOMER_SUCCESS_OPS,1
+3,Data & Analytics,DATA_ANALYTICS,1
+4,Network & Infrastructure,NETWORK_INFRASTRUCTURE,1
+5,Software Engineering,SOFTWARE_ENGINEERING,1
+6,Accounting & Finance,ACCOUNTING_FINANCE,1
+7,Human Resources,HUMAN_RESOURCES,1
+8,IT & Security,IT_SECURITY,1
+9,Marketing & Brand,MARKETING_BRAND,1
+10,Product Management,PRODUCT_MANAGEMENT,1
+11,Manufacturing & Production,MANUFACTURING_PRODUCTION,1
+12,Project Management,PROJECT_MANAGEMENT,1
+13,Quality Assurance,QUALITY_ASSURANCE,1
+14,Sales & Business Development,SALES_BD,1
+15,Design & User Experience,DESIGN_UX,1
+16,Administration & Facilities,ADMINISTRATION_FACILITIES,1
+17,Aerospace & Aviation,AEROSPACE_AVIATION,1
+18,Civil & Construction,CIVIL_CONSTRUCTION,1
+19,Management Consulting,MANAGEMENT_CONSULTING,1
+20,Content & Publishing,CONTENT_PUBLISHING,1
+21,CSR & Social Services,CSR_SOCIAL_SERVICES,1
+22,Mining & Energy,MINING_ENERGY,1
+23,Environmental Health & Safety,EHS,1
+24,Hospitality & Food Services,HOSPITALITY_FOOD,1
+25,Healthcare & Life Sciences,HEALTHCARE_LIFE_SCIENCES,1
+26,Legal & Compliance,LEGAL_COMPLIANCE,1
+27,Media & Entertainment,MEDIA_ENTERTAINMENT,1
+28,Retail & E-Commerce,RETAIL_ECOMMERCE,1
+29,Procurement & Supply Chain,PROCUREMENT_SUPPLY_CHAIN,1
+30,Research & Development,RD,1
+31,Risk & Governance,RISK_GOVERNANCE,1
+32,Security Services,SECURITY_SERVICES,1
+33,Maritime & Shipping,MARITIME_SHIPPING,1
+34,Fitness & Wellness,FITNESS_WELLNESS,1
+35,Executive Leadership,EXECUTIVE_LEADERSHIP,1
+36,Education & Training,EDUCATION_TRAINING,1
+37,Professional Services,PROFESSIONAL_SERVICES,1
+38,Software & Web Development,SOFTWARE_WEB_DEV,1
+39,Customer Support,CUSTOMER_SUPPORT,1
+40,Business Intelligence,BUSINESS_INTELLIGENCE,1
+41,Data Engineering,DATA_ENGINEERING,1
+42,DevOps & Cloud,DEVOPS_CLOUD,1
+43,Cyber Security,CYBER_SECURITY,1
+44,Database Administration,DATABASE_ADMIN,1
+45,Mobile Development,MOBILE_DEVELOPMENT,1
+46,Artificial Intelligence & ML,AI_ML,1
+47,Sales Operations,SALES_OPERATIONS,1
+48,Digital Marketing,DIGITAL_MARKETING,1
+49,Product Design,PRODUCT_DESIGN,1
+50,Business Operations,BUSINESS_OPERATIONS,1

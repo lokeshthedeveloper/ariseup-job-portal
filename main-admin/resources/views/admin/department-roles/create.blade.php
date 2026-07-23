@@ -1,15 +1,15 @@
 @extends('layouts.admin')
 
-@section('title', 'Add New Education Level')
+@section('title', 'Add New Department Role')
 
 @section('content')
 <div class="row mb-4">
     <div class="col-md-12">
-        <h2><i class="bi bi-mortarboard"></i> Add New Education Level</h2>
+        <h2><i class="bi bi-tags"></i> Add New Department Role</h2>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.education-levels.index') }}">Education Levels</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('admin.department-roles.index') }}">Department Roles</a></li>
                 <li class="breadcrumb-item active">Create</li>
             </ol>
         </nav>
@@ -20,17 +20,33 @@
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Education Level Information</h5>
+                <h5 class="mb-0">Department Role Information</h5>
             </div>
             <div class="card-body">
-                <form action="{{ route('admin.education-levels.store') }}" method="POST">
+                <form action="{{ route('admin.department-roles.store') }}" method="POST">
                     @csrf
 
                     <div class="mb-3">
-                        <label for="name" class="form-label">Education Level Name <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @error('name') is-invalid @enderror"
-                               id="name" name="name" value="{{ old('name') }}" required>
-                        @error('name')
+                        <label for="department_id" class="form-label">Department <span class="text-danger">*</span></label>
+                        <select class="form-select @error('department_id') is-invalid @enderror"
+                                id="department_id" name="department_id" required>
+                            <option value="">Select Department</option>
+                            @foreach($departments as $department)
+                                <option value="{{ $department->id }}" {{ old('department_id') == $department->id ? 'selected' : '' }}>
+                                    {{ $department->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('department_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role_name" class="form-label">Role Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control @error('role_name') is-invalid @enderror"
+                               id="role_name" name="role_name" value="{{ old('role_name') }}" required>
+                        @error('role_name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -48,11 +64,11 @@
                     </div>
 
                     <div class="d-flex justify-content-between">
-                        <a href="{{ route('admin.education-levels.index') }}" class="btn btn-secondary">
+                        <a href="{{ route('admin.department-roles.index') }}" class="btn btn-secondary">
                             <i class="bi bi-arrow-left"></i> Cancel
                         </a>
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-save"></i> Create Education Level
+                            <i class="bi bi-save"></i> Create Department Role
                         </button>
                     </div>
                 </form>
@@ -68,13 +84,10 @@
             <div class="card-body">
                 <h6>Field Descriptions:</h6>
                 <ul class="small">
-                    <li><strong>Education Level Name:</strong> Name of the education level (e.g., Undergraduate, Postgraduate, Diploma)</li>
-                    <li><strong>Status:</strong> Active levels are visible to users, inactive ones are hidden</li>
+                    <li><strong>Department:</strong> Department to associate this role with</li>
+                    <li><strong>Role Name:</strong> Name of the role (e.g., Financial Analyst, Data Scientist)</li>
+                    <li><strong>Status:</strong> Active department roles are visible to users, inactive ones are hidden</li>
                 </ul>
-
-                <div class="alert alert-info small">
-                    <i class="bi bi-lightbulb"></i> <strong>Tip:</strong> Education levels are used to categorize courses.
-                </div>
             </div>
         </div>
     </div>

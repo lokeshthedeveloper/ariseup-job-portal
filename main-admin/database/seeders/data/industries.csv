@@ -1,0 +1,178 @@
+id,name,status
+1,3D Printing,1
+2,Accounting & Auditing,1
+3,Advertising & Marketing,1
+4,Agriculture,1
+5,AgriTech,1
+6,AI/ML,1
+7,Analytics / KPO / Research,1
+8,Animation & VFX,1
+9,Architecture & Interior Design,1
+10,AR/VR,1
+11,Artificial Intelligence,1
+12,Asset Management,1
+13,Auto Components,1
+14,Automobile,1
+15,Automobile Dealers,1
+16,Aviation,1
+17,Banking,1
+18,Beauty & Personal Care,1
+19,Beverage,1
+20,Blockchain,1
+21,Biotechnology,1
+22,BPM / BPO,1
+23,Brewery & Distillery,1
+24,Building Materials,1
+25,Business Intelligence,1
+26,Cement,1
+27,Ceramics,1
+28,Chemicals,1
+29,Child Care,1
+30,Circular Economy,1
+31,Clinical Research,1
+32,Climate Tech,1
+33,Cloud Computing,1
+34,Computer Vision,1
+35,Construction Equipment,1
+36,Construction Tech,1
+37,Consumer Electronics,1
+38,Content Development,1
+39,Co-working Spaces,1
+40,Courier & Logistics,1
+41,CRM Software,1
+42,Creator Economy,1
+43,Cryptocurrency,1
+44,Cybersecurity,1
+45,Dairy,1
+46,Data Analytics,1
+47,Data Science,1
+48,Defence & Aerospace,1
+49,Design Services,1
+50,DevOps,1
+51,Diagnostics,1
+52,Digital Marketing,1
+53,Drones & Robotics,1
+54,E-Commerce,1
+55,E-Learning / EdTech,1
+56,Education & Training,1
+57,Electric Vehicles (EV),1
+58,Electrical Equipment,1
+59,Electronic Components / Semiconductors,1
+60,Electronic Manufacturing Services (EMS),1
+61,Electronics Manufacturing,1
+62,Elder Care,1
+63,Emerging Technologies,1
+64,Engineering & Construction,1
+65,ERP Software,1
+66,Events & Live Entertainment,1
+67,Facility Management,1
+68,Fashion,1
+69,Fertilizers & Agro Chemicals,1
+70,Film & Music,1
+71,FinTech & Payments,1
+72,Financial Services,1
+73,Fitness & Wellness,1
+74,FMCG,1
+75,Food Processing,1
+76,FoodTech,1
+77,Furniture & Furnishing,1
+78,Gaming,1
+79,Generative AI,1
+80,Gems & Jewellery,1
+81,Glass Manufacturing,1
+82,Government & Public Administration,1
+83,GovTech,1
+84,Handicrafts,1
+85,Hardware & Networking,1
+86,HealthTech,1
+87,Home Textiles,1
+88,Hospitals & Healthcare,1
+89,Hotels & Restaurants,1
+90,HRMS,1
+91,HRTech,1
+92,Hydro Power,1
+93,Import & Export,1
+94,Industrial Automation,1
+95,Industrial Machinery,1
+96,Insurance,1
+97,InsurTech,1
+98,Internet Services,1
+99,Internet of Things (IoT),1
+100,Iron & Steel,1
+101,IT Services & Consulting,1
+102,Investment Banking,1
+103,Legal Services,1
+104,LegalTech,1
+105,Leather & Footwear,1
+106,Logistics Tech,1
+107,Luxury Goods,1
+108,Machine Learning,1
+109,Machine Tools,1
+110,Management Consulting,1
+111,Manufacturing Tech,1
+112,MarTech,1
+113,Meat & Poultry,1
+114,Medical Devices,1
+115,Mental Health,1
+116,Metals & Mining,1
+117,Micro Finance,1
+118,Miscellaneous,1
+119,Museums & Libraries,1
+120,Nanotechnology,1
+121,Natural Language Processing,1
+122,NBFC,1
+123,NFT Marketplace,1
+124,NGO & Social Services,1
+125,Nuclear Power,1
+126,Oil & Gas,1
+127,OTT & Streaming,1
+128,Packaging & Containers,1
+129,Paints & Coatings,1
+130,Pet Care,1
+131,Petrochemicals,1
+132,Pharmaceuticals,1
+133,Photography,1
+134,Platform Engineering,1
+135,Plastics & Rubber,1
+136,Ports & Shipping,1
+137,Power & Utilities,1
+138,Printing & Publishing,1
+139,Private Equity,1
+140,PropTech,1
+141,Public Relations,1
+142,Pulp & Paper,1
+143,Quantum Computing,1
+144,Railways,1
+145,Real Estate,1
+146,Recruitment & Staffing,1
+147,Recycling,1
+148,RegTech,1
+149,Renewable Energy,1
+150,Retail,1
+151,SaaS,1
+152,Security Services,1
+153,Semiconductor Design,1
+154,Shipbuilding,1
+155,Smart Cities,1
+156,Software Products,1
+157,Solar Energy,1
+158,Space Technology,1
+159,Sports & Recreation,1
+160,Sugar Industry,1
+161,Supply Chain Tech,1
+162,Technical Textiles,1
+163,Telecom & ISP,1
+164,Testing Inspection & Certification (TIC),1
+165,Textile & Apparel,1
+166,Tobacco,1
+167,Travel & Tourism,1
+168,TravelTech,1
+169,TV & Radio,1
+170,Tyre Manufacturing,1
+171,Urban Transport,1
+172,Venture Capital,1
+173,Water & Waste Management,1
+174,Web3 & Blockchain,1
+175,Wholesale Trading,1
+176,Wind Energy,1
+177,Yarn & Fabric,1

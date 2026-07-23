@@ -1,0 +1,66 @@
+name,code,skill_category_id,status
+PHP,SKILL-PHP,1,1
+JavaScript,SKILL-JS,1,1
+Python,SKILL-PYTHON,1,1
+Java,SKILL-JAVA,1,1
+C#,SKILL-CSHARP,1,1
+HTML & CSS,SKILL-HTML-CSS,1,1
+SQL,SKILL-SQL,1,1
+Git,SKILL-GIT,1,1
+Docker,SKILL-DOCKER,1,1
+AWS,SKILL-AWS,1,1
+Project Management,SKILL-PM,2,1
+Agile Methodology,SKILL-AGILE,2,1
+Scrum,SKILL-SCRUM,2,1
+Strategic Planning,SKILL-STRAT-PLAN,2,1
+Team Leadership,SKILL-TEAM-LEAD,2,1
+Budgeting,SKILL-BUDGETING,2,1
+Risk Management,SKILL-RISK-MGMT,2,1
+Salesforce,SKILL-SALESFORCE,3,1
+Digital Marketing,SKILL-DIGI-MKTG,3,1
+Search Engine Optimization (SEO),SKILL-SEO,3,1
+Content Strategy,SKILL-CONTENT-STRAT,3,1
+Social Media Marketing,SKILL-SMM,3,1
+Email Marketing,SKILL-EMAIL-MKTG,3,1
+Public Relations,SKILL-PR,3,1
+Financial Analysis,SKILL-FIN-ANALYSIS,4,1
+Bookkeeping,SKILL-BOOKKEEPING,4,1
+Taxation,SKILL-TAXATION,4,1
+Auditing,SKILL-AUDITING,4,1
+Excel,SKILL-EXCEL,4,1
+Corporate Finance,SKILL-CORP-FIN,4,1
+Adobe Photoshop,SKILL-PHOTOSHOP,5,1
+Adobe Illustrator,SKILL-ILLUSTRATOR,5,1
+Figma,SKILL-FIGMA,5,1
+UI/UX Design,SKILL-UIUX,5,1
+Video Editing,SKILL-VIDEO-EDIT,5,1
+Graphic Design,SKILL-GRAPHIC-DESIGN,5,1
+Creative Writing,SKILL-CREATIVE-WRITE,5,1
+Recruiting,SKILL-RECRUITING,6,1
+Onboarding,SKILL-ONBOARDING,6,1
+Talent Management,SKILL-TALENT-MGMT,6,1
+Employee Relations,SKILL-EMP-RELATIONS,6,1
+HR Policies,SKILL-HR-POLICIES,6,1
+Performance Review,SKILL-PERF-REVIEW,6,1
+Public Speaking,SKILL-PUBLIC-SPEAK,7,1
+Active Listening,SKILL-ACTIVE-LISTEN,7,1
+Conflict Resolution,SKILL-CONFLICT-RESOLVE,7,1
+Negotiation,SKILL-NEGOTIATION,7,1
+Time Management,SKILL-TIME-MGMT,7,1
+Emotional Intelligence,SKILL-EQ,7,1
+Clinical Nursing,SKILL-NURSING,8,1
+Patient Care,SKILL-PATIENT-CARE,8,1
+Medical Coding,SKILL-MED-CODING,8,1
+First Aid & CPR,SKILL-FIRST-AID,8,1
+Pharmacology,SKILL-PHARMACOLOGY,8,1
+CAD Software,SKILL-CAD,9,1
+Civil Engineering,SKILL-CIVIL-ENG,9,1
+Mechanical Engineering,SKILL-MECH-ENG,9,1
+Quality Assurance,SKILL-QA,9,1
+Electrical Troubleshooting,SKILL-ELEC-TS,9,1
+Spanish Language,SKILL-LANG-ES,10,1
+French Language,SKILL-LANG-FR,10,1
+German Language,SKILL-LANG-DE,10,1
+Mandarin Language,SKILL-LANG-ZH,10,1
+English Editing,SKILL-LANG-EN,10,1
+Translation,SKILL-TRANSLATION,10,1

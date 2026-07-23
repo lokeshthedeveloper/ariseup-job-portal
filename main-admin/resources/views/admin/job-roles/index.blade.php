@@ -23,11 +23,11 @@
                        value="{{ request('search') }}">
             </div>
             <div class="col-md-3">
-                <select name="role_category_id" class="form-select">
-                    <option value="">All Role Categories</option>
-                    @foreach($roleCategories as $roleCategory)
-                        <option value="{{ $roleCategory->id }}" {{ request('role_category_id') == $roleCategory->id ? 'selected' : '' }}>
-                            {{ $roleCategory->name }}
+                <select name="department_role_id" class="form-select">
+                    <option value="">All Department Roles</option>
+                    @foreach($departmentRoles as $departmentRole)
+                        <option value="{{ $departmentRole->id }}" {{ request('department_role_id') == $departmentRole->id ? 'selected' : '' }}>
+                            {{ $departmentRole->role_name }}
                         </option>
                     @endforeach
                 </select>
@@ -43,7 +43,7 @@
                 <button type="submit" class="btn btn-outline-primary">
                     <i class="bi bi-search"></i> Search
                 </button>
-                @if(request('search') || request('role_category_id') || request('status') !== null)
+                @if(request('search') || request('department_role_id') || request('status') !== null)
                     <a href="{{ route('admin.job-roles.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-x"></i> Clear
                     </a>
@@ -56,9 +56,9 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
-                        <th>Role Category</th>
+                        <th>Department Role</th>
                         <th>Status</th>
                         <th width="250">Actions</th>
                     </tr>
@@ -66,10 +66,10 @@
                 <tbody>
                     @forelse($jobRoles as $jobRole)
                         <tr>
-                            <td>{{ $jobRole->id }}</td>
+                            <td>{{ ($jobRoles->currentPage() - 1) * $jobRoles->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $jobRole->name }}</strong></td>
                             <td>
-                                <span class="badge bg-primary">{{ $jobRole->roleCategory->name }}</span>
+                                <span class="badge bg-primary">{{ $jobRole->departmentRole->role_name ?? 'N/A' }}</span>
                             </td>
                             <td>
                                 <form action="{{ route('admin.job-roles.toggle-status', $jobRole) }}"

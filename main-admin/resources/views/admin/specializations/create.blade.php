@@ -42,7 +42,7 @@
                             <option value="">Select Course</option>
                             @foreach($courses as $course)
                                 <option value="{{ $course->id }}" {{ old('course_id') == $course->id ? 'selected' : '' }}>
-                                    {{ $course->name }} ({{ $course->educationLevel->name }})
+                                    {{ $course->name }} ({{ $course->education->name }})
                                 </option>
                             @endforeach
                         </select>

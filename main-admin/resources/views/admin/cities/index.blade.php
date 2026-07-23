@@ -66,7 +66,7 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>State</th>
                         <th>Country</th>
@@ -77,7 +77,7 @@
                 <tbody>
                     @forelse($cities as $city)
                         <tr>
-                            <td>{{ $city->id }}</td>
+                            <td>{{ ($cities->currentPage() - 1) * $cities->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $city->name }}</strong></td>
                             <td>{{ $city->state->name ?? 'N/A' }}</td>
                             <td>{{ $city->country->name ?? 'N/A' }}</td>

@@ -28,9 +28,9 @@ class StoreCourseRequest extends FormRequest
                 'string',
                 'max:255',
             ],
-            'education_level_id' => [
+            'education_id' => [
                 'required',
-                'exists:education_levels,id',
+                'exists:educations,id',
             ],
             'duration_value' => [
                 'required',
@@ -59,8 +59,8 @@ class StoreCourseRequest extends FormRequest
         return [
             'name.required' => 'The course name is required.',
             'name.max' => 'The course name must not exceed 255 characters.',
-            'education_level_id.required' => 'The education level is required.',
-            'education_level_id.exists' => 'The selected education level does not exist.',
+            'education_id.required' => 'The education is required.',
+            'education_id.exists' => 'The selected education does not exist.',
             'duration_value.required' => 'The duration value is required.',
             'duration_value.integer' => 'The duration value must be an integer.',
             'duration_value.min' => 'The duration value must be at least 1.',

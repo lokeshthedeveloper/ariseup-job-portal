@@ -20,15 +20,15 @@ class CompanyController extends Controller
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('industry', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                    ->orWhere('industry', 'ilike', "%{$search}%")
+                    ->orWhere('location', 'ilike', "%{$search}%")
+                    ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
         // Pagination
-        $companies = $query->latest()->paginate(10);
+        $companies = $query->latest()->orderBy('id', 'desc')->paginate(10);
 
         return view('admin.companies.index', compact('companies'));
     }

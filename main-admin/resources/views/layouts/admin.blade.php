@@ -35,7 +35,7 @@
                                 href="{{ route('admin.companies.index') }}">Companies</a>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle {{ request()->routeIs('admin.universities.*') || request()->routeIs('admin.education-levels.*') || request()->routeIs('admin.courses.*') || request()->routeIs('admin.specializations.*') || request()->routeIs('admin.industries.*') || request()->routeIs('admin.job-titles.*') || request()->routeIs('admin.departments.*') || request()->routeIs('admin.role-categories.*') || request()->routeIs('admin.job-roles.*') || request()->routeIs('admin.countries.*') || request()->routeIs('admin.states.*') || request()->routeIs('admin.cities.*') || request()->routeIs('admin.skill-categories.*') || request()->routeIs('admin.skills.*') ? 'active' : '' }}"
+                            <a class="nav-link dropdown-toggle {{ request()->routeIs('admin.universities.*') || request()->routeIs('admin.educations.*') || request()->routeIs('admin.courses.*') || request()->routeIs('admin.specializations.*') || request()->routeIs('admin.industries.*') || request()->routeIs('admin.job-titles.*') || request()->routeIs('admin.departments.*') || request()->routeIs('admin.department-roles.*') || request()->routeIs('admin.job-roles.*') || request()->routeIs('admin.countries.*') || request()->routeIs('admin.states.*') || request()->routeIs('admin.cities.*') || request()->routeIs('admin.skill-categories.*') || request()->routeIs('admin.skills.*') ? 'active' : '' }}"
                                 href="#" id="mastersDropdown" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-collection"></i> Masters
                             </a>
@@ -49,9 +49,9 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item {{ request()->routeIs('admin.education-levels.*') ? 'active' : '' }}"
-                                        href="{{ route('admin.education-levels.index') }}">
-                                        <i class="bi bi-mortarboard"></i> Education Levels
+                                    <a class="dropdown-item {{ request()->routeIs('admin.educations.*') ? 'active' : '' }}"
+                                        href="{{ route('admin.educations.index') }}">
+                                        <i class="bi bi-mortarboard"></i> Educations
                                     </a>
                                 </li>
                                 <li>
@@ -92,9 +92,9 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item {{ request()->routeIs('admin.role-categories.*') ? 'active' : '' }}"
-                                        href="{{ route('admin.role-categories.index') }}">
-                                        <i class="bi bi-tags"></i> Role Categories
+                                    <a class="dropdown-item {{ request()->routeIs('admin.department-roles.*') ? 'active' : '' }}"
+                                        href="{{ route('admin.department-roles.index') }}">
+                                        <i class="bi bi-tags"></i> Department Roles
                                     </a>
                                 </li>
                                 <li>

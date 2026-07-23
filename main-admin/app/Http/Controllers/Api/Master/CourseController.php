@@ -22,7 +22,7 @@ class CourseController extends Controller
             $perPage = $request->input('per_page', 15);
             $search = $request->input('search');
             $status = $request->input('status');
-            $educationLevelId = $request->input('education_level_id');
+            $educationId = $request->input('education_id');
 
             $query = Course::query();
 
@@ -39,9 +39,9 @@ class CourseController extends Controller
                 $query->where('status', $status);
             }
 
-            // Apply education level filter
-            if ($educationLevelId) {
-                $query->where('education_level_id', $educationLevelId);
+            // Apply education filter
+            if ($educationId) {
+                $query->where('education_id', $educationId);
             }
 
             // Order by latest first
@@ -72,7 +72,7 @@ class CourseController extends Controller
         try {
             $courses = Course::active()
                 ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'education_level_id', 'description']);
+                ->get(['id', 'name', 'education_id', 'description']);
 
             return response()->json([
                 'success' => true,
@@ -90,15 +90,15 @@ class CourseController extends Controller
     }
 
     /**
-     * Get courses by education level.
+     * Get courses by education.
      */
-    public function getByEducationLevel($educationLevelId): JsonResponse
+    public function getByEducation($educationId): JsonResponse
     {
         try {
             $courses = Course::active()
-                ->where('education_level_id', $educationLevelId)
+                ->where('education_id', $educationId)
                 ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'education_level_id', 'description']);
+                ->get(['id', 'name', 'education_id', 'description']);
 
             return response()->json([
                 'success' => true,
@@ -106,7 +106,7 @@ class CourseController extends Controller
                 'data' => $courses,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching courses by education level: ' . $e->getMessage());
+            Log::error('Error fetching courses by education: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve courses',

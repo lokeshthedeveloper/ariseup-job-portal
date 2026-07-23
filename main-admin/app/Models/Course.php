@@ -24,7 +24,7 @@ class Course extends Model
      */
     protected $fillable = [
         'name',
-        'education_level_id',
+        'education_id',
         'duration_value',
         'duration_unit',
         'status',
@@ -36,7 +36,7 @@ class Course extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'education_level_id' => 'integer',
+        'education_id' => 'integer',
         'duration_value' => 'integer',
         'status' => 'integer',
         'created_at' => 'datetime',
@@ -61,11 +61,11 @@ class Course extends Model
     }
 
     /**
-     * Scope a query to filter by education level.
+     * Scope a query to filter by education.
      */
-    public function scopeOfEducationLevel($query, $educationLevelId)
+    public function scopeOfEducation($query, $educationId)
     {
-        return $query->where('education_level_id', $educationLevelId);
+        return $query->where('education_id', $educationId);
     }
 
     /**
@@ -94,11 +94,11 @@ class Course extends Model
     }
 
     /**
-     * Get the education level that owns the course.
+     * Get the education that owns the course.
      */
-    public function educationLevel()
+    public function education()
     {
-        return $this->belongsTo(EducationLevel::class);
+        return $this->belongsTo(Education::class, 'education_id');
     }
 
     /**

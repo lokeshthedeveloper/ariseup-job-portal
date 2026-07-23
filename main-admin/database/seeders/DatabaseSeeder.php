@@ -21,6 +21,11 @@ class DatabaseSeeder extends Seeder
             ThemeSeeder::class,
             ComponentSeeder::class,
             LocationSeeder::class,
+            IndustrySeeder::class,
+            DepartmentSeeder::class,
+            DepartmentRoleSeeder::class,
+            EducationSeeder::class,
+            SkillSeeder::class,
         ]);
     }
 }

@@ -18,25 +18,25 @@ class JobTitleController extends Controller
         $query = JobTitle::with('industry');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         // Industry filter
-        if ($request->has('industry_id') && $request->industry_id !== '') {
+        if ($request->filled('industry_id')) {
             $query->where('industry_id', $request->industry_id);
         }
 
-        $jobTitles = $query->orderBy('created_at', 'desc')->paginate(15);
+        $jobTitles = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
         // Get industries for filter
         $industries = Industry::where('status', 1)->orderBy('name')->get();

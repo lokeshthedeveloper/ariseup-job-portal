@@ -37,17 +37,17 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="role_category_id" class="form-label">Role Category <span class="text-danger">*</span></label>
-                        <select class="form-select @error('role_category_id') is-invalid @enderror"
-                                id="role_category_id" name="role_category_id" required>
-                            <option value="">Select Role Category</option>
-                            @foreach($roleCategories as $roleCategory)
-                                <option value="{{ $roleCategory->id }}" {{ old('role_category_id', $jobRole->role_category_id) == $roleCategory->id ? 'selected' : '' }}>
-                                    {{ $roleCategory->name }}
+                        <label for="department_role_id" class="form-label">Department Role <span class="text-danger">*</span></label>
+                        <select class="form-select @error('department_role_id') is-invalid @enderror"
+                                id="department_role_id" name="department_role_id" required>
+                            <option value="">Select Department Role</option>
+                            @foreach($departmentRoles as $departmentRole)
+                                <option value="{{ $departmentRole->id }}" {{ old('department_role_id', $jobRole->department_role_id) == $departmentRole->id ? 'selected' : '' }}>
+                                    {{ $departmentRole->role_name }}
                                 </option>
                             @endforeach
                         </select>
-                        @error('role_category_id')
+                        @error('department_role_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -83,8 +83,8 @@
                 <h5 class="mb-0"><i class="bi bi-info-circle"></i> Information</h5>
             </div>
             <div class="card-body">
-                <p class="small mb-2"><strong>Created:</strong> {{ $jobRole->created_at->format('M d, Y h:i A') }}</p>
-                <p class="small mb-0"><strong>Last Updated:</strong> {{ $jobRole->updated_at->format('M d, Y h:i A') }}</p>
+                <p class="small mb-2"><strong>Created:</strong> {{ $jobRole->created_at ? $jobRole->created_at->format('M d, Y h:i A') : 'N/A' }}</p>
+                <p class="small mb-0"><strong>Last Updated:</strong> {{ $jobRole->updated_at ? $jobRole->updated_at->format('M d, Y h:i A') : 'N/A' }}</p>
             </div>
         </div>
 
@@ -95,8 +95,8 @@
             <div class="card-body">
                 <h6>Field Descriptions:</h6>
                 <ul class="small">
-                    <li><strong>Job Role Name:</strong> Name of the job role (e.g., Senior Manager, Team Lead)</li>
-                    <li><strong>Role Category:</strong> The category this job role belongs to</li>
+                    <li><strong>Job Role Name:</strong> Name of the job role</li>
+                    <li><strong>Department Role:</strong> The department role this job role belongs to</li>
                     <li><strong>Status:</strong> Active job roles are visible to users, inactive ones are hidden</li>
                 </ul>
             </div>

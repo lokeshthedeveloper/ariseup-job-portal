@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class RoleCategory extends Model
+class DepartmentRole extends Model
 {
     use HasFactory, SoftDeletes;
 
@@ -15,7 +15,7 @@ class RoleCategory extends Model
      *
      * @var string
      */
-    protected $table = 'role_categories';
+    protected $table = 'department_roles';
 
     /**
      * The attributes that are mass assignable.
@@ -23,7 +23,8 @@ class RoleCategory extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'department_id',
+        'role_name',
         'status',
     ];
 
@@ -33,6 +34,7 @@ class RoleCategory extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'department_id' => 'integer',
         'status' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -40,7 +42,7 @@ class RoleCategory extends Model
     ];
 
     /**
-     * Scope a query to only include active role categories.
+     * Scope a query to only include active department roles.
      */
     public function scopeActive($query)
     {
@@ -48,7 +50,7 @@ class RoleCategory extends Model
     }
 
     /**
-     * Scope a query to only include inactive role categories.
+     * Scope a query to only include inactive department roles.
      */
     public function scopeInactive($query)
     {
@@ -56,7 +58,7 @@ class RoleCategory extends Model
     }
 
     /**
-     * Check if the role category is active.
+     * Check if the department role is active.
      */
     public function isActive(): bool
     {
@@ -64,7 +66,7 @@ class RoleCategory extends Model
     }
 
     /**
-     * Toggle the status of the role category.
+     * Toggle the status of the department role.
      */
     public function toggleStatus(): bool
     {
@@ -73,10 +75,18 @@ class RoleCategory extends Model
     }
 
     /**
-     * Get the job roles for the role category.
+     * Get the department that owns the role.
+     */
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    /**
+     * Get the job roles for the department role.
      */
     public function jobRoles()
     {
-        return $this->hasMany(JobRole::class);
+        return $this->hasMany(JobRole::class, 'department_role_id');
     }
 }

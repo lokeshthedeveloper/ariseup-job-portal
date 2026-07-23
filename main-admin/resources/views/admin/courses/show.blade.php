@@ -42,11 +42,11 @@
 
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <strong>Education Level:</strong>
+                        <strong>Education:</strong>
                     </div>
                     <div class="col-md-8">
                         <span class="badge bg-primary">
-                            {{ $course->educationLevel->name }}
+                            {{ $course->education->name }}
                         </span>
                     </div>
                 </div>

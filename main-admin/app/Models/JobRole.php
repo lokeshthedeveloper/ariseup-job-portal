@@ -24,7 +24,7 @@ class JobRole extends Model
      */
     protected $fillable = [
         'name',
-        'role_category_id',
+        'department_role_id',
         'status',
     ];
 
@@ -34,7 +34,7 @@ class JobRole extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'role_category_id' => 'integer',
+        'department_role_id' => 'integer',
         'status' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -58,11 +58,11 @@ class JobRole extends Model
     }
 
     /**
-     * Scope a query to filter by role category.
+     * Scope a query to filter by department role.
      */
-    public function scopeOfCategory($query, $categoryId)
+    public function scopeOfDepartmentRole($query, $departmentRoleId)
     {
-        return $query->where('role_category_id', $categoryId);
+        return $query->where('department_role_id', $departmentRoleId);
     }
 
     /**
@@ -83,10 +83,10 @@ class JobRole extends Model
     }
 
     /**
-     * Get the role category that owns the job role.
+     * Get the department role that owns the job role.
      */
-    public function roleCategory()
+    public function departmentRole()
     {
-        return $this->belongsTo(RoleCategory::class);
+        return $this->belongsTo(DepartmentRole::class, 'department_role_id');
     }
 }

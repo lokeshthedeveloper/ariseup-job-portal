@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
-use App\Models\EducationLevel;
+use App\Models\Education;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,33 +15,33 @@ class CourseController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Course::with('educationLevel');
+        $query = Course::with('education');
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Education level filter
-        if ($request->has('education_level_id') && $request->education_level_id !== '') {
-            $query->where('education_level_id', $request->education_level_id);
+        // Education filter
+        if ($request->filled('education_id')) {
+            $query->where('education_id', $request->education_id);
         }
 
-        $courses = $query->orderBy('created_at', 'desc')->paginate(15);
+        $courses = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
-        // Get education levels for filter
-        $educationLevels = EducationLevel::where('status', 1)->orderBy('name')->get();
+        // Get educations for filter
+        $educations = Education::where('status', 1)->orderBy('name')->get();
 
-        return view('admin.courses.index', compact('courses', 'educationLevels'));
+        return view('admin.courses.index', compact('courses', 'educations'));
     }
 
     /**
@@ -49,8 +49,8 @@ class CourseController extends Controller
      */
     public function create()
     {
-        $educationLevels = EducationLevel::where('status', 1)->orderBy('name')->get();
-        return view('admin.courses.create', compact('educationLevels'));
+        $educations = Education::where('status', 1)->orderBy('name')->get();
+        return view('admin.courses.create', compact('educations'));
     }
 
     /**
@@ -60,7 +60,7 @@ class CourseController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'education_level_id' => 'required|exists:education_levels,id',
+            'education_id' => 'required|exists:educations,id',
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);
@@ -86,7 +86,7 @@ class CourseController extends Controller
      */
     public function show(Course $course)
     {
-        $course->load('educationLevel');
+        $course->load('education');
         return view('admin.courses.show', compact('course'));
     }
 
@@ -95,8 +95,8 @@ class CourseController extends Controller
      */
     public function edit(Course $course)
     {
-        $educationLevels = EducationLevel::where('status', 1)->orderBy('name')->get();
-        return view('admin.courses.edit', compact('course', 'educationLevels'));
+        $educations = Education::where('status', 1)->orderBy('name')->get();
+        return view('admin.courses.edit', compact('course', 'educations'));
     }
 
     /**
@@ -106,7 +106,7 @@ class CourseController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'education_level_id' => 'required|exists:education_levels,id',
+            'education_id' => 'required|exists:educations,id',
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);

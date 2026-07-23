@@ -42,10 +42,10 @@
 
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <strong>Role Category:</strong>
+                        <strong>Department Role:</strong>
                     </div>
                     <div class="col-md-8">
-                        <span class="badge bg-primary">{{ $jobRole->roleCategory->name }}</span>
+                        <span class="badge bg-primary">{{ $jobRole->departmentRole->role_name ?? 'N/A' }}</span>
                     </div>
                 </div>
 
@@ -65,7 +65,7 @@
                         <strong>Created At:</strong>
                     </div>
                     <div class="col-md-8">
-                        {{ $jobRole->created_at->format('F d, Y h:i A') }}
+                        {{ $jobRole->created_at ? $jobRole->created_at->format('F d, Y h:i A') : 'N/A' }}
                     </div>
                 </div>
 
@@ -74,7 +74,7 @@
                         <strong>Last Updated:</strong>
                     </div>
                     <div class="col-md-8">
-                        {{ $jobRole->updated_at->format('F d, Y h:i A') }}
+                        {{ $jobRole->updated_at ? $jobRole->updated_at->format('F d, Y h:i A') : 'N/A' }}
                     </div>
                 </div>
             </div>
@@ -122,7 +122,7 @@
             <div class="card-body">
                 <p class="mb-0 small">
                     <i class="bi bi-clock-history"></i> <strong>In system for:</strong>
-                    {{ $jobRole->created_at->diffForHumans() }}
+                    {{ $jobRole->created_at ? $jobRole->created_at->diffForHumans() : 'N/A' }}
                 </p>
             </div>
         </div>

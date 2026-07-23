@@ -23,10 +23,10 @@
                        value="{{ request('search') }}">
             </div>
             <div class="col-md-3">
-                <select name="course" class="form-select">
+                <select name="course_id" class="form-select">
                     <option value="">All Courses</option>
                     @foreach($courses as $course)
-                        <option value="{{ $course->id }}" {{ request('course') == $course->id ? 'selected' : '' }}>
+                        <option value="{{ $course->id }}" {{ request('course_id') == $course->id ? 'selected' : '' }}>
                             {{ $course->name }}
                         </option>
                     @endforeach
@@ -43,7 +43,7 @@
                 <button type="submit" class="btn btn-outline-primary">
                     <i class="bi bi-search"></i> Search
                 </button>
-                @if(request('search') || request('course') || request('status') !== null)
+                @if(request('search') || request('course_id') || request('status') !== null)
                     <a href="{{ route('admin.specializations.index') }}" class="btn btn-outline-secondary">
                         <i class="bi bi-x"></i> Clear
                     </a>
@@ -56,10 +56,10 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Name</th>
                         <th>Course</th>
-                        <th>Education Level</th>
+                        <th>Education</th>
                         <th>Status</th>
                         <th width="250">Actions</th>
                     </tr>
@@ -67,7 +67,7 @@
                 <tbody>
                     @forelse($specializations as $specialization)
                         <tr>
-                            <td>{{ $specialization->id }}</td>
+                            <td>{{ ($specializations->currentPage() - 1) * $specializations->perPage() + $loop->iteration }}</td>
                             <td><strong>{{ $specialization->name }}</strong></td>
                             <td>
                                 <span class="badge bg-primary">
@@ -76,7 +76,7 @@
                             </td>
                             <td>
                                 <span class="badge bg-secondary">
-                                    {{ $specialization->course->educationLevel->name }}
+                                    {{ $specialization->course->education->name }}
                                 </span>
                             </td>
                             <td>

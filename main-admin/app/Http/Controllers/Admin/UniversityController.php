@@ -17,36 +17,36 @@ class UniversityController extends Controller
         $query = University::query();
 
         // Search functionality
-        if ($request->has('search') && $request->search != '') {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('state', 'like', "%{$search}%")
-                  ->orWhere('country', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('state', 'ilike', "%{$search}%")
+                  ->orWhere('country', 'ilike', "%{$search}%");
             });
         }
 
         // Status filter
-        if ($request->has('status') && $request->status !== '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         // Type filter
-        if ($request->has('type') && $request->type !== '') {
+        if ($request->filled('type')) {
             $query->where('type', $request->type);
         }
 
         // Country filter
-        if ($request->has('country') && $request->country !== '') {
+        if ($request->filled('country')) {
             $query->where('country', $request->country);
         }
 
         // State filter
-        if ($request->has('state') && $request->state !== '') {
+        if ($request->filled('state')) {
             $query->where('state', $request->state);
         }
 
-        $universities = $query->orderBy('created_at', 'desc')->paginate(15);
+        $universities = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(15);
 
         // Get distinct countries and states for filters
         $countries = University::select('country')->distinct()->orderBy('country')->pluck('country');

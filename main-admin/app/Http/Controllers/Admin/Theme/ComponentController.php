@@ -14,7 +14,7 @@ class ComponentController extends Controller
      */
     public function index()
     {
-        $components = Component::latest()->paginate(15);
+        $components = Component::latest()->orderBy('id', 'desc')->paginate(15);
         return view('admin.theme.components.index', compact('components'));
     }
 

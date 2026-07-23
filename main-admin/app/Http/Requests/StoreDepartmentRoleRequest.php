@@ -3,16 +3,15 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
-class UpdateEducationLevelRequest extends FormRequest
+class StoreDepartmentRoleRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return true; // Update with your authorization logic
+        return true;
     }
 
     /**
@@ -23,14 +22,18 @@ class UpdateEducationLevelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [
+            'department_id' => [
+                'required',
+                'integer',
+                'exists:departments,id',
+            ],
+            'role_name' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('education_levels', 'name')->ignore($this->route('education_level')),
             ],
             'status' => [
-                'required',
+                'nullable',
                 'integer',
                 'in:0,1',
             ],
@@ -45,12 +48,24 @@ class UpdateEducationLevelRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'The education level name is required.',
-            'name.max' => 'The education level name must not exceed 255 characters.',
-            'name.unique' => 'This education level name already exists.',
-            'status.required' => 'The status is required.',
+            'department_id.required' => 'The department is required.',
+            'department_id.exists' => 'The selected department is invalid.',
+            'role_name.required' => 'The role name is required.',
+            'role_name.max' => 'The role name must not exceed 255 characters.',
             'status.integer' => 'The status must be an integer.',
             'status.in' => 'The status must be either 0 (inactive) or 1 (active).',
         ];
+    }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (!$this->has('status')) {
+            $this->merge([
+                'status' => 1, // Default to active
+            ]);
+        }
     }
 }
