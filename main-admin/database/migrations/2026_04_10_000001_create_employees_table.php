@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
-            $table->foreignId('employer_id')->constrained('employers')->cascadeOnDelete();
+            $table->foreignId('company_id')->constrained('companies')->nullOnDelete();
+            $table->foreignId('employer_id')->nullable()->constrained('employers')->nullOnDelete();
             $table->string('fullname');
             $table->string('email')->unique();
             $table->string('password');

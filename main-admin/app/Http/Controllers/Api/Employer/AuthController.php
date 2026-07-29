@@ -162,7 +162,10 @@ class AuthController extends Controller
     {
         /** @var Employer $employer */
         $employer = $request->user();
-        $employer->currentAccessToken()?->delete();
+        
+        /** @var \Laravel\Sanctum\PersonalAccessToken|null $token */
+        $token = $employer->currentAccessToken();
+        $token?->delete();
 
         return response()->json([
             'success' => true,

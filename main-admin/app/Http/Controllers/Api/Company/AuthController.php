@@ -364,7 +364,9 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        /** @var \Laravel\Sanctum\PersonalAccessToken|null $token */
+        $token = $request->user()->currentAccessToken();
+        $token?->delete();
 
         return response()->json(['success' => true, 'message' => 'Logged out successfully']);
     }
