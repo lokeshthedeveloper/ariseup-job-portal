@@ -6,6 +6,20 @@ use App\Models\Company;
 
 class CompanyResolver
 {
+    /**
+     * Resolve company dynamically from the request headers, input, or host.
+     */
+    public function resolveFromRequest(\Illuminate\Http\Request $request): ?Company
+    {
+        $hostname = $request->header('X-Portal-Hostname')
+            ?? $request->header('Origin')
+            ?? $request->header('Referer')
+            ?? $request->input('hostname')
+            ?? $request->getHost();
+
+        return $this->resolveByHostname($hostname);
+    }
+
     public function resolveByHostname(?string $hostname): ?Company
     {
         if (!$hostname) {

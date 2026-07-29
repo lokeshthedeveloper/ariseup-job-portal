@@ -53,7 +53,7 @@
             <div>
               <label :class="labelClass">Mobile number</label>
               <input
-                v-model="form.mobileNumber"
+                v-model="form.mobile_number"
                 type="tel"
                 :class="inputClass"
                 placeholder="+91 9876543210"
@@ -173,7 +173,7 @@ const form = reactive({
   email: "",
   password: "",
   password_confirmation: "",
-  mobileNumber: "",
+  mobile_number: "",
 });
 
 const submitRegistration = async () => {

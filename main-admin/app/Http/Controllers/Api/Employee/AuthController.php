@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Employee;
+namespace App\Http\Controllers\Api\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
@@ -23,11 +23,10 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'hostname' => 'required|string',
             'fullname' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:employees,email',
             'password' => 'required|string|min:8|confirmed',
-            'mobileNumber' => 'required|string|max:20',
+            'mobile_number' => 'required|string|max:20',
         ]);
 
         if ($validator->fails()) {
@@ -37,7 +36,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $company = $this->companyResolver->resolveByHostname($request->string('hostname')->toString());
+        $company = $this->companyResolver->resolveFromRequest($request);
 
         if (!$company) {
             return response()->json([
@@ -52,7 +51,7 @@ class AuthController extends Controller
             'fullname' => $request->string('fullname')->toString(),
             'email' => $request->string('email')->toString(),
             'password' => Hash::make($request->string('password')->toString()),
-            'mobile_number' => $request->string('mobileNumber')->toString(),
+            'mobile_number' => $request->string('mobile_number')->toString(),
             'employer_id' => null, // Independent registration
         ]);
 
@@ -87,7 +86,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'hostname' => 'required|string',
+            'hostname' => 'nullable|string',
             'email' => 'required|string|email',
             'password' => 'required|string',
         ]);
@@ -99,7 +98,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $company = $this->companyResolver->resolveByHostname($request->string('hostname')->toString());
+        $company = $this->companyResolver->resolveFromRequest($request);
 
         if (!$company) {
             return response()->json([
@@ -167,45 +166,6 @@ class AuthController extends Controller
                         'website' => $company->website,
                         'subdomain' => $company->subdomain,
                     ] : null,
-                ],
-            ],
-        ]);
-    }
-
-    /**
-     * Get dashboard stats and details
-     */
-    public function dashboard(Request $request)
-    {
-        /** @var Employee $employee */
-        $employee = $request->user();
-        $company = $employee->company;
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'employee' => [
-                    'id' => $employee->id,
-                    'company_id' => $employee->company_id,
-                    'fullname' => $employee->fullname,
-                    'email' => $employee->email,
-                    'mobile_number' => $employee->mobile_number,
-                    'company' => $company ? [
-                        'id' => $company->id,
-                        'name' => $company->name,
-                        'website' => $company->website,
-                        'subdomain' => $company->subdomain,
-                    ] : null,
-                ],
-                'stats' => [
-                    'profileCompletion' => 85,
-                    'recommendedJobs' => 12,
-                    'savedJobs' => 4,
-                    'applications' => 2,
-                ],
-                'portal' => [
-                    'companyName' => $company?->name,
-                    'companyWebsite' => $company?->website,
                 ],
             ],
         ]);
