@@ -19,11 +19,11 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'hostname' => 'required|string',
+            'hostname' => 'nullable|string',
             'fullname' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:employers,email',
             'password' => 'required|string|min:8|confirmed',
-            'mobileNumber' => 'required|string|max:20',
+            'mobile_number' => 'required|string|max:20',
         ]);
 
         if ($validator->fails()) {
@@ -33,7 +33,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $company = $this->companyResolver->resolveByHostname($request->string('hostname')->toString());
+        $company = $this->companyResolver->resolveFromRequest($request);
 
         if (!$company) {
             return response()->json([
@@ -47,7 +47,7 @@ class AuthController extends Controller
             'fullname' => $request->string('fullname')->toString(),
             'email' => $request->string('email')->toString(),
             'password' => $request->string('password')->toString(),
-            'mobile_number' => $request->string('mobileNumber')->toString(),
+            'mobile_number' => $request->string('mobile_number')->toString(),
         ]);
 
         $token = $employer->createToken('employer_portal')->plainTextToken;
@@ -65,7 +65,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'hostname' => 'required|string',
+            'hostname' => 'nullable|string',
             'email' => 'required|string|email',
             'password' => 'required|string',
         ]);
@@ -77,7 +77,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $company = $this->companyResolver->resolveByHostname($request->string('hostname')->toString());
+        $company = $this->companyResolver->resolveFromRequest($request);
 
         if (!$company) {
             return response()->json([
@@ -114,46 +114,18 @@ class AuthController extends Controller
         /** @var Employer $employer */
         $employer = $request->user();
         $company = $employer->company;
-        $hostname = $request->header('X-Portal-Hostname');
-
-        if ($hostname) {
-            $resolvedCompany = $this->companyResolver->resolveByHostname($hostname);
-            if (!$resolvedCompany || $resolvedCompany->id !== $company?->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'This employer account does not belong to the current portal.',
-                ], 403);
-            }
+        $resolvedCompany = $this->companyResolver->resolveFromRequest($request);
+        if (!$resolvedCompany || $resolvedCompany->id !== $company?->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This employer account does not belong to the current portal.',
+            ], 403);
         }
 
         return response()->json([
             'success' => true,
             'data' => [
                 'employer' => $employer->load('company'),
-            ],
-        ]);
-    }
-
-    public function dashboard(Request $request)
-    {
-        /** @var Employer $employer */
-        $employer = $request->user();
-        $company = $employer->company;
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'employer' => $employer->load('company'),
-                'stats' => [
-                    'profileCompletion' => 72,
-                    'recommendedJobs' => 18,
-                    'savedJobs' => 6,
-                    'applications' => 4,
-                ],
-                'portal' => [
-                    'companyName' => $company?->name,
-                    'companyWebsite' => $company?->website,
-                ],
             ],
         ]);
     }

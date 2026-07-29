@@ -30,18 +30,23 @@ interface EmployeeAuthResponse {
 
 export const useEmployeeAuth = () => {
   const config = useRuntimeConfig();
-  const apiBaseUrl = (import.meta.server ? config.apiUrl : config.public.apiUrl) || config.public.apiUrl;
+  const apiBaseUrl =
+    (import.meta.server ? config.apiUrl : config.public.apiUrl) ||
+    config.public.apiUrl;
   const token = useCookie<string | null>("employee_portal_token", {
     sameSite: "lax",
   });
-  const employee = useState<EmployeeProfile | null>("employee-profile", () => null);
+  const employee = useState<EmployeeProfile | null>(
+    "employee-profile",
+    () => null,
+  );
   const dashboardStats = useState<Record<string, number> | null>(
     "employee-dashboard-stats",
-    () => null
+    () => null,
   );
   const portalInfo = useState<Record<string, string | null> | null>(
     "employee-portal-info",
-    () => null
+    () => null,
   );
   const loading = useState<boolean>("employee-auth-loading", () => false);
   const authError = useState<string | null>("employee-auth-error", () => null);
@@ -84,7 +89,7 @@ export const useEmployeeAuth = () => {
     email: string;
     password: string;
     password_confirmation: string;
-    mobileNumber: string;
+    mobile_number: string;
   }) => {
     loading.value = true;
     authError.value = null;
@@ -98,7 +103,7 @@ export const useEmployeeAuth = () => {
             ...payload,
             hostname: getCurrentHostname(),
           },
-        }
+        },
       );
 
       token.value = response.data?.token || null;
@@ -128,7 +133,7 @@ export const useEmployeeAuth = () => {
             ...payload,
             hostname: getCurrentHostname(),
           },
-        }
+        },
       );
 
       token.value = response.data?.token || null;
@@ -159,7 +164,7 @@ export const useEmployeeAuth = () => {
         `${apiBaseUrl}/api/employee/me`,
         {
           headers: authHeaders(),
-        }
+        },
       );
 
       employee.value = response.data?.employee || null;
@@ -179,7 +184,7 @@ export const useEmployeeAuth = () => {
       `${apiBaseUrl}/api/employee/dashboard`,
       {
         headers: authHeaders(),
-      }
+      },
     );
 
     employee.value = response.data?.employee || employee.value;
