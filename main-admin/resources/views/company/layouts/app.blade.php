@@ -87,9 +87,8 @@
                             <h1 class="mb-1 fs-3 fw-medium">@yield('page-title', 'Dashboard')</h1>
                             <nav aria-label="breadcrumb">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item text-muted"><a href="#">Company</a></li>
-                                    <li class="breadcrumb-item"><a href="#"
-                                            class="text-main">@yield('page-title', 'Dashboard')</a></li>
+                                    <li class="breadcrumb-item text-muted"><a href="{{ route('company.dashboard') }}">Company</a></li>
+                                    <li class="breadcrumb-item text-main active" aria-current="page">@yield('page-title', 'Dashboard')</li>
                                 </ol>
                             </nav>
                         </div>
@@ -107,7 +106,7 @@
         </div>
         <!-- dashboard Detail End -->
 
-        <a href="#" id="back2Top" class="top-scroll" title="Back to top"><i class="bi bi-arrow-up"></i></a>
+        <a href="#main-wrapper" id="back2Top" class="top-scroll" title="Back to top"><i class="bi bi-arrow-up"></i></a>
 
     </div>
     <!-- End Wrapper -->

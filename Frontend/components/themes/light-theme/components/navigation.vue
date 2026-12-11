@@ -3,7 +3,7 @@
     <div class="container mx-auto px-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-6">
-          <NuxtLink to="/categories" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 flex items-center space-x-2 group">
+          <NuxtLink to="/jobs" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 flex items-center space-x-2 group">
             <div class="w-6 h-6 bg-primary-100 rounded-lg flex items-center justify-center group-hover:bg-primary-500 transition-colors">
               <svg class="w-3.5 h-3.5 text-primary-600 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -11,15 +11,15 @@
             </div>
             <span class="font-medium">Categories</span>
           </NuxtLink>
-          <NuxtLink to="/remote-jobs" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 font-medium relative group">
+          <NuxtLink to="/jobs?work_mode=remote" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 font-medium relative group">
             <span>Remote Jobs</span>
             <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 group-hover:w-full transition-all duration-200"></span>
           </NuxtLink>
-          <NuxtLink to="/full-time" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 font-medium relative group">
+          <NuxtLink to="/jobs?employment_type=full_time" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 font-medium relative group">
             <span>Full Time</span>
             <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 group-hover:w-full transition-all duration-200"></span>
           </NuxtLink>
-          <NuxtLink to="/part-time" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 font-medium relative group">
+          <NuxtLink to="/jobs?employment_type=part_time" class="text-sm text-gray-700 hover:text-primary-600 transition-all duration-200 font-medium relative group">
             <span>Part Time</span>
             <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 group-hover:w-full transition-all duration-200"></span>
           </NuxtLink>

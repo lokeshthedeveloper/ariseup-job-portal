@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Traits\HasFeatureRoles;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class Admin extends Authenticatable
 {
-    use Notifiable;
+    use HasFeatureRoles, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -16,8 +18,13 @@ class Admin extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
+        'phone',
         'password',
+        'is_super_admin',
+        'is_active',
+        'last_login_at',
     ];
 
     /**
@@ -40,6 +47,24 @@ class Admin extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_super_admin' => 'boolean',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
+    }
+
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_active;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return (bool) $this->is_super_admin && (bool) $this->is_active;
     }
 }

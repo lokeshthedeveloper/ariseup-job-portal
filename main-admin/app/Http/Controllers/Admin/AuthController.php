@@ -30,6 +30,15 @@ class AuthController extends Controller
         ]);
 
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
+            $admin = Auth::guard('admin')->user();
+            if (!$admin || !$admin->is_active) {
+                Auth::guard('admin')->logout();
+                throw ValidationException::withMessages([
+                    'email' => 'Your administrator account is inactive.',
+                ]);
+            }
+
+            $admin->forceFill(['last_login_at' => now()])->save();
             $request->session()->regenerate();
             return redirect()->intended('/admin/dashboard')->with('success', 'Welcome back!');
         }

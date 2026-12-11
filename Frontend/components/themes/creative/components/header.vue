@@ -1,132 +1,70 @@
 <template>
-  <header class="bg-white shadow-md sticky top-0 z-50" v-if="isVisible" :style="containerStyle">
+  <header class="bg-white shadow-md z-50 border-b border-purple-100" :class="{ 'sticky top-0': isStickyHeader }" v-if="isVisible" :style="containerStyle">
     <div class="container mx-auto px-4">
-      <div class="flex items-center justify-between h-20">
-        <!-- Logo -->
-        <div class="logo">
-          <NuxtLink to="/" class="flex items-center space-x-3">
-            <img
-              v-if="company?.logo"
-              :src="company.logo"
-              :alt="company.name"
-              class="h-10 w-auto"
-            />
-            <span v-else class="text-2xl font-bold text-primary-600">
-              {{ company?.name || "JobStock" }}
-            </span>
-          </NuxtLink>
-        </div>
+      <div class="flex items-center justify-between h-20 gap-4">
+        <PortalLogo
+          :heading-text="headingText"
+          badge-class="w-10 h-10 bg-gradient-to-br from-primary-600 to-secondary-500 rounded-2xl flex items-center justify-center shrink-0"
+          title-class="text-2xl font-extrabold text-primary-700 hover:text-primary-600 transition"
+        />
 
-        <!-- Navigation -->
-        <nav class="hidden md:flex items-center space-x-8">
-          <NuxtLink to="/" class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200">Home</NuxtLink>
+        <nav class="hidden md:flex items-center space-x-6">
           <NuxtLink
-            v-if="hasComponent('jobs-listing')"
-            to="/jobs"
-            class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200"
+            v-for="item in primaryNavLinks"
+            :key="item.to"
+            :to="item.to"
+            class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200 text-sm"
           >
-            Jobs
+            {{ item.label }}
           </NuxtLink>
-
-          <!-- Employers Dropdown Section -->
-          <div class="relative group">
-            <button class="flex items-center gap-1 text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200 focus:outline-none" :style="buttonStyle">
-              <span>Employers</span>
-              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div class="absolute left-0 mt-2 w-48 bg-white border border-gray-100 rounded-md shadow-lg hidden group-hover:block transition duration-200 py-1 z-50">
-              <a :href="`${backendUrl}/company/login`" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition">Employer Login</a>
-              <a :href="`${backendUrl}/company/register`" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition">Employer Register</a>
-              <a :href="`${backendUrl}/company/logout`" class="block px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition">Employer Logout</a>
-            </div>
-          </div>
-
-          <NuxtLink v-if="hasComponent('blog')" to="/blog" class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200">
-            Blog
-          </NuxtLink>
-          <NuxtLink to="/about" class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200">About</NuxtLink>
-          <NuxtLink to="/contact" class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200">Contact</NuxtLink>
         </nav>
 
-        <!-- CTA Button -->
-        <div class="hidden md:flex items-center space-x-3">
-          <NuxtLink to="/employee/login" class="border border-primary-200 text-primary-700 px-5 py-2 rounded-lg hover:border-primary-300 hover:bg-primary-50 transition-colors duration-200">{{ secondaryButtonText || "Login" }}</NuxtLink>
-          <NuxtLink to="/employee/register" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-200">{{ buttonText || "Sign Up" }}</NuxtLink>
+        <div class="hidden md:flex items-center">
+          <PortalAuthControls
+            variant="light"
+            :button-text="buttonText"
+            :secondary-button-text="secondaryButtonText"
+            :button-style="buttonStyle"
+          />
         </div>
 
-        <!-- Mobile Menu Button -->
-        <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2" :style="buttonStyle">
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 6h16M4 12h16M4 18h16"
-            />
+        <button @click="toggleMenu" class="md:hidden p-2 text-gray-700 hover:text-primary-600" aria-label="Toggle Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path v-if="!isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Mobile Menu -->
-      <div v-show="mobileMenuOpen" class="md:hidden py-4">
-        <nav class="flex flex-col space-y-4">
-          <NuxtLink to="/" class="text-gray-700 hover:text-primary-600 font-medium py-2">Home</NuxtLink>
-          <NuxtLink
-            v-if="hasComponent('jobs-listing')"
-            to="/jobs"
-            class="text-gray-700 hover:text-primary-600 font-medium py-2"
-          >
-            Jobs
-          </NuxtLink>
-          
-          <div class="flex flex-col space-y-2 py-2 border-y border-gray-100 my-2">
-            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">For Employers</span>
-            <a :href="`${backendUrl}/company/login`" class="text-gray-700 hover:text-primary-600 font-medium py-1">Employer Login</a>
-            <a :href="`${backendUrl}/company/register`" class="text-gray-700 hover:text-primary-600 font-medium py-1">Employer Register</a>
-              <a :href="`${backendUrl}/company/logout`" class="text-red-600 hover:text-red-700 font-medium py-1">Employer Logout</a>
-          </div>
-
-          <NuxtLink
-            v-if="hasComponent('blog')"
-            to="/blog"
-            class="text-gray-700 hover:text-primary-600 font-medium py-2"
-          >
-            Blog
-          </NuxtLink>
-          <NuxtLink to="/about" class="text-gray-700 hover:text-primary-600 font-medium py-2">About</NuxtLink>
-          <NuxtLink to="/contact" class="text-gray-700 hover:text-primary-600 font-medium py-2">Contact</NuxtLink>
-          <NuxtLink to="/employee/login" class="border border-primary-200 text-primary-700 px-5 py-2 rounded-lg hover:border-primary-300 hover:bg-primary-50 transition-colors duration-200 mt-4 text-center">{{ secondaryButtonText || "Login" }}</NuxtLink>
-          <NuxtLink to="/employee/register" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors duration-200 text-center">{{ buttonText || "Sign Up" }}</NuxtLink>
-        </nav>
-      </div>
+      <PortalMobileMenu
+        v-if="isMenuOpen"
+        class="md:hidden"
+        variant="light"
+        :button-text="buttonText"
+        :secondary-button-text="secondaryButtonText"
+        @close="isMenuOpen = false"
+      />
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useComponentSettings } from '~/composables/useComponentSettings';
 
-const {isVisible, headingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, secondaryButtonText} = useComponentSettings('header', {
+const { isVisible, headingText, buttonText, containerStyle, buttonStyle, secondaryButtonText } = useComponentSettings('header', {
   heading_text: 'Company Portal',
-  button_text: 'Get Started',
+  button_text: 'Sign Up',
   secondary_button_text: 'Login',
   bg_color: '#ffffff',
   heading_color: '#581c87',
-  button_bg_color: '#9333ea',
-  button_text_color: '#ffffff'
+  button_bg_color: '#7c3aed',
+  button_text_color: '#ffffff',
 });
 
-import { ref, computed } from 'vue';
-
-const { company, hasComponent } = useThemeConfig();
-const mobileMenuOpen = ref(false);
-
-const backendUrl = useBackendUrl();
+const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
+const isMenuOpen = ref(false);
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value;
+};
 </script>

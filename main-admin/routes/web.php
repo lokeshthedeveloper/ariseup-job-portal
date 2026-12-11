@@ -1,8 +1,14 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
+use Illuminate\Support\Facades\Route;
+
+// Social OAuth Routes
+Route::get('/company/auth/{provider}', [SocialAuthController::class, 'redirect'])->name('company.social.redirect');
+Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])->name('social.redirect');
+Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->name('social.callback');
 
 // Frontend Routes
 Route::get('/', function () {

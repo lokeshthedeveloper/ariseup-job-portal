@@ -30,20 +30,30 @@
                         @method('PUT')
 
                         <h5 class="mb-3">Basic Information</h5>
-                        <div class="mb-3">
-                            <label for="name" class="form-label">Company Name</label>
-                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                                name="name" value="{{ old('name', $company->name) }}" required>
-                            @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Company Name</label>
+                                <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
+                                    name="name" value="{{ old('name', $company->name) }}" required>
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="portal_mode" class="form-label">Portal Mode</label>
+                                <select name="portal_mode" id="portal_mode" class="form-select">
+                                    <option value="corporate_erp" {{ old('portal_mode', $company->portal_mode) === 'corporate_erp' ? 'selected' : '' }}>Corporate ERP (English Only)</option>
+                                    <option value="hyperlocal_services" {{ old('portal_mode', $company->portal_mode) === 'hyperlocal_services' ? 'selected' : '' }}>Hyperlocal Home Services (EN + HI)</option>
+                                    <option value="hybrid" {{ old('portal_mode', $company->portal_mode) === 'hybrid' ? 'selected' : '' }}>Hybrid (Corporate + Hyperlocal EN/HI)</option>
+                                </select>
+                            </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="logo" class="form-label">Company Logo</label>
-                            @if ($company->logo)
+                            @if ($company->logo_url)
                                 <div class="mb-2">
-                                    <img src="{{ asset($company->logo) }}" alt="Current Logo" class="img-thumbnail"
+                                    <img src="{{ $company->logo_url }}" alt="Current Logo" class="img-thumbnail"
                                         style="max-height: 100px;">
                                 </div>
                             @endif
@@ -155,6 +165,40 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+                        </div>
+
+                        @canFeature('shared_network_pool.share_to_pool')
+                        <hr class="my-4">
+                        <h5 class="mb-2">Hybrid Resource Sharing Pool (Opt-In)</h5>
+                        <p class="small text-muted mb-3">
+                            Share jobs or anonymized candidate talent across approved partner portals, or consume shared partner openings cleanly with candidate consent.
+                        </p>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4"><label class="form-check"><input type="checkbox" class="form-check-input" name="share_jobs_pool" value="1" {{ old('share_jobs_pool', $company->share_jobs_pool) ? 'checked' : '' }}> Publish jobs marked "Shared Network" to partner portals</label></div>
+                            <div class="col-md-4"><label class="form-check"><input type="checkbox" class="form-check-input" name="access_shared_jobs" value="1" {{ old('access_shared_jobs', $company->access_shared_jobs) ? 'checked' : '' }}> Display shared partner jobs on our portal</label></div>
+                            <div class="col-md-4"><label class="form-check"><input type="checkbox" class="form-check-input" name="share_candidate_pool" value="1" {{ old('share_candidate_pool', $company->share_candidate_pool) ? 'checked' : '' }}> Allow consented candidate profiles in partner pool</label></div>
+                            <div class="col-md-4"><label class="form-check"><input type="checkbox" class="form-check-input" name="access_shared_candidates" value="1" {{ old('access_shared_candidates', $company->access_shared_candidates) ? 'checked' : '' }}> Allow our employers to search anonymized shared candidates</label></div>
+                            <div class="col-md-4"><label class="form-check"><input type="checkbox" class="form-check-input" name="share_referral_pool" value="1" {{ old('share_referral_pool', $company->share_referral_pool) ? 'checked' : '' }}> Allow partner network referrals</label></div>
+                        </div>
+                        @endcanFeature
+
+                        <hr class="my-4">
+                        <h5 class="mb-2">Candidate Onboarding &amp; Approval</h5>
+                        <p class="small text-muted mb-3">
+                            When enabled, newly registered or linked candidates stay in the pending queue until approved against your subscription's approved-candidate quota.
+                        </p>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="require_candidate_approval" name="require_candidate_approval" value="1" {{ old('require_candidate_approval', $company->require_candidate_approval) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="require_candidate_approval">Require Company Admin approval before new candidates can access the portal</label>
+                        </div>
+                        <div class="mb-3" style="max-width: 360px;">
+                            <label for="candidate_privacy_mode" class="form-label">Cross-Company Talent Network Visibility</label>
+                            <select name="candidate_privacy_mode" id="candidate_privacy_mode" class="form-select">
+                                <option value="private" {{ old('candidate_privacy_mode', $company->candidate_privacy_mode) === 'private' ? 'selected' : '' }}>Private (Internal Pool Only)</option>
+                                <option value="network_discoverable" {{ old('candidate_privacy_mode', $company->candidate_privacy_mode) === 'network_discoverable' ? 'selected' : '' }}>Network Discoverable (Masked Until Unlocked)</option>
+                                <option value="contact_restricted" {{ old('candidate_privacy_mode', $company->candidate_privacy_mode) === 'contact_restricted' ? 'selected' : '' }}>Contact Restricted (No Direct Contact)</option>
+                                <option value="network_allowed" {{ old('candidate_privacy_mode', $company->candidate_privacy_mode) === 'network_allowed' ? 'selected' : '' }}>Network Access Allowed (Subject to Candidate Consent)</option>
+                            </select>
                         </div>
 
                         <div class="mt-4 text-end">

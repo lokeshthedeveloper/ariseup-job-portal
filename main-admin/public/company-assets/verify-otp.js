@@ -167,7 +167,7 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
         // Store authentication data
         if (data.token) {
             localStorage.setItem("auth_token", data.token);
-            localStorage.setItem("user_data", JSON.stringify(data.user));
+            localStorage.setItem("user_data", JSON.stringify(data.company || data.user || null));
         }
 
         showAlert("Verification successful! Redirecting to dashboard...", "success");

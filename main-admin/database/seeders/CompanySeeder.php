@@ -58,7 +58,10 @@ class CompanySeeder extends Seeder
         foreach ($companies as $companyData) {
             \App\Models\Company::updateOrCreate(
                 ['name' => $companyData['name']],
-                $companyData
+                array_merge($companyData, [
+                    'approval_status' => \App\Models\Company::APPROVAL_APPROVED,
+                    'approved_at' => now(),
+                ])
             );
         }
     }

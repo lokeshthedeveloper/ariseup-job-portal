@@ -3,69 +3,83 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Models\Theme;
 use App\Models\Component;
+use App\Models\TenantSetting;
+use App\Models\Theme;
+use App\Services\CompanyPortalContext;
+use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class CompanyThemeController extends Controller
 {
-    /**
-     * Display theme selection page
-     */
     public function index()
     {
-        /** @var \App\Models\Company $company */
-        $company = Auth::guard('company')->user();
+        $company = CompanyPortalContext::company();
 
         if (!$company) {
             return redirect()->route('company.dashboard')
                 ->with('error', 'Company profile not found.');
         }
 
-        // Get all active themes
         $themes = Theme::where('status', true)->get();
-        
-        // Get all active components
         $components = Component::where('status', true)->get();
 
-        // Get company's current theme selection
         $selectedTheme = DB::table('company_selected_themes')
             ->where('company_id', $company->id)
-            ->value('theme_id');
+            ->value('theme_id') ?? $company->theme_id;
 
-        // Get company's current component selections
         $selectedComponents = DB::table('company_selected_components')
             ->where('company_id', $company->id)
             ->get(['component_id', 'theme_id'])
             ->keyBy('component_id')
-            ->map(function ($item) {
-                return $item->theme_id;
-            })
+            ->map(fn ($item) => $item->theme_id)
             ->toArray();
 
-        // Get company's current component settings
         $componentSettings = DB::table('company_selected_components')
             ->where('company_id', $company->id)
             ->get(['component_id', 'settings'])
             ->keyBy('component_id')
-            ->map(function ($item) {
-                return $item->settings ? json_decode($item->settings, true) : null;
-            })
+            ->map(fn ($item) => $item->settings ? json_decode($item->settings, true) : null)
             ->toArray();
 
-        return view('company.theme.index', compact('themes', 'components', 'selectedTheme', 'selectedComponents', 'componentSettings', 'company'));
+        $tenantSetting = TenantSetting::firstOrNew(
+            ['company_id' => $company->id],
+            [
+                'font_family' => 'Plus Jakarta Sans',
+                'layout_structure' => 'default',
+                'default_locale' => 'en',
+                'supported_locales' => ['en'],
+                'header_config' => [],
+                'footer_config' => [],
+                'registration_form_config' => [],
+                'theme_page_mappings' => [],
+            ]
+        );
+
+        $faviconPreviewUrl = $tenantSetting->favicon_path
+            ? (str_starts_with($tenantSetting->favicon_path, 'http')
+                ? $tenantSetting->favicon_path
+                : asset('storage/' . ltrim($tenantSetting->favicon_path, '/')))
+            : null;
+
+        return view('company.theme.index', compact(
+            'themes',
+            'components',
+            'selectedTheme',
+            'selectedComponents',
+            'componentSettings',
+            'tenantSetting',
+            'faviconPreviewUrl',
+            'company'
+        ));
     }
 
-    /**
-     * Update company theme and component selections
-     */
     public function update(Request $request)
     {
-        /** @var \App\Models\Company $company */
-        $company = Auth::guard('company')->user();
+        $company = CompanyPortalContext::company();
 
         if (!$company) {
             return redirect()->route('company.dashboard')
@@ -73,28 +87,90 @@ class CompanyThemeController extends Controller
         }
 
         $validated = $request->validate([
+            'theme_id' => 'nullable|exists:themes,id',
             'primary_color' => 'nullable|string|max:20',
             'secondary_color' => 'nullable|string|max:20',
             'components' => 'nullable|array',
-            'components.*' => 'nullable', // theme IDs or null
+            'components.*' => 'nullable',
             'component_settings' => 'nullable|array',
+            'font_family' => 'nullable|string|max:80',
+            'layout_structure' => 'nullable|in:default,corporate,modern,startup',
+            'header_config' => 'nullable|array',
+            'footer_config' => 'nullable|array',
+            'registration_form_config' => 'nullable|array',
+            'theme_page_mappings' => 'nullable|array',
         ]);
 
         DB::beginTransaction();
         try {
-            // Update company colors
             $company->primary_color = $validated['primary_color'] ?? null;
             $company->secondary_color = $validated['secondary_color'] ?? null;
             $company->save();
 
-            // Update component selections
+            $selectedThemeId = $validated['theme_id'] ?? null;
+            $componentsInput = $validated['components'] ?? [];
+
+            if (!$selectedThemeId && !empty($componentsInput)) {
+                $themeCounts = array_count_values(array_filter(array_map(fn ($id) => $id ? (int) $id : null, $componentsInput)));
+                if (!empty($themeCounts)) {
+                    arsort($themeCounts);
+                    $selectedThemeId = (int) array_key_first($themeCounts);
+                }
+            }
+
+            if ($selectedThemeId) {
+                $company->theme_id = $selectedThemeId;
+                $company->save();
+
+                $existingThemeRow = DB::table('company_selected_themes')
+                    ->where('company_id', $company->id)
+                    ->first();
+
+                if ($existingThemeRow) {
+                    DB::table('company_selected_themes')
+                        ->where('company_id', $company->id)
+                        ->update([
+                            'theme_id' => $selectedThemeId,
+                            'updated_at' => now(),
+                        ]);
+                } else {
+                    DB::table('company_selected_themes')->insert([
+                        'company_id' => $company->id,
+                        'theme_id' => $selectedThemeId,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // Persist tenant layout, font, header/footer menus, custom forms, page mappings
+            $tenantSettingPayload = [
+                'font_family' => $validated['font_family'] ?? 'Plus Jakarta Sans',
+                'layout_structure' => $validated['layout_structure'] ?? 'default',
+            ];
+            if (array_key_exists('header_config', $validated)) {
+                $tenantSettingPayload['header_config'] = $validated['header_config'];
+            }
+            if (array_key_exists('footer_config', $validated)) {
+                $tenantSettingPayload['footer_config'] = $validated['footer_config'];
+            }
+            if (array_key_exists('registration_form_config', $validated)) {
+                $tenantSettingPayload['registration_form_config'] = $validated['registration_form_config'];
+            }
+            if (array_key_exists('theme_page_mappings', $validated)) {
+                $tenantSettingPayload['theme_page_mappings'] = $validated['theme_page_mappings'];
+            }
+
+            TenantSetting::updateOrCreate(
+                ['company_id' => $company->id],
+                $tenantSettingPayload
+            );
+
             DB::table('company_selected_components')
                 ->where('company_id', $company->id)
                 ->delete();
 
-            $componentsInput = $validated['components'] ?? [];
             $settingsInput = $validated['component_settings'] ?? [];
-
             $allComponentIds = array_unique(array_merge(
                 array_keys($componentsInput),
                 array_keys($settingsInput)
@@ -135,14 +211,12 @@ class CompanyThemeController extends Controller
             }
 
             DB::commit();
-
-            // Clear theme config cache for this company
             $this->clearThemeCache($company);
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Theme and components updated successfully!'
+                    'message' => 'Theme, portal settings, and component preferences updated successfully!',
                 ]);
             }
 
@@ -150,12 +224,12 @@ class CompanyThemeController extends Controller
                 ->with('success', 'Theme and components updated successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Failed to save theme selections: ' . $e->getMessage());
+            Log::error('Failed to save theme selections: ' . $e->getMessage());
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Failed to update theme selections. Please try again.'
+                    'message' => 'Failed to update theme selections. Please try again.',
                 ], 500);
             }
 
@@ -163,66 +237,41 @@ class CompanyThemeController extends Controller
         }
     }
 
-    /**
-     * Clear theme config cache for a company
-     *
-     * @param \App\Models\Company $company
-     * @return void
-     */
-    private function clearThemeCache($company)
+    public function uploadFavicon(Request $request)
     {
-        try {
-            // Get all possible hostname variations for this company
-            $hostnames = $this->getCompanyHostnames($company);
-
-            foreach ($hostnames as $hostname) {
-                $cacheKey = "theme_config:{$hostname}";
-                Cache::forget($cacheKey);
-            }
-        } catch (\Exception $e) {
-            \Log::error('Failed to clear theme cache for company ' . $company->id . ': ' . $e->getMessage());
+        $company = CompanyPortalContext::company();
+        if (!$company) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
+
+        $request->validate([
+            'favicon' => 'required|image|mimes:png,ico,jpg,jpeg,svg|max:1024',
+        ]);
+
+        $setting = TenantSetting::firstOrCreate(['company_id' => $company->id]);
+
+        if ($setting->favicon_path && !str_starts_with($setting->favicon_path, 'http')) {
+            Storage::disk('public')->delete($setting->favicon_path);
+        }
+
+        $path = $request->file('favicon')->store('tenants/' . $company->id . '/branding', 'public');
+        $setting->update(['favicon_path' => $path]);
+
+        $this->clearThemeCache($company);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Favicon updated successfully.',
+            'favicon_url' => asset('storage/' . $path),
+        ]);
     }
 
-    /**
-     * Get all possible hostname variations for a company
-     *
-     * @param \App\Models\Company $company
-     * @return array
-     */
-    private function getCompanyHostnames($company)
+    private function clearThemeCache($company): void
     {
-        $hostnames = [];
-
-        // Add subdomain variations
-        if ($company->subdomain) {
-            $host = $company->subdomain;
-            $hostnames[] = $host;
-
-            if (!str_starts_with($host, 'www.')) {
-                $hostnames[] = 'www.' . $host;
-            }
+        try {
+            app(CompanyResolver::class)->clearCacheForCompany($company);
+        } catch (\Exception $e) {
+            Log::error('Failed to clear theme cache for company ' . $company->id . ': ' . $e->getMessage());
         }
-
-        // Add website variations
-        if ($company->website) {
-            $website = $company->website;
-
-            // Parse hostname
-            $parsedHost = parse_url($website, PHP_URL_HOST);
-
-            if (!$parsedHost) {
-                $parsedHost = str_replace(['http://', 'https://'], '', $website);
-                $parsedHost = rtrim($parsedHost, '/');
-            }
-
-            $hostnames[] = $parsedHost;
-
-            if (!str_starts_with($parsedHost, 'www.')) {
-                $hostnames[] = 'www.' . $parsedHost;
-            }
-        }
-
-        return array_filter(array_unique($hostnames));
     }
 }

@@ -32,6 +32,7 @@ class AuthController extends Controller
             'email'        => 'required|string|email|max:255|unique:companies,email',
             'password'     => 'required|string|min:8|confirmed',
             'phone'        => 'required|string|max:20|unique:companies,phone',
+            'terms_accepted' => 'sometimes|accepted',
         ]);
 
         if ($validator->fails()) {
@@ -40,10 +41,13 @@ class AuthController extends Controller
 
         try {
             $company = Company::create([
-                'contact_name' => $request->contact_name,
-                'email'        => $request->email,
-                'password'     => $request->password, // hashed by model cast
-                'phone'        => $request->phone,
+                'contact_name'      => $request->contact_name,
+                'email'             => $request->email,
+                'password'          => $request->password, // hashed by model cast
+                'phone'             => $request->phone,
+                'terms_accepted_at' => now(),
+                'approval_status'   => Company::APPROVAL_PENDING,
+                'is_active'         => false,
             ]);
 
             Auth::guard('company')->login($company);
@@ -70,7 +74,8 @@ class AuthController extends Controller
             'company_type' => 'required|in:company,consultancy',
             'logo'         => 'nullable|string',
             'description'  => 'nullable|string',
-            'industry'     => 'nullable|string',
+            'industry_id'  => 'nullable|exists:industries,id',
+            'industry'     => 'nullable|string|max:255',
             'company_size' => 'nullable|string',
             'country'      => 'required|exists:countries,id',
             'state'        => 'required|exists:states,id',
@@ -90,6 +95,10 @@ class AuthController extends Controller
             'company_video'           => 'nullable|string',
             'application_process'     => 'nullable|string',
             'legal_information'       => 'nullable|string',
+            'subdomain_slug'          => 'nullable|string|max:63',
+            'sub_admin_name'          => 'nullable|string|max:150',
+            'sub_admin_email'         => 'nullable|email|max:190',
+            'sub_admin_password'      => 'nullable|string|min:8',
         ]);
 
         if ($validator->fails()) {
@@ -102,13 +111,22 @@ class AuthController extends Controller
 
             $slug = \App\Helpers\SlugHelper::generateUniqueSlug(Company::class, $request->name, 'slug', $company->id);
 
+            $industryName = $request->industry;
+            if ($request->filled('industry_id')) {
+                $industryModel = \App\Models\Industry::find($request->industry_id);
+                if ($industryModel) {
+                    $industryName = $industryModel->name;
+                }
+            }
+
             $company->update([
                 'name'                    => $request->name,
                 'slug'                    => $slug,
                 'company_type'            => $request->company_type,
                 'logo'                    => $request->logo,
                 'description'             => $request->description,
-                'industry'                => $request->industry,
+                'industry_id'             => $request->industry_id,
+                'industry'                => $industryName,
                 'company_size'            => $request->company_size,
                 'country'                 => $request->country,
                 'state'                   => $request->state,
@@ -130,6 +148,48 @@ class AuthController extends Controller
                 'application_process'     => $request->application_process,
                 'legal_information'       => $request->legal_information,
             ]);
+
+            if ($request->filled('subdomain_slug')) {
+                $label = strtolower(trim((string) $request->subdomain_slug));
+                $label = preg_replace('/\.ariseup\.in$/', '', $label) ?? $label;
+                if (\App\Models\Domain::isValidSubdomainLabel($label)) {
+                    $host = $label . '.ariseup.in';
+                    if (!\App\Models\Domain::where('domain', $host)->exists()) {
+                        $company->update(['subdomain' => $host]);
+                        \App\Models\Domain::create([
+                            'company_id' => $company->id,
+                            'domain' => $host,
+                            'type' => \App\Models\Domain::TYPE_SUBDOMAIN,
+                            'is_primary' => true,
+                            'dns_record_type' => 'CNAME',
+                            'dns_target' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'portal.ariseup.in',
+                            'verification_token' => Str::random(32),
+                            'dns_txt_record' => 'ariseup-verify=' . Str::random(24),
+                            'is_verified' => true,
+                            'verified_at' => now(),
+                            'ssl_status' => 'active',
+                            'status' => \App\Models\Domain::STATUS_PENDING,
+                        ]);
+                    }
+                }
+            }
+
+            if ($request->filled('sub_admin_email') && $request->filled('sub_admin_password')) {
+                $subEmail = strtolower(trim((string) $request->sub_admin_email));
+                \App\Models\CompanyUser::firstOrCreate(
+                    [
+                        'company_id' => $company->id,
+                        'email' => $subEmail,
+                    ],
+                    [
+                        'name' => $request->input('sub_admin_name') ?: ($company->name . ' Sub-Admin'),
+                        'password' => $request->sub_admin_password,
+                        'is_owner' => false,
+                        'is_active' => true,
+                        'email_verified_at' => now(),
+                    ]
+                );
+            }
 
             return response()->json([
                 'success'    => true,
@@ -154,6 +214,7 @@ class AuthController extends Controller
             'name'                => 'required|string|max:255',
             'company_type'        => 'required|in:company,consultancy',
             'verification_method' => 'required|in:email,phone',
+            'terms_accepted'      => 'sometimes|accepted',
         ]);
 
         if ($validator->fails()) {
@@ -162,12 +223,15 @@ class AuthController extends Controller
 
         try {
             $company = Company::create([
-                'contact_name' => $request->contact_name,
-                'email'        => $request->email,
-                'password'     => $request->password,
-                'phone'        => $request->phone,
-                'name'         => $request->name,
-                'company_type' => $request->company_type,
+                'contact_name'      => $request->contact_name,
+                'email'             => $request->email,
+                'password'          => $request->password,
+                'phone'             => $request->phone,
+                'name'              => $request->name,
+                'company_type'      => $request->company_type,
+                'terms_accepted_at' => now(),
+                'approval_status'   => Company::APPROVAL_PENDING,
+                'is_active'         => false,
             ]);
 
             $identifier = $request->verification_method === 'email' ? $request->email : $request->phone;

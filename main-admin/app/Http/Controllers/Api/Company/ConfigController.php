@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Api\Company;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\Domain;
+use App\Models\TenantPage;
+use App\Services\FeatureAuthorizationService;
 use App\Support\CompanyResolver;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ConfigController extends Controller
 {
@@ -16,92 +21,98 @@ class ConfigController extends Controller
     }
 
     /**
-     * Get theme configuration for a company based on hostname/subdomain
-     * 
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * Get theme configuration for a company based on hostname/subdomain.
      */
-    public function getConfig(Request $request)
+    public function getConfig(Request $request): JsonResponse
     {
         $request->validate([
             'hostname' => 'required|string',
         ]);
 
-        $hostname = $request->input('hostname');
+        $resolved = $this->companyResolver->resolveDetailedByHostname($request->input('hostname'));
 
-        // Remove protocol and trailing slash if present
-        $hostname = rtrim($hostname, '/');
-        $hostname = parse_url($hostname, PHP_URL_HOST) ?: $hostname;
+        if ($resolved['status'] === 'not_found') {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'PORTAL_NOT_FOUND',
+                'message' => 'Company not found or inactive',
+                'data' => null,
+            ], 404);
+        }
 
-        // Try to get from Redis cache first
-        $cacheKey = "theme_config:{$hostname}";
+        if ($resolved['status'] !== 'active') {
+            $messages = [
+                'pending' => 'This portal is pending administrator approval.',
+                'rejected' => 'This portal registration was not approved.',
+                'suspended' => 'This portal is currently suspended or inactive.',
+                'domain_pending' => 'This domain is awaiting DNS verification.',
+                'subdomain_disabled' => 'Subdomain access is currently disabled for this company.',
+                'custom_domain_disabled' => 'Custom domain access is not enabled on this company subscription.',
+            ];
 
-        // $config = Cache::remember($cacheKey, now()->addHours(24), function () use ($hostname) {
-        //     return $this->fetchThemeConfig($hostname);
-        // });
+            return response()->json([
+                'success' => false,
+                'error_code' => 'PORTAL_' . strtoupper($resolved['status']),
+                'message' => $messages[$resolved['status']] ?? 'Company not found or inactive',
+                'data' => null,
+            ], 403);
+        }
 
-        $config = $this->fetchThemeConfig($hostname);
+        /** @var Company $company */
+        $company = $resolved['company'];
+        $cleanHost = str_replace('www.', '', (string) Domain::normalizeHost($request->input('hostname')));
+        $cacheKey = "theme_config:{$cleanHost}";
+
+        $config = Cache::remember($cacheKey, now()->addHours(12), function () use ($company) {
+            return $this->fetchThemeConfig($company);
+        });
 
         if (!$config) {
             return response()->json([
                 'success' => false,
-                'message' => 'Company not found or inactive',
-                'data' => null
-            ], 404);
+                'error_code' => 'CONFIG_LOAD_FAILED',
+                'message' => 'Failed to load theme configuration',
+                'data' => null,
+            ], 500);
         }
 
         return response()->json([
             'success' => true,
             'message' => 'Theme configuration retrieved successfully',
-            'data' => $config
+            'data' => $config,
         ]);
     }
 
     /**
-     * Clear theme configuration cache for a company
-     * 
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * Clear theme configuration cache for a company.
      */
-    public function clearCache(Request $request)
+    public function clearCache(Request $request): JsonResponse
     {
         $request->validate([
             'hostname' => 'required|string',
         ]);
 
-        $hostname = $request->input('hostname');
-
-        // Remove protocol and trailing slash if present
-        $hostname = rtrim($hostname, '/');
-        $hostname = parse_url($hostname, PHP_URL_HOST) ?: $hostname;
-
-        $cacheKey = "theme_config:{$hostname}";
-        Cache::forget($cacheKey);
+        $resolved = $this->companyResolver->resolveDetailedByHostname($request->input('hostname'));
+        if ($resolved['company']) {
+            $this->companyResolver->clearCacheForCompany($resolved['company'], [$request->input('hostname')]);
+        } else {
+            $normalized = Domain::normalizeHost($request->input('hostname'));
+            if ($normalized) {
+                $clean = str_replace('www.', '', $normalized);
+                Cache::forget("tenant:host_map:{$clean}");
+                Cache::forget("theme_config:{$clean}");
+            }
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'Cache cleared successfully'
+            'message' => 'Cache cleared successfully',
         ]);
     }
 
-    /**
-     * Fetch theme configuration from database
-     * 
-     * @param string $hostname
-     * @return array|null
-     */
-    private function fetchThemeConfig(string $hostname)
+    private function fetchThemeConfig(Company $company): ?array
     {
         try {
-            $company = $this->companyResolver
-                ->resolveByHostname($hostname);
-
-            if (!$company) {
-                Log::warning("Company not found for hostname: {$hostname}");
-                return null;
-            }
-
-            // Get selected components with their path information
             $components = [];
             $selectedComponentsData = DB::table('company_selected_components')
                 ->where('company_id', $company->id)
@@ -123,7 +134,6 @@ class ConfigController extends Controller
                 ];
             }
 
-            // Get the main selected theme
             $selectedThemeData = DB::table('company_selected_themes')
                 ->where('company_id', $company->id)
                 ->join('themes', 'company_selected_themes.theme_id', '=', 'themes.id')
@@ -131,15 +141,52 @@ class ConfigController extends Controller
                 ->select('themes.id', 'themes.name', 'themes.slug')
                 ->first();
 
+            $settings = $company->tenantSetting;
+            $portalMode = $company->portal_mode ?? Company::PORTAL_MODE_CORPORATE;
+            $isCorporateOnly = $portalMode === Company::PORTAL_MODE_CORPORATE;
+            $faviconUrl = $settings?->favicon_path
+                ? (str_starts_with($settings->favicon_path, 'http') ? $settings->favicon_path : asset('storage/' . ltrim($settings->favicon_path, '/')))
+                : null;
+
+            $navPages = TenantPage::query()
+                ->where('company_id', $company->id)
+                ->published()
+                ->where(function ($q) {
+                    $q->where('show_in_header', true)->orWhere('show_in_footer', true);
+                })
+                ->orderBy('sort_order')
+                ->orderBy('title')
+                ->get(['title', 'slug', 'show_in_header', 'show_in_footer'])
+                ->toArray();
+
             return [
                 'company' => [
                     'id' => $company->id,
                     'name' => $company->name,
                     'logo' => $company->logo,
+                    'logo_url' => $company->logo_url,
+                    'company_email' => $company->company_email,
                     'website' => $company->website,
                     'subdomain' => $company->subdomain,
                     'primary_color' => $company->primary_color ?? '#2563eb',
                     'secondary_color' => $company->secondary_color ?? '#4f46e5',
+                    'portal_mode' => $portalMode,
+                    'identity_mode' => $company->identity_mode ?? Company::IDENTITY_MODE_NETWORK,
+                    'allow_multiple_profiles_per_contact' => (bool) $company->allow_multiple_profiles_per_contact,
+                    'require_candidate_approval' => (bool) $company->require_candidate_approval,
+                    'social_media_links' => $company->social_media_links,
+                ],
+                'tenant_settings' => [
+                    'favicon_path' => $faviconUrl,
+                    'font_family' => $settings?->font_family ?? 'Plus Jakarta Sans',
+                    'layout_structure' => $settings?->layout_structure ?? 'default',
+                    'default_locale' => $isCorporateOnly ? 'en' : ($settings?->default_locale ?? 'en'),
+                    'supported_locales' => $isCorporateOnly ? ['en'] : ($settings?->supported_locales ?? ['en', 'hi']),
+                    'header_config' => $settings?->header_config,
+                    'footer_config' => $settings?->footer_config,
+                    'registration_form_config' => $settings?->registration_form_config,
+                    'theme_page_mappings' => $settings?->theme_page_mappings,
+                    'nav_pages' => $navPages,
                 ],
                 'theme' => $selectedThemeData ? [
                     'id' => $selectedThemeData->id,
@@ -150,11 +197,12 @@ class ConfigController extends Controller
                     'name' => 'Default Theme',
                     'slug' => 'default-theme',
                 ],
+                'enabled_features' => app(FeatureAuthorizationService::class)->getEnabledFeatureKeysForCompany($company->id),
                 'components' => $components,
                 'cached_at' => now()->toIso8601String(),
             ];
         } catch (\Exception $e) {
-            Log::error("Error fetching theme config for {$hostname}: " . $e->getMessage());
+            Log::error("Error fetching theme config for company {$company->id}: " . $e->getMessage());
             return null;
         }
     }

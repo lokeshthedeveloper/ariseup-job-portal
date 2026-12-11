@@ -27,6 +27,13 @@
           {{ authError }}
         </div>
 
+        <div
+          v-if="approvalNotice"
+          class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          {{ approvalNotice }}
+        </div>
+
         <form class="space-y-5" @submit.prevent="submitLogin">
           <div>
             <label :class="labelClass">Email address</label>
@@ -50,7 +57,44 @@
             />
           </div>
 
+          <div
+            v-if="pendingActivation"
+            class="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-3"
+          >
+            <p class="text-sm text-sky-900">
+              Your verified profile was found. Activate your profile on <strong>{{ company?.name }}</strong> to continue.
+            </p>
+            <button
+              type="button"
+              :class="buttonClass"
+              :disabled="loading"
+              @click="activateAndSignIn"
+            >
+              {{ loading ? "Activating..." : `Activate & Sign in to ${company?.name || 'Portal'}` }}
+            </button>
+          </div>
+
+          <div
+            v-else-if="profileChoices.length > 0"
+            class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+          >
+            <p class="text-sm font-semibold text-slate-800">Select which profile to open:</p>
+            <div class="space-y-2">
+              <button
+                v-for="choice in profileChoices"
+                :key="choice.employee_profile_id"
+                type="button"
+                class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-primary-500 transition flex items-center justify-between"
+                @click="selectProfile(choice.employee_profile_id)"
+              >
+                <span class="font-medium text-slate-900">{{ choice.headline }}</span>
+                <span class="text-xs font-mono text-slate-500">{{ choice.employee_code }}</span>
+              </button>
+            </div>
+          </div>
+
           <button
+            v-else
             type="submit"
             :class="buttonClass"
             :disabled="loading"
@@ -64,17 +108,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive } from "vue";
+import { computed, reactive, ref } from "vue";
 
 definePageMeta({
   layout: false,
 });
 
+const route = useRoute();
 const { company, themeSlug, getComponentPath, getThemeComponent } = useThemeConfig();
 const { login, loading, authError, token } = useEmployeeAuth();
 
+const safeRedirectTarget = computed(() => {
+  const q = typeof route.query.redirect === "string" ? route.query.redirect : "";
+  return q.startsWith("/") && !q.startsWith("//") ? q : "/employee/dashboard";
+});
+
 if (token.value) {
-  await navigateTo("/employee/dashboard");
+  await navigateTo(safeRedirectTarget.value);
 }
 
 const loginLayout = computed(() => {
@@ -137,10 +187,54 @@ const form = reactive({
   email: "",
   password: "",
 });
+const pendingActivation = ref(false);
+const approvalNotice = ref<string | null>(null);
+const profileChoices = ref<Array<{
+  employee_profile_id: number;
+  employee_code: string;
+  headline: string;
+  public_slug: string;
+}>>([]);
+
+const handleLoginResponse = async (response: any) => {
+  if (response?.requires_approval) {
+    pendingActivation.value = false;
+    approvalNotice.value =
+      response?.message || "Your membership request is pending company administrator approval.";
+    return;
+  }
+
+  if (response?.requires_profile_selection && response?.data?.profiles) {
+    profileChoices.value = response.data.profiles;
+    return;
+  }
+
+  await navigateTo(safeRedirectTarget.value);
+};
 
 const submitLogin = async () => {
-  await login({ ...form });
-  await navigateTo("/employee/dashboard");
+  pendingActivation.value = false;
+  approvalNotice.value = null;
+  profileChoices.value = [];
+
+  try {
+    const response = await login({ ...form });
+    await handleLoginResponse(response);
+  } catch (err: any) {
+    if (err?.data?.error_code === "ACCOUNT_NOT_LINKED_TO_PORTAL") {
+      pendingActivation.value = true;
+    }
+  }
+};
+
+const activateAndSignIn = async () => {
+  const response = await login({ ...form, activate_portal: true });
+  await handleLoginResponse(response);
+};
+
+const selectProfile = async (employeeProfileId: number) => {
+  const response = await login({ ...form, employee_profile_id: employeeProfileId });
+  await handleLoginResponse(response);
 };
 
 useHead({

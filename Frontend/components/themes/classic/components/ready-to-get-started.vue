@@ -9,7 +9,7 @@
         </p>
       <div class="flex flex-col sm:flex-row justify-center items-center gap-5 font-sans">
         <NuxtLink
-          to="/register"
+          to="/employee/register"
           class="w-full sm:w-auto bg-white text-primary-900 font-semibold py-4 px-10 rounded-lg hover:bg-slate-50 transition shadow-lg"
          :style="buttonStyle">
           {{ buttonText }}

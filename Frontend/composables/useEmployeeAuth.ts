@@ -1,4 +1,6 @@
 import { computed } from "vue";
+import { getCurrentHostname, portalFetch } from "~/utils/api";
+import { useAuthStore } from "~/stores/auth";
 
 interface CompanySummary {
   id: number;
@@ -7,21 +9,48 @@ interface CompanySummary {
   subdomain?: string | null;
 }
 
+export interface EmployeeMembershipSummary {
+  id: number;
+  employee_code: string;
+  public_slug?: string | null;
+  profile_visibility?: string;
+  status: number;
+  approval_status: "pending" | "approved" | "rejected" | "suspended" | string;
+  approved_at?: string | null;
+  joined_at?: string | null;
+}
+
 export interface EmployeeProfile {
   id: number;
   company_id: number;
   fullname: string;
   email: string;
   mobile_number: string;
+  roles?: string[];
+  permissions?: string[];
+  membership?: EmployeeMembershipSummary | null;
   company: CompanySummary | null;
 }
 
 interface EmployeeAuthResponse {
   success: boolean;
   message?: string;
+  error_code?: string;
+  requires_ownership_verification?: boolean;
+  requires_portal_activation?: boolean;
+  requires_profile_selection?: boolean;
+  requires_approval?: boolean;
+  approval_status?: string;
+  verification_methods?: string[];
   data?: {
     token?: string;
     employee?: EmployeeProfile;
+    profiles?: Array<{
+      employee_profile_id: number;
+      employee_code: string;
+      headline: string;
+      public_slug: string;
+    }>;
     stats?: Record<string, number>;
     portal?: Record<string, string | null>;
   };
@@ -29,10 +58,6 @@ interface EmployeeAuthResponse {
 }
 
 export const useEmployeeAuth = () => {
-  const config = useRuntimeConfig();
-  const apiBaseUrl =
-    (import.meta.server ? config.apiUrl : config.public.apiUrl) ||
-    config.public.apiUrl;
   const token = useCookie<string | null>("employee_portal_token", {
     sameSite: "lax",
   });
@@ -51,37 +76,47 @@ export const useEmployeeAuth = () => {
   const loading = useState<boolean>("employee-auth-loading", () => false);
   const authError = useState<string | null>("employee-auth-error", () => null);
 
-  const getCurrentHostname = (): string => {
-    try {
-      const event = useRequestEvent();
-      const host =
-        event?.node.req.headers.host ||
-        (event?.node.req.headers[":authority"] as string | undefined);
-
-      if (host) {
-        return host.split(":")[0];
-      }
-    } catch {
-      // ignore server lookup issues
-    }
-
-    if (import.meta.client) {
-      return window.location.hostname;
-    }
-
-    return "localhost";
-  };
-
-  const authHeaders = () => ({
-    Authorization: `Bearer ${token.value}`,
-    "X-Portal-Hostname": getCurrentHostname(),
-  });
-
   const clearSession = () => {
     token.value = null;
     employee.value = null;
     dashboardStats.value = null;
     portalInfo.value = null;
+    try {
+      useAuthStore().clear();
+    } catch {
+      // ignore if pinia inactive
+    }
+  };
+
+  const syncAuthStore = (emp: EmployeeProfile | null) => {
+    try {
+      const store = useAuthStore();
+      if (emp) {
+        store.setSession({
+          persona: "employee",
+          user: emp,
+          roles: emp.roles || [],
+          permissions: emp.permissions || [],
+        });
+      } else {
+        store.clear();
+      }
+    } catch {
+      // ignore if pinia inactive
+    }
+  };
+
+  const sendOtp = async (payload: { identifier: string; type: "email" | "phone" }) => {
+    return await portalFetch<{ success: boolean; message: string }>(
+      "/api/employee/send-otp",
+      {
+        method: "POST",
+        body: {
+          ...payload,
+          hostname: getCurrentHostname(),
+        },
+      },
+    );
   };
 
   const register = async (payload: {
@@ -90,13 +125,17 @@ export const useEmployeeAuth = () => {
     password: string;
     password_confirmation: string;
     mobile_number: string;
+    terms_accepted?: boolean;
+    profile_label?: string;
+    otp?: string;
+    otp_type?: "email" | "phone";
   }) => {
     loading.value = true;
     authError.value = null;
 
     try {
-      const response = await $fetch<EmployeeAuthResponse>(
-        `${apiBaseUrl}/api/employee/register`,
+      const response = await portalFetch<EmployeeAuthResponse>(
+        "/api/employee/register",
         {
           method: "POST",
           body: {
@@ -106,13 +145,19 @@ export const useEmployeeAuth = () => {
         },
       );
 
-      token.value = response.data?.token || null;
-      employee.value = response.data?.employee || null;
+      if (response.data?.token) {
+        token.value = response.data.token;
+        employee.value = response.data?.employee || null;
+        syncAuthStore(employee.value);
+      } else {
+        token.value = null;
+      }
       return response;
     } catch (error: any) {
       authError.value =
         error?.data?.message ||
         error?.data?.errors?.email?.[0] ||
+        error?.data?.errors?.terms_accepted?.[0] ||
         "Unable to create employee account.";
       throw error;
     } finally {
@@ -120,13 +165,18 @@ export const useEmployeeAuth = () => {
     }
   };
 
-  const login = async (payload: { email: string; password: string }) => {
+  const login = async (payload: {
+    email: string;
+    password: string;
+    employee_profile_id?: number;
+    activate_portal?: boolean;
+  }) => {
     loading.value = true;
     authError.value = null;
 
     try {
-      const response = await $fetch<EmployeeAuthResponse>(
-        `${apiBaseUrl}/api/employee/login`,
+      const response = await portalFetch<EmployeeAuthResponse>(
+        "/api/employee/login",
         {
           method: "POST",
           body: {
@@ -136,8 +186,11 @@ export const useEmployeeAuth = () => {
         },
       );
 
-      token.value = response.data?.token || null;
-      employee.value = response.data?.employee || null;
+      if (response.data?.token) {
+        token.value = response.data.token;
+        employee.value = response.data?.employee || null;
+        syncAuthStore(employee.value);
+      }
       return response;
     } catch (error: any) {
       authError.value =
@@ -160,14 +213,12 @@ export const useEmployeeAuth = () => {
     }
 
     try {
-      const response = await $fetch<EmployeeAuthResponse>(
-        `${apiBaseUrl}/api/employee/me`,
-        {
-          headers: authHeaders(),
-        },
-      );
+      const response = await portalFetch<EmployeeAuthResponse>("/api/employee/me", {
+        token: token.value,
+      });
 
       employee.value = response.data?.employee || null;
+      syncAuthStore(employee.value);
       return employee.value;
     } catch {
       clearSession();
@@ -180,12 +231,9 @@ export const useEmployeeAuth = () => {
       return null;
     }
 
-    const response = await $fetch<EmployeeAuthResponse>(
-      `${apiBaseUrl}/api/employee/dashboard`,
-      {
-        headers: authHeaders(),
-      },
-    );
+    const response = await portalFetch<EmployeeAuthResponse>("/api/employee/dashboard", {
+      token: token.value,
+    });
 
     employee.value = response.data?.employee || employee.value;
     dashboardStats.value = response.data?.stats || null;
@@ -194,12 +242,35 @@ export const useEmployeeAuth = () => {
     return response.data;
   };
 
+  const switchProfile = async (employeeProfileId: number) => {
+    if (!token.value) {
+      return null;
+    }
+
+    const response = await portalFetch<EmployeeAuthResponse>("/api/employee/switch-profile", {
+      method: "POST",
+      token: token.value,
+      body: {
+        employee_profile_id: employeeProfileId,
+        hostname: getCurrentHostname(),
+      },
+    });
+
+    if (response.data?.token) {
+      token.value = response.data.token;
+      employee.value = response.data?.employee || employee.value;
+      syncAuthStore(employee.value);
+    }
+
+    return response;
+  };
+
   const logout = async () => {
     try {
       if (token.value) {
-        await $fetch(`${apiBaseUrl}/api/employee/logout`, {
+        await portalFetch("/api/employee/logout", {
           method: "POST",
-          headers: authHeaders(),
+          token: token.value,
         });
       }
     } finally {
@@ -215,10 +286,12 @@ export const useEmployeeAuth = () => {
     loading: computed(() => loading.value),
     authError: computed(() => authError.value),
     getCurrentHostname,
+    sendOtp,
     register,
     login,
     fetchEmployee,
     fetchDashboard,
+    switchProfile,
     logout,
     clearSession,
   };

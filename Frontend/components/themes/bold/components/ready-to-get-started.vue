@@ -12,7 +12,7 @@
         </p>
       <div class="flex flex-col sm:flex-row justify-center items-center gap-6">
         <NuxtLink
-          to="/register"
+          to="/employee/register"
           class="w-full sm:w-auto bg-secondary-500 text-white border-4 border-slate-900 font-black uppercase py-4 px-10 rounded-none hover:bg-slate-900 hover:text-white transition shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]"
          :style="buttonStyle">
           {{ buttonText }}

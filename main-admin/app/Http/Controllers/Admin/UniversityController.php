@@ -20,9 +20,9 @@ class UniversityController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('state', 'ilike', "%{$search}%")
-                  ->orWhere('country', 'ilike', "%{$search}%");
+                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
+                  ->orWhere('state', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
+                  ->orWhere('country', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 

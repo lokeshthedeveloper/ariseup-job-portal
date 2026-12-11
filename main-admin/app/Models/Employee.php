@@ -2,8 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Traits\HasFeatureRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -12,7 +18,9 @@ class Employee extends Authenticatable
 {
     use HasApiTokens;
     use HasFactory;
+    use HasFeatureRoles;
     use Notifiable;
+    use SoftDeletes;
 
     /**
      * The table associated with the model.
@@ -23,9 +31,16 @@ class Employee extends Authenticatable
         'employer_id',
         'company_id',
         'fullname',
+        'first_name',
+        'last_name',
         'email',
         'password',
         'mobile_number',
+        'email_verified_at',
+        'phone_verified_at',
+        'terms_accepted_at',
+        'is_active',
+        'is_premium',
     ];
 
     protected $hidden = [
@@ -37,6 +52,11 @@ class Employee extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'is_active' => 'boolean',
+            'is_premium' => 'boolean',
         ];
     }
 
@@ -49,10 +69,63 @@ class Employee extends Authenticatable
     }
 
     /**
-     * The company this employee belongs to (through employer).
+     * Primary/initial company where the employee registered.
      */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class, 'company_employee')
+            ->withPivot([
+                'employer_id',
+                'employee_profile_id',
+                'employee_code',
+                'public_slug',
+                'profile_visibility',
+                'status',
+                'approval_status',
+                'approved_at',
+                'rejected_at',
+                'suspended_at',
+                'terms_accepted_at',
+                'share_profile_consent',
+                'joined_at',
+            ])
+            ->withTimestamps();
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(CompanyEmployee::class);
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(EmployeeProfile::class, 'employee_id');
+    }
+
+    public function profiles(): HasMany
+    {
+        return $this->hasMany(EmployeeProfile::class, 'account_employee_id');
+    }
+
+    public function socialAccounts(): MorphMany
+    {
+        return $this->morphMany(SocialAccount::class, 'authenticatable');
+    }
+
+    /**
+     * Scope employees joined to a specific tenant company.
+     */
+    public function scopeForCompany($query, int $companyId)
+    {
+        return $query->whereHas('memberships', function ($q) use ($companyId) {
+            $q->where('company_id', $companyId)
+                ->where('status', CompanyEmployee::STATUS_ACTIVE)
+                ->where('approval_status', CompanyEmployee::APPROVAL_APPROVED);
+        });
     }
 }

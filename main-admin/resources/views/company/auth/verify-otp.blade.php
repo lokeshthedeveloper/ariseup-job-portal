@@ -56,8 +56,9 @@
                                     class="form-control form-control-lg text-center" placeholder="Enter Email OTP"
                                     maxlength="6" pattern="[0-9]{6}" required autocomplete="off" inputmode="numeric">
                                 <div class="error-message text-danger small mt-1"></div>
-                                <small class="text-muted d-block mt-1">Note: Use <strong>123456</strong> for email
-                                    verification (or check your email)</small>
+                                @if (app()->environment(['local', 'testing']))
+                                    <small class="text-muted d-block mt-1">Dev Mode OTP: <strong>123456</strong> (or check logs/email)</small>
+                                @endif
                             </div>
 
                             <!-- Phone OTP -->
@@ -72,8 +73,9 @@
                                     class="form-control form-control-lg text-center" placeholder="Enter Phone OTP"
                                     maxlength="6" pattern="[0-9]{4,6}" required autocomplete="off" inputmode="numeric">
                                 <div class="error-message text-danger small mt-1"></div>
-                                <small class="text-muted d-block mt-1">Note: Use <strong>1234</strong> for phone
-                                    verification</small>
+                                @if (app()->environment(['local', 'testing']))
+                                    <small class="text-muted d-block mt-1">Dev Mode OTP: <strong>1234</strong></small>
+                                @endif
                             </div>
 
                             <div class="form-group mb-3">

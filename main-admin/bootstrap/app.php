@@ -15,9 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin'            => \App\Http\Middleware\IsAdmin::class,
             'is_company'       => \App\Http\Middleware\IsCompany::class,
-            'is_employer'      => \App\Http\Middleware\IsEmployer::class,
-            'is_employee'      => \App\Http\Middleware\IsEmployee::class,
             'company.verified' => \App\Http\Middleware\EnsureCompanyVerified::class,
+            'resolve_tenant'   => \App\Http\Middleware\ResolveTenant::class,
+            'tenant_token'     => \App\Http\Middleware\EnsureTokenMatchesTenant::class,
+            'permission'       => \App\Http\Middleware\CheckFeaturePermission::class,
         ]);
 
         // Ensure CORS middleware is active and runs first
@@ -32,9 +33,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'company/resend-otp',
         ]);
 
-        // Redirect unauthenticated users to the appropriate login page
-        // based on which guard / route group they belong to.
+        // Redirect unauthenticated web guests to the appropriate portal login page.
         $middleware->redirectGuestsTo(function ($request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
             if ($request->is('admin/*') || $request->routeIs('admin.*')) {
                 return route('admin.login');
             }
@@ -43,15 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('company.login');
             }
 
-            if ($request->is('employer/*') || $request->routeIs('employer.*')) {
-                return route('employer.login');
-            }
-
-            if ($request->is('employee/*') || $request->routeIs('employee.*')) {
-                return route('employee.login');
-            }
-
-            return route('login');
+            return url('/');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

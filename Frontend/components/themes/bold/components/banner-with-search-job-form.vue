@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useComponentSettings } from '~/composables/useComponentSettings';
 
 const {isVisible, headingText, subheadingText, buttonText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, searchPlaceholder, locationPlaceholder} = useComponentSettings('banner-with-search-job-form', {
@@ -71,8 +72,6 @@ const {isVisible, headingText, subheadingText, buttonText, textColor, containerS
   button_bg_color: '#f59e0b',
   button_text_color: '#ffffff'
 });
-
-import { ref } from 'vue';
 
 const searchQuery = ref('');
 const locationQuery = ref('');

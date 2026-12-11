@@ -116,6 +116,17 @@
                                         <div class="error-message text-danger small mt-1"></div>
                                     </div>
 
+                                    <div class="form-group mb-0">
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" id="terms_accepted"
+                                                name="terms_accepted" value="1" required>
+                                            <label class="form-check-label" for="terms_accepted">
+                                                I agree to the Terms &amp; Conditions <span class="text-danger">*</span>
+                                            </label>
+                                        </div>
+                                        <div class="error-message text-danger small mt-1"></div>
+                                    </div>
+
                                     <div class="form-group mb-0 mt-3">
                                         <button type="button" class="btn btn-primary w-100" onclick="nextStep(2)">
                                             Continue to Company Details <i class="bi bi-arrow-right ms-2"></i>
@@ -149,8 +160,12 @@
 
                                     <div class="form-group mb-0">
                                         <label class="form-label">Industry<span class="text-danger">*</span></label>
-                                        <input type="text" id="industry" name="industry" class="form-control"
-                                            placeholder="e.g., Technology, Healthcare" required>
+                                        <select id="industry_id" name="industry_id" class="form-control form-select" required>
+                                            <option value="">Select Industry</option>
+                                            @foreach ($industries ?? [] as $industry)
+                                                <option value="{{ $industry->id }}">{{ $industry->name }}</option>
+                                            @endforeach
+                                        </select>
                                         <div class="error-message text-danger small mt-1"></div>
                                     </div>
 
@@ -233,8 +248,6 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Step 3: Verification Method -->
 
                         </form>
 

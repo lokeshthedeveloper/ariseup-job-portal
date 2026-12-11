@@ -27,7 +27,18 @@
           {{ authError }}
         </div>
 
-        <form class="space-y-5" @submit.prevent="submitRegistration">
+        <div
+          v-if="pendingApprovalMessage"
+          class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950 space-y-2"
+        >
+          <p class="font-semibold">Membership Pending Administrator Approval</p>
+          <p>{{ pendingApprovalMessage }}</p>
+          <NuxtLink to="/employee/login" class="inline-block font-semibold text-amber-900 underline">
+            Return to Employee Login
+          </NuxtLink>
+        </div>
+
+        <form v-if="!pendingApprovalMessage" class="space-y-5" @submit.prevent="submitRegistration">
           <div>
             <label :class="labelClass">Full name</label>
             <input
@@ -85,12 +96,65 @@
             </div>
           </div>
 
+          <div v-if="company?.allow_multiple_profiles_per_contact">
+            <label :class="labelClass">Profile Label (optional)</label>
+            <input
+              v-model="form.profile_label"
+              type="text"
+              :class="inputClass"
+              placeholder="e.g. Frontend Developer / Sales Lead"
+            />
+          </div>
+
+          <div
+            v-if="requiresOtpVerification"
+            class="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-3"
+          >
+            <p class="text-sm font-medium text-amber-900">
+              An existing verified profile matches your contact details. Verify ownership using your existing password above or via OTP to link your profile to {{ company?.name }}.
+            </p>
+            <div class="flex flex-wrap gap-3 text-xs font-semibold text-amber-900">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input v-model="form.otp_type" type="radio" value="email" /> Email OTP
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input v-model="form.otp_type" type="radio" value="phone" /> Mobile OTP
+              </label>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                v-model="form.otp"
+                type="text"
+                maxlength="6"
+                :class="inputClass"
+                placeholder="Enter 4-6 digit OTP"
+              />
+              <button
+                type="button"
+                class="px-4 py-2.5 rounded-xl border border-amber-300 bg-white text-sm font-semibold text-amber-900 hover:bg-amber-100 whitespace-nowrap"
+                @click="requestVerificationOtp"
+              >
+                {{ otpSent ? "Resend OTP" : "Send OTP" }}
+              </button>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-3 text-sm text-slate-600 cursor-pointer">
+            <input
+              v-model="form.terms_accepted"
+              type="checkbox"
+              class="mt-1 h-4 w-4 rounded border-slate-300 text-primary-600"
+              required
+            />
+            <span>I agree to the Terms &amp; Conditions and Privacy Policy for {{ company?.name || 'this portal' }}.</span>
+          </label>
+
           <button
             type="submit"
             :class="buttonClass"
             :disabled="loading"
           >
-            {{ loading ? "Creating account..." : "Create employee account" }}
+            {{ loading ? "Creating account..." : (requiresOtpVerification ? "Verify & Activate Profile" : "Create employee account") }}
           </button>
         </form>
       </div>
@@ -99,14 +163,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive } from "vue";
+import { computed, reactive, ref } from "vue";
 
 definePageMeta({
   layout: false,
 });
 
 const { company, themeSlug, getComponentPath, getThemeComponent } = useThemeConfig();
-const { register, loading, authError, token } = useEmployeeAuth();
+const { register, sendOtp, loading, authError, token } = useEmployeeAuth();
+const requiresOtpVerification = ref(false);
+const otpSent = ref(false);
+const pendingApprovalMessage = ref<string | null>(null);
 
 if (token.value) {
   await navigateTo("/employee/dashboard");
@@ -174,11 +241,39 @@ const form = reactive({
   password: "",
   password_confirmation: "",
   mobile_number: "",
+  profile_label: "",
+  otp: "",
+  otp_type: "email" as "email" | "phone",
+  terms_accepted: false,
 });
 
+const requestVerificationOtp = async () => {
+  const identifier = form.otp_type === "phone" ? form.mobile_number : form.email;
+  if (!identifier) return;
+  await sendOtp({ identifier, type: form.otp_type });
+  otpSent.value = true;
+};
+
 const submitRegistration = async () => {
-  await register({ ...form });
-  await navigateTo("/employee/dashboard");
+  pendingApprovalMessage.value = null;
+  try {
+    const response = await register({
+      ...form,
+      otp: requiresOtpVerification.value ? form.otp : undefined,
+      otp_type: requiresOtpVerification.value ? form.otp_type : undefined,
+    });
+    if (response?.requires_approval || !response?.data?.token) {
+      pendingApprovalMessage.value =
+        response?.message || "Your account registration is pending administrator approval.";
+      return;
+    }
+    await navigateTo("/employee/dashboard");
+  } catch (err: any) {
+    if (err?.data?.error_code === "ACCOUNT_EXISTS_VERIFY_OWNERSHIP") {
+      requiresOtpVerification.value = true;
+      await requestVerificationOtp().catch(() => {});
+    }
+  }
 };
 
 useHead({

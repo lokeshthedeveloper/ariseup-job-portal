@@ -1,0 +1,186 @@
+@extends('company.layouts.app')
+
+@section('title', 'Subscription & Billing')
+@section('page-title', 'Subscription & Billing')
+
+@section('content')
+<div class="dashboard-content">
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    @endif
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h5 class="mb-1">Current Plan: <strong>{{ $usage['plan']?->name ?? 'Unassigned (Standard)' }}</strong></h5>
+                <div class="text-muted small">
+                    Jobs: {{ $usage['jobs_used'] }} / {{ $usage['jobs_limit'] ?? 'Unlimited' }} ·
+                    Approved Candidates: {{ $usage['approved_candidates_used'] }} / {{ $usage['approved_candidates_limit'] ?? 'Unlimited' }} ·
+                    Employers: {{ $usage['employers_used'] }} / {{ $usage['employers_limit'] ?? 'Unlimited' }} ·
+                    Sub-Recruiters: {{ $usage['sub_recruiters_used'] }} / {{ $usage['sub_recruiters_limit'] ?? 'Unlimited' }}
+                </div>
+                @if($activeSubscription?->ends_at)
+                    <div class="small text-muted mt-1">
+                        Valid until {{ $activeSubscription->ends_at->format('d M Y') }}
+                        @if($activeSubscription->grace_period_ends_at)
+                            <span class="text-danger fw-semibold"> · Grace period ends {{ $activeSubscription->grace_period_ends_at->format('d M Y') }}</span>
+                        @endif
+                    </div>
+                @endif
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-{{ $company->subscription_status === 'active' ? 'success' : ($company->subscription_status === 'grace_period' ? 'warning text-dark' : 'secondary') }}">
+                    {{ ucfirst(str_replace('_', ' ', $company->subscription_status ?? 'trial')) }}
+                </span>
+                @if($activeSubscription)
+                    <form action="{{ route('company.subscription.cancel') }}" method="POST" onsubmit="return confirm('Cancel auto-renewal for your active subscription?');">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Renewal</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <h5 class="mb-3">Available Platform Plans</h5>
+    <div class="row g-3 mb-4">
+        @foreach($platformPlans as $plan)
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5>{{ $plan->name }}</h5>
+                        <div class="fs-4 fw-bold text-primary mb-2">{{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 2) }}/mo</div>
+                        <p class="small text-muted">{{ $plan->description }}</p>
+                        <ul class="small list-unstyled mb-3 flex-grow-1">
+                            <li>Jobs: {{ $plan->max_job_posts ?? 'Unlimited' }} · Candidates: {{ $plan->max_approved_candidates ?? 'Unlimited' }}</li>
+                            <li>Employers: {{ $plan->max_employers ?? 'Unlimited' }} · Staff: {{ $plan->max_staff_accounts ?? 'Unlimited' }}</li>
+                            <li>Unlock Credits: {{ $plan->resume_unlock_credits ?? '0' }} · Email: {{ $plan->email_credits ?? '0' }} · SMS: {{ $plan->sms_credits ?? '0' }}</li>
+                            <li>Cross-Company Search: {{ $plan->allow_cross_company_search ? 'Included' : 'No' }} · Custom Domain: {{ $plan->allow_custom_domain ? 'Included' : 'No' }}</li>
+                        </ul>
+
+                        @if($stripeConfigured)
+                            <form action="{{ route('company.subscription.checkout') }}" method="POST" class="d-grid gap-2 mb-2">
+                                @csrf
+                                <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                                <select name="billing_cycle" class="form-select form-select-sm">
+                                    <option value="monthly">Monthly ({{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 0) }})</option>
+                                    <option value="quarterly">Quarterly ({{ $plan->currency }} {{ number_format($plan->priceForInterval('quarterly'), 0) }})</option>
+                                    <option value="yearly">Yearly ({{ $plan->currency }} {{ number_format((float) $plan->price_yearly, 0) }})</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-dark">Pay via Stripe Checkout</button>
+                            </form>
+                        @endif
+
+                        <form action="{{ route('company.subscription.subscribe') }}" method="POST" class="d-grid gap-2">
+                            @csrf
+                            <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                            <select name="billing_cycle" class="form-select form-select-sm">
+                                <option value="monthly">Monthly ({{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 0) }})</option>
+                                <option value="quarterly">Quarterly ({{ $plan->currency }} {{ number_format($plan->priceForInterval('quarterly'), 0) }})</option>
+                                <option value="yearly">Yearly ({{ $plan->currency }} {{ number_format((float) $plan->price_yearly, 0) }})</option>
+                            </select>
+                            <input type="hidden" name="gateway" value="manual">
+                            <button type="submit" class="btn btn-sm btn-{{ (int) $company->subscription_plan_id === (int) $plan->id ? 'outline-success' : 'primary' }}">
+                                {{ (int) $company->subscription_plan_id === (int) $plan->id ? 'Renew / Invoice Plan' : 'Activate / Switch Plan' }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    @canFeature('tenant_subscriptions.manage_packages')
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Recruiter &amp; Employee Sub-Packages</h5>
+            <small class="text-muted">Allocations cannot exceed your company's Super Admin plan entitlements.</small>
+        </div>
+        <div class="card-body">
+            <form action="{{ route('company.subscription.packages.store') }}" method="POST" class="row g-2 mb-3">
+                @csrf
+                <div class="col-md-3"><input type="text" name="name" class="form-control form-control-sm" placeholder="Package Name" required></div>
+                <div class="col-md-2">
+                    <select name="target_role" class="form-select form-select-sm">
+                        <option value="recruiter">Recruiter</option>
+                        <option value="employer">Employer</option>
+                        <option value="employee">Candidate</option>
+                        <option value="referral">Referral Partner</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="tier" class="form-select form-select-sm">
+                        <option value="basic">Basic</option>
+                        <option value="professional">Professional</option>
+                        <option value="enterprise">Enterprise</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><input type="number" name="price_monthly" class="form-control form-control-sm" placeholder="Monthly Price" required></div>
+                <div class="col-md-2"><input type="number" name="price_yearly" class="form-control form-control-sm" placeholder="Yearly Price" required></div>
+                <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>
+                <div class="col-md-2"><input type="number" name="resume_unlock_credits" class="form-control form-control-sm" placeholder="Unlock Credits"></div>
+                <div class="col-md-2"><input type="number" name="email_credits" class="form-control form-control-sm" placeholder="Email Credits"></div>
+                <div class="col-md-2"><input type="number" name="sms_credits" class="form-control form-control-sm" placeholder="SMS Credits"></div>
+                <div class="col-md-2"><input type="number" name="max_job_posts" class="form-control form-control-sm" placeholder="Job Quota"></div>
+                <div class="col-md-2"><input type="number" name="max_resume_downloads" class="form-control form-control-sm" placeholder="Download Quota"></div>
+                <div class="col-md-2"><input type="number" name="custom_duration_days" class="form-control form-control-sm" placeholder="Duration Days"></div>
+            </form>
+
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Name</th><th>Role</th><th>Credits (Unlock/Email/SMS)</th><th>Quotas</th><th>Pricing</th><th></th></tr></thead>
+                <tbody>
+                    @forelse($subPackages as $pkg)
+                        <tr>
+                            <td>{{ $pkg->name }}</td>
+                            <td>{{ ucfirst($pkg->target_role) }}</td>
+                            <td class="small">{{ $pkg->resume_unlock_credits ?? 0 }} / {{ $pkg->email_credits ?? 0 }} / {{ $pkg->sms_credits ?? 0 }}</td>
+                            <td class="small">Jobs: {{ $pkg->max_job_posts ?? 'Cap' }}</td>
+                            <td>{{ $pkg->currency }} {{ number_format((float) $pkg->price_monthly, 2) }}/mo</td>
+                            <td>
+                                <form action="{{ route('company.subscription.packages.destroy', $pkg) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="text-muted text-center">No sub-packages created yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endcanFeature
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white"><h5 class="mb-0">Billing Invoices</h5></div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Invoice #</th><th>Issued</th><th>Subtotal</th><th>Tax</th><th>Total</th><th>Status</th><th>PDF</th></tr></thead>
+                <tbody>
+                    @forelse($invoices as $inv)
+                        <tr>
+                            <td class="fw-semibold">{{ $inv->invoice_number }}</td>
+                            <td>{{ $inv->issued_at?->format('d M Y') }}</td>
+                            <td>{{ $inv->currency }} {{ number_format((float) $inv->subtotal, 2) }}</td>
+                            <td>{{ $inv->currency }} {{ number_format((float) $inv->tax_amount, 2) }}</td>
+                            <td class="fw-bold">{{ $inv->currency }} {{ number_format((float) $inv->total_amount, 2) }}</td>
+                            <td><span class="badge bg-{{ $inv->status === 'refunded' ? 'warning text-dark' : 'success' }}">{{ ucfirst($inv->status) }}</span></td>
+                            <td>
+                                <a href="{{ route('company.subscription.invoices.pdf', $inv) }}" class="btn btn-sm btn-outline-primary">Download PDF</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="text-center text-muted py-3">No invoices generated yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endsection

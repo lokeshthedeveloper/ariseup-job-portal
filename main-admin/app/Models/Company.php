@@ -2,19 +2,42 @@
 
 namespace App\Models;
 
+use App\Support\Traits\HasFeatureRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use App\Notifications\CompanyResetPassword;
 
 class Company extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, HasFeatureRoles, Notifiable, SoftDeletes;
+
+    public const APPROVAL_PENDING = 'pending';
+    public const APPROVAL_APPROVED = 'approved';
+    public const APPROVAL_REJECTED = 'rejected';
+    public const APPROVAL_SUSPENDED = 'suspended';
+
+    public const PORTAL_MODE_CORPORATE = 'corporate_erp';
+    public const PORTAL_MODE_HYPERLOCAL = 'hyperlocal_services';
+    public const PORTAL_MODE_HYBRID = 'hybrid';
+
+    public const IDENTITY_MODE_NETWORK = 'network_profile';
+    public const IDENTITY_MODE_STRICT = 'strict_isolated';
+
+    protected $attributes = [
+        'allow_subdomain_access' => true,
+        'allow_company_subdomain' => true,
+        'allow_custom_domain' => true,
+        'allow_company_admin_portal' => true,
+        'allow_sub_admin_management' => true,
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -30,16 +53,29 @@ class Company extends Authenticatable
         'name',
         'slug',
         'company_type',
+        'portal_mode',
+        'identity_mode',
+        'allow_multiple_profiles_per_contact',
+        'require_candidate_approval',
         'phone',
         'phone_verified_at',
         'email_verified',
         'logo',
         'description',
         'industry',
+        'industry_id',
         'company_size',
         'location',
         'website',
         'subdomain',
+        'allow_subdomain_access',
+        'allow_company_subdomain',
+        'allow_custom_domain',
+        'allow_company_admin_portal',
+        'allow_sub_admin_management',
+        'max_sub_admins',
+        'primary_color',
+        'secondary_color',
         'social_media_links',
         'job_categories',
         'about_us',
@@ -54,6 +90,26 @@ class Company extends Authenticatable
         'application_process',
         'legal_information',
         'is_active',
+        'approval_status',
+        'subscription_plan_id',
+        'subscription_status',
+        'subscription_ends_at',
+        'subscription_grace_ends_at',
+        'razorpay_customer_id',
+        'stripe_customer_id',
+        'approved_at',
+        'approved_by',
+        'rejection_reason',
+        'terms_accepted_at',
+        'share_jobs_pool',
+        'share_candidate_pool',
+        'candidate_privacy_mode',
+        'allow_candidate_export',
+        'mask_exported_contacts',
+        'max_monthly_exports',
+        'share_referral_pool',
+        'access_shared_jobs',
+        'access_shared_candidates',
         'address',
         'city',
         'district',
@@ -76,11 +132,31 @@ class Company extends Authenticatable
     protected $casts = [
         'email_verified_at'  => 'datetime',
         'phone_verified_at'  => 'datetime',
+        'approved_at'        => 'datetime',
+        'terms_accepted_at'  => 'datetime',
+        'subscription_ends_at' => 'datetime',
+        'subscription_grace_ends_at' => 'datetime',
         'email_verified'     => 'boolean',
         'social_media_links' => 'array',
         'job_categories'     => 'array',
         'contact_info'       => 'array',
         'is_active'          => 'boolean',
+        'allow_subdomain_access' => 'boolean',
+        'allow_company_subdomain' => 'boolean',
+        'allow_custom_domain' => 'boolean',
+        'allow_company_admin_portal' => 'boolean',
+        'allow_sub_admin_management' => 'boolean',
+        'max_sub_admins'     => 'integer',
+        'allow_multiple_profiles_per_contact' => 'boolean',
+        'require_candidate_approval' => 'boolean',
+        'allow_candidate_export' => 'boolean',
+        'mask_exported_contacts' => 'boolean',
+        'max_monthly_exports' => 'integer',
+        'share_jobs_pool'    => 'boolean',
+        'share_candidate_pool' => 'boolean',
+        'share_referral_pool' => 'boolean',
+        'access_shared_jobs' => 'boolean',
+        'access_shared_candidates' => 'boolean',
         'password'           => 'hashed',
     ];
 
@@ -136,13 +212,108 @@ class Company extends Authenticatable
         return $this->hasMany(Employer::class);
     }
 
+    public function jobPostings(): HasMany
+    {
+        return $this->hasMany(JobPosting::class);
+    }
+
     /**
-     * Employees who belong to this company.
+     * Employees who belong to this company (legacy direct FK).
      */
     public function employees(): HasMany
     {
         return $this->hasMany(Employee::class);
     }
 
+    /**
+     * Active/linked candidate memberships via company_employee pivot.
+     */
+    public function memberEmployees(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class, 'company_employee')
+            ->withPivot([
+                'employer_id',
+                'employee_profile_id',
+                'employee_code',
+                'public_slug',
+                'profile_visibility',
+                'status',
+                'terms_accepted_at',
+                'share_profile_consent',
+                'joined_at',
+            ])
+            ->withTimestamps();
+    }
 
+    public function employeeMemberships(): HasMany
+    {
+        return $this->hasMany(CompanyEmployee::class);
+    }
+
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class);
+    }
+
+    public function tenantSetting(): HasOne
+    {
+        return $this->hasOne(TenantSetting::class);
+    }
+
+    public function industryModel(): BelongsTo
+    {
+        return $this->belongsTo(Industry::class, 'industry_id');
+    }
+
+    public function approvedByAdmin(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'approved_by');
+    }
+
+    public function socialAccounts(): MorphMany
+    {
+        return $this->morphMany(SocialAccount::class, 'authenticatable');
+    }
+
+    public function subscriptionPlan(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id');
+    }
+
+    public function subscriptions(): MorphMany
+    {
+        return $this->morphMany(Subscription::class, 'subscriber');
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function isApprovedAndActive(): bool
+    {
+        return (bool) $this->is_active && $this->approval_status === self::APPROVAL_APPROVED;
+    }
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        if (!$this->logo) {
+            return null;
+        }
+
+        if (str_starts_with($this->logo, 'http://') || str_starts_with($this->logo, 'https://')) {
+            return $this->logo;
+        }
+
+        if (str_starts_with($this->logo, 'uploads/') || str_starts_with($this->logo, 'storage/')) {
+            return asset($this->logo);
+        }
+
+        return asset('storage/' . ltrim($this->logo, '/'));
+    }
 }

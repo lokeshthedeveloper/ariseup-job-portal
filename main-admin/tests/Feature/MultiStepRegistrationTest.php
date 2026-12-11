@@ -2,81 +2,83 @@
 
 namespace Tests\Feature;
 
+use App\Models\City;
+use App\Models\Company;
+use App\Models\Country;
+use App\Models\District;
+use App\Models\State;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
-use App\Models\User;
-use App\Models\Company;
 
 class MultiStepRegistrationTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 
-    /**
-     * Test the full multi-step registration flow.
-     */
-    public function test_multi_step_registration_flow()
+    public function test_multi_step_registration_flow(): void
     {
-        // Step 1: User Details
-        $userData = [
-            'name' => $this->faker->name,
+        $country = Country::create(['name' => 'India', 'code' => 'IN', 'status' => 1]);
+        $state = State::create(['country_id' => $country->id, 'name' => 'Maharashtra', 'code' => 'MH', 'status' => 1]);
+        $district = District::create(['state_id' => $state->id, 'name' => 'Pune', 'status' => 1]);
+        $city = City::create(['country_id' => $country->id, 'state_id' => $state->id, 'district_id' => $district->id, 'name' => 'Pune', 'status' => 1]);
+
+        $step1Data = [
+            'contact_name' => $this->faker->name,
             'email' => $this->faker->unique()->safeEmail,
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'phone' => '1234567890',
+            'phone' => '+919876543210',
+            'terms_accepted' => true,
         ];
 
-        $response1 = $this->postJson('/api/company/register-step1', $userData);
+        $response1 = $this->postJson('/company/register-step1', $step1Data);
 
         $response1->assertStatus(201)
-            ->assertJsonStructure(['success', 'message', 'user_id']);
+            ->assertJsonStructure(['success', 'message', 'company_id']);
 
-        $userId = $response1->json('user_id');
-        $this->assertDatabaseHas('users', ['email' => $userData['email']]);
+        $companyId = $response1->json('company_id');
+        $this->assertDatabaseHas('companies', [
+            'id' => $companyId,
+            'email' => $step1Data['email'],
+            'approval_status' => Company::APPROVAL_PENDING,
+            'is_active' => false,
+        ]);
 
-        // Step 2: Company Details
-        $companyData = [
-            'user_id' => $userId,
-            'company_name' => $this->faker->company,
+        $step2Data = [
+            'company_id' => $companyId,
+            'name' => $this->faker->company,
             'company_type' => 'company',
-            'verification_method' => 'email',
             'industry' => 'IT',
-            'location' => 'New York',
+            'company_size' => '51-200',
+            'country' => $country->id,
+            'state' => $state->id,
+            'district' => $district->id,
+            'city' => $city->id,
+            'website' => 'https://example-tenant.test',
         ];
 
-        $response2 = $this->postJson('/api/company/register-step2', $companyData);
+        $response2 = $this->postJson('/company/register-step2', $step2Data);
 
         $response2->assertStatus(201)
-            ->assertJsonStructure(['success', 'message', 'user_id', 'otp_expires_at']);
+            ->assertJsonStructure(['success', 'message', 'company_id']);
 
-        $this->assertDatabaseHas('companies', ['name' => $companyData['company_name']]);
-
-        // Step 3: Verify OTP (Mocking OTP service or just checking DB state)
-        // Since we can't easily get the real OTP without mocking, we'll just verify the user state
-        // In a real test we would mock OtpService
-        
-        $user = User::find($userId);
-        $this->assertNotNull($user->company);
-        $this->assertEquals($companyData['company_name'], $user->company->name);
+        $this->assertDatabaseHas('companies', [
+            'id' => $companyId,
+            'name' => $step2Data['name'],
+        ]);
     }
 
-    /**
-     * Test Step 1 validation.
-     */
-    public function test_step1_validation()
+    public function test_step1_validation(): void
     {
-        $response = $this->postJson('/api/company/register-step1', []);
+        $response = $this->postJson('/company/register-step1', []);
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['name', 'email', 'password', 'phone']);
+            ->assertJsonValidationErrors(['contact_name', 'email', 'password', 'phone']);
     }
 
-    /**
-     * Test Step 2 validation.
-     */
-    public function test_step2_validation()
+    public function test_step2_validation(): void
     {
-        $response = $this->postJson('/api/company/register-step2', []);
+        $response = $this->postJson('/company/register-step2', []);
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['user_id', 'company_name', 'company_type']);
+            ->assertJsonValidationErrors(['company_id', 'name', 'company_type']);
     }
 }

@@ -95,6 +95,32 @@ class CityController extends Controller
     }
 
     /**
+     * Get cities by district.
+     */
+    public function getByDistrict($districtId): JsonResponse
+    {
+        try {
+            $cities = City::active()
+                ->where('district_id', $districtId)
+                ->orderBy('name', 'asc')
+                ->get(['id', 'name', 'district_id', 'state_id', 'country_id']);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Cities retrieved successfully',
+                'data' => $cities,
+            ], 200);
+        } catch (\Exception $e) {
+            Log::error('Error fetching cities by district: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve cities',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * Get cities by state.
      */
     public function getByState($stateId): JsonResponse

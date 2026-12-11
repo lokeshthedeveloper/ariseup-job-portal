@@ -26,13 +26,84 @@
 
 
 
-      <!-- Brand Colors -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
-        <div class="mb-4">
-          <h3 class="text-base font-bold text-slate-800 m-0">Brand Colors</h3>
-          <p class="text-sm text-slate-500 m-0 mt-1">Select your primary and secondary brand colors to be used across the portal.</p>
+      <!-- Global Branding, Base Theme, Typography & Layout Structure -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-bold text-slate-800 m-0">Portal Theme, Typography &amp; Branding</h3>
+            <p class="text-sm text-slate-500 m-0 mt-1">Configure base layout preset, brand colors, font family, favicon, and overall structure.</p>
+          </div>
         </div>
-        
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Base Preset Theme -->
+          <div>
+            <label for="base_theme_id" class="block text-sm font-bold text-slate-700 mb-1">Base Portal Theme</label>
+            <select
+              id="base_theme_id"
+              v-model="internalSelectedThemeId"
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            >
+              <option :value="null">Default Theme</option>
+              <option v-for="theme in themes" :key="theme.id" :value="theme.id">{{ theme.name }}</option>
+            </select>
+          </div>
+
+          <!-- Font Family -->
+          <div>
+            <label for="font_family" class="block text-sm font-bold text-slate-700 mb-1">Font Family</label>
+            <select
+              id="font_family"
+              v-model="internalFontFamily"
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            >
+              <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+              <option value="Inter">Inter</option>
+              <option value="Poppins">Poppins</option>
+              <option value="Roboto">Roboto</option>
+              <option value="Merriweather">Merriweather</option>
+            </select>
+          </div>
+
+          <!-- Layout Structure -->
+          <div>
+            <label for="layout_structure" class="block text-sm font-bold text-slate-700 mb-1">Layout Structure</label>
+            <select
+              id="layout_structure"
+              v-model="internalLayoutStructure"
+              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            >
+              <option value="default">Default Standard</option>
+              <option value="corporate">Corporate Enterprise</option>
+              <option value="modern">Modern SaaS</option>
+              <option value="startup">Startup Bold</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Favicon Upload -->
+        <div v-if="faviconUploadUrl" class="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+              <img v-if="internalFaviconUrl" :src="internalFaviconUrl" alt="Portal Favicon" class="w-7 h-7 object-contain" />
+              <span v-else class="text-xs font-bold text-slate-400">ICO</span>
+            </div>
+            <div>
+              <span class="block text-sm font-bold text-slate-800">Portal Favicon</span>
+              <span class="text-xs text-slate-500">PNG, ICO, or SVG (max 1MB) rendered in browser tabs.</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="file"
+              accept="image/png,image/x-icon,image/jpeg,image/svg+xml"
+              @change="onFaviconSelected"
+              class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-slate-300 file:text-xs file:font-semibold file:bg-white file:text-slate-700 hover:file:bg-slate-100"
+            />
+            <span v-if="isUploadingFavicon" class="text-xs font-semibold text-indigo-600">Uploading...</span>
+          </div>
+        </div>
+
         <div class="flex flex-col md:flex-row gap-6">
           <!-- Primary Color -->
           <div class="flex-1 bg-slate-50 border border-slate-100 rounded-lg p-4 flex items-center">
@@ -438,6 +509,70 @@
         </div>
       </div>
 
+      <!-- Header, Footer, Forms & Page Mappings Configuration -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6 space-y-6">
+        <div>
+          <h3 class="text-base font-bold text-slate-800 m-0">Header, Footer, Registration Form &amp; Page Mappings</h3>
+          <p class="text-sm text-slate-500 m-0 mt-1">Control navigation visibility, registration form fields, and template styles for portal pages.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Header & Footer Toggles -->
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+            <h4 class="text-sm font-bold text-slate-800 m-0">Navigation &amp; Header Options</h4>
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" v-model="internalHeaderConfig.show_employer_menu" class="rounded border-slate-300 text-indigo-600" />
+              <span>Show Employer Portal Menu in Header</span>
+            </label>
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" v-model="internalHeaderConfig.show_referral_menu" class="rounded border-slate-300 text-indigo-600" />
+              <span>Show Referral Partner Links</span>
+            </label>
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" v-model="internalHeaderConfig.sticky_header" class="rounded border-slate-300 text-indigo-600" />
+              <span>Enable Sticky Top Header</span>
+            </label>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Custom Footer Tagline</label>
+              <input type="text" v-model="internalFooterConfig.tagline" placeholder="Connecting talent with trusted employers" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-md" />
+            </div>
+          </div>
+
+          <!-- Registration Form Customization -->
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+            <h4 class="text-sm font-bold text-slate-800 m-0">Candidate &amp; Employer Registration Form Options</h4>
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" v-model="internalRegistrationConfig.show_profile_label" class="rounded border-slate-300 text-indigo-600" />
+              <span>Allow Candidate Profile Role Label during Signup</span>
+            </label>
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" v-model="internalRegistrationConfig.show_social_login" class="rounded border-slate-300 text-indigo-600" />
+              <span>Display Social Sign-In Buttons</span>
+            </label>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Custom Registration Consent Note</label>
+              <input type="text" v-model="internalRegistrationConfig.consent_note" placeholder="Optional custom notice shown on signup form" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-md" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Page Mappings -->
+        <div class="border-t border-slate-100 pt-4">
+          <h4 class="text-sm font-bold text-slate-800 mb-3">Module Page Layout Styles</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div v-for="pageKey in pageMappingKeys" :key="pageKey.key">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">{{ pageKey.label }}</label>
+              <select v-model="internalPageMappings[pageKey.key]" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md">
+                <option value="standard">Standard Layout</option>
+                <option value="cards">Grid Cards</option>
+                <option value="compact">Compact Split View</option>
+                <option value="minimal">Clean Minimal</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Footer Actions -->
       <div class="flex justify-end pt-0 mb-8">
         <button 
@@ -622,6 +757,18 @@ const props = defineProps({
   secondaryColor: {
     type: String,
     default: '#1e293b'
+  },
+  tenantSetting: {
+    type: Object,
+    default: () => ({})
+  },
+  faviconPreviewUrl: {
+    type: String,
+    default: ''
+  },
+  faviconUploadUrl: {
+    type: String,
+    default: ''
   },
   submitUrl: {
     type: String,
@@ -1640,6 +1787,42 @@ const internalComponentSettings = ref({});
 const expandedComponents = ref({});
 const internalPrimaryColor = ref(props.primaryColor);
 const internalSecondaryColor = ref(props.secondaryColor);
+const internalSelectedThemeId = ref(null);
+const internalFontFamily = ref('Plus Jakarta Sans');
+const internalLayoutStructure = ref('default');
+const internalFaviconUrl = ref('');
+const internalHeaderConfig = ref({
+  show_employer_menu: true,
+  show_referral_menu: true,
+  sticky_header: true,
+});
+const internalFooterConfig = ref({
+  tagline: '',
+});
+const internalRegistrationConfig = ref({
+  show_profile_label: true,
+  show_social_login: false,
+  consent_note: '',
+});
+const internalPageMappings = ref({
+  job_list: 'standard',
+  job_details: 'standard',
+  blog_list: 'cards',
+  blog_details: 'standard',
+  pages_details: 'standard',
+  pricing_list: 'cards',
+  resume_writing_service: 'cards',
+});
+
+const pageMappingKeys = [
+  { key: 'job_list', label: 'Jobs Directory' },
+  { key: 'job_details', label: 'Job Detail Page' },
+  { key: 'blog_list', label: 'Blog Index' },
+  { key: 'blog_details', label: 'Blog Article' },
+  { key: 'pages_details', label: 'CMS Custom Page' },
+  { key: 'pricing_list', label: 'Pricing Showcase' },
+  { key: 'resume_writing_service', label: 'Resume Services' },
+];
 
 const getThemeSlugById = (themeId) => {
   if (!themeId) return 'default-theme';
@@ -1755,6 +1938,24 @@ const resetComponentDefaults = (component) => {
 
 // Initialize selected components mapping & settings
 onMounted(() => {
+  internalSelectedThemeId.value = props.selectedTheme ? Number(props.selectedTheme) : null;
+  internalFontFamily.value = props.tenantSetting?.font_family || 'Plus Jakarta Sans';
+  internalLayoutStructure.value = props.tenantSetting?.layout_structure || 'default';
+  internalFaviconUrl.value = props.faviconPreviewUrl || '';
+
+  if (props.tenantSetting?.header_config && typeof props.tenantSetting.header_config === 'object') {
+    internalHeaderConfig.value = { ...internalHeaderConfig.value, ...props.tenantSetting.header_config };
+  }
+  if (props.tenantSetting?.footer_config && typeof props.tenantSetting.footer_config === 'object') {
+    internalFooterConfig.value = { ...internalFooterConfig.value, ...props.tenantSetting.footer_config };
+  }
+  if (props.tenantSetting?.registration_form_config && typeof props.tenantSetting.registration_form_config === 'object') {
+    internalRegistrationConfig.value = { ...internalRegistrationConfig.value, ...props.tenantSetting.registration_form_config };
+  }
+  if (props.tenantSetting?.theme_page_mappings && typeof props.tenantSetting.theme_page_mappings === 'object') {
+    internalPageMappings.value = { ...internalPageMappings.value, ...props.tenantSetting.theme_page_mappings };
+  }
+
   // First set defaults
   props.components.forEach(c => {
     internalSelectedComponents.value[c.id] = null;
@@ -1794,9 +1995,33 @@ onMounted(() => {
 
 // Apply to All function
 const applyToAll = (themeId) => {
+  internalSelectedThemeId.value = themeId;
   props.components.forEach(c => {
     internalSelectedComponents.value[c.id] = themeId;
   });
+};
+
+const { isPending: isUploadingFavicon, mutate: uploadFavicon } = useMutation({
+  mutationFn: async (file) => {
+    const formData = new FormData();
+    formData.append('favicon', file);
+    const response = await api.post(props.faviconUploadUrl, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+  onSuccess: (data) => {
+    if (data?.favicon_url) {
+      internalFaviconUrl.value = data.favicon_url;
+    }
+  },
+});
+
+const onFaviconSelected = (event) => {
+  const file = event.target?.files?.[0];
+  if (file && props.faviconUploadUrl) {
+    uploadFavicon(file);
+  }
 };
 
 // TanStack Vue Query Mutation
@@ -1837,8 +2062,15 @@ const savePreferences = () => {
   });
 
   mutate({
+    theme_id: internalSelectedThemeId.value,
     primary_color: internalPrimaryColor.value,
     secondary_color: internalSecondaryColor.value,
+    font_family: internalFontFamily.value,
+    layout_structure: internalLayoutStructure.value,
+    header_config: internalHeaderConfig.value,
+    footer_config: internalFooterConfig.value,
+    registration_form_config: internalRegistrationConfig.value,
+    theme_page_mappings: internalPageMappings.value,
     components: componentsPayload,
     component_settings: settingsPayload
   });

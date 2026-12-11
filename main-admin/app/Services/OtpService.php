@@ -70,22 +70,23 @@ class OtpService
             ];
         }
 
-        // Allow default OTP '1234' for phone verification
-        if ($type === 'phone' && $otpCode === '1234') {
-            $otp->markAsVerified();
-            return [
-                'success' => true,
-                'message' => ucfirst($type) . ' verified successfully',
-            ];
-        }
+        // Allow default OTP bypasses strictly in local/testing environments
+        if (app()->environment(['local', 'testing'])) {
+            if ($type === 'phone' && $otpCode === '1234') {
+                $otp->markAsVerified();
+                return [
+                    'success' => true,
+                    'message' => ucfirst($type) . ' verified successfully',
+                ];
+            }
 
-        // Allow default OTP '123456' for email verification (development/testing)
-        if ($type === 'email' && $otpCode === '123456') {
-            $otp->markAsVerified();
-            return [
-                'success' => true,
-                'message' => ucfirst($type) . ' verified successfully',
-            ];
+            if ($type === 'email' && $otpCode === '123456') {
+                $otp->markAsVerified();
+                return [
+                    'success' => true,
+                    'message' => ucfirst($type) . ' verified successfully',
+                ];
+            }
         }
 
         if (!$otp->isValid($otpCode)) {
@@ -109,9 +110,12 @@ class OtpService
     protected function sendEmailOtp(string $email, string $otpCode): void
     {
         try {
-            Mail::send('emails.otp', ['otp' => $otpCode], function ($message) use ($email) {
+            Mail::send('emails.otp', [
+                'otp' => $otpCode,
+                'title' => 'Email Verification - OTP Code',
+            ], function ($message) use ($email) {
                 $message->to($email)
-                    ->subject('Your OTP Code for Company Registration');
+                    ->subject('Your Verification OTP Code');
             });
         } catch (\Exception $e) {
             Log::error('Failed to send email OTP: ' . $e->getMessage());

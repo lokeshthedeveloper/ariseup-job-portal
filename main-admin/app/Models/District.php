@@ -16,6 +16,28 @@ class District extends Model
         'status',
     ];
 
+    protected $casts = [
+        'state_id' => 'integer',
+        'status' => 'integer',
+    ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', 1);
+    }
+
+    public function scopeInactive($query)
+    {
+        return $query->where('status', 0);
+    }
+
+    public function toggleStatus(): bool
+    {
+        $this->status = $this->status ? 0 : 1;
+
+        return $this->save();
+    }
+
     public function state()
     {
         return $this->belongsTo(State::class);

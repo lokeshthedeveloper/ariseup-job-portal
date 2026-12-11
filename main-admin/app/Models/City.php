@@ -24,6 +24,7 @@ class City extends Model
      */
     protected $fillable = [
         'name',
+        'district_id',
         'state_id',
         'country_id',
         'status',
@@ -35,6 +36,7 @@ class City extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'district_id' => 'integer',
         'state_id' => 'integer',
         'country_id' => 'integer',
         'status' => 'integer',

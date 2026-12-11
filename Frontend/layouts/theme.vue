@@ -1,16 +1,14 @@
 <template>
-  <div class="theme-wrapper" :class="`theme-${themeSlug}`">
-    <!-- Theme Layout -->
-    <div class="theme-layout">
+  <div class="min-h-screen flex flex-col" :class="`theme-${themeSlug}`">
+    <div class="flex flex-col min-h-screen">
       <!-- Dynamic Header -->
-
       <component :is="headerComponent" v-if="headerComponent" />
 
       <!-- Dynamic Navigation (if separate from header) -->
       <component :is="navComponent" v-if="navComponent" />
 
       <!-- Main Content -->
-      <main class="main-content">
+      <main class="flex-grow">
         <slot />
       </main>
 
@@ -22,12 +20,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useThemeStore } from "~/stores/theme";
 
-const themeStore = useThemeStore();
-const { themeSlug, hasComponent, getComponentPath, getThemeComponent } = useThemeConfig();
-
-
+const { themeSlug, getComponentPath, getThemeComponent } = useThemeConfig();
 
 // Dynamic component loading based on component-specific theme
 const headerComponent = computed(() => {
@@ -45,17 +39,3 @@ const footerComponent = computed(() => {
   return getThemeComponent(path) || getThemeComponent("default-theme.components.footer");
 });
 </script>
-
-<style scoped>
-.theme-wrapper {
-  @apply min-h-screen flex flex-col;
-}
-
-.theme-layout {
-  @apply flex flex-col min-h-screen;
-}
-
-.main-content {
-  @apply flex-grow;
-}
-</style>

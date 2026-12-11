@@ -51,6 +51,11 @@ return [
             'provider' => 'companies',
         ],
 
+        'company_user' => [
+            'driver' => 'session',
+            'provider' => 'company_users',
+        ],
+
         'employer' => [
             'driver' => 'session',
             'provider' => 'employers',
@@ -94,6 +99,11 @@ return [
         'companies' => [
             'driver' => 'eloquent',
             'model' => App\Models\Company::class,
+        ],
+
+        'company_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\CompanyUser::class,
         ],
 
         // Employer portal: authenticates via the Employer model
@@ -150,6 +160,13 @@ return [
 
         'companies' => [
             'provider' => 'companies',
+            'table' => 'password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'company_users' => [
+            'provider' => 'company_users',
             'table' => 'password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,

@@ -21,8 +21,8 @@ class StateController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('code', 'ilike', "%{$search}%");
+                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
+                  ->orWhere('code', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 

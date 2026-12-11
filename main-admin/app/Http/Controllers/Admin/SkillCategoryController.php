@@ -19,7 +19,7 @@ class SkillCategoryController extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where('name', 'ilike', "%{$search}%");
+            $query->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
         }
 
         // Status filter

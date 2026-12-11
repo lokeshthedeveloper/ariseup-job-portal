@@ -35,11 +35,11 @@
                     <div class="footer-links">
                         <h4>Solutions</h4>
                         <ul>
-                            <li><a href="#">White-Label Portal</a></li>
-                            <li><a href="#">Resume Builder</a></li>
-                            <li><a href="#">Job Posting</a></li>
-                            <li><a href="#">Referral System</a></li>
-                            <li><a href="#">Analytics</a></li>
+                            <li><a href="{{ route('home') }}#features">White-Label Portal</a></li>
+                            <li><a href="{{ route('home') }}#features">Resume Builder</a></li>
+                            <li><a href="{{ route('home') }}#features">Job Posting</a></li>
+                            <li><a href="{{ route('home') }}#features">Referral System</a></li>
+                            <li><a href="{{ route('home') }}#features">Analytics</a></li>
                         </ul>
                     </div>
                 </div>
@@ -65,8 +65,8 @@
                 </div>
                 <div class="col-md-6 text-center text-md-end">
                     <p class="mb-0">
-                        <a href="#">Privacy Policy</a> •
-                        <a href="#">Terms of Service</a>
+                        <a href="{{ route('contact') }}">Support</a> &bull;
+                        <a href="{{ route('company.register') }}">Company Onboarding</a>
                     </p>
                 </div>
             </div>
@@ -75,7 +75,7 @@
 </footer>
 
 <!-- Scroll Top -->
-<a href="#" id="scroll-top" class="scroll-top">
+<a href="#footer" id="scroll-top" class="scroll-top">
     <i class="bi bi-arrow-up-short"></i>
 </a>
 

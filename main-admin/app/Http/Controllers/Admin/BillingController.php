@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use App\Models\Invoice;
+use App\Models\Refund;
+use App\Models\Transaction;
+use App\Services\BillingAndQuotaService;
+use App\Services\DocumentExportService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class BillingController extends Controller
+{
+    public function index(Request $request)
+    {
+        $transactions = Transaction::with(['company:id,name', 'invoice:id,transaction_id,invoice_number,total_amount,status', 'refunds'])
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
+            ->when($request->filled('gateway'), fn ($q) => $q->where('gateway', $request->string('gateway')->toString()))
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        $summary = [
+            'paid_total' => (float) Transaction::where('status', Transaction::STATUS_PAID)->sum('total_amount'),
+            'refund_total' => (float) Refund::sum('refund_amount'),
+            'invoice_count' => Invoice::count(),
+        ];
+
+        return view('admin.billing.index', compact('transactions', 'summary'));
+    }
+
+    public function invoicePdf(Invoice $invoice, DocumentExportService $exportService)
+    {
+        $invoice->load('company');
+        $binary = $exportService->buildInvoicePdf($invoice, $invoice->company);
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $invoice->invoice_number . '.pdf"',
+        ]);
+    }
+
+    public function refund(Request $request, Transaction $transaction, BillingAndQuotaService $billingService)
+    {
+        $validated = $request->validate([
+            'refund_amount' => 'required|numeric|min:0.01',
+            'reason' => 'required|string|max:500',
+        ]);
+
+        try {
+            $refund = $billingService->processRefund(
+                $transaction,
+                (float) $validated['refund_amount'],
+                $validated['reason'],
+                Auth::guard('admin')->id()
+            );
+
+            ActivityLog::record('admin.transaction.refunded', Auth::guard('admin')->user(), $refund, $transaction->company_id, [
+                'transaction_id' => $transaction->id,
+                'amount' => $refund->refund_amount,
+            ], $request);
+
+            return back()->with('success', "Refund {$refund->refund_reference} processed.");
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function exportCsv()
+    {
+        $filename = 'transactions-' . now()->format('Y-m-d') . '.csv';
+        $rows = Transaction::with(['company:id,name', 'invoice:id,transaction_id,invoice_number'])->latest('id')->get();
+
+        return response()->stream(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['ID', 'Order Ref', 'Company', 'Gateway', 'Amount', 'Tax', 'Total', 'Currency', 'Status', 'Invoice', 'Paid At']);
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    $row->id,
+                    $row->order_reference,
+                    $row->company?->name ?: 'Platform',
+                    $row->gateway,
+                    $row->amount,
+                    $row->tax_amount,
+                    $row->total_amount,
+                    $row->currency,
+                    $row->status,
+                    $row->invoice?->invoice_number ?: 'N/A',
+                    $row->paid_at?->toDateTimeString(),
+                ]);
+            }
+            fclose($out);
+        }, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+}

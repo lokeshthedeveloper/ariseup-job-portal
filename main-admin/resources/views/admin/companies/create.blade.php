@@ -134,6 +134,79 @@
                     @enderror
                 </div>
 
+                <div class="col-md-12 mb-4 mt-2">
+                    <h5 class="border-bottom pb-2"><i class="bi bi-globe2"></i> Multi-Tenant &amp; Portal Settings</h5>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="subdomain" class="form-label">Subdomain / Portal Host</label>
+                    <input type="text" class="form-control @error('subdomain') is-invalid @enderror"
+                           id="subdomain" name="subdomain" value="{{ old('subdomain') }}" placeholder="e.g. abc.local">
+                    @error('subdomain')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="company_type" class="form-label">Company Type</label>
+                    <select class="form-select" id="company_type" name="company_type">
+                        <option value="company" {{ old('company_type', 'company') === 'company' ? 'selected' : '' }}>Company</option>
+                        <option value="consultancy" {{ old('company_type') === 'consultancy' ? 'selected' : '' }}>Consultancy</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="approval_status" class="form-label">Approval Status</label>
+                    <select class="form-select" id="approval_status" name="approval_status">
+                        <option value="approved" {{ old('approval_status', 'approved') === 'approved' ? 'selected' : '' }}>Approved</option>
+                        <option value="pending" {{ old('approval_status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="portal_mode" class="form-label">Portal Mode</label>
+                    <select class="form-select" id="portal_mode" name="portal_mode">
+                        <option value="corporate_erp" {{ old('portal_mode', 'corporate_erp') === 'corporate_erp' ? 'selected' : '' }}>Corporate / Consultancy ERP</option>
+                        <option value="hyperlocal_services" {{ old('portal_mode') === 'hyperlocal_services' ? 'selected' : '' }}>Hyperlocal Home Services</option>
+                        <option value="hybrid" {{ old('portal_mode') === 'hybrid' ? 'selected' : '' }}>Hybrid (Both)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="identity_mode" class="form-label">Candidate Identity Mode</label>
+                    <select class="form-select" id="identity_mode" name="identity_mode">
+                        <option value="network_profile" {{ old('identity_mode', 'network_profile') === 'network_profile' ? 'selected' : '' }}>Shared Verified Network Profile</option>
+                        <option value="strict_isolated" {{ old('identity_mode') === 'strict_isolated' ? 'selected' : '' }}>Strict Isolated Profile</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3 d-flex align-items-end">
+                    <div>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" id="allow_multiple_profiles_per_contact" name="allow_multiple_profiles_per_contact"
+                                   value="1" {{ old('allow_multiple_profiles_per_contact') ? 'checked' : '' }}>
+                            <label class="form-check-label" for="allow_multiple_profiles_per_contact">Allow Multiple Profiles Per Email/Phone</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="require_candidate_approval" name="require_candidate_approval"
+                                   value="1" {{ old('require_candidate_approval') ? 'checked' : '' }}>
+                            <label class="form-check-label" for="require_candidate_approval">Require Admin Approval for Candidate Signup</label>
+                        </div>
+                        <div class="form-check mt-1">
+                            <input type="hidden" name="allow_company_subdomain" value="0">
+                            <input class="form-check-input" type="checkbox" id="allow_company_subdomain" name="allow_company_subdomain"
+                                   value="1" {{ old('allow_company_subdomain', true) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="allow_company_subdomain">Allow Company Subdomain</label>
+                        </div>
+                        <div class="form-check mt-1">
+                            <input type="hidden" name="allow_custom_domain" value="0">
+                            <input class="form-check-input" type="checkbox" id="allow_custom_domain" name="allow_custom_domain"
+                                   value="1" {{ old('allow_custom_domain', true) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="allow_custom_domain">Allow Custom Domain</label>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="col-md-12 mb-3">
                     <label for="description" class="form-label">Company Description</label>
                     <textarea class="form-control @error('description') is-invalid @enderror"

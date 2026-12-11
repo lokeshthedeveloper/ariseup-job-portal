@@ -32,9 +32,8 @@
 </head>
 <body>
     <div class="container">
-        <h2>Company Registration - OTP Verification</h2>
-        <p>Thank you for registering with our job portal.</p>
-        <p>Your One-Time Password (OTP) for verification is:</p>
+        <h2>{{ $title ?? 'Portal Verification - OTP Code' }}</h2>
+        <p>Use the following One-Time Password (OTP) to complete your verification:</p>
 
         <div class="otp-box">
             {{ $otp }}

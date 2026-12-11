@@ -3,36 +3,162 @@
 namespace App\Support;
 
 use App\Models\Company;
+use App\Models\Domain;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CompanyResolver
 {
-    /**
-     * Resolve company dynamically from the request headers, input, or host.
-     */
-    public function resolveFromRequest(\Illuminate\Http\Request $request): ?Company
+    public function extractHostname(Request $request): ?string
     {
-        $hostname = $request->header('X-Portal-Hostname')
+        $rawHost = $request->header('X-Portal-Hostname')
             ?? $request->header('Origin')
             ?? $request->header('Referer')
             ?? $request->input('hostname')
             ?? $request->getHost();
 
-        return $this->resolveByHostname($hostname);
+        return Domain::normalizeHost($rawHost);
     }
 
+    /**
+     * Resolve active & approved company dynamically from request.
+     */
+    public function resolveFromRequest(Request $request): ?Company
+    {
+        $result = $this->resolveDetailedFromRequest($request);
+
+        return $result['status'] === 'active' ? $result['company'] : null;
+    }
+
+    /**
+     * Resolve active & approved company by hostname.
+     */
     public function resolveByHostname(?string $hostname): ?Company
     {
-        if (!$hostname) {
-            return null;
+        $result = $this->resolveDetailedByHostname($hostname);
+
+        return $result['status'] === 'active' ? $result['company'] : null;
+    }
+
+    /**
+     * Resolve detailed tenant state from HTTP request.
+     *
+     * @return array{status: string, company: ?Company, domain: ?Domain, hostname: ?string}
+     */
+    public function resolveDetailedFromRequest(Request $request): array
+    {
+        $hostname = $this->extractHostname($request);
+
+        return $this->resolveDetailedByHostname($hostname);
+    }
+
+    /**
+     * Resolve detailed tenant state by hostname with Redis/Cache host mapping.
+     *
+     * @return array{status: string, company: ?Company, domain: ?Domain, hostname: ?string}
+     */
+    public function resolveDetailedByHostname(?string $hostname): array
+    {
+        $normalizedHost = Domain::normalizeHost($hostname);
+        if (!$normalizedHost) {
+            return [
+                'status' => 'not_found',
+                'company' => null,
+                'domain' => null,
+                'hostname' => null,
+            ];
         }
 
-        $hostname = rtrim($hostname, '/');
-        $hostname = parse_url($hostname, PHP_URL_HOST) ?: $hostname;
-        $cleanHost = str_replace('www.', '', $hostname);
+        $cleanHost = str_replace('www.', '', $normalizedHost);
+        $cacheKey = "tenant:host_map:{$cleanHost}";
+
+        $mapping = Cache::remember($cacheKey, now()->addHours(12), function () use ($normalizedHost, $cleanHost) {
+            $domain = Domain::query()
+                ->whereIn('domain', array_unique([$normalizedHost, $cleanHost]))
+                ->first();
+
+            if ($domain) {
+                return [
+                    'company_id' => $domain->company_id,
+                    'domain_id' => $domain->id,
+                ];
+            }
+
+            $company = $this->findCompanyFallback($normalizedHost, $cleanHost);
+
+            return $company ? [
+                'company_id' => $company->id,
+                'domain_id' => null,
+            ] : null;
+        });
+
+        if (!$mapping || empty($mapping['company_id'])) {
+            return [
+                'status' => 'not_found',
+                'company' => null,
+                'domain' => null,
+                'hostname' => $normalizedHost,
+            ];
+        }
+
+        $company = Company::find($mapping['company_id']);
+        $domain = !empty($mapping['domain_id']) ? Domain::find($mapping['domain_id']) : null;
+
+        if (!$company) {
+            Cache::forget($cacheKey);
+            return [
+                'status' => 'not_found',
+                'company' => null,
+                'domain' => null,
+                'hostname' => $normalizedHost,
+            ];
+        }
+
+        $status = $this->evaluateTenantStatus($company, $domain);
+
+        return [
+            'status' => $status,
+            'company' => $company,
+            'domain' => $domain,
+            'hostname' => $normalizedHost,
+        ];
+    }
+
+    public function clearCacheForCompany(Company $company, array $extraHosts = []): void
+    {
+        $hosts = $extraHosts;
+
+        if ($company->subdomain) {
+            $hosts[] = $company->subdomain;
+        }
+
+        if ($company->website) {
+            $hosts[] = $company->website;
+        }
+
+        foreach ($company->domains()->pluck('domain') as $domainHost) {
+            $hosts[] = $domainHost;
+        }
+
+        foreach ($hosts as $rawHost) {
+            $normalized = Domain::normalizeHost($rawHost);
+            if (!$normalized) {
+                continue;
+            }
+            $clean = str_replace('www.', '', $normalized);
+            foreach (array_unique([$normalized, $clean]) as $hostVariant) {
+                Cache::forget("tenant:host_map:{$hostVariant}");
+                Cache::forget("theme_config:{$hostVariant}");
+            }
+        }
+    }
+
+    private function findCompanyFallback(string $hostname, string $cleanHost): ?Company
+    {
         $parts = explode('.', $cleanHost);
         $subdomainPart = count($parts) > 2 ? $parts[0] : null;
 
-        return Company::where('is_active', true)
+        return Company::query()
             ->where(function ($query) use ($hostname, $cleanHost, $subdomainPart) {
                 $query->where('website', $hostname)
                     ->orWhere('website', 'http://' . $hostname)
@@ -57,6 +183,48 @@ class CompanyResolver
                     $query->orWhere('subdomain', $subdomainPart);
                 }
             })
+            ->orderByDesc('is_active')
             ->first();
+    }
+
+    private function evaluateTenantStatus(Company $company, ?Domain $domain): string
+    {
+        if ($company->approval_status === Company::APPROVAL_PENDING) {
+            return 'pending';
+        }
+
+        if ($company->approval_status === Company::APPROVAL_REJECTED) {
+            return 'rejected';
+        }
+        
+        if ($company->approval_status === Company::APPROVAL_SUSPENDED || !$company->is_active) {
+            return 'suspended';
+        }
+
+        if ($domain && (!$domain->is_verified || $domain->status !== Domain::STATUS_ACTIVE)) {
+            return $domain->status === Domain::STATUS_SUSPENDED ? 'suspended' : 'domain_pending';
+        }
+
+        if ($domain) {
+            if ($domain->type === Domain::TYPE_SUBDOMAIN && (!$company->allow_subdomain_access || !$company->allow_company_subdomain)) {
+                return 'subdomain_disabled';
+            }
+
+            if ($domain->type === Domain::TYPE_CUSTOM && !$company->allow_custom_domain) {
+                return 'custom_domain_disabled';
+            }
+
+            $plan = app(\App\Services\BillingAndQuotaService::class)->effectivePlanForCompany($company);
+            if ($plan) {
+                if ($domain->type === Domain::TYPE_SUBDOMAIN && !$plan->allow_company_subdomain) {
+                    return 'subdomain_disabled';
+                }
+                if ($domain->type === Domain::TYPE_CUSTOM && !$plan->allow_custom_domain) {
+                    return 'custom_domain_disabled';
+                }
+            }
+        }
+
+        return 'active';
     }
 }

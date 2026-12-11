@@ -15,11 +15,6 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Private keys (server-side only)
     apiUrl: process.env.API_URL || 'http://localhost:8000',
-    dbHost: process.env.DB_HOST || 'localhost',
-    dbPort: process.env.DB_PORT || '3306',
-    dbDatabase: process.env.DB_DATABASE || 'job-portal',
-    dbUsername: process.env.DB_USERNAME || 'root',
-    dbPassword: process.env.DB_PASSWORD || 'root',
 
     // Public keys (exposed to client)
     public: {

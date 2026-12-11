@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -26,6 +25,14 @@ class DatabaseSeeder extends Seeder
             DepartmentRoleSeeder::class,
             EducationSeeder::class,
             SkillSeeder::class,
+            LanguageSeeder::class,
+            NoticePeriodSeeder::class,
+            CategorySeeder::class,
+            RbacSeeder::class,
+            PlanSeeder::class,
+            HomeServiceCategorySeeder::class,
+            CmsDefaultSeeder::class,
+            ResumeTemplateSeeder::class,
         ]);
     }
 }

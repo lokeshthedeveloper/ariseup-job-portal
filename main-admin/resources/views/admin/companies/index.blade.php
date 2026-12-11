@@ -16,23 +16,30 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
-        <!-- Search and Bulk Delete -->
+        <!-- Search, Filter, and Bulk Delete -->
         <div class="row mb-3">
-            <div class="col-md-6">
-                <form method="GET" action="{{ route('admin.companies.index') }}" class="d-flex">
-                    <input type="text" name="search" class="form-control me-2" placeholder="Search companies..."
+            <div class="col-md-8">
+                <form method="GET" action="{{ route('admin.companies.index') }}" class="d-flex gap-2">
+                    <input type="text" name="search" class="form-control" placeholder="Search companies or subdomains..."
                            value="{{ request('search') }}">
+                    <select name="approval_status" class="form-select" style="max-width: 180px;">
+                        <option value="">All Approval States</option>
+                        <option value="pending" {{ request('approval_status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="approved" {{ request('approval_status') === 'approved' ? 'selected' : '' }}>Approved</option>
+                        <option value="rejected" {{ request('approval_status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
+                        <option value="suspended" {{ request('approval_status') === 'suspended' ? 'selected' : '' }}>Suspended</option>
+                    </select>
                     <button type="submit" class="btn btn-outline-primary">
                         <i class="bi bi-search"></i> Search
                     </button>
-                    @if(request('search'))
-                        <a href="{{ route('admin.companies.index') }}" class="btn btn-outline-secondary ms-2">
+                    @if(request('search') || request('approval_status'))
+                        <a href="{{ route('admin.companies.index') }}" class="btn btn-outline-secondary">
                             <i class="bi bi-x"></i> Clear
                         </a>
                     @endif
                 </form>
             </div>
-            <div class="col-md-6 text-end">
+            <div class="col-md-4 text-end">
                 <button type="button" class="btn btn-danger" id="bulkDeleteBtn" style="display: none;">
                     <i class="bi bi-trash"></i> Delete Selected
                 </button>
@@ -51,11 +58,11 @@
                             </th>
                             <th>Logo</th>
                             <th>Company Name</th>
+                            <th>Domain / Subdomain</th>
                             <th>Industry</th>
-                            <th>Location</th>
-                            <th>Status</th>
+                            <th>Approval / Status</th>
                             <th>Created</th>
-                            <th width="200">Actions</th>
+                            <th width="250">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,8 +73,8 @@
                                            class="form-check-input company-checkbox">
                                 </td>
                                 <td>
-                                    @if($company->logo)
-                                        <img src="{{ asset('storage/' . $company->logo) }}" alt="{{ $company->name }}"
+                                    @if($company->logo_url)
+                                        <img src="{{ $company->logo_url }}" alt="{{ $company->name }}"
                                              class="rounded" width="40" height="40" style="object-fit: cover;">
                                     @else
                                         <div class="bg-secondary rounded d-flex align-items-center justify-content-center"
@@ -78,24 +85,51 @@
                                 </td>
                                 <td>
                                     <strong>{{ $company->name }}</strong>
-                                    @if($company->website)
-                                        <br><small><a href="{{ $company->website }}" target="_blank">
-                                            <i class="bi bi-link-45deg"></i> Website
-                                        </a></small>
+                                    <br><small class="text-muted">{{ ucfirst($company->company_type ?? 'company') }}</small>
+                                </td>
+                                <td>
+                                    @if($company->subdomain)
+                                        <code>{{ $company->subdomain }}</code>
+                                    @else
+                                        <span class="text-muted">Not assigned</span>
+                                    @endif
+                                    @if($company->domains->count() > 0)
+                                        <br><small class="text-muted">{{ $company->domains->count() }} domain(s)</small>
                                     @endif
                                 </td>
                                 <td>{{ $company->industry ?? 'N/A' }}</td>
-                                <td>{{ $company->location ?? 'N/A' }}</td>
                                 <td>
-                                    <span class="badge bg-{{ $company->is_active ? 'success' : 'secondary' }}">
-                                        {{ $company->is_active ? 'Active' : 'Inactive' }}
-                                    </span>
+                                    @php
+                                        $approvalBadge = match($company->approval_status) {
+                                            'approved' => 'success',
+                                            'pending' => 'warning text-dark',
+                                            'rejected' => 'danger',
+                                            default => 'secondary',
+                                        };
+                                    @endphp
+                                    <span class="badge bg-{{ $approvalBadge }}">{{ ucfirst($company->approval_status ?? 'pending') }}</span>
+                                    <span class="badge bg-{{ $company->is_active ? 'primary' : 'secondary' }}">{{ $company->is_active ? 'Active' : 'Inactive' }}</span>
                                 </td>
                                 <td>{{ $company->created_at->format('M d, Y') }}</td>
                                 <td>
                                     <div class="btn-group" role="group">
+                                        @if($company->approval_status !== 'approved')
+                                            <form action="{{ route('admin.companies.approve', $company) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-success" title="Approve">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                        @elseif($company->is_active)
+                                            <form action="{{ route('admin.companies.suspend', $company) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Suspend">
+                                                    <i class="bi bi-pause-fill"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('admin.companies.show', $company) }}"
-                                           class="btn btn-sm btn-info" title="View">
+                                           class="btn btn-sm btn-info" title="View &amp; Domains">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <a href="{{ route('admin.companies.edit', $company) }}"

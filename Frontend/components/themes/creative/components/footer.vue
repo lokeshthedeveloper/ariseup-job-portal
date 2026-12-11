@@ -1,82 +1,47 @@
 <template>
-  <footer class="jobstock-footer" v-if="isVisible" :style="containerStyle">
-    <div class="container mx-auto px-4 py-12">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-        <!-- Company Info -->
-        <div class="col-span-1">
-          <div class="mb-4">
-            <img
-              v-if="company?.logo"
-              :src="company.logo"
-              :alt="company.name"
-              class="h-10 w-auto mb-4"
-            />
-            <h3 v-else class="text-xl font-bold text-white">
-              {{ headingText || company?.name || "Job Portal" }}
-            </h3>
-          </div>
-          <p class="text-gray-300 text-sm" :style="subheadingStyle">
-            Your trusted job portal for finding the perfect career opportunity.
+  <footer class="bg-purple-950 text-purple-100 py-14 border-t border-purple-900" v-if="isVisible" :style="containerStyle">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+        <div class="md:col-span-2 space-y-4">
+          <PortalLogo
+            :heading-text="headingText"
+            badge-class="w-10 h-10 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-2xl flex items-center justify-center shrink-0"
+            title-class="text-xl font-extrabold text-white"
+          />
+          <p class="text-purple-200 max-w-md text-sm" :style="subheadingStyle">
+            {{ footerTagline || subheadingText }}
           </p>
+          <PortalSocialIcons link-class="w-9 h-9 rounded-xl bg-purple-900 text-purple-200 hover:bg-purple-700 hover:text-white flex items-center justify-center transition" />
         </div>
 
-        <!-- Quick Links -->
         <div>
           <h4 class="text-white font-semibold mb-4">Quick Links</h4>
-          <ul class="space-y-2">
-            <li><NuxtLink to="/" class="footer-link">Home</NuxtLink></li>
-            <li v-if="hasComponent('jobs-listing')">
-              <NuxtLink to="/jobs" class="footer-link">Browse Jobs</NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/about" class="footer-link">About Us</NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/contact" class="footer-link">Contact</NuxtLink>
+          <ul class="space-y-2 text-sm">
+            <li v-for="link in footerQuickLinks" :key="link.to">
+              <NuxtLink :to="link.to" class="text-purple-200 hover:text-white transition">{{ link.label }}</NuxtLink>
             </li>
           </ul>
         </div>
 
-        <!-- For Employers -->
         <div>
-          <h4 class="text-white font-semibold mb-4">For Employers</h4>
-          <ul class="space-y-2">
-            <li>
-              <NuxtLink to="/post-job" class="footer-link">Post a Job</NuxtLink>
+          <h4 class="text-white font-semibold mb-4">For Employers &amp; Contact</h4>
+          <ul class="space-y-2 text-sm">
+            <li v-for="link in footerEmployerLinks" :key="link.to">
+              <NuxtLink :to="link.to" class="text-purple-200 hover:text-white transition">{{ link.label }}</NuxtLink>
             </li>
-            <li>
-              <NuxtLink to="/pricing" class="footer-link">Pricing</NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/employer-faq" class="footer-link">FAQ</NuxtLink>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Contact Info -->
-        <div>
-          <h4 class="text-white font-semibold mb-4">Contact</h4>
-          <ul class="space-y-2 text-gray-300 text-sm">
-            <li v-if="company?.website">
-              <a :href="company?.website?.startsWith('http') ? company.website : `https://${company?.website || ''}`" class="footer-link">
-                {{ company.website }}
-              </a>
-            </li>
-            <li v-if="company?.company_email">
-              <a :href="`mailto:${company.company_email}`" class="footer-link">
-                {{ company.company_email }}
-              </a>
+            <li v-if="companyEmail">
+              <a :href="`mailto:${companyEmail}`" class="text-purple-200 hover:text-white transition">{{ companyEmail }}</a>
             </li>
           </ul>
         </div>
       </div>
 
-      <!-- Copyright -->
-      <div class="border-t border-gray-700 mt-8 pt-8 text-center">
-        <p class="text-gray-400 text-sm" :style="subheadingStyle">
-          © {{ currentYear }} {{ headingText || company?.name || "Job Portal" }}. All rights
-          reserved.
-        </p>
+      <div class="border-t border-purple-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-purple-300">
+        <p :style="subheadingStyle">&copy; {{ new Date().getFullYear() }} {{ companyName }}. {{ copyrightText || 'All rights reserved.' }}</p>
+        <div class="flex space-x-6">
+          <NuxtLink to="/pages/privacy" class="hover:text-white transition">Privacy Policy</NuxtLink>
+          <NuxtLink to="/pages/terms" class="hover:text-white transition">Terms of Service</NuxtLink>
+        </div>
       </div>
     </div>
   </footer>
@@ -85,15 +50,14 @@
 <script setup lang="ts">
 import { useComponentSettings } from '~/composables/useComponentSettings';
 
-const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } = useComponentSettings('footer', {
   heading_text: 'Footer Title',
-  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  subheading_text: 'Your creative talent partner for finding inspiring career opportunities.',
   copyright_text: 'All rights reserved.',
-  bg_color: '#faf5ff',
-  heading_color: '#581c87',
-  subheading_color: '#7e22ce'
+  bg_color: '#3b0764',
+  heading_color: '#ffffff',
+  subheading_color: '#e9d5ff',
 });
 
-const { company, hasComponent } = useThemeConfig();
-const currentYear = new Date().getFullYear();
+const { companyName, companyEmail, footerTagline, footerQuickLinks, footerEmployerLinks } = usePortalNavigation();
 </script>

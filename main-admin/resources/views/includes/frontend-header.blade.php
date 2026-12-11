@@ -32,37 +32,34 @@
                 <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
             </nav>
 
-            @auth
-                @if (Auth::user()->role === 'company')
-                    <div class="dropdown d-none d-sm-block">
-                        <a class="cta-btn dropdown-toggle" href="#" role="button" id="companyDropdown"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle me-2"></i>{{ Auth::user()->company->name ?? Auth::user()->name }}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="companyDropdown">
-                            <li><a class="dropdown-item" href="{{ route('company.dashboard') }}"><i
-                                        class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#"
-                                    onclick="event.preventDefault(); document.getElementById('logout-form-frontend').submit();">
-                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
-                                </a>
-                                <form id="logout-form-frontend" action="{{ route('company.logout') }}" method="POST"
-                                    class="d-none">
-                                    @csrf
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                @else
-                    <a class="cta-btn d-none d-sm-block" href="{{ route('company.register') }}">
-                        <i class="bi bi-building me-2"></i>Register Company
+            @if (Auth::guard('company')->check())
+                @php
+                    $navCompany = Auth::guard('company')->user();
+                @endphp
+                <div class="dropdown d-none d-sm-block">
+                    <a class="cta-btn dropdown-toggle" href="#" role="button" id="companyDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle me-2"></i>{{ $navCompany->name ?? $navCompany->contact_name }}
                     </a>
-                @endif
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="companyDropdown">
+                        <li><a class="dropdown-item" href="{{ route('company.dashboard') }}"><i
+                                    class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#"
+                                onclick="event.preventDefault(); document.getElementById('logout-form-frontend').submit();">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </a>
+                            <form id="logout-form-frontend" action="{{ route('company.logout') }}" method="POST"
+                                class="d-none">
+                                @csrf
+                            </form>
+                        </li>
+                    </ul>
+                </div>
             @else
                 <div class="dropdown d-none d-sm-block">
                     <button class="cta-btn dropdown-toggle" type="button" id="companyMenuDropdown"
@@ -76,7 +73,7 @@
                                     class="bi bi-person-plus me-2"></i>Register</a></li>
                     </ul>
                 </div>
-            @endauth
+            @endif
 
         </div>
 

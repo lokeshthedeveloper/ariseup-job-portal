@@ -1,159 +1,62 @@
 <template>
-  <footer class="professional-footer" v-if="isVisible" :style="containerStyle">
-    <!-- Main Footer -->
-    <div class="footer-main">
-      <div class="container mx-auto px-4 py-12">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <!-- Company Info -->
-          <div>
-            <div class="mb-6">
-              <img
-                v-if="company?.logo"
-                :src="company.logo"
-                :alt="company.name"
-                class="h-12 w-auto mb-4"
-              />
-              <h3 v-else class="text-2xl font-bold text-gray-900">
-                {{ headingText || company?.name || "Job Portal" }}
-              </h3>
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800" v-if="isVisible" :style="containerStyle">
+    <div class="container mx-auto px-4 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="space-y-4">
+          <PortalLogo
+            :heading-text="headingText"
+            badge-class="w-10 h-10 bg-slate-800 rounded-md flex items-center justify-center shrink-0"
+            title-class="text-xl font-bold text-white"
+          />
+          <p class="text-slate-400 text-sm leading-relaxed" :style="subheadingStyle">
+            {{ footerTagline || subheadingText }}
+          </p>
+          <div v-if="companyWebsite || companyEmail" class="space-y-1.5 text-sm text-slate-400">
+            <div v-if="companyWebsite">
+              <a :href="companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`" target="_blank" rel="noopener" class="hover:text-white transition">
+                {{ companyWebsite }}
+              </a>
             </div>
-            <p class="text-gray-600 text-sm mb-4" :style="subheadingStyle">
-              Building careers, connecting talent with opportunity.
-            </p>
-            <div
-              v-if="company?.website || company?.company_email"
-              class="space-y-2 text-sm"
-            >
-              <div
-                v-if="company.website"
-                class="flex items-center text-gray-600"
-              >
-                <svg
-                  class="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-                  />
-                </svg>
-                <a
-                  :href="company?.website?.startsWith('http') ? company.website : `https://${company?.website || ''}`"
-                  class="hover:text-primary-600"
-                >
-                  {{ company.website }}
-                </a>
-              </div>
-              <div
-                v-if="company.company_email"
-                class="flex items-center text-gray-600"
-              >
-                <svg
-                  class="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-                <a
-                  :href="`mailto:${company.company_email}`"
-                  class="hover:text-primary-600"
-                >
-                  {{ company.company_email }}
-                </a>
-              </div>
+            <div v-if="companyEmail">
+              <a :href="`mailto:${companyEmail}`" class="hover:text-white transition">{{ companyEmail }}</a>
             </div>
           </div>
+          <PortalSocialIcons link-class="w-9 h-9 rounded bg-slate-800 text-slate-300 hover:bg-primary-600 hover:text-white flex items-center justify-center transition" />
+        </div>
 
-          <!-- For Job Seekers -->
-          <div>
-            <h4 class="footer-heading">For Job Seekers</h4>
-            <ul class="footer-links">
-              <li><NuxtLink to="/jobs">Browse Jobs</NuxtLink></li>
-              <li><NuxtLink to="/companies">Browse Companies</NuxtLink></li>
-              <li><NuxtLink to="/career-advice">Career Advice</NuxtLink></li>
-              <li><NuxtLink to="/resume-builder">Resume Builder</NuxtLink></li>
-              <li><NuxtLink to="/salary-guide">Salary Guide</NuxtLink></li>
-            </ul>
-          </div>
+        <div>
+          <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">For Job Seekers</h4>
+          <ul class="space-y-2 text-sm">
+            <li><NuxtLink to="/jobs" class="text-slate-400 hover:text-white transition">Browse Jobs</NuxtLink></li>
+            <li><NuxtLink to="/employee/resume-builder" class="text-slate-400 hover:text-white transition">Resume Builder</NuxtLink></li>
+            <li><NuxtLink to="/resume-services" class="text-slate-400 hover:text-white transition">Resume Services</NuxtLink></li>
+          </ul>
+        </div>
 
-          <!-- For Employers -->
-          <div>
-            <h4 class="footer-heading">For Employers</h4>
-            <ul class="footer-links">
-              <li><NuxtLink to="/post-job">Post a Job</NuxtLink></li>
-              <li><NuxtLink to="/pricing">Pricing Plans</NuxtLink></li>
-              <li><NuxtLink to="/employer-resources">Resources</NuxtLink></li>
-              <li>
-                <NuxtLink to="/recruit-solutions"
-                  >Recruitment Solutions</NuxtLink
-                >
-              </li>
-              <li><NuxtLink to="/advertise">Advertise With Us</NuxtLink></li>
-            </ul>
-          </div>
+        <div>
+          <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">For Employers</h4>
+          <ul class="space-y-2 text-sm">
+            <li v-for="link in footerEmployerLinks" :key="link.to">
+              <NuxtLink :to="link.to" class="text-slate-400 hover:text-white transition">{{ link.label }}</NuxtLink>
+            </li>
+          </ul>
+        </div>
 
-          <!-- Company -->
-          <div>
-            <h4 class="footer-heading">Company</h4>
-            <ul class="footer-links">
-              <li><NuxtLink to="/about">About Us</NuxtLink></li>
-              <li><NuxtLink to="/contact">Contact Us</NuxtLink></li>
-              <li v-if="hasComponent('blog')">
-                <NuxtLink to="/blog">Blog</NuxtLink>
-              </li>
-              <li><NuxtLink to="/privacy">Privacy Policy</NuxtLink></li>
-              <li><NuxtLink to="/terms">Terms of Service</NuxtLink></li>
-            </ul>
-          </div>
+        <div>
+          <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Company</h4>
+          <ul class="space-y-2 text-sm">
+            <li v-for="link in footerQuickLinks" :key="link.to">
+              <NuxtLink :to="link.to" class="text-slate-400 hover:text-white transition">{{ link.label }}</NuxtLink>
+            </li>
+          </ul>
         </div>
       </div>
-    </div>
 
-    <!-- Bottom Bar -->
-    <div class="footer-bottom">
-      <div class="container mx-auto px-4 py-6">
-        <div
-          class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0"
-        >
-          <p class="text-sm text-gray-500" :style="subheadingStyle">
-            © {{ currentYear }}
-            {{ headingText || company?.name || "Job Portal" }}. All rights
-            reserved.
-          </p>
-          <div class="flex space-x-6">
-            <a href="#" class="social-link" aria-label="Facebook">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-                />
-              </svg>
-            </a>
-            <a href="#" class="social-link" aria-label="Twitter">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"
-                />
-              </svg>
-            </a>
-            <a href="#" class="social-link" aria-label="LinkedIn">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-                />
-              </svg>
-            </a>
-          </div>
+      <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400">
+        <p :style="subheadingStyle">&copy; {{ new Date().getFullYear() }} {{ companyName }}. {{ copyrightText || 'All rights reserved.' }}</p>
+        <div class="flex space-x-6">
+          <NuxtLink to="/pages/privacy" class="hover:text-white transition">Privacy Policy</NuxtLink>
+          <NuxtLink to="/pages/terms" class="hover:text-white transition">Terms of Service</NuxtLink>
         </div>
       </div>
     </div>
@@ -163,15 +66,21 @@
 <script setup lang="ts">
 import { useComponentSettings } from '~/composables/useComponentSettings';
 
-const {isVisible, headingText, subheadingText, textColor, containerStyle, headingStyle, subheadingStyle, buttonStyle, copyrightText} = useComponentSettings('footer', {
+const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } = useComponentSettings('footer', {
   heading_text: 'Footer Title',
-  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+  subheading_text: 'Building careers and connecting verified talent with great organizations.',
   copyright_text: 'All rights reserved.',
-  bg_color: '#f9fafb',
-  heading_color: '#111827',
-  subheading_color: '#4b5563'
+  bg_color: '#0f172a',
+  heading_color: '#ffffff',
+  subheading_color: '#94a3b8',
 });
 
-const { company, hasComponent } = useThemeConfig();
-const currentYear = new Date().getFullYear();
+const {
+  companyName,
+  companyEmail,
+  companyWebsite,
+  footerTagline,
+  footerQuickLinks,
+  footerEmployerLinks,
+} = usePortalNavigation();
 </script>

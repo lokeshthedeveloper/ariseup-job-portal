@@ -21,7 +21,7 @@ class DepartmentRoleController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('role_name', 'ilike', "%{$search}%");
+                $q->where('role_name', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 

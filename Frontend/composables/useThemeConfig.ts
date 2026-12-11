@@ -1,7 +1,7 @@
-import { ref, computed, defineAsyncComponent } from "vue";
-import type { Ref } from "vue";
-import type { ThemeComponent, ThemeConfig, ThemeConfigResponse } from "~/types/theme";
+import { computed, defineAsyncComponent } from "vue";
+import type { ThemeConfig, ThemeConfigResponse } from "~/types/theme";
 import { useThemeStore } from "~/stores/theme";
+import { getApiBaseUrl, getCurrentHostname } from "~/utils/api";
 
 const themeComponents = import.meta.glob("~/components/themes/**/*.vue");
 
@@ -49,9 +49,7 @@ export const useThemeConfig = () => {
   const themeConfig = useState<ThemeConfig | null>('themeConfig', () => null);
   const loading = useState<boolean>('themeLoading', () => false);
   const error = useState<string | null>('themeError', () => null);
-
-  const config = useRuntimeConfig();
-  const apiBaseUrl = (import.meta.server ? config.apiUrl : config.public.apiUrl) || config.public.apiUrl;
+  const errorCode = useState<string | null>('themeErrorCode', () => null);
 
   const componentSlugAliases: Record<string, string[]> = {
     "employee-login": ["employee-login", "employeelogin", "employee_login"],
@@ -68,36 +66,6 @@ export const useThemeConfig = () => {
   };
 
   /**
-   * Get current hostname - works on both server and client
-   */
-  const getCurrentHostname = (): string => {
-    // Try to get hostname from request event (server-side)
-    try {
-      const event = useRequestEvent();
-      if (event) {
-        // Get from headers
-        const host =
-          event.node.req.headers.host ||
-          (event.node.req.headers[":authority"] as string);
-        if (host) {
-          // Remove port if present
-          return host.split(":")[0];
-        }
-      }
-    } catch (e) {
-      // Not on server or request event not available
-    }
-
-    // Fallback to client-side window
-    if (import.meta.client) {
-      return window.location.hostname;
-    }
-
-    // Final fallback
-    return "localhost";
-  };
-
-  /**
    * Fetch theme configuration from API
    */
   const fetchThemeConfig = async (
@@ -105,10 +73,11 @@ export const useThemeConfig = () => {
   ): Promise<ThemeConfig | null> => {
     loading.value = true;
     error.value = null;
+    errorCode.value = null;
 
     try {
-      // Get hostname from parameter or detect it automatically
       const currentHostname = hostname || getCurrentHostname();
+      const apiBaseUrl = getApiBaseUrl();
 
       const response = await $fetch<ThemeConfigResponse>(
         `${apiBaseUrl}/api/company/config`,
@@ -122,14 +91,13 @@ export const useThemeConfig = () => {
 
       if (response.success && response.data) {
         themeConfig.value = response.data;
-        
-        // Sync with Pinia store for CSS variables
+
         try {
           useThemeStore().setConfig(response.data);
-        } catch (e) {
-          console.warn('Pinia store sync failed', e);
+        } catch {
+          // Ignore hydration sync edge cases
         }
-        
+
         return response.data;
       } else {
         error.value = response.message || "Failed to load theme configuration";
@@ -137,41 +105,11 @@ export const useThemeConfig = () => {
       }
     } catch (err: any) {
       const errorMessage = err.data?.message || err.message || "Error fetching theme configuration";
+      errorCode.value = err.data?.error_code || null;
       error.value = errorMessage;
-      console.error("Theme config error:", err);
-      // Throw error so useAsyncData captures it
       throw new Error(errorMessage);
     } finally {
       loading.value = false;
-    }
-  };
-
-  /**
-   * Clear theme cache on the server
-   */
-  const clearThemeCache = async (hostname?: string): Promise<boolean> => {
-    try {
-      const currentHostname = hostname || getCurrentHostname();
-
-      const response = await $fetch<{ success: boolean }>(
-        `${apiBaseUrl}/api/company/config/clear-cache`,
-        {
-          method: "POST",
-          body: {
-            hostname: currentHostname,
-          },
-        },
-      );
-
-      if (response.success) {
-        // Refetch after clearing cache
-        await fetchThemeConfig(hostname);
-      }
-
-      return response.success;
-    } catch (err) {
-      console.error("Error clearing theme cache:", err);
-      return false;
     }
   };
 
@@ -214,7 +152,6 @@ export const useThemeConfig = () => {
     loading,
     error,
     fetchThemeConfig,
-    clearThemeCache,
     hasComponent,
     getComponentPath,
     getThemeComponent,

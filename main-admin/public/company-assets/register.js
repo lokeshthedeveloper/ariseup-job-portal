@@ -86,6 +86,8 @@ function saveStepData(step) {
             if (input.checked) {
                 formData[input.name] = input.value;
             }
+        } else if (input.type === "checkbox") {
+            formData[input.name] = input.checked ? (input.value || true) : false;
         } else {
             formData[input.name] = input.value;
         }
@@ -103,10 +105,13 @@ function validateStep(step) {
     inputs.forEach((input) => {
         clearError(input);
 
-        if (!input.value.trim()) {
+        if (input.type === "checkbox" && !input.checked) {
+            showError(input, "Please accept the Terms & Conditions to continue");
+            isValid = false;
+        } else if (input.type !== "checkbox" && !input.value.trim()) {
             showError(input, "This field is required");
             isValid = false;
-        } else {
+        } else if (input.type !== "checkbox") {
             // Specific validations
             if (input.type === "email" && !validateEmail(input.value)) {
                 showError(input, "Please enter a valid email address");
@@ -222,23 +227,10 @@ function togglePassword(inputId) {
     }
 }
 
-// Select verification method
-function selectVerification(method) {
-    document.querySelectorAll(".verification-card").forEach((card) => {
-        card.classList.remove("selected");
-    });
-
-    if (method === "email") {
-        document.getElementById("verify_email").checked = true;
-    } else {
-        document.getElementById("verify_phone").checked = true;
-    }
-}
-
 // Social login
 function socialLogin(provider) {
     showAlert("Redirecting to " + provider + "...", "info");
-    window.location.href = `${API_BASE_URL}/auth/${provider}`;
+    window.location.href = `${window.location.origin}/company/auth/${provider}`;
 }
 
 // Register Step 1: User Details
@@ -265,6 +257,7 @@ async function registerStep1() {
                 password: formData.password,
                 password_confirmation: formData.password_confirmation,
                 phone: fullPhone,
+                terms_accepted: Boolean(formData.terms_accepted),
             }),
         });
 
@@ -334,7 +327,7 @@ async function registerStep2() {
                 company_id: formData.user_id,
                 name: formData.company_name,
                 company_type: formData.company_type,
-                industry: formData.industry,
+                industry_id: formData.industry_id,
                 company_size: formData.company_size,
                 country: formData.country,
                 state: formData.state,
@@ -378,126 +371,12 @@ async function registerStep2() {
     }
 }
 
-// Form submission (Step 2 + Verification Method)
+// Prevent accidental native form submit (steps advance via nextStep)
 document
     .getElementById("registrationForm")
-    .addEventListener("submit", async function (e) {
+    .addEventListener("submit", function (e) {
         e.preventDefault();
-
-        // Validate final step
-        if (!validateStep(currentStep)) {
-            return;
-        }
-
-        // Save final step data
-        saveStepData(currentStep);
-
-        // Show loading state
-        const submitBtn = document.getElementById("submitBtn");
-        const originalText = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.classList.add("loading");
-
-        try {
-            // Prepare data for API
-            const registrationData = {
-                name: formData.name, // This will be removed as it's handled by step1
-                email: formData.email, // This will be removed as it's handled by step1
-                password: formData.password, // This will be removed as it's handled by step1
-                password_confirmation: formData.password_confirmation, // This will be removed as it's handled by step1
-                phone: formData.phone, // This will be removed as it's handled by step1
-                company_name: formData.company_name,
-                company_type: formData.company_type,
-                verification_method: formData.verification_method,
-                // Additional company fields
-                industry: formData.industry,
-                company_size: formData.company_size,
-                location: formData.location,
-                website: formData.website,
-                description: formData.description,
-                about_us: formData.about_us,
-            };
-
-            console.log("Submitting registration data:", registrationData);
-
-            // Make API request to register-step2
-            const response = await fetch(`${API_BASE_URL}/register-step2`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json",
-                },
-                body: JSON.stringify({
-                    company_id: formData.user_id,
-                    name: formData.company_name,
-                    company_type: formData.company_type,
-                    verification_method: formData.verification_method,
-                    // Additional company fields
-                    industry: formData.industry,
-                    company_size: formData.company_size,
-                    country: formData.country,
-                    state: formData.state,
-                    district: formData.district,
-                    city: formData.city,
-                    website: formData.website,
-                    description: formData.description,
-                    about_us: formData.about_us,
-                }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok && data.success) {
-                // Store data in sessionStorage for OTP verification
-                sessionStorage.setItem(
-                    "verification_data",
-                    JSON.stringify({
-                        identifier:
-                            formData.verification_method === "email"
-                                ? formData.email
-                                : formData.phone,
-                        type: formData.verification_method,
-                        company_id: data.company_id,
-                    })
-                );
-
-                // Show success message
-                showAlert(
-                    "Registration successful! Redirecting to verification...",
-                    "success"
-                );
-
-                // Redirect to OTP verification page
-                setTimeout(() => {
-                    window.location.href = "/company-registration/verify-otp";
-                }, 1500);
-            } else {
-                // Show error message
-                let errorMessage = "Registration failed. Please try again.";
-
-                if (data.errors) {
-                    // Display validation errors
-                    const errors = Object.values(data.errors).flat();
-                    errorMessage = errors.join(", ");
-                } else if (data.message) {
-                    errorMessage = data.message;
-                }
-
-                showAlert(errorMessage, "error");
-                submitBtn.disabled = false;
-                submitBtn.classList.remove("loading");
-                submitBtn.innerHTML = originalText;
-            }
-        } catch (error) {
-            console.error("Registration error:", error);
-            showAlert(
-                "An error occurred. Please check your connection and try again.",
-                "error"
-            );
-            submitBtn.disabled = false;
-            submitBtn.classList.remove("loading");
-            submitBtn.innerHTML = originalText;
-        }
+        nextStep(currentStep === 1 ? 2 : 3);
     });
 
 // Clear error on input
