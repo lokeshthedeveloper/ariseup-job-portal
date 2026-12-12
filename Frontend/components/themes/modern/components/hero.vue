@@ -6,119 +6,101 @@
   >
     <div :class="containerClass">
       <div
-        class="rounded-[2rem] p-8 md:p-12 lg:p-14 border shadow-xl shadow-zinc-200/40 relative overflow-hidden grid gap-10 items-center"
+        class="rounded-[2rem] p-8 md:p-12 lg:p-14 border shadow-xl shadow-zinc-200/40 relative overflow-hidden"
         :class="[
           bannerAppearance.isDarkSurface
             ? 'border-zinc-800 text-white'
             : 'border-zinc-200/80 text-zinc-900',
-          mediaPosition === 'left' || mediaPosition === 'right'
-            ? 'grid-cols-1 lg:grid-cols-12'
-            : 'grid-cols-1',
         ]"
         :style="bannerAppearance.style"
       >
-        <div
-          class="space-y-6 relative z-10"
-          :class="[
-            mediaPosition === 'left' || mediaPosition === 'right' ? 'lg:col-span-7' : '',
-            mediaPosition === 'left' ? 'lg:order-2' : '',
-            textAlignment === 'center' &&
-            (mediaPosition === 'none' || mediaPosition === 'background')
-              ? 'text-center max-w-3xl mx-auto'
-              : '',
-          ]"
-        >
-          <span
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-bold"
-            :class="
-              bannerAppearance.isDarkSurface
-                ? 'bg-white/15 border-white/20 text-white'
-                : 'bg-white/90 border-zinc-200 text-zinc-700'
-            "
-          >
-            <span class="w-2 h-2 rounded-full bg-primary-500" />
-            {{ companyName }} Hiring Platform
-          </span>
-
-          <h1
-            class="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.06]"
-            :class="bannerAppearance.isDarkSurface ? 'text-white' : 'text-zinc-950'"
-            :style="headingStyle"
-          >
-            {{ headingText }}
-          </h1>
-
-          <p
-            class="text-base md:text-lg leading-relaxed max-w-2xl"
-            :class="bannerAppearance.isDarkSurface ? 'text-white/85' : 'text-zinc-600'"
-            :style="subheadingStyle"
-          >
-            {{ subheadingText }}
-          </p>
-
-          <HeroSearchForm
-            theme-slug="modern"
-            variant="floating"
-            :dark-surface="bannerAppearance.isDarkSurface"
-            :centered="
-              textAlignment === 'center' &&
-              (mediaPosition === 'none' || mediaPosition === 'background')
-            "
-            :search-placeholder="searchPlaceholder"
-            :location-placeholder="locationPlaceholder"
-            :button-text="buttonText || 'Find Jobs'"
-            :button-style-variant="buttonStyleVariant || 'pill'"
-            :button-style="buttonStyle"
-          />
-        </div>
-
-        <div
-          v-if="mediaPosition === 'left' || mediaPosition === 'right'"
-          class="lg:col-span-5 relative z-10"
-          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
-        >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
           <div
-            class="rounded-3xl p-6 shadow-xl border space-y-4 backdrop-blur-md"
-            :class="
-              bannerAppearance.isDarkSurface
-                ? 'bg-zinc-950/80 border-white/15 text-white'
-                : 'bg-white/95 border-zinc-200/80 text-zinc-900'
-            "
+            class="lg:col-span-7 space-y-6"
+            :class="textAlignment === 'center' ? 'text-center lg:text-left' : ''"
           >
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold">Portal Pulse</span>
-              <span class="text-primary-500 font-semibold">Updated Live</span>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div
-                class="rounded-2xl p-4 border"
-                :class="
-                  bannerAppearance.isDarkSurface
-                    ? 'bg-white/10 border-white/10'
-                    : 'bg-zinc-50 border-zinc-200/80'
-                "
-              >
-                <p class="text-2xl font-extrabold">{{ activeJobsCount }}</p>
-                <p class="text-xs opacity-70 mt-0.5">Live Jobs</p>
-              </div>
-              <div
-                class="rounded-2xl p-4 border"
-                :class="
-                  bannerAppearance.isDarkSurface
-                    ? 'bg-white/10 border-white/10'
-                    : 'bg-zinc-50 border-zinc-200/80'
-                "
-              >
-                <p class="text-2xl font-extrabold text-primary-500">{{ hiringCompaniesCount }}</p>
-                <p class="text-xs opacity-70 mt-0.5">Hiring Teams</p>
-              </div>
-            </div>
-            <NuxtLink
-              to="/employee/register"
-              class="block text-center py-2.5 rounded-full text-xs font-bold bg-zinc-950 text-white hover:bg-primary-600 transition"
+            <span
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-bold"
+              :class="
+                bannerAppearance.isDarkSurface
+                  ? 'bg-white/15 border-white/20 text-white'
+                  : 'bg-white/90 border-zinc-200 text-zinc-700'
+              "
             >
-              {{ secondaryButtonText || 'Create Candidate Profile' }} &rarr;
-            </NuxtLink>
+              <span class="w-2 h-2 rounded-full bg-primary-500" />
+              {{ companyName }} Hiring Platform
+            </span>
+
+            <h1
+              class="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.06]"
+              :class="bannerAppearance.isDarkSurface ? 'text-white' : 'text-zinc-950'"
+              :style="headingStyle"
+            >
+              {{ headingText }}
+            </h1>
+
+            <p
+              class="text-base md:text-lg leading-relaxed max-w-2xl"
+              :class="bannerAppearance.isDarkSurface ? 'text-white/85' : 'text-zinc-600'"
+              :style="subheadingStyle"
+            >
+              {{ subheadingText }}
+            </p>
+
+            <div
+              v-if="showTrendingTags && topIndustries.length > 0"
+              class="flex flex-wrap items-center gap-2 pt-1"
+            >
+              <span
+                class="text-xs font-semibold mr-1"
+                :class="bannerAppearance.isDarkSurface ? 'text-white/70' : 'text-zinc-500'"
+              >
+                Popular Tracks:
+              </span>
+              <NuxtLink
+                v-for="ind in topIndustries.slice(0, 4)"
+                :key="ind.id"
+                :to="`/jobs?industry_id=${ind.id}`"
+                class="px-3 py-1 rounded-full text-xs font-semibold transition border"
+                :class="
+                  bannerAppearance.isDarkSurface
+                    ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                    : 'bg-white border-zinc-200 text-zinc-700 hover:border-primary-400 hover:text-primary-700'
+                "
+              >
+                {{ ind.name }}
+              </NuxtLink>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div
+              class="rounded-3xl p-6 shadow-2xl border backdrop-blur-md space-y-4"
+              :class="
+                bannerAppearance.isDarkSurface
+                  ? 'bg-zinc-950/80 border-white/15 text-white'
+                  : 'bg-white/95 border-zinc-200 text-zinc-900'
+              "
+            >
+              <p
+                class="text-xs font-bold uppercase tracking-wider"
+                :class="bannerAppearance.isDarkSurface ? 'text-primary-300' : 'text-primary-600'"
+              >
+                Quick Role Discovery
+              </p>
+              <HeroSearchForm
+                theme-slug="modern"
+                variant="floating"
+                :dark-surface="bannerAppearance.isDarkSurface"
+                :stacked="true"
+                :show-trending-tags="false"
+                :search-placeholder="searchPlaceholder"
+                :location-placeholder="locationPlaceholder"
+                :button-text="buttonText || 'Find Jobs'"
+                :button-style-variant="buttonStyleVariant || 'pill'"
+                :button-style="buttonStyle"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -135,7 +117,6 @@ const {
   headingText,
   subheadingText,
   buttonText,
-  secondaryButtonText,
   searchPlaceholder,
   locationPlaceholder,
   headingStyle,
@@ -144,10 +125,10 @@ const {
   textAlignment,
   containerClass,
   sectionFrameClass,
-  mediaPosition,
   sectionHeight,
   buttonStyleVariant,
   bannerAppearance,
+  showTrendingTags,
 } = useComponentSettings('hero-section', {
   heading_text: 'Faster Path to Your Next Role',
   subheading_text: 'Clean search, verified hiring teams, and transparent application tracking.',
@@ -156,5 +137,5 @@ const {
 });
 
 const { companyName } = usePortalNavigation();
-const { activeJobsCount, hiringCompaniesCount } = usePortalPublicSummary();
+const { topIndustries } = usePortalPublicSummary();
 </script>

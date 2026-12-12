@@ -273,9 +273,18 @@ const PROFILES: Record<ThemeSlug, ThemeVisualProfile> = {
   },
 };
 
+const THEME_SLUG_ALIASES: Record<string, ThemeSlug> = {
+  default: 'default-theme',
+  dark: 'dark-theme',
+  light: 'light-theme',
+  corporate: 'corporate-theme',
+};
+
 export function normalizeThemeSlug(slug?: string | null): ThemeSlug {
   if (!slug) return 'default-theme';
-  if (slug in PROFILES) return slug as ThemeSlug;
+  const cleaned = slug.trim().toLowerCase();
+  const aliased = THEME_SLUG_ALIASES[cleaned] || cleaned;
+  if (aliased in PROFILES) return aliased as ThemeSlug;
   return 'default-theme';
 }
 

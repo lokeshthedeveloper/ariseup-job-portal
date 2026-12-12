@@ -568,6 +568,7 @@ class CompanyThemeController extends Controller
             'banner_pattern',
             'show_categories_grid',
             'show_trust_strip',
+            'show_trending_tags',
         ];
 
         $booleanKeys = [
@@ -581,6 +582,7 @@ class CompanyThemeController extends Controller
             'collapsible',
             'show_categories_grid',
             'show_trust_strip',
+            'show_trending_tags',
         ];
 
         $clean = [];

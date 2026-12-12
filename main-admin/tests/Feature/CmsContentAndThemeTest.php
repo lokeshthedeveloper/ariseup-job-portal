@@ -607,4 +607,101 @@ class CmsContentAndThemeTest extends TestCase
             ])
             ->assertStatus(422);
     }
+
+    public function test_dev_url_theme_parameter_overrides_theme_only_in_non_production_environments(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Url Theme Corp', 'url-theme.local');
+
+        // Persist default-theme + custom component settings in DB
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['default-theme']->id,
+                'component_settings' => [
+                    $components['header']->id => ['heading_text' => 'Saved Brand Name'],
+                ],
+            ])
+            ->assertOk();
+
+        // 1. Without theme query param -> returns persisted DB theme
+        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'default-theme')
+            ->assertJsonPath('data.components.header.theme_slug', 'default-theme')
+            ->assertJsonPath('data.components.header.settings.heading_text', 'Saved Brand Name');
+
+        // 2. With theme=classic in local/testing env -> picks classic ephemerally & keeps saved settings
+        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'classic'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'classic')
+            ->assertJsonPath('data.components.header.theme_slug', 'classic')
+            ->assertJsonPath('data.components.header.component_path', 'classic.components.header')
+            ->assertJsonPath('data.components.header.settings.heading_text', 'Saved Brand Name')
+            ->assertJsonPath('data.is_preview', false);
+
+        // Short alias (?theme=dark) maps cleanly to dark-theme
+        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'dark'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'dark-theme')
+            ->assertJsonPath('data.components.footer.theme_slug', 'dark-theme');
+
+        // 3. Subsequent request without theme still reads DB theme (DB & cache untouched)
+        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'default-theme')
+            ->assertJsonPath('data.components.header.theme_slug', 'default-theme');
+
+        // 4. Unknown theme slug safely falls back to DB theme
+        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'does-not-exist'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'default-theme');
+
+        // 5. Production environment ignores URL/request theme override completely
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'classic'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'default-theme')
+            ->assertJsonPath('data.components.header.theme_slug', 'default-theme');
+    }
+
+    public function test_hero_and_banner_show_trending_tags_boolean_setting_persists(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Trending Toggle Corp', 'trending-toggle.local');
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['default-theme']->id,
+                'component_settings' => [
+                    $components['hero-section']->id => ['show_trending_tags' => false],
+                    $components['banner-with-search-job-form']->id => ['show_trending_tags' => false],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->postJson('/api/company/config', ['hostname' => 'trending-toggle.local'])
+            ->assertOk()
+            ->assertJsonPath('data.components.hero-section.settings.show_trending_tags', false)
+            ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_trending_tags', false);
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['default-theme']->id,
+                'component_settings' => [
+                    $components['hero-section']->id => ['show_trending_tags' => true],
+                    $components['banner-with-search-job-form']->id => ['show_trending_tags' => true],
+                ],
+            ])
+            ->assertOk();
+
+        $this->postJson('/api/company/config', ['hostname' => 'trending-toggle.local'])
+            ->assertOk()
+            ->assertJsonPath('data.components.hero-section.settings.show_trending_tags', true)
+            ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_trending_tags', true);
+    }
 }

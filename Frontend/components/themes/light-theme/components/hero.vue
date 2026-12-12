@@ -7,40 +7,34 @@
   >
     <div :class="['relative z-10', containerClass]">
       <div
-        class="rounded-[2rem] p-8 md:p-12 shadow-sm border grid gap-10 items-center transition-all"
+        class="rounded-[2.75rem] p-8 md:p-14 shadow-lg border relative overflow-hidden transition-all"
         :class="[
           bannerAppearance.hasBannerImage
             ? 'bg-slate-950/70 backdrop-blur-md border-white/15 text-white'
-            : 'bg-white/90 backdrop-blur-sm border-slate-200/80 text-slate-800',
-          mediaPosition === 'left' || mediaPosition === 'right'
-            ? 'grid-cols-1 lg:grid-cols-12'
-            : 'grid-cols-1',
+            : 'bg-white/95 backdrop-blur-md border-sky-100 text-slate-800',
         ]"
       >
         <div
-          class="space-y-6"
-          :class="[
-            mediaPosition === 'left' || mediaPosition === 'right' ? 'lg:col-span-7' : '',
-            mediaPosition === 'left' ? 'lg:order-2' : '',
-            textAlignment === 'center' &&
-            (mediaPosition === 'none' || mediaPosition === 'background')
-              ? 'text-center max-w-3xl mx-auto'
-              : '',
-          ]"
-        >
+          class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full border-[28px] border-primary-100/60"
+        />
+        <div
+          class="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full border-[20px] border-secondary-100/50"
+        />
+
+        <div class="relative z-10 text-center max-w-3xl mx-auto space-y-6">
           <span
             class="inline-block px-4 py-1 rounded-full text-xs font-semibold"
             :class="
               bannerAppearance.hasBannerImage
                 ? 'bg-white/15 text-white'
-                : 'bg-primary-50 text-primary-600 border border-primary-100'
+                : 'bg-sky-50 text-primary-600 border border-sky-100'
             "
           >
             {{ companyName }} Hiring Hub
           </span>
 
           <h1
-            class="text-4xl md:text-5xl font-bold tracking-tight leading-tight"
+            class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight"
             :class="bannerAppearance.hasBannerImage ? 'text-white' : 'text-slate-900'"
             :style="headingStyle"
           >
@@ -48,8 +42,8 @@
           </h1>
 
           <p
-            class="text-base md:text-lg leading-relaxed max-w-2xl"
-            :class="bannerAppearance.hasBannerImage ? 'text-slate-200' : 'text-slate-600'"
+            class="text-base md:text-lg leading-relaxed max-w-2xl mx-auto"
+            :class="bannerAppearance.hasBannerImage ? 'text-slate-200' : 'text-slate-500'"
             :style="subheadingStyle"
           >
             {{ subheadingText }}
@@ -59,76 +53,51 @@
             theme-slug="light-theme"
             variant="pill"
             :dark-surface="bannerAppearance.hasBannerImage"
-            :centered="
-              textAlignment === 'center' &&
-              (mediaPosition === 'none' || mediaPosition === 'background')
-            "
+            :show-trending-tags="showTrendingTags"
+            :centered="true"
             :search-placeholder="searchPlaceholder"
             :location-placeholder="locationPlaceholder"
             :button-text="buttonText || 'Search Jobs'"
             :button-style-variant="buttonStyleVariant || 'pill'"
             :button-style="buttonStyle"
           />
-        </div>
 
-        <div
-          v-if="mediaPosition === 'left' || mediaPosition === 'right'"
-          class="lg:col-span-5"
-          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
-        >
-          <div class="grid grid-cols-2 gap-4">
-            <div
-              class="rounded-3xl p-6 text-center border"
-              :class="
-                bannerAppearance.hasBannerImage
-                  ? 'bg-white/10 border-white/15'
-                  : 'bg-sky-50/70 border-sky-100'
-              "
-            >
-              <p
-                class="text-3xl font-bold"
-                :class="bannerAppearance.hasBannerImage ? 'text-white' : 'text-primary-600'"
-              >
-                {{ activeJobsCount }}
-              </p>
-              <p
-                class="text-xs mt-1"
-                :class="bannerAppearance.hasBannerImage ? 'text-slate-300' : 'text-slate-500'"
-              >
-                Current Openings
-              </p>
-            </div>
-            <div
-              class="rounded-3xl p-6 text-center border"
-              :class="
-                bannerAppearance.hasBannerImage
-                  ? 'bg-white/10 border-white/15'
-                  : 'bg-primary-50/60 border-primary-100'
-              "
-            >
-              <p
-                class="text-3xl font-bold"
-                :class="bannerAppearance.hasBannerImage ? 'text-primary-300' : 'text-secondary-600'"
-              >
-                {{ hiringCompaniesCount }}
-              </p>
-              <p
-                class="text-xs mt-1"
-                :class="bannerAppearance.hasBannerImage ? 'text-slate-300' : 'text-slate-500'"
-              >
-                Verified Teams
-              </p>
-            </div>
+          <div
+            class="pt-4 border-t flex flex-wrap items-center justify-center gap-2.5"
+            :class="bannerAppearance.hasBannerImage ? 'border-white/15' : 'border-slate-100'"
+          >
             <NuxtLink
-              to="/employee/register"
-              class="col-span-2 rounded-full py-3.5 px-6 text-center text-sm font-semibold transition border"
+              to="/jobs?work_mode=remote"
+              class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
               :class="
                 bannerAppearance.hasBannerImage
-                  ? 'bg-primary-500 hover:bg-primary-400 border-transparent text-white'
-                  : 'bg-slate-50 hover:bg-primary-50 border-slate-200 text-slate-700 hover:text-primary-700'
+                  ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                  : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
               "
             >
-              Create Candidate Profile &rarr;
+              Remote Roles
+            </NuxtLink>
+            <NuxtLink
+              to="/jobs?employment_type=full_time"
+              class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
+              :class="
+                bannerAppearance.hasBannerImage
+                  ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                  : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
+              "
+            >
+              Full Time
+            </NuxtLink>
+            <NuxtLink
+              to="/companies"
+              class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
+              :class="
+                bannerAppearance.hasBannerImage
+                  ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                  : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
+              "
+            >
+              Verified Companies
             </NuxtLink>
           </div>
         </div>
@@ -151,13 +120,12 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  textAlignment,
   containerClass,
   sectionFrameClass,
-  mediaPosition,
   sectionHeight,
   buttonStyleVariant,
   bannerAppearance,
+  showTrendingTags,
 } = useComponentSettings('hero-section', {
   heading_text: 'Search Your Dream Career',
   subheading_text: 'Explore verified opportunities from respected teams hiring across industries.',
@@ -165,5 +133,4 @@ const {
 });
 
 const { companyName } = usePortalNavigation();
-const { activeJobsCount, hiringCompaniesCount } = usePortalPublicSummary();
 </script>

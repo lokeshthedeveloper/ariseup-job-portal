@@ -298,6 +298,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     () => rawSettings.value?.show_categories_grid !== false,
   );
   const showTrustStrip = computed<boolean>(() => rawSettings.value?.show_trust_strip !== false);
+  const showTrendingTags = computed<boolean>(() => rawSettings.value?.show_trending_tags !== false);
 
   return {
     settings: rawSettings,
@@ -369,5 +370,6 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     bannerAppearance,
     showCategoriesGrid,
     showTrustStrip,
+    showTrendingTags,
   };
 }

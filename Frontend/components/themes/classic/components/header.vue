@@ -6,38 +6,17 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
-      <div class="flex items-center justify-between gap-4">
-        <div :class="logoAlignment === 'center' ? 'lg:order-2' : ''">
+      <!-- Top Masthead Row -->
+      <div
+        class="flex items-center justify-between pb-3 lg:border-b border-stone-300"
+        :class="logoAlignment === 'left' ? 'lg:justify-start' : 'lg:justify-center'"
+      >
+        <div>
           <PortalLogo
             :heading-text="headingText"
             :logo-size="logoSize"
             badge-class="bg-stone-900 text-stone-50 rounded-full flex items-center justify-center border-2 border-primary-700 shrink-0"
             title-class="font-serif tracking-tight text-stone-900 hover:text-primary-700 transition"
-          />
-        </div>
-
-        <nav
-          class="hidden lg:flex items-center flex-wrap gap-7 flex-1 font-serif"
-          :class="[logoAlignment === 'center' ? 'lg:order-1 lg:flex-none' : '', navAlignClass]"
-        >
-          <NuxtLink
-            v-for="item in primaryNavLinks"
-            :key="item.to"
-            :to="item.to"
-            class="text-sm font-semibold text-stone-700 hover:text-primary-800 underline-offset-4 hover:underline transition"
-            :style="linkStyle"
-          >
-            {{ item.label }}
-          </NuxtLink>
-        </nav>
-
-        <div class="hidden lg:flex items-center lg:order-3">
-          <PortalAuthControls
-            variant="classic"
-            :button-text="buttonText"
-            :secondary-button-text="secondaryButtonText"
-            :button-variant="buttonStyleVariant"
-            :button-style="buttonStyle"
           />
         </div>
 
@@ -64,6 +43,35 @@
             />
           </svg>
         </button>
+      </div>
+
+      <!-- Second Desktop Row: Nav + Auth -->
+      <div class="hidden lg:flex items-center justify-between gap-4 pt-3">
+        <span class="text-[11px] font-sans uppercase tracking-[0.2em] text-stone-500">
+          Career Folio
+        </span>
+
+        <nav class="flex items-center flex-wrap gap-7 font-serif" :class="navAlignClass">
+          <NuxtLink
+            v-for="item in primaryNavLinks"
+            :key="item.to"
+            :to="item.to"
+            class="text-sm font-semibold text-stone-700 hover:text-primary-800 underline-offset-4 hover:underline transition"
+            :style="linkStyle"
+          >
+            {{ item.label }}
+          </NuxtLink>
+        </nav>
+
+        <div class="flex items-center">
+          <PortalAuthControls
+            variant="classic"
+            :button-text="buttonText"
+            :secondary-button-text="secondaryButtonText"
+            :button-variant="buttonStyleVariant"
+            :button-style="buttonStyle"
+          />
+        </div>
       </div>
 
       <PortalMobileMenu

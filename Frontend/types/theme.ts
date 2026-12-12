@@ -70,6 +70,7 @@ export interface ComponentSettings {
   banner_pattern?: string;
   show_categories_grid?: boolean;
   show_trust_strip?: boolean;
+  show_trending_tags?: boolean;
   [key: string]: any;
 }
 

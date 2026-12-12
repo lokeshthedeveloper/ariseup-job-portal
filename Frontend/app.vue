@@ -83,7 +83,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { isDevThemeOverrideEnabled } from '~/composables/useThemeConfig';
 import { buildThemeCssVariables } from '~/utils/palette';
 import { getFontStylesheetUrl } from '~/utils/themeTokens';
 
@@ -189,4 +190,15 @@ const { pending, error } = await useAsyncData(
     default: () => null,
   },
 );
+
+if (isDevThemeOverrideEnabled()) {
+  watch(
+    () => (typeof route.query.theme === 'string' ? route.query.theme.trim() : ''),
+    async (nextTheme, prevTheme) => {
+      if (nextTheme === prevTheme || typeof route.query.preview_token === 'string') return;
+      const { fetchThemeConfig } = useThemeConfig();
+      await fetchThemeConfig(undefined, undefined, nextTheme);
+    },
+  );
+}
 </script>

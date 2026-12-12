@@ -36,7 +36,7 @@
                 variant="bordered"
                 :dark-surface="true"
                 :stacked="searchLayout === 'stacked'"
-                :show-trending-tags="false"
+                :show-trending-tags="showTrendingTags"
                 :search-placeholder="searchPlaceholder"
                 :location-placeholder="locationPlaceholder"
                 :button-text="buttonText"
@@ -82,6 +82,7 @@ const {
   bannerAppearance,
   showCategoriesGrid,
   showTrustStrip,
+  showTrendingTags,
 } = useComponentSettings('banner-with-search-job-form', {
   heading_text: 'Search Executive & Specialist Roles',
   subheading_text: 'Filter active openings directly across partner organizations.',

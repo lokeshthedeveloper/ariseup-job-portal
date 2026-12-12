@@ -25,6 +25,7 @@ class ConfigController extends Controller
     {
         $request->validate([
             'hostname' => 'required|string',
+            'theme' => 'nullable|string|max:80',
         ]);
 
         $resolved = $this->companyResolver->resolveDetailedByHostname($request->input('hostname'));
@@ -61,9 +62,24 @@ class ConfigController extends Controller
         $cleanHost = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($request->input('hostname')));
         $cacheKey = "theme_config:{$cleanHost}";
 
-        $config = Cache::remember($cacheKey, now()->addHours(12), function () use ($company) {
-            return $this->configBuilder->buildForCompany($company);
-        });
+        $config = null;
+        $requestedTheme = $request->input('theme');
+        if (
+            is_string($requestedTheme)
+            && trim($requestedTheme) !== ''
+            && app()->environment(['local', 'development', 'testing'])
+        ) {
+            $overrideTheme = $this->configBuilder->resolveActiveThemeBySlug($requestedTheme);
+            if ($overrideTheme) {
+                $config = $this->configBuilder->buildForThemeOverride($company, $overrideTheme);
+            }
+        }
+
+        if (! $config) {
+            $config = Cache::remember($cacheKey, now()->addHours(12), function () use ($company) {
+                return $this->configBuilder->buildForCompany($company);
+            });
+        }
 
         if (! $config) {
             return response()->json([
@@ -142,6 +158,7 @@ class ConfigController extends Controller
     {
         $request->validate([
             'hostname' => 'required|string',
+            'theme' => 'nullable|string|max:80',
         ]);
 
         $resolved = $this->companyResolver->resolveDetailedByHostname($request->input('hostname'));

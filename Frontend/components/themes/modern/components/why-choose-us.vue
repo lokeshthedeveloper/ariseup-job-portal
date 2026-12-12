@@ -6,45 +6,47 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="max-w-2xl mb-12">
-        <span
-          class="inline-flex px-3 py-1 rounded-full bg-zinc-100 text-xs font-bold text-zinc-700 mb-3"
-        >
-          Capabilities
-        </span>
-        <h2
-          class="text-3xl md:text-4xl font-extrabold tracking-tight text-zinc-950 mb-3"
-          :style="headingStyle"
-        >
-          {{ headingText }}
-        </h2>
-        <p class="text-base text-zinc-500" :style="subheadingStyle">
-          {{ subheadingText }}
-        </p>
-      </div>
-
-      <div class="grid gap-5" :class="getGridColumnsClass(settings?.columns || '4')">
-        <div
-          v-for="item in visiblePillars"
-          :key="item.index"
-          class="p-6 hover:border-primary-400 hover:shadow-lg hover:shadow-primary-500/5 transition"
-          :class="[
-            getCardVariantClass(cardStyle, 'modern'),
-            iconLayout === 'left' ? 'flex items-start gap-4' : '',
-          ]"
-        >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
           <span
-            class="w-10 h-10 rounded-xl bg-zinc-950 text-white text-xs font-bold flex items-center justify-center shrink-0"
-            :class="iconLayout === 'left' ? '' : 'mb-5'"
+            class="inline-flex px-3 py-1 rounded-full bg-zinc-100 text-xs font-bold text-zinc-700"
           >
-            <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
-            <PillarIcon v-else :index="item.index" />
+            Capabilities
           </span>
-          <div>
-            <h3 class="text-base font-bold text-zinc-950 mb-1.5">{{ item.title }}</h3>
-            <p class="text-sm text-zinc-500 leading-relaxed" :style="subheadingStyle">
-              {{ item.description }}
-            </p>
+          <h2
+            class="text-3xl md:text-4xl font-extrabold tracking-tight text-zinc-950"
+            :style="headingStyle"
+          >
+            {{ headingText }}
+          </h2>
+          <p class="text-base text-zinc-500 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+        </div>
+
+        <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div
+            v-for="item in visiblePillars"
+            :key="item.index"
+            class="p-7 hover:border-primary-400 hover:shadow-lg hover:shadow-primary-500/5 transition"
+            :class="[
+              getCardVariantClass(cardStyle, 'modern'),
+              iconLayout === 'left' ? 'flex items-start gap-4' : '',
+            ]"
+          >
+            <span
+              class="w-10 h-10 rounded-xl bg-zinc-950 text-white text-xs font-bold flex items-center justify-center shrink-0"
+              :class="iconLayout === 'left' ? '' : 'mb-5'"
+            >
+              <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
+              <PillarIcon v-else :index="item.index" />
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-zinc-950 mb-1.5">{{ item.title }}</h3>
+              <p class="text-sm text-zinc-500 leading-relaxed" :style="subheadingStyle">
+                {{ item.description }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -55,11 +57,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import PillarIcon from '~/components/website/shared/PillarIcon.vue';
-import {
-  getCardVariantClass,
-  getGridColumnsClass,
-  getSectionSpacingClass,
-} from '~/utils/themeTokens';
+import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   settings,

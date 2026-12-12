@@ -96,28 +96,34 @@
 
     <div
       v-if="showTrendingTags"
-      class="flex flex-wrap items-center gap-2 text-xs"
-      :class="centered ? 'justify-center' : ''"
+      class="flex flex-wrap items-center text-xs"
+      :class="[centered ? 'justify-center' : '', trendingStyleConfig.wrapperClass]"
     >
-      <span class="font-medium" :class="darkSurface ? 'text-white/75' : 'text-slate-500'">
-        Trending:
+      <span :class="trendingStyleConfig.labelClass">
+        {{ trendingStyleConfig.label }}
       </span>
-      <NuxtLink
-        v-for="tag in combinedTags"
-        :key="tag.to"
-        :to="tag.to"
-        class="px-3 py-1 rounded-full transition font-medium"
-        :class="tagChipClass"
-      >
-        {{ tag.label }}
-      </NuxtLink>
+      <template v-for="(tag, idx) in combinedTags" :key="tag.to">
+        <NuxtLink :to="tag.to" :class="trendingStyleConfig.chipClass">
+          {{ trendingStyleConfig.prefix }}{{ tag.label }}
+        </NuxtLink>
+        <span
+          v-if="trendingStyleConfig.separator && idx < combinedTags.length - 1"
+          :class="trendingStyleConfig.separatorClass"
+        >
+          {{ trendingStyleConfig.separator }}
+        </span>
+      </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { getButtonVariantClass, getInputVariantClass } from '~/utils/themeTokens';
+import {
+  getButtonVariantClass,
+  getInputVariantClass,
+  normalizeThemeSlug,
+} from '~/utils/themeTokens';
 
 const props = withDefaults(
   defineProps<{
@@ -210,13 +216,129 @@ const submitButtonClass = computed(() =>
   ),
 );
 
-const tagChipClass = computed(() => {
-  if (props.darkSurface) {
-    return 'bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-xs';
+const trendingStyleConfig = computed(() => {
+  const theme = normalizeThemeSlug(props.themeSlug);
+  const dark = props.darkSurface;
+
+  switch (theme) {
+    case 'dark-theme':
+      return {
+        wrapperClass: 'gap-2',
+        label: '>_ queries:',
+        labelClass: 'font-mono text-[11px] font-bold uppercase tracking-wider text-primary-400',
+        chipClass:
+          'px-2.5 py-1 rounded-md font-mono text-xs border border-slate-700/80 bg-slate-900/90 text-slate-300 hover:border-primary-400 hover:text-primary-300 transition',
+        prefix: '#',
+        separator: '',
+        separatorClass: '',
+      };
+    case 'light-theme':
+      return {
+        wrapperClass: 'gap-x-3 gap-y-2',
+        label: 'Popular searches:',
+        labelClass: dark ? 'text-white/75 font-medium' : 'text-slate-400 font-medium',
+        chipClass: dark
+          ? 'font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-primary-300 transition'
+          : 'font-medium text-slate-600 hover:text-primary-700 underline underline-offset-4 decoration-primary-300/70 hover:decoration-primary-500 transition',
+        prefix: '',
+        separator: '·',
+        separatorClass: dark ? 'text-white/40' : 'text-slate-300',
+      };
+    case 'corporate-theme':
+      return {
+        wrapperClass: 'gap-1.5',
+        label: 'Departments:',
+        labelClass: dark
+          ? 'text-[11px] font-bold uppercase tracking-wider text-slate-300 mr-1'
+          : 'text-[11px] font-bold uppercase tracking-wider text-slate-600 mr-1',
+        chipClass: dark
+          ? 'px-2.5 py-1 rounded-xs border border-white/25 bg-slate-900/60 text-white text-[11px] font-bold uppercase tracking-wide hover:bg-primary-700 hover:border-primary-500 transition'
+          : 'px-2.5 py-1 rounded-xs border border-slate-300 bg-slate-100 text-slate-800 text-[11px] font-bold uppercase tracking-wide hover:bg-primary-700 hover:border-primary-700 hover:text-white transition',
+        prefix: '',
+        separator: '',
+        separatorClass: '',
+      };
+    case 'creative':
+      return {
+        wrapperClass: 'gap-2',
+        label: 'Explore Tracks ->',
+        labelClass: dark
+          ? 'text-[11px] font-extrabold uppercase tracking-widest text-primary-200'
+          : 'text-[11px] font-extrabold uppercase tracking-widest text-primary-700',
+        chipClass: dark
+          ? 'px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-white/20 to-white/10 border border-white/30 text-white font-semibold hover:-translate-y-0.5 hover:from-white/30 hover:to-white/20 transition'
+          : 'px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-primary-50 to-secondary-50 border border-primary-200 text-primary-800 font-semibold hover:-translate-y-0.5 hover:border-primary-400 transition',
+        prefix: '',
+        separator: '',
+        separatorClass: '',
+      };
+    case 'bold':
+      return {
+        wrapperClass: 'gap-2',
+        label: 'HOT ROLES',
+        labelClass:
+          'bg-amber-300 text-slate-950 border-2 border-slate-950 px-2 py-0.5 text-[11px] font-black uppercase tracking-widest',
+        chipClass:
+          'px-3 py-1 rounded-none bg-white text-slate-950 border-2 border-slate-950 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] text-[11px] font-black uppercase hover:bg-amber-300 transition',
+        prefix: '',
+        separator: '',
+        separatorClass: '',
+      };
+    case 'classic':
+      return {
+        wrapperClass: 'gap-x-3 gap-y-1.5 font-serif',
+        label: 'Featured Index:',
+        labelClass: dark
+          ? 'italic font-semibold text-primary-200'
+          : 'italic font-semibold text-stone-600',
+        chipClass: dark
+          ? 'italic text-stone-200 hover:text-white underline-offset-4 hover:underline transition'
+          : 'italic text-stone-700 hover:text-primary-800 underline-offset-4 hover:underline transition',
+        prefix: '',
+        separator: '•',
+        separatorClass: dark ? 'text-stone-400' : 'text-stone-400',
+      };
+    case 'modern':
+      return {
+        wrapperClass: 'gap-1.5',
+        label: 'Suggested',
+        labelClass: dark
+          ? 'px-2 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-bold'
+          : 'px-2 py-0.5 rounded-md bg-zinc-950 text-white text-[11px] font-bold',
+        chipClass: dark
+          ? 'px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200 font-semibold hover:bg-white hover:text-zinc-950 transition'
+          : 'px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700 font-semibold hover:bg-zinc-950 hover:text-white transition',
+        prefix: '',
+        separator: '',
+        separatorClass: '',
+      };
+    case 'professional':
+      return {
+        wrapperClass: 'gap-2',
+        label: 'Focus Areas',
+        labelClass: dark
+          ? 'text-[11px] font-bold uppercase tracking-[0.16em] text-primary-300'
+          : 'text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500',
+        chipClass: dark
+          ? 'px-2.5 py-1 rounded-md border border-slate-700 border-l-2 border-l-primary-500 bg-slate-900/70 text-slate-200 font-semibold hover:bg-slate-800 hover:text-white transition'
+          : 'px-2.5 py-1 rounded-md border border-slate-200 border-l-2 border-l-primary-500 bg-white text-slate-800 font-semibold hover:border-primary-600 hover:text-primary-700 transition',
+        prefix: '',
+        separator: '',
+        separatorClass: '',
+      };
+    case 'default-theme':
+    default:
+      return {
+        wrapperClass: 'gap-2',
+        label: 'Trending:',
+        labelClass: dark ? 'font-medium text-white/75' : 'font-medium text-slate-500',
+        chipClass: dark
+          ? 'px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-xs font-medium transition'
+          : 'px-3 py-1 rounded-full bg-white/90 hover:bg-primary-50 text-slate-700 hover:text-primary-700 border border-slate-200 font-medium shadow-2xs transition',
+        prefix: '',
+        separator: '',
+        separatorClass: '',
+      };
   }
-  if (props.variant === 'brutalist') {
-    return 'bg-white border-2 border-slate-950 text-slate-950 font-bold hover:bg-primary-600 hover:text-white rounded-none';
-  }
-  return 'bg-white/90 hover:bg-primary-50 text-slate-700 hover:text-primary-700 border border-slate-200 shadow-2xs';
 });
 </script>

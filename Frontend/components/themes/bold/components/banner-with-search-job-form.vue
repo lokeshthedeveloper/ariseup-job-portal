@@ -36,7 +36,7 @@
                 variant="brutalist"
                 :dark-surface="true"
                 :stacked="searchLayout === 'stacked'"
-                :show-trending-tags="false"
+                :show-trending-tags="showTrendingTags"
                 :search-placeholder="searchPlaceholder"
                 :location-placeholder="locationPlaceholder"
                 :button-text="buttonText"
@@ -82,6 +82,7 @@ const {
   bannerAppearance,
   showCategoriesGrid,
   showTrustStrip,
+  showTrendingTags,
 } = useComponentSettings('banner-with-search-job-form', {
   heading_text: 'Cut the Noise. Find the Role.',
   subheading_text: 'Search live openings by role, skill, or city in seconds.',

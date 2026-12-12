@@ -6,24 +6,10 @@
     :style="bannerAppearance.style"
   >
     <div :class="['relative z-10', containerClass]">
-      <div
-        class="grid gap-8 items-stretch"
-        :class="
-          mediaPosition === 'left' || mediaPosition === 'right'
-            ? 'grid-cols-1 lg:grid-cols-12'
-            : 'grid-cols-1'
-        "
-      >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div
-          class="bg-white/95 backdrop-blur-sm border border-slate-300 border-t-4 border-t-primary-700 p-8 md:p-10 flex flex-col justify-between space-y-6"
-          :class="[
-            mediaPosition === 'left' || mediaPosition === 'right' ? 'lg:col-span-7' : '',
-            mediaPosition === 'left' ? 'lg:order-2' : '',
-            textAlignment === 'center' &&
-            (mediaPosition === 'none' || mediaPosition === 'background')
-              ? 'text-center items-center'
-              : '',
-          ]"
+          class="lg:col-span-8 bg-white/95 backdrop-blur-sm border border-slate-300 border-t-4 border-t-primary-700 p-8 md:p-10 flex flex-col justify-between space-y-6"
+          :class="textAlignment === 'center' ? 'text-center lg:text-left' : ''"
         >
           <div class="space-y-4">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-700">
@@ -35,7 +21,7 @@
             >
               {{ headingText }}
             </h1>
-            <p class="text-base text-slate-600 leading-relaxed" :style="subheadingStyle">
+            <p class="text-base text-slate-600 leading-relaxed max-w-2xl" :style="subheadingStyle">
               {{ subheadingText }}
             </p>
           </div>
@@ -43,10 +29,7 @@
           <HeroSearchForm
             theme-slug="corporate-theme"
             variant="bordered"
-            :centered="
-              textAlignment === 'center' &&
-              (mediaPosition === 'none' || mediaPosition === 'background')
-            "
+            :show-trending-tags="showTrendingTags"
             :search-placeholder="searchPlaceholder"
             :location-placeholder="locationPlaceholder"
             :button-text="buttonText || 'Search Roles'"
@@ -56,41 +39,43 @@
         </div>
 
         <div
-          v-if="mediaPosition === 'left' || mediaPosition === 'right'"
-          class="lg:col-span-5 bg-slate-900/95 text-white border border-slate-800 p-8 flex flex-col justify-between"
-          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+          class="lg:col-span-4 bg-slate-900 text-white border border-slate-800 p-7 flex flex-col justify-between gap-6"
         >
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-400 mb-4">
-              Portal Readiness
+          <div class="space-y-3">
+            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-400">
+              Portal Access
             </p>
-            <div class="divide-y divide-slate-800">
-              <div class="py-3.5 flex items-center justify-between">
-                <span class="text-xs uppercase tracking-wider text-slate-400">Published Jobs</span>
-                <span class="text-2xl font-bold text-white">{{ activeJobsCount }}</span>
-              </div>
-              <div class="py-3.5 flex items-center justify-between">
-                <span class="text-xs uppercase tracking-wider text-slate-400">
-                  Active Employers
-                </span>
-                <span class="text-2xl font-bold text-white">{{ hiringCompaniesCount }}</span>
-              </div>
-            </div>
+            <nav class="divide-y divide-slate-800 text-xs font-semibold uppercase tracking-wider">
+              <NuxtLink
+                to="/jobs"
+                class="py-3 flex items-center justify-between text-slate-200 hover:text-white transition"
+              >
+                <span>Open Requisitions</span>
+                <span>&rarr;</span>
+              </NuxtLink>
+              <NuxtLink
+                to="/companies"
+                class="py-3 flex items-center justify-between text-slate-200 hover:text-white transition"
+              >
+                <span>Approved Employers</span>
+                <span>&rarr;</span>
+              </NuxtLink>
+              <NuxtLink
+                to="/employee/login"
+                class="py-3 flex items-center justify-between text-slate-200 hover:text-white transition"
+              >
+                <span>Candidate Workspace</span>
+                <span>&rarr;</span>
+              </NuxtLink>
+            </nav>
           </div>
-          <div class="space-y-2.5 mt-6">
-            <NuxtLink
-              to="/employee/login"
-              class="block w-full py-3 bg-primary-700 hover:bg-primary-600 text-center text-xs font-bold uppercase tracking-widest transition"
-            >
-              Access Candidate Workspace &rarr;
-            </NuxtLink>
-            <NuxtLink
-              to="/employer/register"
-              class="block w-full py-3 border border-slate-600 hover:border-white text-center text-xs font-bold uppercase tracking-widest transition"
-            >
-              {{ secondaryButtonText || 'Employer Registration' }}
-            </NuxtLink>
-          </div>
+
+          <NuxtLink
+            to="/employer/register"
+            class="block w-full py-3 bg-primary-700 hover:bg-primary-600 text-center text-xs font-bold uppercase tracking-widest transition"
+          >
+            {{ secondaryButtonText || 'Employer Registration' }}
+          </NuxtLink>
         </div>
       </div>
     </div>
@@ -115,10 +100,10 @@ const {
   textAlignment,
   containerClass,
   sectionFrameClass,
-  mediaPosition,
   sectionHeight,
   buttonStyleVariant,
   bannerAppearance,
+  showTrendingTags,
 } = useComponentSettings('hero-section', {
   heading_text: 'Enterprise Talent Acquisition Without Friction',
   subheading_text:
@@ -128,5 +113,4 @@ const {
 });
 
 const { companyName } = usePortalNavigation();
-const { activeJobsCount, hiringCompaniesCount } = usePortalPublicSummary();
 </script>

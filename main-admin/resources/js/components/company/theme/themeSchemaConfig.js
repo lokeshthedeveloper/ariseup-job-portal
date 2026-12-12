@@ -43,6 +43,7 @@ export const STRUCTURAL_FIELD_KEYS = [
   'banner_pattern',
   'show_categories_grid',
   'show_trust_strip',
+  'show_trending_tags',
 ];
 
 export const LOGO_SIZE_OPTIONS = [
@@ -576,7 +577,7 @@ export const componentStructuralControls = {
   'hero-section': [
     {
       key: 'text_alignment',
-      label: 'Text Alignment (Full Width)',
+      label: 'Text Alignment',
       type: 'select',
       default: 'left',
       options: [
@@ -592,17 +593,6 @@ export const componentStructuralControls = {
       options: CTRL_CONTENT_WIDTH.options,
     },
     {
-      key: 'media_position',
-      label: 'Stats Card Placement',
-      type: 'select',
-      default: 'right',
-      options: [
-        { value: 'right', label: 'Split Right Card' },
-        { value: 'left', label: 'Split Left Card' },
-        { value: 'none', label: 'Text Only (Hide Card)' },
-      ],
-    },
-    {
       key: 'section_height',
       label: 'Hero Height',
       type: 'select',
@@ -615,12 +605,24 @@ export const componentStructuralControls = {
     },
     CTRL_BANNER_PATTERN,
     CTRL_BUTTON_STYLE,
+    {
+      key: 'show_trending_tags',
+      label: 'Show Trending Search Tags',
+      type: 'checkbox',
+      default: true,
+    },
   ],
   'banner-with-search-job-form': [
     CTRL_CONTENT_WIDTH,
     {
       key: 'show_categories_grid',
       label: 'Show Browse by Category Grid',
+      type: 'checkbox',
+      default: true,
+    },
+    {
+      key: 'show_trending_tags',
+      label: 'Show Trending Search Tags',
       type: 'checkbox',
       default: true,
     },

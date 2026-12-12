@@ -41,7 +41,7 @@
                 variant="bordered"
                 :dark-surface="bannerAppearance.isDarkSurface"
                 :stacked="searchLayout === 'stacked'"
-                :show-trending-tags="false"
+                :show-trending-tags="showTrendingTags"
                 :search-placeholder="searchPlaceholder"
                 :location-placeholder="locationPlaceholder"
                 :button-text="buttonText"
@@ -87,6 +87,7 @@ const {
   bannerAppearance,
   showCategoriesGrid,
   showTrustStrip,
+  showTrendingTags,
 } = useComponentSettings('banner-with-search-job-form', {
   heading_text: 'Directory Requisition Search',
   subheading_text: 'Direct enterprise role matching.',

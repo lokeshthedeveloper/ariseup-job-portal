@@ -37,7 +37,7 @@
                 variant="glass"
                 :dark-surface="true"
                 :stacked="searchLayout === 'stacked'"
-                :show-trending-tags="false"
+                :show-trending-tags="showTrendingTags"
                 :search-placeholder="searchPlaceholder"
                 :location-placeholder="locationPlaceholder"
                 :button-text="buttonText"
@@ -83,6 +83,7 @@ const {
   bannerAppearance,
   showCategoriesGrid,
   showTrustStrip,
+  showTrendingTags,
 } = useComponentSettings('banner-with-search-job-form', {
   heading_text: 'Search Open Positions',
   subheading_text: 'Filter engineering, product, operations, and leadership roles instantly.',

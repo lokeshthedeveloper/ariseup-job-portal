@@ -15,6 +15,45 @@ class ThemeConfigBuilderService
 
     public const DEFAULT_SECONDARY_COLOR = '#4f46e5';
 
+    public function resolveActiveThemeBySlug(?string $rawSlug): ?Theme
+    {
+        $slug = strtolower(trim((string) $rawSlug));
+        if ($slug === '') {
+            return null;
+        }
+
+        $aliases = [
+            'default' => 'default-theme',
+            'dark' => 'dark-theme',
+            'light' => 'light-theme',
+            'corporate' => 'corporate-theme',
+        ];
+
+        $normalized = $aliases[$slug] ?? $slug;
+
+        return Theme::where('slug', $normalized)->where('status', true)->first();
+    }
+
+    /**
+     * Build an ephemeral non-persisted theme config overriding all components to the given theme.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function buildForThemeOverride(Company $company, Theme $theme): ?array
+    {
+        $activeComponentIds = Component::where('status', true)->pluck('id');
+        $componentsMap = [];
+        foreach ($activeComponentIds as $componentId) {
+            $componentsMap[(string) $componentId] = (int) $theme->id;
+        }
+
+        return $this->buildForCompany($company, [
+            'theme_id' => (int) $theme->id,
+            'components' => $componentsMap,
+            '_is_dev_theme_override' => true,
+        ]);
+    }
+
     /**
      * Build the full multi-tenant theme configuration for API delivery or draft live preview.
      *
@@ -202,7 +241,7 @@ class ThemeConfigBuilderService
                 'theme' => $baseThemePayload,
                 'enabled_features' => app(FeatureAuthorizationService::class)->getEnabledFeatureKeysForCompany($company->id),
                 'components' => $components,
-                'is_preview' => $draft !== null,
+                'is_preview' => $draft !== null && empty($draft['_is_dev_theme_override']),
                 'cached_at' => now()->toIso8601String(),
             ];
         } catch (\Exception $e) {

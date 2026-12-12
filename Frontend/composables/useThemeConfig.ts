@@ -64,6 +64,9 @@ export const getThemeComponent = (componentPath: string) => {
   return null;
 };
 
+export const isDevThemeOverrideEnabled = (): boolean =>
+  Boolean(import.meta.dev || process.env.NODE_ENV === 'development');
+
 export const useThemeConfig = () => {
   const themeConfig = useState<ThemeConfig | null>('themeConfig', () => null);
   const loading = useState<boolean>('themeLoading', () => false);
@@ -75,6 +78,7 @@ export const useThemeConfig = () => {
   const fetchThemeConfig = async (
     hostname?: string,
     previewToken?: string,
+    themeOverride?: string,
   ): Promise<ThemeConfig | null> => {
     loading.value = true;
     error.value = null;
@@ -84,6 +88,7 @@ export const useThemeConfig = () => {
       const apiBaseUrl = getApiBaseUrl();
       let token = previewToken;
       let explicitHost: string | undefined;
+      let routeTheme = '';
 
       try {
         const route = useRoute();
@@ -92,6 +97,9 @@ export const useThemeConfig = () => {
         }
         if (typeof route.query.preview_host === 'string' && route.query.preview_host.trim()) {
           explicitHost = route.query.preview_host.trim();
+        }
+        if (typeof route.query.theme === 'string' && route.query.theme.trim()) {
+          routeTheme = route.query.theme.trim();
         }
       } catch {
         // ignore outside route setup
@@ -123,11 +131,27 @@ export const useThemeConfig = () => {
       isPreviewMode.value = false;
       previewCompanyHost.value = null;
 
+      let devTheme = '';
+      if (isDevThemeOverrideEnabled()) {
+        if (themeOverride !== undefined) {
+          devTheme = themeOverride.trim();
+        } else if (routeTheme) {
+          devTheme = routeTheme;
+        } else if (import.meta.client) {
+          try {
+            devTheme = new URLSearchParams(window.location.search).get('theme')?.trim() || '';
+          } catch {
+            // ignore URL parse issues
+          }
+        }
+      }
+
       const currentHostname = hostname || getCurrentHostname();
       const response = await $fetch<ThemeConfigResponse>(`${apiBaseUrl}/api/company/config`, {
         method: 'POST',
         body: {
           hostname: currentHostname,
+          ...(devTheme ? { theme: devTheme } : {}),
         },
       });
 

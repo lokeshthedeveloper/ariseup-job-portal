@@ -11,89 +11,72 @@
   >
     <div :class="['relative z-10', containerClass]">
       <div
-        class="rounded-[2.5rem] p-8 md:p-14 border-2 shadow-2xl grid gap-10 items-center"
+        class="rounded-[2.5rem] p-8 md:p-14 border-2 shadow-2xl relative overflow-hidden"
         :class="[
           bannerAppearance.isDarkSurface
             ? 'bg-slate-950/60 border-white/20 backdrop-blur-md text-white'
             : 'bg-gradient-to-br from-primary-700 via-secondary-700 to-slate-900 border-primary-500/20 text-white',
-          mediaPosition === 'left' || mediaPosition === 'right'
-            ? 'grid-cols-1 lg:grid-cols-12'
-            : 'grid-cols-1',
         ]"
       >
         <div
-          class="space-y-6"
-          :class="[
-            mediaPosition === 'left' || mediaPosition === 'right' ? 'lg:col-span-7' : '',
-            mediaPosition === 'left' ? 'lg:order-2' : '',
-            textAlignment === 'center' &&
-            (mediaPosition === 'none' || mediaPosition === 'background')
-              ? 'text-center max-w-3xl mx-auto'
-              : '',
-          ]"
-        >
-          <span
-            class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-xs text-xs font-extrabold uppercase tracking-[0.2em] text-white"
-          >
-            {{ companyName }} Talent Studio
-          </span>
-          <h1
-            class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight text-white"
-            :style="headingStyle"
-          >
-            {{ headingText }}
-          </h1>
-          <p class="text-lg text-white/85 leading-relaxed max-w-2xl" :style="subheadingStyle">
-            {{ subheadingText }}
-          </p>
+          class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-2xl"
+        />
 
-          <HeroSearchForm
-            theme-slug="creative"
-            variant="pill"
-            :dark-surface="true"
-            :centered="
-              textAlignment === 'center' &&
-              (mediaPosition === 'none' || mediaPosition === 'background')
-            "
-            :search-placeholder="searchPlaceholder"
-            :location-placeholder="locationPlaceholder"
-            :button-text="buttonText || 'Search Roles'"
-            :button-style-variant="buttonStyleVariant || 'pill'"
-            :button-style="buttonStyle"
-          />
-        </div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-6">
+            <span
+              class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-xs text-xs font-extrabold uppercase tracking-[0.2em] text-white"
+            >
+              {{ companyName }} Talent Studio
+            </span>
+            <h1
+              class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight text-white"
+              :style="headingStyle"
+            >
+              {{ headingText }}
+            </h1>
+            <p class="text-lg text-white/85 leading-relaxed max-w-2xl" :style="subheadingStyle">
+              {{ subheadingText }}
+            </p>
 
-        <div
-          v-if="mediaPosition === 'left' || mediaPosition === 'right'"
-          class="lg:col-span-5"
-          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
-        >
-          <div
-            class="bg-white/10 backdrop-blur-md border-2 border-white/20 rounded-[2rem] p-7 space-y-5 shadow-2xl text-white"
-          >
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-widest text-white/80">
-                Active Marketplace
-              </span>
-              <span class="px-3 py-1 rounded-full bg-white text-primary-700 text-xs font-extrabold">
-                Hiring Now
-              </span>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-              <div class="bg-white/15 rounded-2xl p-5">
-                <p class="text-3xl font-black">{{ activeJobsCount }}</p>
-                <p class="text-xs text-white/80 mt-1">Open Roles</p>
-              </div>
-              <div class="bg-white/15 rounded-2xl p-5">
-                <p class="text-3xl font-black">{{ hiringCompaniesCount }}</p>
-                <p class="text-xs text-white/80 mt-1">Partner Companies</p>
-              </div>
-            </div>
+            <HeroSearchForm
+              theme-slug="creative"
+              variant="pill"
+              :dark-surface="true"
+              :show-trending-tags="showTrendingTags"
+              :search-placeholder="searchPlaceholder"
+              :location-placeholder="locationPlaceholder"
+              :button-text="buttonText || 'Search Roles'"
+              :button-style-variant="buttonStyleVariant || 'pill'"
+              :button-style="buttonStyle"
+            />
+          </div>
+
+          <div class="lg:col-span-4 space-y-4">
             <NuxtLink
               to="/employee/register"
-              class="block text-center py-3 rounded-2xl bg-white text-primary-700 font-extrabold text-xs hover:bg-primary-50 transition"
+              class="block p-6 rounded-3xl bg-white/15 hover:bg-white/20 border border-white/25 backdrop-blur-md transition group"
             >
-              {{ secondaryButtonText || 'Create Candidate Profile' }} &rarr;
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-primary-200">
+                For Candidates
+              </span>
+              <h3 class="text-lg font-extrabold text-white mt-1">Build Reusable Resume &rarr;</h3>
+              <p class="text-xs text-white/80 mt-1">
+                One verified profile for instant applications and tracking.
+              </p>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/employer/register"
+              class="block p-6 rounded-3xl bg-white text-slate-900 hover:bg-primary-50 shadow-xl transition group"
+            >
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-primary-700">
+                For Hiring Teams
+              </span>
+              <h3 class="text-lg font-extrabold text-slate-950 mt-1">Publish Open Roles &rarr;</h3>
+              <p class="text-xs text-slate-600 mt-1">
+                Screen applicants and manage interview rounds effortlessly.
+              </p>
             </NuxtLink>
           </div>
         </div>
@@ -111,19 +94,17 @@ const {
   headingText,
   subheadingText,
   buttonText,
-  secondaryButtonText,
   searchPlaceholder,
   locationPlaceholder,
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  textAlignment,
   containerClass,
   sectionFrameClass,
-  mediaPosition,
   sectionHeight,
   buttonStyleVariant,
   bannerAppearance,
+  showTrendingTags,
 } = useComponentSettings('hero-section', {
   heading_text: 'Work Where Your Ambition Thrives',
   subheading_text:
@@ -133,5 +114,4 @@ const {
 });
 
 const { companyName } = usePortalNavigation();
-const { activeJobsCount, hiringCompaniesCount } = usePortalPublicSummary();
 </script>

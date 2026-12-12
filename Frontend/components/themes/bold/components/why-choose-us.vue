@@ -23,22 +23,19 @@
         </p>
       </div>
 
-      <div class="grid gap-6" :class="getGridColumnsClass(settings?.columns || '4')">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div
           v-for="item in visiblePillars"
           :key="item.index"
-          class="bg-slate-900 border-4 border-white p-7 shadow-[6px_6px_0px_0px_rgb(var(--color-primary-600))]"
-          :class="iconLayout === 'left' ? 'flex items-start gap-4' : ''"
+          class="bg-slate-900 border-4 border-white p-8 shadow-[6px_6px_0px_0px_rgb(var(--color-primary-600))] flex items-start gap-5"
         >
           <span
-            class="inline-flex w-11 h-11 bg-amber-300 text-slate-950 font-black text-base items-center justify-center shrink-0"
-            :class="iconLayout === 'left' ? '' : 'mb-5'"
+            class="inline-flex w-12 h-12 bg-amber-300 text-slate-950 font-black text-lg items-center justify-center shrink-0"
           >
-            <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
-            <PillarIcon v-else :index="item.index" />
+            <span>0{{ item.index }}</span>
           </span>
           <div>
-            <h3 class="text-lg font-black uppercase tracking-wide text-white mb-2">
+            <h3 class="text-xl font-black uppercase tracking-wide text-white mb-2">
               {{ item.title }}
             </h3>
             <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
@@ -53,8 +50,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import PillarIcon from '~/components/website/shared/PillarIcon.vue';
-import { getGridColumnsClass, getSectionSpacingClass } from '~/utils/themeTokens';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   settings,
@@ -66,7 +62,6 @@ const {
   sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  iconLayout,
   spacing,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Why Top Talent Chooses Us',
