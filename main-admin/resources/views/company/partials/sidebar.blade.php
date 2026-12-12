@@ -30,7 +30,7 @@
         </button>
     </div>
 
-    <div class="cp-sidebar-workspace">
+    <!-- <div class="cp-sidebar-workspace">
         @canFeature('company_profile.view')
             <a href="{{ route('company.profile') }}" class="cp-workspace-card">
         @else
@@ -55,21 +55,23 @@
         @else
             </div>
         @endcanFeature
-    </div>
+    </div> -->
 
     <nav class="cp-sidebar-nav">
         <div class="cp-nav-group">
             <div class="cp-nav-group-label">Overview</div>
             <ul class="cp-nav-list">
                 <li>
-                    <a href="{{ route('company.dashboard') }}" class="cp-nav-link {{ request()->routeIs('company.dashboard') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.dashboard') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.dashboard') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-gauge-high"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 @canFeature('company_dashboard.view')
                 <li>
-                    <a href="{{ route('company.analytics.index') }}" class="cp-nav-link {{ request()->routeIs('company.analytics.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.analytics.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.analytics.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>Analytics &amp; Revenue</span>
                     </a>
@@ -88,7 +90,8 @@
             <ul class="cp-nav-list">
                 @canFeature('employer_management.view')
                 <li>
-                    <a href="{{ route('company.employers.index') }}" class="cp-nav-link {{ request()->routeIs('company.employers.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.employers.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.employers.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-building"></i>
                         <span>Employers</span>
                     </a>
@@ -96,13 +99,15 @@
                 @endcanFeature
                 @canFeature('job_posting.view')
                 <li>
-                    <a href="{{ route('company.jobs.index') }}" class="cp-nav-link {{ request()->routeIs('company.jobs.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.jobs.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.jobs.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-briefcase"></i>
                         <span>Job Postings</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.engagements.index') }}" class="cp-nav-link {{ request()->routeIs('company.engagements.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.engagements.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.engagements.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-handshake-angle"></i>
                         <span>Hiring Engagements</span>
                     </a>
@@ -110,7 +115,8 @@
                 @endcanFeature
                 @canFeature('ats_pipeline.view')
                 <li>
-                    <a href="{{ route('company.applications.index') }}" class="cp-nav-link {{ request()->routeIs('company.applications.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.applications.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.applications.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-layer-group"></i>
                         <span>Applications (ATS)</span>
                     </a>
@@ -125,19 +131,22 @@
             <div class="cp-nav-group-label">Talent &amp; Candidates</div>
             <ul class="cp-nav-list">
                 <li>
-                    <a href="{{ route('company.employees.index') }}" class="cp-nav-link {{ request()->routeIs('company.employees.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.employees.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.employees.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-user-tie"></i>
                         <span>Candidates</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.candidates.search') }}" class="cp-nav-link {{ request()->routeIs('company.candidates.search') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.candidates.search') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.candidates.search') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>Resume Search &amp; Network</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.imports.index') }}" class="cp-nav-link {{ request()->routeIs('company.imports.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.imports.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.imports.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-file-import"></i>
                         <span>Imports &amp; Exports</span>
                     </a>
@@ -155,20 +164,23 @@
             <ul class="cp-nav-list">
                 @canFeature('referral_system.view')
                 <li>
-                    <a href="{{ route('company.referrals.index') }}" class="cp-nav-link {{ request()->routeIs('company.referrals.index') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.referrals.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.referrals.index') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-handshake"></i>
                         <span>Referral Partners</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.referrals.packages') }}" class="cp-nav-link {{ request()->routeIs('company.referrals.packages') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.referrals.packages') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.referrals.packages') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-gift"></i>
                         <span>Packages &amp; Campaigns</span>
                     </a>
                 </li>
                 @canFeature('referral_payouts.view')
                 <li>
-                    <a href="{{ route('company.referrals.payouts') }}" class="cp-nav-link {{ request()->routeIs('company.referrals.payouts') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.referrals.payouts') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.referrals.payouts') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-money-check-dollar"></i>
                         <span>Commissions &amp; Payouts</span>
                     </a>
@@ -177,7 +189,8 @@
                 @endcanFeature
                 @canFeature('communications.manage_templates')
                 <li>
-                    <a href="{{ route('company.communications.index') }}" class="cp-nav-link {{ request()->routeIs('company.communications.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.communications.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.communications.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-bullhorn"></i>
                         <span>Templates &amp; Broadcasts</span>
                     </a>
@@ -200,7 +213,8 @@
             <ul class="cp-nav-list">
                 @canFeature('theme_branding.view')
                 <li>
-                    <a href="{{ route('company.theme.index') }}" class="cp-nav-link {{ request()->routeIs('company.theme.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.theme.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.theme.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-palette"></i>
                         <span>Theme &amp; Layout</span>
                     </a>
@@ -208,7 +222,8 @@
                 @endcanFeature
                 @canFeature('domain_settings.view')
                 <li>
-                    <a href="{{ route('company.domains.index') }}" class="cp-nav-link {{ request()->routeIs('company.domains.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.domains.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.domains.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-globe"></i>
                         <span>Domains &amp; DNS</span>
                     </a>
@@ -216,7 +231,8 @@
                 @endcanFeature
                 @canFeature('cms_pages.view')
                 <li>
-                    <a href="{{ route('company.pages.index') }}" class="cp-nav-link {{ request()->routeIs('company.pages.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.pages.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.pages.*') ? 'is-active' : '' }}">
                         <i class="fa-regular fa-file-lines"></i>
                         <span>CMS Pages</span>
                     </a>
@@ -224,7 +240,8 @@
                 @endcanFeature
                 @canFeature('blogs.view')
                 <li>
-                    <a href="{{ route('company.blogs.index') }}" class="cp-nav-link {{ request()->routeIs('company.blogs.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.blogs.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.blogs.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-newspaper"></i>
                         <span>Blogs</span>
                     </a>
@@ -232,7 +249,8 @@
                 @endcanFeature
                 @canFeature('pricing_list.view')
                 <li>
-                    <a href="{{ route('company.pricing.index') }}" class="cp-nav-link {{ request()->routeIs('company.pricing.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.pricing.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.pricing.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-tags"></i>
                         <span>Pricing Showcase</span>
                     </a>
@@ -240,7 +258,8 @@
                 @endcanFeature
                 @canFeature('resume_writing_service.view')
                 <li>
-                    <a href="{{ route('company.resume-services.index') }}" class="cp-nav-link {{ request()->routeIs('company.resume-services.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.resume-services.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.resume-services.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-file-pen"></i>
                         <span>Resume Services</span>
                     </a>
@@ -255,13 +274,15 @@
             <ul class="cp-nav-list">
                 @canFeature('tenant_subscriptions.view_plans')
                 <li>
-                    <a href="{{ route('company.subscription.index') }}" class="cp-nav-link {{ request()->routeIs('company.subscription.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.subscription.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.subscription.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-credit-card"></i>
                         <span>Subscription &amp; Billing</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.wallet.index') }}" class="cp-nav-link {{ request()->routeIs('company.wallet.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.wallet.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.wallet.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-wallet"></i>
                         <span>Credit Wallet</span>
                     </a>
@@ -269,7 +290,8 @@
                 @endcanFeature
                 @canFeature('company_profile.view')
                 <li>
-                    <a href="{{ route('company.profile') }}" class="cp-nav-link {{ request()->routeIs('company.profile') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.profile') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.profile') ? 'is-active' : '' }}">
                         <i class="fa-regular fa-building"></i>
                         <span>Company Profile</span>
                     </a>
@@ -277,19 +299,22 @@
                 @endcanFeature
                 @canFeature('company_rbac.view')
                 <li>
-                    <a href="{{ route('company.team.index') }}" class="cp-nav-link {{ request()->routeIs('company.team.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.team.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.team.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-users-gear"></i>
                         <span>Staff Team</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.roles.index') }}" class="cp-nav-link {{ request()->routeIs('company.roles.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.roles.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.roles.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-user-shield"></i>
                         <span>Staff Roles</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('company.portal-permissions.index') }}" class="cp-nav-link {{ request()->routeIs('company.portal-permissions.*') ? 'is-active' : '' }}">
+                    <a href="{{ route('company.portal-permissions.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.portal-permissions.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-sliders"></i>
                         <span>Portal Permissions</span>
                     </a>
