@@ -1,41 +1,42 @@
-import { computed, defineAsyncComponent } from "vue";
-import type { ThemeConfig, ThemeConfigResponse } from "~/types/theme";
-import { useThemeStore } from "~/stores/theme";
-import { getApiBaseUrl, getCurrentHostname } from "~/utils/api";
+import { computed, defineAsyncComponent } from 'vue';
+import type { ThemeConfig, ThemeConfigResponse } from '~/types/theme';
+import { useThemeStore } from '~/stores/theme';
+import { getApiBaseUrl, getCurrentHostname } from '~/utils/api';
 
-const themeComponents = import.meta.glob("~/components/themes/**/*.vue");
+const themeComponents = import.meta.glob('~/components/themes/**/*.vue');
 
 const componentFileNames: Record<string, string> = {
-  "header": "header.vue",
-  "footer": "footer.vue",
-  "navigation": "navigation.vue",
-  "sidebar": "sidebar.vue",
-  "hero-section": "hero.vue",
-  "employee-login": "employee-login.vue",
-  "employee-registration": "employee-registration.vue",
-  "employee-dashboard": "employee-dashboard.vue",
-  "banner-with-search-job-form": "banner-with-search-job-form.vue",
-  "why-choose-us": "why-choose-us.vue",
-  "testimonial": "testimonial.vue",
-  "ready-to-get-started": "ready-to-get-started.vue",
-  "featured-companies": "featured-companies.vue",
+  header: 'header.vue',
+  footer: 'footer.vue',
+  navigation: 'navigation.vue',
+  sidebar: 'sidebar.vue',
+  'hero-section': 'hero.vue',
+  'employee-login': 'employee-login.vue',
+  'employee-registration': 'employee-registration.vue',
+  'employee-dashboard': 'employee-dashboard.vue',
+  'banner-with-search-job-form': 'banner-with-search-job-form.vue',
+  'why-choose-us': 'why-choose-us.vue',
+  testimonial: 'testimonial.vue',
+  'ready-to-get-started': 'ready-to-get-started.vue',
+  'featured-companies': 'featured-companies.vue',
 };
 
 export const getThemeComponent = (componentPath: string) => {
   if (!componentPath) return null;
 
-  const segments = componentPath.split(".");
+  const segments = componentPath.split('.');
   const theme = segments[0];
-  const subfolder = segments[1] || "components";
+  const subfolder = segments[1] || 'components';
   const slug = segments[2];
 
   if (!theme || !slug) return null;
 
-  const filename = componentFileNames[slug] || (slug.charAt(0).toUpperCase() + slug.slice(1) + ".vue");
+  const filename =
+    componentFileNames[slug] || slug.charAt(0).toUpperCase() + slug.slice(1) + '.vue';
   const normalizedSearch = `/${theme}/${subfolder}/${filename}`.toLowerCase();
 
   const matchedKey = Object.keys(themeComponents).find((key) =>
-    key.toLowerCase().endsWith(normalizedSearch)
+    key.toLowerCase().endsWith(normalizedSearch),
   );
 
   if (matchedKey) {
@@ -52,25 +53,19 @@ export const useThemeConfig = () => {
   const errorCode = useState<string | null>('themeErrorCode', () => null);
 
   const componentSlugAliases: Record<string, string[]> = {
-    "employee-login": ["employee-login", "employeelogin", "employee_login"],
-    "employee-registration": [
-      "employee-registration",
-      "employeeregistration",
-      "employee_registration",
+    'employee-login': ['employee-login', 'employeelogin', 'employee_login'],
+    'employee-registration': [
+      'employee-registration',
+      'employeeregistration',
+      'employee_registration',
     ],
-    "employee-dashboard": [
-      "employee-dashboard",
-      "employeedashboard",
-      "employee_dashboard",
-    ],
+    'employee-dashboard': ['employee-dashboard', 'employeedashboard', 'employee_dashboard'],
   };
 
   /**
    * Fetch theme configuration from API
    */
-  const fetchThemeConfig = async (
-    hostname?: string,
-  ): Promise<ThemeConfig | null> => {
+  const fetchThemeConfig = async (hostname?: string): Promise<ThemeConfig | null> => {
     loading.value = true;
     error.value = null;
     errorCode.value = null;
@@ -79,15 +74,12 @@ export const useThemeConfig = () => {
       const currentHostname = hostname || getCurrentHostname();
       const apiBaseUrl = getApiBaseUrl();
 
-      const response = await $fetch<ThemeConfigResponse>(
-        `${apiBaseUrl}/api/company/config`,
-        {
-          method: "POST",
-          body: {
-            hostname: currentHostname,
-          },
+      const response = await $fetch<ThemeConfigResponse>(`${apiBaseUrl}/api/company/config`, {
+        method: 'POST',
+        body: {
+          hostname: currentHostname,
         },
-      );
+      });
 
       if (response.success && response.data) {
         themeConfig.value = response.data;
@@ -100,14 +92,14 @@ export const useThemeConfig = () => {
 
         return response.data;
       } else {
-        error.value = response.message || "Failed to load theme configuration";
+        error.value = response.message || 'Failed to load theme configuration';
         return null;
       }
     } catch (err: any) {
-      const errorMessage = err.data?.message || err.message || "Error fetching theme configuration";
+      const errorMessage = err.data?.message || err.message || 'Error fetching theme configuration';
       errorCode.value = err.data?.error_code || null;
       error.value = errorMessage;
-      throw new Error(errorMessage);
+      throw new Error(errorMessage, { cause: err });
     } finally {
       loading.value = false;
     }

@@ -15,16 +15,8 @@ export interface SocialLinkItem {
 export const usePortalNavigation = () => {
   const { themeConfig, company } = useThemeConfig();
   const { hasFeature } = usePermissions();
-  const {
-    token: employeeToken,
-    employee,
-    logout: logoutEmployee,
-  } = useEmployeeAuth();
-  const {
-    token: employerToken,
-    employer,
-    logout: logoutEmployer,
-  } = useEmployerAuth();
+  const { token: employeeToken, employee, logout: logoutEmployee } = useEmployeeAuth();
+  const { token: employerToken, employer, logout: logoutEmployer } = useEmployerAuth();
 
   const tenantSettings = computed(() => themeConfig.value?.tenant_settings || {});
   const headerConfig = computed(() => tenantSettings.value.header_config || {});
@@ -135,7 +127,8 @@ export const usePortalNavigation = () => {
       .map((item) => {
         const val = typeof raw[item.key] === 'string' ? raw[item.key]?.trim() : '';
         if (!val) return null;
-        const url = val.startsWith('http://') || val.startsWith('https://') ? val : `https://${val}`;
+        const url =
+          val.startsWith('http://') || val.startsWith('https://') ? val : `https://${val}`;
         return { key: item.key, label: item.label, url };
       })
       .filter((x): x is SocialLinkItem => x !== null);

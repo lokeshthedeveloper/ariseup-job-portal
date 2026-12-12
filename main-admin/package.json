@@ -4,13 +4,23 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "format": "prettier --write \"resources/js/**/*.{js,mjs,vue}\" \"*.config.{js,mjs}\"",
+        "format:check": "prettier --check \"resources/js/**/*.{js,mjs,vue}\" \"*.config.{js,mjs}\""
     },
     "devDependencies": {
+        "@eslint/js": "^10.0.1",
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",
+        "eslint": "^10.17.0",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-plugin-vue": "^10.13.0",
+        "globals": "^17.15.0",
         "laravel-vite-plugin": "^2.0.0",
+        "prettier": "^3.10.2",
         "tailwindcss": "^4.0.0",
         "vite": "^7.0.7"
     },

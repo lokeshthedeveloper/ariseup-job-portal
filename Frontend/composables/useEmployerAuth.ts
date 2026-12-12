@@ -7,12 +7,19 @@ export const useEmployerAuth = () => {
     sameSite: 'lax',
   });
   const employer = useState<Record<string, any> | null>('employer-profile', () => null);
-  const dashboardStats = useState<Record<string, any> | null>('employer-dashboard-stats', () => null);
+  const dashboardStats = useState<Record<string, any> | null>(
+    'employer-dashboard-stats',
+    () => null,
+  );
   const recentJobs = useState<Array<Record<string, any>>>('employer-recent-jobs', () => []);
   const loading = useState<boolean>('employer-auth-loading', () => false);
   const authError = useState<string | null>('employer-auth-error', () => null);
 
-  const syncAuthStore = (emp: Record<string, any> | null, roles: string[] = [], permissions: string[] = []) => {
+  const syncAuthStore = (
+    emp: Record<string, any> | null,
+    roles: string[] = [],
+    permissions: string[] = [],
+  ) => {
     try {
       const store = useAuthStore();
       if (emp) {

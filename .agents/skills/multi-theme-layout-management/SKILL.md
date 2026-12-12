@@ -1,89 +1,96 @@
 ---
 name: multi-theme-layout-management
 description: >
-  Guidelines, templates, and procedures for managing, editing, adding, and 
-  updating multiple theme layouts (header, footer, navigation, employee-login, 
-  employee-registration, employee-dashboard) under Frontend/components/themes/.
+  Guidelines, component inventories, persona routing, and verification rules
+  for managing, editing, adding, and updating the 9 white-label themes under
+  Frontend/components/themes/ and shared components under Frontend/components/portal/.
 ---
 
 # Multi-Theme Layout Management
 
-This skill outlines the standard patterns for managing, adding, and updating the multi-tenant theme layouts in the Demo Portal workspace.
-
-## 1. Theme-Based Architecture Overview
-
-Demo Portal supports multi-tenant white-label themes. The Nuxt frontend dynamically resolves and loads layout components from specific subfolders based on the active company configuration. 
-
-All themes are located in:
-`Frontend/components/themes/`
-
-Each theme directory must have a nested `components/` folder:
-`Frontend/components/themes/<theme-slug>/components/`
-
-### The 11 Standard Layout Components
-
-Every theme must implement exactly these 11 components under its `components/` directory:
-
-1. **`header.vue`**: Top header section, containing company branding/logo, navigation links, and auth controls.
-2. **`footer.vue`**: Bottom page footer, containing corporate links, social icons, newsletter signups, and copyright.
-3. **`navigation.vue`**: Mobile or sidebar navigation menu, defining link lists.
-4. **`employee-login.vue`**: Styled form and logic for employee portal authentication.
-5. **`employee-registration.vue`**: Registration form layout for new employee accounts.
-6. **`employee-dashboard.vue`**: The landing view and stats overview layout for authenticated employees.
-7. **`banner-with-search-job-form.vue`**: The main hero/banner section typically shown on the home page with a job search form.
-8. **`why-choose-us.vue`**: A feature section detailing the benefits of the portal.
-9. **`testimonial.vue`**: A section displaying user or client testimonials.
-10. **`ready-to-get-started.vue`**: A call-to-action block encouraging users to register or post jobs.
-11. **`featured-companies.vue`**: A grid or carousel displaying top hiring companies.
+This skill defines the standard architecture for maintaining, updating, and verifying the white-label Nuxt 3 themes and shared portal layouts in `demo-portal`.
 
 ---
 
-## 2. Guidelines for Design and Layout Updates
+## 1. Theme & Shared Component Architecture
 
-When a change is requested for a layout (e.g. "Add a contact link to the footer" or "Modify the header's user dropdown"), you must ensure the updates are propagated correctly.
+All tenant themes live under `Frontend/components/themes/<theme-slug>/components/`.
+Currently active **9 theme directories**:
 
-### Syncing Changes Across All Themes
-1. **Identify Target Files**: Find the file you need to modify in every single active theme directory:
-   - `corporate-theme`
-   - `dark-theme`
-   - `default-theme`
-   - `jobstock`
-   - `light-theme`
-   - `modern`
-   - `professional`
-2. **Apply Changes with Aesthetic Care**:
-   - Apply the functional changes (HTML markup, script logic, new links, etc.) to all theme copies.
-   - **Retain Theme-Specific Styles**: Keep the color utility classes, spacing, and styling classes that match the specific theme (e.g., use slate/dark colors in `dark-theme`, vibrant colors in `jobstock`, and clean minimalist styles in `default-theme`).
-3. **Do not use placeholders**: Use real links, working inline SVG icons, and proper i18n/translated text if necessary.
+1. `bold`
+2. `classic`
+3. `corporate-theme`
+4. `creative`
+5. `dark-theme`
+6. `default-theme`
+7. `light-theme`
+8. `modern`
+9. `professional`
+
+### Shared Portal Components (`Frontend/components/portal/`)
+Always reuse shared primitives instead of duplicating auth, branding, or profile logic across 9 themes:
+- `PortalLogo.vue` — Renders `company.logo_url` (with styled tenant monogram/initial fallback). Never hardcode a static icon instead of the tenant logo.
+- `PortalAuthControls.vue` — Role-aware login/signup buttons and authenticated user menu across Candidate, Employer, Referral, Seeker, and Provider personas, firing `POST` API logouts.
+- `PortalMobileMenu.vue` — Permission-aware mobile drawer synchronized with `usePortalNavigation()`.
+- `PortalSocialIcons.vue` — Dynamic tenant social links from `themeConfig`.
+- `PublicCandidateProfile.vue` — Shared public `/@[username]` & `/profile/[slug]` renderer with contact-masking/privacy enforcement.
+
+### The 11 Standard Layout Components per Theme
+Every folder under `Frontend/components/themes/<theme-slug>/components/` must implement these 11 components:
+
+1. **`header.vue`** — Top navigation bar delegating branding to `PortalLogo.vue`, auth/session controls to `PortalAuthControls.vue`, mobile drawer to `PortalMobileMenu.vue`, and links to `usePortalNavigation()`.
+2. **`footer.vue`** — Corporate/tenant links from footer menu config, `PortalSocialIcons.vue`, and dynamic company copyright (no `#` dead links).
+3. **`navigation.vue`** — Desktop/sidebar navigation items filtered by `portal_mode` and `usePermissions()`.
+4. **`employee-login.vue`** — Candidate login view supporting `?redirect=` query params, OTP login, multi-company ownership linking prompts, and `allow_multiple_profiles_per_contact` profile selector.
+5. **`employee-registration.vue`** — Candidate signup using dynamic company registration fields, Terms acceptance, and multi-company proof-of-ownership verification when an email/phone already exists globally.
+6. **`employee-dashboard.vue`** — Candidate dashboard summary using real API counts, active applications, interviews, offers, saved jobs, and profile switcher.
+7. **`banner-with-search-job-form.vue`** — Homepage hero section wired to real `/jobs` search query filters (`q`, `location`, `employment_type`, `work_mode`).
+8. **`why-choose-us.vue`** — Configured value propositions and dynamic portal stats (never hardcoded fake `10k+` figures).
+9. **`testimonial.vue`** — Dynamic testimonials from tenant component settings.
+10. **`ready-to-get-started.vue`** — Persona-aware CTA routing Candidates (`/employee/register` or `/jobs`) and Employers (`/employer/register` or `/employer/jobs/create`).
+11. **`featured-companies.vue`** — Live hiring companies grid linked to `/companies` and filtered `/jobs` (no static `Sample Job` placeholders).
+
+Dynamic resolution is handled by `getThemeComponent()` in `Frontend/composables/useThemeConfig.ts` via `import.meta.glob('~/components/themes/**/*.vue')` and CSS theme variables injected in `Frontend/app.vue`.
 
 ---
 
-## 3. Adding a New Theme Layout
+## 2. Persona Separation, Routing & Language Rules
 
-To add a new theme layout to the application:
+### Strict Persona Routing (Fixes Employer vs. Consultancy Admin Confusion)
+Never link tenant employers in Nuxt headers or footers to Laravel Consultancy Admin (`/company/*`) routes.
+- **Public & CMS Pages:** `/`, `/about`, `/contact`, `/jobs`, `/jobs/[slug]`, `/companies`, `/pricing`, `/blog`, `/blog/[slug]`, `/pages/[slug]`, `/resume-services`
+- **Employee / Candidate:** `/employee/login`, `/employee/register`, `/employee/dashboard`, `/employee/profile`, `/employee/resume-builder`, `/@[username]`, `/profile/[slug]`
+- **Employer / Recruiter:** `/employer/login`, `/employer/register`, `/employer/dashboard`, `/employer/profile`, `/employer/jobs`, `/employer/jobs/create`, `/employer/jobs/[id]/edit`, `/employer/candidates`, `/employer/talent-search`, `/employer/team`
+- **Referral Partner:** `/referral/login`, `/referral/register`, `/referral/dashboard`, `/referral/links`, `/referral/earnings`
+- **Hyperlocal Mode (`hyperlocal_services` / `hybrid` only):** `/services`, `/services/find`, `/services/reels`, `/seeker/dashboard`, `/provider/dashboard`, `/chat`
 
-1. **Create Directory**:
-   Create the theme folder structure:
-   `Frontend/components/themes/<new-theme-slug>/components/`
+### Authentication, Permissions & Links
+- Gate navigation items by `portal_mode` and `usePermissions()` (`hasFeature()`, `can()`) backed by `enabled_features[]` from `/api/company/config`.
+- Always trigger logout via `POST` auth composable methods (`useEmployeeAuth`, `useEmployerAuth`, `useReferralAuth`), never `<a href=".../logout">` GET requests.
+- Never leave `href="#"`, empty `@click` handlers, or unimplemented placeholder links.
 
-2. **Seed Standard Components**:
-   Copy the 11 standard components from an existing base theme (e.g., `default-theme`) into your new theme folder to use as a starting template.
+### English-Only Corporate vs. Bilingual Hyperlocal Rule (CRITICAL)
+- **Corporate ERP (`portal_mode === 'corporate_erp'`):** Strictly **English-only (`en`)**. Never add language switchers, locale selectors, or multilingual i18n chrome to corporate themes, registration/login forms, or headers/footers.
+- **Hyperlocal Home Services (`portal_mode` is `hyperlocal_services` or `hybrid`):** Preserve English/Hindi (`en`/`hi`) support exclusively through `useHyperlocalLocale.ts` on Hyperlocal pages (`/services*`, `/seeker/dashboard`, `/provider/dashboard`).
 
-3. **Customize Design**:
-   - Refactor Tailwind classes to apply the new theme's color palette, borders, border-radii, and hover transitions.
-   - Refrain from adding `<style>` or `<style scoped>` blocks (rely purely on Tailwind CSS utility classes).
+---
 
-4. **Verify Dynamic Import**:
-   - Ensure the new theme's directory and file names match the database slugs.
-   - Vite's glob import (`const themeComponents = import.meta.glob("~/components/themes/**/*.vue");` in `useThemeConfig.ts`) will automatically register the new components on compilation.
+## 3. Syncing Updates Across All 9 Themes
+
+When updating shared theme structure or adding features:
+1. Prefer updating shared primitives in `Frontend/components/portal/` and composables (`usePortalNavigation.ts`, `useComponentSettings.ts`, `useThemeConfig.ts`) so behavior stays centralized.
+2. When markup/props inside a theme component must change, propagate consistently across **all 9 theme directories** (`bold`, `classic`, `corporate-theme`, `creative`, `dark-theme`, `default-theme`, `light-theme`, `modern`, `professional`).
+3. Preserve each theme's visual identity (dark surfaces in `dark-theme`, bold typography in `bold`, refined serif/corporate spacing in `classic` & `corporate-theme`).
+4. Use **Tailwind CSS utility classes only**—never introduce `<style>` or `<style scoped>` blocks.
 
 ---
 
 ## 4. Verification Checklist
 
-After editing or creating theme components:
-
-- [ ] Check console logs in the browser to ensure there are no compilation or HMR issues.
-- [ ] Verify both Desktop and Mobile layouts for all modified themes.
-- [ ] Confirm that theme-specific custom colors are consistently applied.
-- [ ] Ensure that custom auth flow elements (e.g. in login/registration) follow the patterns in `vue-component-standards`.
+After modifying theme or portal layout files, run inside `Frontend/`:
+- [ ] `npm run lint` (zero ESLint errors)
+- [ ] `npm run format:check` (Prettier clean)
+- [ ] `./node_modules/.bin/tsc -p .nuxt/tsconfig.json --noEmit` (TypeScript clean)
+- [ ] `npm run build` (Nuxt 3 SSR + Vite client/server bundle builds cleanly)
+- [ ] Verify desktop + mobile responsive layouts and dark/light contrast on all modified themes.
+- [ ] Run `./scripts/verify-repo-integrity.sh` from the repository root before committing.

@@ -2,18 +2,28 @@
   <NuxtLayout name="theme">
     <div class="py-12 bg-slate-50 min-h-[75vh]">
       <div class="container mx-auto px-4 max-w-6xl space-y-8">
-        <div v-if="!isHyperlocalEnabled" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
+        <div
+          v-if="!isHyperlocalEnabled"
+          class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4"
+        >
           <h1 class="text-2xl font-bold text-slate-900">{{ t('corporateNoticeTitle') }}</h1>
           <p class="text-sm text-slate-600">{{ t('corporateNoticeBody') }}</p>
-          <NuxtLink to="/jobs" class="inline-block px-6 py-2.5 bg-primary-600 text-white font-semibold rounded-xl text-sm">
+          <NuxtLink
+            to="/jobs"
+            class="inline-block px-6 py-2.5 bg-primary-600 text-white font-semibold rounded-xl text-sm"
+          >
             Browse Corporate Jobs
           </NuxtLink>
         </div>
 
         <template v-else>
-          <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div
+            class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4"
+          >
             <div>
-              <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">{{ t('hubTitle') }}</h1>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                {{ t('hubTitle') }}
+              </h1>
               <p class="text-sm text-slate-600 mt-1">{{ t('hubSubtitle') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -24,10 +34,16 @@
               >
                 {{ locale === 'en' ? 'हिंदी में देखें (HI)' : 'Switch to English (EN)' }}
               </button>
-              <NuxtLink to="/services/find" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm">
+              <NuxtLink
+                to="/services/find"
+                class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm"
+              >
                 {{ t('findHelpersBtn') }}
               </NuxtLink>
-              <NuxtLink to="/services/reels" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 font-semibold rounded-xl text-sm">
+              <NuxtLink
+                to="/services/reels"
+                class="px-4 py-2 bg-white border border-slate-300 text-slate-700 font-semibold rounded-xl text-sm"
+              >
                 {{ t('reelsBtn') }}
               </NuxtLink>
             </div>
@@ -40,13 +56,21 @@
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
               <p class="text-xs font-semibold text-slate-500 uppercase">Open Local Jobs</p>
-              <p class="text-2xl font-extrabold text-primary-600 mt-1">{{ stats.open_jobs_count }}</p>
+              <p class="text-2xl font-extrabold text-primary-600 mt-1">
+                {{ stats.open_jobs_count }}
+              </p>
             </div>
-            <NuxtLink to="/seeker/dashboard" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-primary-400">
+            <NuxtLink
+              to="/seeker/dashboard"
+              class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-primary-400"
+            >
               <p class="text-xs font-semibold text-slate-500 uppercase">Workers</p>
               <p class="text-sm font-bold text-slate-900 mt-2">{{ t('seekerDashBtn') }} →</p>
             </NuxtLink>
-            <NuxtLink to="/provider/dashboard" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-primary-400">
+            <NuxtLink
+              to="/provider/dashboard"
+              class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs hover:border-primary-400"
+            >
               <p class="text-xs font-semibold text-slate-500 uppercase">Households / Clients</p>
               <p class="text-sm font-bold text-slate-900 mt-2">{{ t('providerDashBtn') }} →</p>
             </NuxtLink>
@@ -55,7 +79,11 @@
           <div class="space-y-4">
             <h2 class="text-xl font-bold text-slate-900">{{ t('categoriesHeading') }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div v-for="cat in categories" :key="cat.id" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div
+                v-for="cat in categories"
+                :key="cat.id"
+                class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"
+              >
                 <h3 class="font-bold text-slate-900 text-base">
                   {{ locale === 'hi' ? cat.name_hi : cat.name_en }}
                 </h3>

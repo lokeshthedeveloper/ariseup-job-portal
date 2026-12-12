@@ -1,5 +1,10 @@
 <template>
-  <header class="bg-white shadow-md border-b border-slate-200 z-50" :class="{ 'sticky top-0': isStickyHeader }" v-if="isVisible" :style="containerStyle">
+  <header
+    class="bg-white shadow-md border-b border-slate-200 z-50"
+    :class="{ 'sticky top-0': isStickyHeader }"
+    v-if="isVisible"
+    :style="containerStyle"
+  >
     <nav class="container mx-auto px-4 py-4">
       <div class="flex items-center justify-between gap-4">
         <PortalLogo
@@ -28,10 +33,26 @@
           />
         </div>
 
-        <button @click="toggleMenu" class="md:hidden text-slate-700 hover:text-primary-700" aria-label="Toggle Menu">
+        <button
+          @click="toggleMenu"
+          class="md:hidden text-slate-700 hover:text-primary-700"
+          aria-label="Toggle Menu"
+        >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path v-if="!isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <path
+              v-if="!isMenuOpen"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+            <path
+              v-else
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </button>
       </div>
@@ -52,15 +73,16 @@
 import { ref } from 'vue';
 import { useComponentSettings } from '~/composables/useComponentSettings';
 
-const { isVisible, headingText, buttonText, containerStyle, buttonStyle, secondaryButtonText } = useComponentSettings('header', {
-  heading_text: 'Company Portal',
-  button_text: 'Get Started',
-  secondary_button_text: 'Login',
-  bg_color: '#ffffff',
-  heading_color: '#1e3a8a',
-  button_bg_color: '#1d4ed8',
-  button_text_color: '#ffffff',
-});
+const { isVisible, headingText, buttonText, containerStyle, buttonStyle, secondaryButtonText } =
+  useComponentSettings('header', {
+    heading_text: 'Company Portal',
+    button_text: 'Get Started',
+    secondary_button_text: 'Login',
+    bg_color: '#ffffff',
+    heading_color: '#1e3a8a',
+    button_bg_color: '#1d4ed8',
+    button_text_color: '#ffffff',
+  });
 
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);

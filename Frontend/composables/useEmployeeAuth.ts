@@ -1,6 +1,6 @@
-import { computed } from "vue";
-import { getCurrentHostname, portalFetch } from "~/utils/api";
-import { useAuthStore } from "~/stores/auth";
+import { computed } from 'vue';
+import { getCurrentHostname, portalFetch } from '~/utils/api';
+import { useAuthStore } from '~/stores/auth';
 
 interface CompanySummary {
   id: number;
@@ -15,7 +15,7 @@ export interface EmployeeMembershipSummary {
   public_slug?: string | null;
   profile_visibility?: string;
   status: number;
-  approval_status: "pending" | "approved" | "rejected" | "suspended" | string;
+  approval_status: 'pending' | 'approved' | 'rejected' | 'suspended' | string;
   approved_at?: string | null;
   joined_at?: string | null;
 }
@@ -58,23 +58,20 @@ interface EmployeeAuthResponse {
 }
 
 export const useEmployeeAuth = () => {
-  const token = useCookie<string | null>("employee_portal_token", {
-    sameSite: "lax",
+  const token = useCookie<string | null>('employee_portal_token', {
+    sameSite: 'lax',
   });
-  const employee = useState<EmployeeProfile | null>(
-    "employee-profile",
-    () => null,
-  );
+  const employee = useState<EmployeeProfile | null>('employee-profile', () => null);
   const dashboardStats = useState<Record<string, number> | null>(
-    "employee-dashboard-stats",
+    'employee-dashboard-stats',
     () => null,
   );
   const portalInfo = useState<Record<string, string | null> | null>(
-    "employee-portal-info",
+    'employee-portal-info',
     () => null,
   );
-  const loading = useState<boolean>("employee-auth-loading", () => false);
-  const authError = useState<string | null>("employee-auth-error", () => null);
+  const loading = useState<boolean>('employee-auth-loading', () => false);
+  const authError = useState<string | null>('employee-auth-error', () => null);
 
   const clearSession = () => {
     token.value = null;
@@ -93,7 +90,7 @@ export const useEmployeeAuth = () => {
       const store = useAuthStore();
       if (emp) {
         store.setSession({
-          persona: "employee",
+          persona: 'employee',
           user: emp,
           roles: emp.roles || [],
           permissions: emp.permissions || [],
@@ -106,17 +103,14 @@ export const useEmployeeAuth = () => {
     }
   };
 
-  const sendOtp = async (payload: { identifier: string; type: "email" | "phone" }) => {
-    return await portalFetch<{ success: boolean; message: string }>(
-      "/api/employee/send-otp",
-      {
-        method: "POST",
-        body: {
-          ...payload,
-          hostname: getCurrentHostname(),
-        },
+  const sendOtp = async (payload: { identifier: string; type: 'email' | 'phone' }) => {
+    return await portalFetch<{ success: boolean; message: string }>('/api/employee/send-otp', {
+      method: 'POST',
+      body: {
+        ...payload,
+        hostname: getCurrentHostname(),
       },
-    );
+    });
   };
 
   const register = async (payload: {
@@ -128,22 +122,19 @@ export const useEmployeeAuth = () => {
     terms_accepted?: boolean;
     profile_label?: string;
     otp?: string;
-    otp_type?: "email" | "phone";
+    otp_type?: 'email' | 'phone';
   }) => {
     loading.value = true;
     authError.value = null;
 
     try {
-      const response = await portalFetch<EmployeeAuthResponse>(
-        "/api/employee/register",
-        {
-          method: "POST",
-          body: {
-            ...payload,
-            hostname: getCurrentHostname(),
-          },
+      const response = await portalFetch<EmployeeAuthResponse>('/api/employee/register', {
+        method: 'POST',
+        body: {
+          ...payload,
+          hostname: getCurrentHostname(),
         },
-      );
+      });
 
       if (response.data?.token) {
         token.value = response.data.token;
@@ -158,7 +149,7 @@ export const useEmployeeAuth = () => {
         error?.data?.message ||
         error?.data?.errors?.email?.[0] ||
         error?.data?.errors?.terms_accepted?.[0] ||
-        "Unable to create employee account.";
+        'Unable to create employee account.';
       throw error;
     } finally {
       loading.value = false;
@@ -175,16 +166,13 @@ export const useEmployeeAuth = () => {
     authError.value = null;
 
     try {
-      const response = await portalFetch<EmployeeAuthResponse>(
-        "/api/employee/login",
-        {
-          method: "POST",
-          body: {
-            ...payload,
-            hostname: getCurrentHostname(),
-          },
+      const response = await portalFetch<EmployeeAuthResponse>('/api/employee/login', {
+        method: 'POST',
+        body: {
+          ...payload,
+          hostname: getCurrentHostname(),
         },
-      );
+      });
 
       if (response.data?.token) {
         token.value = response.data.token;
@@ -194,9 +182,7 @@ export const useEmployeeAuth = () => {
       return response;
     } catch (error: any) {
       authError.value =
-        error?.data?.message ||
-        error?.data?.errors?.email?.[0] ||
-        "Unable to log in.";
+        error?.data?.message || error?.data?.errors?.email?.[0] || 'Unable to log in.';
       throw error;
     } finally {
       loading.value = false;
@@ -213,7 +199,7 @@ export const useEmployeeAuth = () => {
     }
 
     try {
-      const response = await portalFetch<EmployeeAuthResponse>("/api/employee/me", {
+      const response = await portalFetch<EmployeeAuthResponse>('/api/employee/me', {
         token: token.value,
       });
 
@@ -231,7 +217,7 @@ export const useEmployeeAuth = () => {
       return null;
     }
 
-    const response = await portalFetch<EmployeeAuthResponse>("/api/employee/dashboard", {
+    const response = await portalFetch<EmployeeAuthResponse>('/api/employee/dashboard', {
       token: token.value,
     });
 
@@ -247,8 +233,8 @@ export const useEmployeeAuth = () => {
       return null;
     }
 
-    const response = await portalFetch<EmployeeAuthResponse>("/api/employee/switch-profile", {
-      method: "POST",
+    const response = await portalFetch<EmployeeAuthResponse>('/api/employee/switch-profile', {
+      method: 'POST',
       token: token.value,
       body: {
         employee_profile_id: employeeProfileId,
@@ -268,8 +254,8 @@ export const useEmployeeAuth = () => {
   const logout = async () => {
     try {
       if (token.value) {
-        await portalFetch("/api/employee/logout", {
-          method: "POST",
+        await portalFetch('/api/employee/logout', {
+          method: 'POST',
           token: token.value,
         });
       }

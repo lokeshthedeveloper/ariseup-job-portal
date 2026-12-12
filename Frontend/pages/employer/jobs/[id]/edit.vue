@@ -5,14 +5,22 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Edit Job Posting</h1>
-            <p class="text-sm text-slate-600">{{ initialJob?.title || 'Update job details and screening criteria' }}</p>
+            <p class="text-sm text-slate-600">
+              {{ initialJob?.title || 'Update job details and screening criteria' }}
+            </p>
           </div>
-          <NuxtLink to="/employer/jobs" class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <NuxtLink
+            to="/employer/jobs"
+            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
             ← Back to Jobs
           </NuxtLink>
         </div>
 
-        <div v-if="loadingData" class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500">
+        <div
+          v-if="loadingData"
+          class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500"
+        >
           Loading job posting...
         </div>
 
@@ -26,7 +34,10 @@
           @submit="handleUpdate"
         />
 
-        <div v-else class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">
+        <div
+          v-else
+          class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600"
+        >
           Job posting not found or you do not have permission to view it.
         </div>
       </div>

@@ -47,11 +47,14 @@ export function generatePalette(hex: string): Record<string, string> {
     '800': mixRgb(base, black, 0.4),
     '900': mixRgb(base, black, 0.6),
     '950': mixRgb(base, black, 0.7),
-    'DEFAULT': mixRgb(base, black, 0.0),
+    DEFAULT: mixRgb(base, black, 0.0),
   };
 }
 
-export function buildThemeCssVariables(primaryColor: string, secondaryColor: string): Record<string, string> {
+export function buildThemeCssVariables(
+  primaryColor: string,
+  secondaryColor: string,
+): Record<string, string> {
   const primaryShades = generatePalette(primaryColor);
   const secondaryShades = generatePalette(secondaryColor);
   const vars: Record<string, string> = {};

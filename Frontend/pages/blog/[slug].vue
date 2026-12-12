@@ -8,14 +8,20 @@
           </NuxtLink>
         </div>
 
-        <div v-if="pending" class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse space-y-4">
+        <div
+          v-if="pending"
+          class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse space-y-4"
+        >
           <div class="h-8 bg-slate-200 rounded w-3/4"></div>
           <div class="h-64 bg-slate-200 rounded-xl"></div>
           <div class="h-4 bg-slate-200 rounded w-full"></div>
           <div class="h-4 bg-slate-200 rounded w-5/6"></div>
         </div>
 
-        <article v-else-if="post" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <article
+          v-else-if="post"
+          class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+        >
           <img
             v-if="post.featured_image"
             :src="post.featured_image"
@@ -25,21 +31,31 @@
           <div class="p-8 md:p-10 space-y-6">
             <div class="space-y-3 border-b border-slate-100 pb-6">
               <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                <span v-if="post.category" class="px-3 py-1 rounded-full bg-primary-50 text-primary-700 font-semibold">
+                <span
+                  v-if="post.category"
+                  class="px-3 py-1 rounded-full bg-primary-50 text-primary-700 font-semibold"
+                >
                   {{ post.category }}
                 </span>
                 <span>By {{ post.author_name }}</span>
-                <span v-if="post.published_at">• {{ new Date(post.published_at).toLocaleDateString() }}</span>
+                <span v-if="post.published_at"
+                  >• {{ new Date(post.published_at).toLocaleDateString() }}</span
+                >
               </div>
               <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900">{{ post.title }}</h1>
-              <p v-if="post.excerpt" class="text-base text-slate-600 leading-relaxed">{{ post.excerpt }}</p>
+              <p v-if="post.excerpt" class="text-base text-slate-600 leading-relaxed">
+                {{ post.excerpt }}
+              </p>
             </div>
 
             <div class="text-slate-700 leading-relaxed whitespace-pre-line">
               {{ post.content }}
             </div>
 
-            <div v-if="post.tags && post.tags.length > 0" class="pt-6 border-t border-slate-100 flex flex-wrap gap-2">
+            <div
+              v-if="post.tags && post.tags.length > 0"
+              class="pt-6 border-t border-slate-100 flex flex-wrap gap-2"
+            >
               <span
                 v-for="tag in post.tags"
                 :key="tag"
@@ -53,8 +69,13 @@
 
         <div v-else class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
           <h1 class="text-2xl font-bold text-slate-900">Article Not Found</h1>
-          <p class="text-sm text-slate-600">This post may have been unpublished or is unavailable.</p>
-          <NuxtLink to="/blog" class="inline-block px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold">
+          <p class="text-sm text-slate-600">
+            This post may have been unpublished or is unavailable.
+          </p>
+          <NuxtLink
+            to="/blog"
+            class="inline-block px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold"
+          >
             View All Articles
           </NuxtLink>
         </div>

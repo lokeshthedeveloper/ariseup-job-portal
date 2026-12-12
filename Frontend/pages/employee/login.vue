@@ -12,12 +12,7 @@
             <p class="text-sm font-medium text-slate-500">Employee login</p>
             <h2 :class="titleClass">Continue your session</h2>
           </div>
-          <NuxtLink
-            to="/employee/register"
-            :class="linkClass"
-          >
-            Create account
-          </NuxtLink>
+          <NuxtLink to="/employee/register" :class="linkClass"> Create account </NuxtLink>
         </div>
 
         <div
@@ -62,7 +57,8 @@
             class="rounded-2xl border border-sky-200 bg-sky-50 p-4 space-y-3"
           >
             <p class="text-sm text-sky-900">
-              Your verified profile was found. Activate your profile on <strong>{{ company?.name }}</strong> to continue.
+              Your verified profile was found. Activate your profile on
+              <strong>{{ company?.name }}</strong> to continue.
             </p>
             <button
               type="button"
@@ -70,7 +66,7 @@
               :disabled="loading"
               @click="activateAndSignIn"
             >
-              {{ loading ? "Activating..." : `Activate & Sign in to ${company?.name || 'Portal'}` }}
+              {{ loading ? 'Activating...' : `Activate & Sign in to ${company?.name || 'Portal'}` }}
             </button>
           </div>
 
@@ -93,13 +89,8 @@
             </div>
           </div>
 
-          <button
-            v-else
-            type="submit"
-            :class="buttonClass"
-            :disabled="loading"
-          >
-            {{ loading ? "Signing in..." : "Sign in" }}
+          <button v-else type="submit" :class="buttonClass" :disabled="loading">
+            {{ loading ? 'Signing in...' : 'Sign in' }}
           </button>
         </form>
       </div>
@@ -108,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref } from 'vue';
 
 definePageMeta({
   layout: false,
@@ -119,8 +110,8 @@ const { company, themeSlug, getComponentPath, getThemeComponent } = useThemeConf
 const { login, loading, authError, token } = useEmployeeAuth();
 
 const safeRedirectTarget = computed(() => {
-  const q = typeof route.query.redirect === "string" ? route.query.redirect : "";
-  return q.startsWith("/") && !q.startsWith("//") ? q : "/employee/dashboard";
+  const q = typeof route.query.redirect === 'string' ? route.query.redirect : '';
+  return q.startsWith('/') && !q.startsWith('//') ? q : '/employee/dashboard';
 });
 
 if (token.value) {
@@ -128,8 +119,8 @@ if (token.value) {
 }
 
 const loginLayout = computed(() => {
-  const path = getComponentPath("employee-login") || "default-theme.components.employee-login";
-  return getThemeComponent(path) || getThemeComponent("default-theme.components.employee-login");
+  const path = getComponentPath('employee-login') || 'default-theme.components.employee-login';
+  return getThemeComponent(path) || getThemeComponent('default-theme.components.employee-login');
 });
 
 const inputClass = computed(() => {
@@ -184,23 +175,25 @@ const titleClass = computed(() => {
 });
 
 const form = reactive({
-  email: "",
-  password: "",
+  email: '',
+  password: '',
 });
 const pendingActivation = ref(false);
 const approvalNotice = ref<string | null>(null);
-const profileChoices = ref<Array<{
-  employee_profile_id: number;
-  employee_code: string;
-  headline: string;
-  public_slug: string;
-}>>([]);
+const profileChoices = ref<
+  Array<{
+    employee_profile_id: number;
+    employee_code: string;
+    headline: string;
+    public_slug: string;
+  }>
+>([]);
 
 const handleLoginResponse = async (response: any) => {
   if (response?.requires_approval) {
     pendingActivation.value = false;
     approvalNotice.value =
-      response?.message || "Your membership request is pending company administrator approval.";
+      response?.message || 'Your membership request is pending company administrator approval.';
     return;
   }
 
@@ -221,7 +214,7 @@ const submitLogin = async () => {
     const response = await login({ ...form });
     await handleLoginResponse(response);
   } catch (err: any) {
-    if (err?.data?.error_code === "ACCOUNT_NOT_LINKED_TO_PORTAL") {
+    if (err?.data?.error_code === 'ACCOUNT_NOT_LINKED_TO_PORTAL') {
       pendingActivation.value = true;
     }
   }
@@ -238,6 +231,6 @@ const selectProfile = async (employeeProfileId: number) => {
 };
 
 useHead({
-  title: "Employee Login",
+  title: 'Employee Login',
 });
 </script>

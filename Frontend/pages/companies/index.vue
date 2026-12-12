@@ -5,22 +5,35 @@
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <h1 class="text-4xl font-extrabold text-slate-900">Hiring Companies</h1>
           <p class="text-slate-600">
-            Verified employers and client partners actively hiring on {{ company?.name || 'this portal' }}.
+            Verified employers and client partners actively hiring on
+            {{ company?.name || 'this portal' }}.
           </p>
         </div>
 
         <div v-if="pending" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div v-for="i in 6" :key="i" class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse space-y-3">
+          <div
+            v-for="i in 6"
+            :key="i"
+            class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse space-y-3"
+          >
             <div class="h-12 w-12 bg-slate-200 rounded-xl"></div>
             <div class="h-5 bg-slate-200 rounded w-2/3"></div>
             <div class="h-4 bg-slate-200 rounded w-full"></div>
           </div>
         </div>
 
-        <div v-else-if="employers.length === 0" class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+        <div
+          v-else-if="employers.length === 0"
+          class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3"
+        >
           <h2 class="text-xl font-bold text-slate-900">No active employers listed yet</h2>
-          <p class="text-sm text-slate-600">Are you hiring? Register your company to feature openings here.</p>
-          <NuxtLink to="/employer/register" class="inline-block mt-2 px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold">
+          <p class="text-sm text-slate-600">
+            Are you hiring? Register your company to feature openings here.
+          </p>
+          <NuxtLink
+            to="/employer/register"
+            class="inline-block mt-2 px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold"
+          >
             Register Employer Account
           </NuxtLink>
         </div>
@@ -40,15 +53,23 @@
                     :alt="emp.company_name"
                     class="w-12 h-12 rounded-xl object-cover border border-slate-200"
                   />
-                  <div v-else class="w-12 h-12 rounded-xl bg-primary-50 text-primary-700 font-bold flex items-center justify-center">
+                  <div
+                    v-else
+                    class="w-12 h-12 rounded-xl bg-primary-50 text-primary-700 font-bold flex items-center justify-center"
+                  >
                     {{ emp.company_name.slice(0, 2).toUpperCase() }}
                   </div>
                   <div>
                     <h2 class="font-bold text-slate-900">{{ emp.company_name }}</h2>
-                    <p class="text-xs text-slate-500">{{ emp.industry?.name || emp.company_type }}</p>
+                    <p class="text-xs text-slate-500">
+                      {{ emp.industry?.name || emp.company_type }}
+                    </p>
                   </div>
                 </div>
-                <span v-if="emp.is_verified" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                <span
+                  v-if="emp.is_verified"
+                  class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold"
+                >
                   Verified
                 </span>
               </div>
@@ -56,16 +77,17 @@
               <p v-if="emp.description" class="text-sm text-slate-600 line-clamp-3">
                 {{ emp.description }}
               </p>
-              <p v-if="emp.location" class="text-xs text-slate-500">
-                Location: {{ emp.location }}
-              </p>
+              <p v-if="emp.location" class="text-xs text-slate-500">Location: {{ emp.location }}</p>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
               <span class="text-xs font-semibold text-slate-600">
                 {{ emp.active_jobs_count }} Open Job(s)
               </span>
-              <NuxtLink :to="`/jobs?employer_id=${emp.id}`" class="text-sm font-semibold text-primary-600 hover:underline">
+              <NuxtLink
+                :to="`/jobs?employer_id=${emp.id}`"
+                class="text-sm font-semibold text-primary-600 hover:underline"
+              >
                 View Jobs →
               </NuxtLink>
             </div>

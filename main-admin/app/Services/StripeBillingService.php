@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Company;
+use App\Models\PaymentCheckoutSession;
+use App\Models\PaymentGatewayConfig;
 use App\Models\StripeWebhookEvent;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
@@ -11,18 +13,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 class StripeBillingService
 {
-    public function __construct(private readonly BillingAndQuotaService $billingService)
-    {
-    }
+    public function __construct(private readonly BillingAndQuotaService $billingService) {}
 
     public function verifySignature(string $payload, ?string $signatureHeader, ?string $secret = null): bool
     {
-        $signingSecret = $secret ?? (string) config('services.stripe.webhook_secret');
-        if ($signingSecret === '' || !$signatureHeader) {
+        $signingSecret = $secret ?? $this->resolveWebhookSecret();
+        if ($signingSecret === '' || ! $signatureHeader) {
             return false;
         }
 
@@ -36,7 +37,7 @@ class StripeBillingService
 
         $timestamp = $parts['t'][0] ?? null;
         $signatures = $parts['v1'] ?? [];
-        if (!$timestamp || empty($signatures) || !is_numeric($timestamp)) {
+        if (! $timestamp || empty($signatures) || ! is_numeric($timestamp)) {
             return false;
         }
 
@@ -61,17 +62,26 @@ class StripeBillingService
         string $successUrl,
         string $cancelUrl,
         ?Model $subscriber = null,
+        ?string $secretKeyOverride = null,
+        ?string $actionType = null,
+        ?string $checkoutSessionToken = null,
+        ?float $taxAmount = null,
     ): array {
-        $secret = (string) config('services.stripe.secret');
+        $secret = $secretKeyOverride ?? $this->resolveSecretKey();
         if ($secret === '') {
             throw new RuntimeException('Stripe secret key is not configured on this environment.');
         }
 
         $interval = in_array($billingInterval, SubscriptionPlan::INTERVALS, true) ? $billingInterval : 'monthly';
         $amount = $plan->priceForInterval($interval);
+        $chargeAmount = round($amount + max(0.0, (float) ($taxAmount ?? 0.0)), 2);
         $currency = strtolower($plan->currency ?: 'INR');
         $stripePriceId = $plan->stripePriceForInterval($interval);
         $isRecurring = in_array($interval, ['monthly', 'quarterly', 'yearly'], true);
+
+        if (! $stripePriceId && $chargeAmount <= 0) {
+            throw new RuntimeException("Plan \"{$plan->name}\" has a zero amount for {$interval} billing and cannot be charged via Stripe Checkout.");
+        }
 
         $lineItem = $stripePriceId
             ? [
@@ -81,9 +91,9 @@ class StripeBillingService
             : [
                 'price_data' => array_filter([
                     'currency' => $currency,
-                    'unit_amount' => (int) round($amount * 100),
+                    'unit_amount' => (int) round($chargeAmount * 100),
                     'product_data' => [
-                        'name' => $plan->name . ' (' . ucfirst($interval) . ')',
+                        'name' => $plan->name.' ('.ucfirst($interval).($taxAmount > 0 ? ', incl. tax' : '').')',
                     ],
                     'recurring' => $isRecurring ? [
                         'interval' => $interval === 'yearly' ? 'year' : 'month',
@@ -100,20 +110,22 @@ class StripeBillingService
             'client_reference_id' => (string) $company->id,
             'customer_email' => $company->company_email ?: $company->email,
             'line_items' => [$lineItem],
-            'metadata' => [
+            'metadata' => array_filter([
                 'company_id' => (string) $company->id,
                 'plan_id' => (string) $plan->id,
                 'billing_interval' => $interval,
+                'action_type' => $actionType ?? 'activate',
+                'checkout_session_token' => $checkoutSessionToken,
                 'subscriber_type' => $subscriber ? $subscriber->getMorphClass() : $company->getMorphClass(),
                 'subscriber_id' => (string) ($subscriber ? $subscriber->getKey() : $company->id),
-            ],
+            ], fn ($v) => $v !== null && $v !== ''),
         ];
 
         $response = Http::withToken($secret)
             ->asForm()
             ->post('https://api.stripe.com/v1/checkout/sessions', $formPayload);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             $message = $response->json('error.message') ?? 'Unable to initiate Stripe checkout session.';
             throw new RuntimeException($message);
         }
@@ -127,17 +139,35 @@ class StripeBillingService
         ];
     }
 
+    public function retrieveCheckoutSession(string $externalSessionId, ?string $secretKeyOverride = null): array
+    {
+        $secret = $secretKeyOverride ?? $this->resolveSecretKey();
+        if ($secret === '') {
+            throw new RuntimeException('Stripe secret key is not configured on this environment.');
+        }
+
+        $response = Http::withToken($secret)
+            ->get('https://api.stripe.com/v1/checkout/sessions/'.urlencode($externalSessionId));
+
+        if (! $response->successful()) {
+            $message = $response->json('error.message') ?? 'Unable to verify Stripe checkout session.';
+            throw new RuntimeException($message);
+        }
+
+        return (array) $response->json();
+    }
+
     /**
      * Process an incoming Stripe webhook payload with strict idempotency & transaction protection.
      */
     public function handleWebhook(string $rawPayload, ?string $signatureHeader): array
     {
-        if (!$this->verifySignature($rawPayload, $signatureHeader)) {
+        if (! $this->verifySignature($rawPayload, $signatureHeader)) {
             throw new \InvalidArgumentException('Invalid Stripe webhook signature.');
         }
 
         $event = json_decode($rawPayload, true);
-        if (!is_array($event) || empty($event['id']) || empty($event['type'])) {
+        if (! is_array($event) || empty($event['id']) || empty($event['type'])) {
             throw new \InvalidArgumentException('Malformed Stripe webhook payload.');
         }
 
@@ -160,7 +190,7 @@ class StripeBillingService
                 $metadata = $object['metadata'] ?? [];
                 $companyId = isset($metadata['company_id']) ? (int) $metadata['company_id'] : null;
 
-                if (!$record) {
+                if (! $record) {
                     $record = StripeWebhookEvent::create([
                         'event_id' => $eventId,
                         'event_type' => $eventType,
@@ -210,15 +240,42 @@ class StripeBillingService
 
         $company = $companyId ? Company::find($companyId) : null;
         $plan = $planId ? SubscriptionPlan::find($planId) : null;
-        if (!$company || !$plan) {
+        if (! $company || ! $plan) {
             return ['ignored' => true];
         }
 
         $txnId = (string) ($object['payment_intent'] ?? $object['subscription'] ?? $object['id'] ?? '');
         $stripeSubId = isset($object['subscription']) ? (string) $object['subscription'] : null;
         $sessionId = isset($object['id']) ? (string) $object['id'] : null;
+        $sessionToken = $metadata['checkout_session_token'] ?? null;
 
-        if ($plan->owner_company_id && !empty($metadata['subscriber_type']) && !empty($metadata['subscriber_id'])) {
+        $trackedSession = null;
+        if (Schema::hasTable('payment_checkout_sessions') && ($sessionToken || $sessionId)) {
+            $trackedSession = PaymentCheckoutSession::where('company_id', $company->id)
+                ->when(
+                    $sessionToken,
+                    fn ($q) => $q->where('session_token', $sessionToken),
+                    fn ($q) => $q->where('external_session_id', $sessionId)
+                )
+                ->lockForUpdate()
+                ->first();
+
+            if ($trackedSession && $trackedSession->status === PaymentCheckoutSession::STATUS_COMPLETED) {
+                return ['company_id' => $company->id, 'already_completed' => true];
+            }
+        }
+
+        if ($txnId !== '' && Transaction::where('company_id', $company->id)->where('gateway_txn_id', $txnId)->exists()) {
+            $trackedSession?->update([
+                'external_session_id' => $sessionId ?: $trackedSession->external_session_id,
+                'status' => PaymentCheckoutSession::STATUS_COMPLETED,
+                'completed_at' => now(),
+            ]);
+
+            return ['company_id' => $company->id, 'already_recorded' => true];
+        }
+
+        if ($plan->owner_company_id && ! empty($metadata['subscriber_type']) && ! empty($metadata['subscriber_id'])) {
             $subscriberClass = $metadata['subscriber_type'];
             $subscriber = class_exists($subscriberClass) ? $subscriberClass::find((int) $metadata['subscriber_id']) : null;
             if ($subscriber) {
@@ -235,15 +292,37 @@ class StripeBillingService
             }
         }
 
-        $bundle = $this->billingService->assignPlanToCompany(
-            company: $company,
-            plan: $plan,
-            billingCycle: $interval,
-            gateway: 'stripe',
-            gatewayTxnId: $txnId ?: null,
-            stripeSubscriptionId: $stripeSubId,
-            stripeCheckoutSessionId: $sessionId,
-        );
+        $actionType = (string) ($metadata['action_type'] ?? ($trackedSession?->action_type ?? 'activate'));
+        if ($actionType === 'switch') {
+            $bundle = $this->billingService->upgradeOrDowngradeCompanyPlan(
+                company: $company,
+                newPlan: $plan,
+                billingCycle: $interval,
+                gateway: 'stripe',
+                gatewayTxnId: $txnId ?: null,
+                stripeSubscriptionId: $stripeSubId,
+            );
+        } else {
+            $bundle = $this->billingService->assignPlanToCompany(
+                company: $company,
+                plan: $plan,
+                billingCycle: $interval,
+                gateway: 'stripe',
+                gatewayTxnId: $txnId ?: null,
+                stripeSubscriptionId: $stripeSubId,
+                stripeCheckoutSessionId: $sessionId,
+            );
+        }
+
+        $trackedSession?->update([
+            'external_session_id' => $sessionId ?: $trackedSession->external_session_id,
+            'status' => PaymentCheckoutSession::STATUS_COMPLETED,
+            'completed_at' => now(),
+            'payload' => array_merge((array) $trackedSession->payload, [
+                'invoice_number' => $bundle['invoice']->invoice_number,
+                'subscription_id' => $bundle['subscription']->id,
+            ]),
+        ]);
 
         return ['company_id' => $company->id, 'subscription_id' => $bundle['subscription']->id];
     }
@@ -256,7 +335,7 @@ class StripeBillingService
         }
 
         $subscription = Subscription::where('stripe_subscription_id', $stripeSubId)->latest('id')->first();
-        if (!$subscription) {
+        if (! $subscription) {
             return ['ignored' => true];
         }
 
@@ -279,7 +358,7 @@ class StripeBillingService
         }
 
         $subscription = Subscription::where('stripe_subscription_id', $stripeSubId)->latest('id')->first();
-        if (!$subscription) {
+        if (! $subscription) {
             return ['ignored' => true];
         }
 
@@ -296,7 +375,7 @@ class StripeBillingService
         }
 
         $subscription = Subscription::where('stripe_subscription_id', $stripeSubId)->latest('id')->first();
-        if (!$subscription) {
+        if (! $subscription) {
             return ['ignored' => true];
         }
 
@@ -327,7 +406,7 @@ class StripeBillingService
         }
 
         $transaction = Transaction::where('gateway_txn_id', $txnId)->first();
-        if (!$transaction) {
+        if (! $transaction) {
             return ['ignored' => true];
         }
 
@@ -341,5 +420,31 @@ class StripeBillingService
         $refund = $this->billingService->processRefund($transaction, min($delta, (float) $transaction->total_amount - $already), 'Stripe charge.refunded webhook');
 
         return ['company_id' => $transaction->company_id, 'refund_id' => $refund->id];
+    }
+
+    private function resolveSecretKey(): string
+    {
+        if (Schema::hasTable('payment_gateway_configs')) {
+            $cfg = PaymentGatewayConfig::where('provider', 'stripe')->first();
+            $decrypted = $cfg?->decryptSecretKey();
+            if ($decrypted) {
+                return $decrypted;
+            }
+        }
+
+        return (string) config('services.stripe.secret', '');
+    }
+
+    private function resolveWebhookSecret(): string
+    {
+        if (Schema::hasTable('payment_gateway_configs')) {
+            $cfg = PaymentGatewayConfig::where('provider', 'stripe')->first();
+            $decrypted = $cfg?->decryptWebhookSecret();
+            if ($decrypted) {
+                return $decrypted;
+            }
+        }
+
+        return (string) config('services.stripe.webhook_secret', '');
     }
 }

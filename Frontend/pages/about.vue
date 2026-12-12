@@ -38,7 +38,10 @@
           <div v-else class="space-y-4">
             <h2 class="text-2xl font-bold text-slate-800">Our Mission</h2>
             <p class="text-slate-600 leading-relaxed">
-              {{ company?.description || `${company?.name || 'Our recruitment portal'} provides a transparent, efficient hiring workspace built for job seekers, recruiters, and consultancy partners.` }}
+              {{
+                company?.description ||
+                `${company?.name || 'Our recruitment portal'} provides a transparent, efficient hiring workspace built for job seekers, recruiters, and consultancy partners.`
+              }}
             </p>
           </div>
 
@@ -87,7 +90,9 @@ const { data: cmsPage, pending } = await useAsyncData<CmsPagePayload | null>(
   `portal-page-about-${hostname}`,
   async () => {
     try {
-      const res = await portalFetch<{ success: boolean; data: CmsPagePayload }>('/api/portal/pages/about');
+      const res = await portalFetch<{ success: boolean; data: CmsPagePayload }>(
+        '/api/portal/pages/about',
+      );
       return res?.data || null;
     } catch {
       return null;
@@ -96,11 +101,17 @@ const { data: cmsPage, pending } = await useAsyncData<CmsPagePayload | null>(
 );
 
 useHead({
-  title: computed(() => cmsPage.value?.meta_title || `About Us - ${company.value?.name || 'Job Portal'}`),
+  title: computed(
+    () => cmsPage.value?.meta_title || `About Us - ${company.value?.name || 'Job Portal'}`,
+  ),
   meta: [
     {
       name: 'description',
-      content: computed(() => cmsPage.value?.meta_description || `Learn more about ${company.value?.name || 'our job portal'}.`),
+      content: computed(
+        () =>
+          cmsPage.value?.meta_description ||
+          `Learn more about ${company.value?.name || 'our job portal'}.`,
+      ),
     },
   ],
 });

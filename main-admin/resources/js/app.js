@@ -12,7 +12,7 @@ app.component('theme-selection', ThemeSelection);
 app.component('role-permission-matrix', RolePermissionMatrix);
 
 if (document.getElementById('app')) {
-    app.mount('#app');
+  app.mount('#app');
 } else if (document.getElementById('rbac-app')) {
-    app.mount('#rbac-app');
+  app.mount('#rbac-app');
 }

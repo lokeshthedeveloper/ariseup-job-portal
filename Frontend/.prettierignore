@@ -1,0 +1,10 @@
+.nuxt
+.output
+dist
+node_modules
+coverage
+package-lock.json
+public
+*.min.js
+*.yml
+*.yaml

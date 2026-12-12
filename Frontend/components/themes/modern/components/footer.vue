@@ -14,7 +14,9 @@
           <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">Explore</h4>
           <ul class="space-y-2 text-sm">
             <li v-for="link in footerQuickLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="text-slate-600 hover:text-primary-600 transition">{{ link.label }}</NuxtLink>
+              <NuxtLink :to="link.to" class="text-slate-600 hover:text-primary-600 transition">{{
+                link.label
+              }}</NuxtLink>
             </li>
           </ul>
         </div>
@@ -23,19 +25,28 @@
           <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">Recruiting</h4>
           <ul class="space-y-2 text-sm">
             <li v-for="link in footerEmployerLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="text-slate-600 hover:text-primary-600 transition">{{ link.label }}</NuxtLink>
+              <NuxtLink :to="link.to" class="text-slate-600 hover:text-primary-600 transition">{{
+                link.label
+              }}</NuxtLink>
             </li>
           </ul>
         </div>
       </div>
 
-      <div class="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div
+        class="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4"
+      >
         <p class="text-slate-500 text-sm" :style="subheadingStyle">
-          &copy; {{ new Date().getFullYear() }} {{ companyName }}. {{ copyrightText || 'All rights reserved.' }}
+          &copy; {{ new Date().getFullYear() }} {{ companyName }}.
+          {{ copyrightText || 'All rights reserved.' }}
         </p>
         <div class="flex space-x-6 text-sm">
-          <NuxtLink to="/pages/privacy" class="text-slate-500 hover:text-primary-600 transition">Privacy Policy</NuxtLink>
-          <NuxtLink to="/pages/terms" class="text-slate-500 hover:text-primary-600 transition">Terms of Service</NuxtLink>
+          <NuxtLink to="/pages/privacy" class="text-slate-500 hover:text-primary-600 transition"
+            >Privacy Policy</NuxtLink
+          >
+          <NuxtLink to="/pages/terms" class="text-slate-500 hover:text-primary-600 transition"
+            >Terms of Service</NuxtLink
+          >
         </div>
       </div>
     </div>
@@ -45,14 +56,15 @@
 <script setup lang="ts">
 import { useComponentSettings } from '~/composables/useComponentSettings';
 
-const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } = useComponentSettings('footer', {
-  heading_text: 'Footer Title',
-  subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
-  copyright_text: 'All rights reserved.',
-  bg_color: '#ffffff',
-  heading_color: '#0f172a',
-  subheading_color: '#475569',
-});
+const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } =
+  useComponentSettings('footer', {
+    heading_text: 'Footer Title',
+    subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
+    copyright_text: 'All rights reserved.',
+    bg_color: '#ffffff',
+    heading_color: '#0f172a',
+    subheading_color: '#475569',
+  });
 
 const { companyName, footerTagline, footerQuickLinks, footerEmployerLinks } = usePortalNavigation();
 </script>

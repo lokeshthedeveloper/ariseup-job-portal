@@ -6,22 +6,36 @@
         <button
           type="button"
           class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border transition"
-          :class="isDark
-            ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
-            : isBold
-              ? 'border-4 border-primary-500 bg-white text-slate-900 rounded-none uppercase font-black'
-              : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'"
+          :class="
+            isDark
+              ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
+              : isBold
+                ? 'border-4 border-primary-500 bg-white text-slate-900 rounded-none uppercase font-black'
+                : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
+          "
         >
           <span>{{ activeSession.name }}</span>
           <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
         </button>
         <div
           class="absolute right-0 mt-1 w-52 rounded-lg shadow-lg hidden group-hover:block py-1 z-50 border"
-          :class="isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-white border-slate-100 text-slate-700'"
+          :class="
+            isDark
+              ? 'bg-slate-800 border-slate-700 text-slate-200'
+              : 'bg-white border-slate-100 text-slate-700'
+          "
         >
-          <div class="px-4 py-2 border-b text-xs" :class="isDark ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500'">
+          <div
+            class="px-4 py-2 border-b text-xs"
+            :class="isDark ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500'"
+          >
             Signed in as <strong class="capitalize">{{ activeSession.persona }}</strong>
           </div>
           <NuxtLink
@@ -53,28 +67,48 @@
         <button
           type="button"
           class="flex items-center gap-1 text-sm font-medium transition px-3 py-2"
-          :class="isDark
-            ? 'text-slate-300 hover:text-white'
-            : isBold
-              ? 'text-slate-800 font-black uppercase hover:text-primary-600'
-              : 'text-slate-700 hover:text-primary-600'"
+          :class="
+            isDark
+              ? 'text-slate-300 hover:text-white'
+              : isBold
+                ? 'text-slate-800 font-black uppercase hover:text-primary-600'
+                : 'text-slate-700 hover:text-primary-600'
+          "
         >
           <span>Employers</span>
           <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
         </button>
         <div
           class="absolute right-0 mt-1 w-48 rounded-lg shadow-lg hidden group-hover:block py-1 z-50 border"
-          :class="isDark ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-white border-slate-100 text-slate-700'"
+          :class="
+            isDark
+              ? 'bg-slate-800 border-slate-700 text-slate-200'
+              : 'bg-white border-slate-100 text-slate-700'
+          "
         >
-          <NuxtLink to="/employer/login" class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition">
+          <NuxtLink
+            to="/employer/login"
+            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+          >
             Employer Login
           </NuxtLink>
-          <NuxtLink to="/employer/register" class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition">
+          <NuxtLink
+            to="/employer/register"
+            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+          >
             Employer Register
           </NuxtLink>
-          <NuxtLink to="/employer/jobs/create" class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition">
+          <NuxtLink
+            to="/employer/jobs/create"
+            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+          >
             Post a Job
           </NuxtLink>
         </div>
@@ -84,7 +118,9 @@
         v-if="showReferralMenu"
         to="/referral/login"
         class="hidden xl:inline-block text-sm font-medium px-2 py-2 transition"
-        :class="isDark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-primary-600'"
+        :class="
+          isDark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-primary-600'
+        "
       >
         Partners
       </NuxtLink>

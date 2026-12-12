@@ -5,14 +5,22 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Create Job Posting</h1>
-            <p class="text-sm text-slate-600">Publish a new opening on {{ company?.name || 'the portal' }}.</p>
+            <p class="text-sm text-slate-600">
+              Publish a new opening on {{ company?.name || 'the portal' }}.
+            </p>
           </div>
-          <NuxtLink to="/employer/jobs" class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <NuxtLink
+            to="/employer/jobs"
+            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
             ← Back to Jobs
           </NuxtLink>
         </div>
 
-        <div v-if="loadingMeta" class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500">
+        <div
+          v-if="loadingMeta"
+          class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500"
+        >
           Loading job form options...
         </div>
 
@@ -58,7 +66,8 @@ const handleCreate = async (payload: Record<string, any>) => {
     });
     await navigateTo('/employer/jobs');
   } catch (err: any) {
-    errorMessage.value = err?.data?.message || 'Unable to publish job. Please review highlighted inputs.';
+    errorMessage.value =
+      err?.data?.message || 'Unable to publish job. Please review highlighted inputs.';
   } finally {
     submitting.value = false;
   }

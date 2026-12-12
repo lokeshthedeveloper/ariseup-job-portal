@@ -28,7 +28,8 @@ const DICTIONARY: Record<HyperlocalLang, Record<string, string>> = {
     seekerTitle: 'Service Helper Profile & Live Tasks',
     providerTitle: 'Service Provider / Household Hiring Console',
     corporateNoticeTitle: 'Hyperlocal Home Services Mode Is Inactive',
-    corporateNoticeBody: 'This portal runs in Corporate ERP (English-only) mode. Browse open corporate positions instead.',
+    corporateNoticeBody:
+      'This portal runs in Corporate ERP (English-only) mode. Browse open corporate positions instead.',
   },
   hi: {
     hubTitle: 'काम खोजें — घरेलू और स्थानीय सेवाएं',

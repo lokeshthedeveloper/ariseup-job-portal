@@ -21,9 +21,24 @@
       :class="isDark ? 'border-slate-700' : 'border-slate-100'"
     >
       <span class="text-xs font-bold uppercase tracking-wider text-slate-400">For Employers</span>
-      <NuxtLink to="/employer/login" @click="$emit('close')" class="py-1 font-medium hover:text-primary-600">Employer Login</NuxtLink>
-      <NuxtLink to="/employer/register" @click="$emit('close')" class="py-1 font-medium hover:text-primary-600">Employer Register</NuxtLink>
-      <NuxtLink to="/employer/jobs/create" @click="$emit('close')" class="py-1 font-medium hover:text-primary-600">Post a Job</NuxtLink>
+      <NuxtLink
+        to="/employer/login"
+        @click="$emit('close')"
+        class="py-1 font-medium hover:text-primary-600"
+        >Employer Login</NuxtLink
+      >
+      <NuxtLink
+        to="/employer/register"
+        @click="$emit('close')"
+        class="py-1 font-medium hover:text-primary-600"
+        >Employer Register</NuxtLink
+      >
+      <NuxtLink
+        to="/employer/jobs/create"
+        @click="$emit('close')"
+        class="py-1 font-medium hover:text-primary-600"
+        >Post a Job</NuxtLink
+      >
     </div>
 
     <div
@@ -31,12 +46,27 @@
       class="flex flex-col space-y-2 pt-3 border-t"
       :class="isDark ? 'border-slate-700' : 'border-slate-100'"
     >
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Referral Partners</span>
-      <NuxtLink to="/referral/login" @click="$emit('close')" class="py-1 font-medium hover:text-primary-600">Partner Login</NuxtLink>
-      <NuxtLink to="/referral/register" @click="$emit('close')" class="py-1 font-medium hover:text-primary-600">Partner Register</NuxtLink>
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400"
+        >Referral Partners</span
+      >
+      <NuxtLink
+        to="/referral/login"
+        @click="$emit('close')"
+        class="py-1 font-medium hover:text-primary-600"
+        >Partner Login</NuxtLink
+      >
+      <NuxtLink
+        to="/referral/register"
+        @click="$emit('close')"
+        class="py-1 font-medium hover:text-primary-600"
+        >Partner Register</NuxtLink
+      >
     </div>
 
-    <div class="flex flex-col space-y-2 pt-3 border-t" :class="isDark ? 'border-slate-700' : 'border-slate-200'">
+    <div
+      class="flex flex-col space-y-2 pt-3 border-t"
+      :class="isDark ? 'border-slate-700' : 'border-slate-200'"
+    >
       <template v-if="activeSession.isLoggedIn">
         <NuxtLink
           :to="activeSession.dashboardPath"
@@ -92,13 +122,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
-const {
-  primaryNavLinks,
-  showEmployerMenu,
-  showReferralMenu,
-  activeSession,
-  handleLogout,
-} = usePortalNavigation();
+const { primaryNavLinks, showEmployerMenu, showReferralMenu, activeSession, handleLogout } =
+  usePortalNavigation();
 
 const isDark = computed(() => props.variant === 'dark');
 

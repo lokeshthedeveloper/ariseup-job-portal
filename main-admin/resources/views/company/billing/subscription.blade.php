@@ -45,13 +45,37 @@
         </div>
     </div>
 
+    <div class="alert alert-{{ $stripeConfig['mode'] === 'live' ? 'success' : 'info' }} border-0 shadow-sm mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="small">
+            <strong>Stripe Payment Gateway:</strong>
+            @if($stripeConfig['mode'] === 'live')
+                Connected to <strong>Stripe Website Checkout (checkout.stripe.com)</strong>. Clicking <strong>Pay with Stripe</strong> redirects directly to Stripe to activate or switch plans.
+            @else
+                Running in <strong>Built-in Sandbox Test Mode</strong> (set <code>STRIPE_SECRET=sk_test_...</code> in <code>.env</code> or Super Admin → Billing to redirect directly to <code>checkout.stripe.com</code>).
+            @endif
+        </div>
+        <span class="badge bg-{{ $stripeConfig['is_enabled'] ? 'dark' : 'danger' }}">
+            {{ $stripeConfig['is_enabled'] ? strtoupper($stripeConfig['mode']) : 'DISABLED' }}
+        </span>
+    </div>
+
     <h5 class="mb-3">Available Platform Plans</h5>
     <div class="row g-3 mb-4">
         @foreach($platformPlans as $plan)
+            @php
+                $isCurrentPlan = (int) $company->subscription_plan_id === (int) $plan->id;
+                $hasAnyPlan = !empty($company->subscription_plan_id);
+                $actionType = ($hasAnyPlan && !$isCurrentPlan) ? 'switch' : 'activate';
+            @endphp
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100">
+                <div class="card border-0 shadow-sm h-100 {{ $isCurrentPlan ? 'border border-success' : '' }}">
                     <div class="card-body d-flex flex-column">
-                        <h5>{{ $plan->name }}</h5>
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="mb-0">{{ $plan->name }}</h5>
+                            @if($isCurrentPlan)
+                                <span class="badge bg-success">Current</span>
+                            @endif
+                        </div>
                         <div class="fs-4 fw-bold text-primary mb-2">{{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 2) }}/mo</div>
                         <p class="small text-muted">{{ $plan->description }}</p>
                         <ul class="small list-unstyled mb-3 flex-grow-1">
@@ -61,20 +85,30 @@
                             <li>Cross-Company Search: {{ $plan->allow_cross_company_search ? 'Included' : 'No' }} · Custom Domain: {{ $plan->allow_custom_domain ? 'Included' : 'No' }}</li>
                         </ul>
 
-                        @if($stripeConfigured)
+                        @if($stripeConfig['is_enabled'])
                             <form action="{{ route('company.subscription.checkout') }}" method="POST" class="d-grid gap-2 mb-2">
                                 @csrf
                                 <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                                <input type="hidden" name="action_type" value="{{ $actionType }}">
                                 <select name="billing_cycle" class="form-select form-select-sm">
                                     <option value="monthly">Monthly ({{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 0) }})</option>
                                     <option value="quarterly">Quarterly ({{ $plan->currency }} {{ number_format($plan->priceForInterval('quarterly'), 0) }})</option>
                                     <option value="yearly">Yearly ({{ $plan->currency }} {{ number_format((float) $plan->price_yearly, 0) }})</option>
                                 </select>
-                                <button type="submit" class="btn btn-sm btn-dark">Pay via Stripe Checkout</button>
+                                <button type="submit" class="btn btn-sm btn-{{ $isCurrentPlan ? 'dark' : 'primary' }}">
+                                    <i class="bi bi-credit-card me-1"></i>
+                                    @if($isCurrentPlan)
+                                        Renew via Stripe ({{ ucfirst($stripeConfig['mode']) }})
+                                    @elseif($hasAnyPlan)
+                                        Switch Plan with Stripe ({{ ucfirst($stripeConfig['mode']) }})
+                                    @else
+                                        Activate Plan with Stripe ({{ ucfirst($stripeConfig['mode']) }})
+                                    @endif
+                                </button>
                             </form>
                         @endif
 
-                        <form action="{{ route('company.subscription.subscribe') }}" method="POST" class="d-grid gap-2">
+                        <form action="{{ $actionType === 'switch' ? route('company.subscription.change') : route('company.subscription.subscribe') }}" method="POST" class="d-grid gap-2">
                             @csrf
                             <input type="hidden" name="plan_id" value="{{ $plan->id }}">
                             <select name="billing_cycle" class="form-select form-select-sm">
@@ -83,8 +117,8 @@
                                 <option value="yearly">Yearly ({{ $plan->currency }} {{ number_format((float) $plan->price_yearly, 0) }})</option>
                             </select>
                             <input type="hidden" name="gateway" value="manual">
-                            <button type="submit" class="btn btn-sm btn-{{ (int) $company->subscription_plan_id === (int) $plan->id ? 'outline-success' : 'primary' }}">
-                                {{ (int) $company->subscription_plan_id === (int) $plan->id ? 'Renew / Invoice Plan' : 'Activate / Switch Plan' }}
+                            <button type="submit" class="btn btn-sm btn-outline-{{ $isCurrentPlan ? 'success' : 'secondary' }}">
+                                {{ $isCurrentPlan ? 'Quick Renew (Direct Invoice)' : ($hasAnyPlan ? 'Quick Switch (Direct Invoice)' : 'Quick Activate (Direct Invoice)') }}
                             </button>
                         </form>
                     </div>

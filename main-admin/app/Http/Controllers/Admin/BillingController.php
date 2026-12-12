@@ -9,12 +9,13 @@ use App\Models\Refund;
 use App\Models\Transaction;
 use App\Services\BillingAndQuotaService;
 use App\Services\DocumentExportService;
+use App\Services\PaymentGatewayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class BillingController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, PaymentGatewayService $paymentGateway)
     {
         $transactions = Transaction::with(['company:id,name', 'invoice:id,transaction_id,invoice_number,total_amount,status', 'refunds'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
@@ -29,7 +30,43 @@ class BillingController extends Controller
             'invoice_count' => Invoice::count(),
         ];
 
-        return view('admin.billing.index', compact('transactions', 'summary'));
+        $stripeConfig = $paymentGateway->getStripeConfig();
+
+        return view('admin.billing.index', compact('transactions', 'summary', 'stripeConfig'));
+    }
+
+    public function saveStripeGateway(Request $request, PaymentGatewayService $paymentGateway)
+    {
+        $validated = $request->validate([
+            'mode' => 'required|in:sandbox,live',
+            'public_key' => 'nullable|string|max:255',
+            'secret_key' => 'nullable|string|max:255',
+            'webhook_secret' => 'nullable|string|max:255',
+            'currency' => 'required|string|max:10',
+            'tax_rate_pct' => 'required|numeric|min:0|max:50',
+        ]);
+
+        if ($validated['mode'] === 'live' && empty($validated['secret_key']) && empty($paymentGateway->getStripeConfig()['secret_key'])) {
+            return back()->with('error', 'Provide a Stripe Secret Key (`sk_live_...` or `sk_test_...`) before switching to Live mode.');
+        }
+
+        $paymentGateway->saveStripeConfig([
+            'mode' => $validated['mode'],
+            'is_enabled' => $request->boolean('is_enabled'),
+            'public_key' => $validated['public_key'] ?? null,
+            'secret_key' => $validated['secret_key'] ?? null,
+            'webhook_secret' => $validated['webhook_secret'] ?? null,
+            'currency' => $validated['currency'],
+            'tax_rate' => round(((float) $validated['tax_rate_pct']) / 100, 4),
+            'clear_keys' => $request->boolean('clear_keys'),
+        ], Auth::guard('admin')->id());
+
+        ActivityLog::record('admin.gateway.stripe.updated', Auth::guard('admin')->user(), null, null, [
+            'mode' => $validated['mode'],
+            'is_enabled' => $request->boolean('is_enabled'),
+        ], $request);
+
+        return back()->with('success', 'Stripe payment gateway settings saved cleanly.');
     }
 
     public function invoicePdf(Invoice $invoice, DocumentExportService $exportService)
@@ -39,7 +76,7 @@ class BillingController extends Controller
 
         return response($binary, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $invoice->invoice_number . '.pdf"',
+            'Content-Disposition' => 'attachment; filename="'.$invoice->invoice_number.'.pdf"',
         ]);
     }
 
@@ -71,7 +108,7 @@ class BillingController extends Controller
 
     public function exportCsv()
     {
-        $filename = 'transactions-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'transactions-'.now()->format('Y-m-d').'.csv';
         $rows = Transaction::with(['company:id,name', 'invoice:id,transaction_id,invoice_number'])->latest('id')->get();
 
         return response()->stream(function () use ($rows) {

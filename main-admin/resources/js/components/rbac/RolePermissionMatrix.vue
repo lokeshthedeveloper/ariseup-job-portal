@@ -6,12 +6,26 @@
       class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md p-4 flex items-center justify-between shadow-sm text-sm"
     >
       <div class="flex items-center gap-2">
-        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg
+          class="w-5 h-5 text-emerald-600 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
         <span class="font-medium">{{ successMessage }}</span>
       </div>
-      <button type="button" @click="reset" class="text-emerald-700 hover:text-emerald-900 font-semibold text-xs">
+      <button
+        type="button"
+        @click="reset"
+        class="text-emerald-700 hover:text-emerald-900 font-semibold text-xs"
+      >
         Dismiss
       </button>
     </div>
@@ -22,25 +36,48 @@
       class="bg-red-50 border border-red-200 text-red-800 rounded-md p-4 flex items-center justify-between shadow-sm text-sm"
     >
       <div class="flex items-center gap-2">
-        <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg
+          class="w-5 h-5 text-red-600 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
-        <span class="font-medium">{{ error?.response?.data?.message || 'Failed to save role permissions.' }}</span>
+        <span class="font-medium">{{
+          error?.response?.data?.message || 'Failed to save role permissions.'
+        }}</span>
       </div>
-      <button type="button" @click="reset" class="text-red-700 hover:text-red-900 font-semibold text-xs">
+      <button
+        type="button"
+        @click="reset"
+        class="text-red-700 hover:text-red-900 font-semibold text-xs"
+      >
         Dismiss
       </button>
     </div>
 
     <form @submit.prevent="submitForm" class="space-y-6">
       <!-- Role Metadata -->
-      <div v-if="!hideRoleMetadata" class="bg-white rounded-lg border border-slate-200 shadow-sm p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+      <div
+        v-if="!hideRoleMetadata"
+        class="bg-white rounded-lg border border-slate-200 shadow-sm p-6 space-y-4"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100"
+        >
           <div>
             <h3 class="text-base font-bold text-slate-900">{{ headerTitle }}</h3>
             <p class="text-sm text-slate-500 mt-0.5">{{ headerSubtitle }}</p>
           </div>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+          <span
+            class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100"
+          >
             {{ internalPermissionIds.length }} permissions selected
           </span>
         </div>
@@ -69,7 +106,11 @@
               v-model="internalTargetScope"
               class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
             >
-              <option v-for="scopeOption in targetScopes" :key="scopeOption.value" :value="scopeOption.value">
+              <option
+                v-for="scopeOption in targetScopes"
+                :key="scopeOption.value"
+                :value="scopeOption.value"
+              >
                 {{ scopeOption.label }}
               </option>
             </select>
@@ -99,7 +140,10 @@
             <span>Active Role</span>
           </label>
 
-          <label v-if="showDefaultToggle" class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <label
+            v-if="showDefaultToggle"
+            class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
+          >
             <input
               v-model="internalIsDefault"
               type="checkbox"
@@ -124,8 +168,11 @@
           >
             <div class="flex items-center gap-3">
               <span class="text-sm font-bold text-slate-800">{{ group.name }}</span>
-              <span class="text-xs px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
-                {{ countGroupSelected(group.items) }} / {{ countGroupAvailable(group.items) }} actions
+              <span
+                class="text-xs px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600"
+              >
+                {{ countGroupSelected(group.items) }} /
+                {{ countGroupAvailable(group.items) }} actions
               </span>
             </div>
             <svg
@@ -135,7 +182,12 @@
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </button>
 
@@ -155,12 +207,19 @@
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200"
                     >
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                        />
                       </svg>
                       Disabled by Plan / Super Admin
                     </span>
                   </div>
-                  <p v-if="feature.description" class="text-xs text-slate-500 mt-1">{{ feature.description }}</p>
+                  <p v-if="feature.description" class="text-xs text-slate-500 mt-1">
+                    {{ feature.description }}
+                  </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 lg:w-2/3 lg:justify-end">
@@ -225,8 +284,19 @@
             fill="none"
             viewBox="0 0 24 24"
           >
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            />
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+            />
           </svg>
           <span>{{ isPending ? 'Saving...' : submitLabel }}</span>
         </button>
@@ -312,7 +382,8 @@ const successMessage = ref('Permissions saved successfully.');
 onMounted(() => {
   internalName.value = props.roleData?.name || '';
   internalDescription.value = props.roleData?.description || '';
-  internalTargetScope.value = props.roleData?.target_scope || (props.targetScopes?.[0]?.value ?? 'company');
+  internalTargetScope.value =
+    props.roleData?.target_scope || (props.targetScopes?.[0]?.value ?? 'company');
   internalIsActive.value = props.roleData?.is_active ?? true;
   internalIsDefault.value = props.roleData?.is_default ?? false;
   internalPermissionIds.value = (props.selectedPermissionIds || []).map((id) => Number(id));
@@ -388,9 +459,10 @@ const countGroupAvailable = (items) => {
 const { isPending, isError, isSuccess, error, mutate, reset } = useMutation({
   mutationFn: async (payload) => {
     const method = (props.httpMethod || 'post').toLowerCase();
-    const response = method === 'put'
-      ? await api.put(props.submitUrl, payload)
-      : await api.post(props.submitUrl, payload);
+    const response =
+      method === 'put'
+        ? await api.put(props.submitUrl, payload)
+        : await api.post(props.submitUrl, payload);
     return response.data;
   },
   onSuccess: (data) => {

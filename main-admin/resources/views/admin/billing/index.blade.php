@@ -16,6 +16,65 @@
     <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Invoices Issued</div><div class="fs-4 fw-bold">{{ $summary['invoice_count'] }}</div></div></div></div>
 </div>
 
+<!-- Stripe Payment Gateway Service Configuration -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0"><i class="bi bi-credit-card-2-front"></i> Stripe Payment Gateway Service</h5>
+            <small class="text-muted">Webhook Endpoint: <code>{{ url('/api/webhooks/stripe') }}</code></small>
+        </div>
+        <span class="badge bg-{{ $stripeConfig['live_configured'] && $stripeConfig['mode'] === 'live' ? 'success' : 'warning text-dark' }}">
+            {{ $stripeConfig['mode'] === 'live' && $stripeConfig['live_configured'] ? 'Live Configured' : 'Sandbox Test Gateway' }}
+        </span>
+    </div>
+    <div class="card-body">
+        <form action="{{ route('admin.billing.gateways.stripe') }}" method="POST" class="row g-3">
+            @csrf
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Gateway Mode</label>
+                <select name="mode" id="stripeGatewayMode" class="form-select form-select-sm">
+                    <option value="sandbox" @selected($stripeConfig['mode'] === 'sandbox')>Sandbox (Local Test Simulator Only)</option>
+                    <option value="live" @selected($stripeConfig['mode'] === 'live')>Stripe Website Checkout (Test sk_test_ &amp; Live sk_live_)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Currency</label>
+                <input type="text" name="currency" value="{{ $stripeConfig['currency'] }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Tax Rate (%)</label>
+                <input type="number" step="0.01" min="0" max="50" name="tax_rate_pct" value="{{ number_format($stripeConfig['tax_rate'] * 100, 2, '.', '') }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-5 d-flex align-items-end gap-4">
+                <div class="form-check">
+                    <input type="hidden" name="is_enabled" value="0">
+                    <input class="form-check-input" type="checkbox" name="is_enabled" value="1" id="stripeEnabled" @checked($stripeConfig['is_enabled'])>
+                    <label class="form-check-label small fw-semibold" for="stripeEnabled">Enable Stripe Gateway</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="clear_keys" value="1" id="clearStripeKeys">
+                    <label class="form-check-label small text-danger" for="clearStripeKeys">Clear Stored Keys</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Publishable Key</label>
+                <input type="text" name="public_key" value="{{ $stripeConfig['public_key'] }}" placeholder="pk_test_... or pk_live_..." class="form-control form-control-sm">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Secret Key {{ $stripeConfig['has_saved_secret'] ? '(Configured)' : '(Not Setup)' }}</label>
+                <input type="password" name="secret_key" placeholder="{{ $stripeConfig['has_saved_secret'] ? 'Leave blank to keep saved key' : 'sk_test_... or sk_live_...' }}" class="form-control form-control-sm" oninput="if (this.value.trim().length > 0) { document.getElementById('stripeGatewayMode').value = 'live'; }">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Webhook Secret {{ $stripeConfig['has_saved_webhook_secret'] ? '(Configured)' : '(Not Setup)' }}</label>
+                <input type="password" name="webhook_secret" placeholder="{{ $stripeConfig['has_saved_webhook_secret'] ? 'Leave blank to keep saved secret' : 'whsec_...' }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-sm">Save Stripe Gateway Settings</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">

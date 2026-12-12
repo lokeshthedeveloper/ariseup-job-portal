@@ -9,7 +9,11 @@ export const useReferralAuth = () => {
   const partner = useState<Record<string, any> | null>('referral-partner-profile', () => null);
   const loading = useState<boolean>('referral-auth-loading', () => false);
 
-  const syncAuthStore = (p: Record<string, any> | null, roles: string[] = [], permissions: string[] = []) => {
+  const syncAuthStore = (
+    p: Record<string, any> | null,
+    roles: string[] = [],
+    permissions: string[] = [],
+  ) => {
     try {
       const store = useAuthStore();
       if (p) {

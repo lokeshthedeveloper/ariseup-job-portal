@@ -7,7 +7,7 @@ use App\Models\Company;
 use App\Models\Employer;
 use App\Models\Feature;
 use App\Models\Invoice;
-use App\Models\Permission;
+use App\Models\PaymentCheckoutSession;
 use App\Models\Role;
 use App\Models\SubscriptionPlan;
 use App\Models\Transaction;
@@ -214,7 +214,7 @@ class BillingAnalyticsAndOpsTest extends TestCase
             ])
             ->assertForbidden();
 
-        // Upgrade Company A to Growth Consultancy (which includes communications) -> broadcast succeeds
+        // Upgrade Company A to Growth Consultancy via Stripe Checkout (which includes communications) -> broadcast succeeds
         $growth = SubscriptionPlan::where('slug', 'growth-consultancy')->firstOrFail();
         $this->actingAs($companyA, 'company')
             ->post(route('company.subscription.subscribe'), [
@@ -223,6 +223,20 @@ class BillingAnalyticsAndOpsTest extends TestCase
                 'gateway' => 'stripe',
             ])
             ->assertRedirect();
+
+        $checkoutSession = PaymentCheckoutSession::where('company_id', $companyA->id)
+            ->where('subscription_plan_id', $growth->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->actingAs($companyA, 'company')
+            ->post(route('company.subscription.gateway.complete', $checkoutSession->session_token), [
+                'outcome' => 'paid',
+                'card_last4' => '4242',
+            ])
+            ->assertRedirect(route('company.subscription.index'));
+
+        $companyA->refresh();
 
         $this->actingAs($companyA, 'company')
             ->post(route('company.communications.broadcasts.store'), [

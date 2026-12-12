@@ -12,12 +12,7 @@
             <p class="text-sm font-medium text-slate-500">Employee registration</p>
             <h2 :class="titleClass">Start your profile</h2>
           </div>
-          <NuxtLink
-            to="/employee/login"
-            :class="linkClass"
-          >
-            Already registered?
-          </NuxtLink>
+          <NuxtLink to="/employee/login" :class="linkClass"> Already registered? </NuxtLink>
         </div>
 
         <div
@@ -33,7 +28,10 @@
         >
           <p class="font-semibold">Membership Pending Administrator Approval</p>
           <p>{{ pendingApprovalMessage }}</p>
-          <NuxtLink to="/employee/login" class="inline-block font-semibold text-amber-900 underline">
+          <NuxtLink
+            to="/employee/login"
+            class="inline-block font-semibold text-amber-900 underline"
+          >
             Return to Employee Login
           </NuxtLink>
         </div>
@@ -111,7 +109,8 @@
             class="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-3"
           >
             <p class="text-sm font-medium text-amber-900">
-              An existing verified profile matches your contact details. Verify ownership using your existing password above or via OTP to link your profile to {{ company?.name }}.
+              An existing verified profile matches your contact details. Verify ownership using your
+              existing password above or via OTP to link your profile to {{ company?.name }}.
             </p>
             <div class="flex flex-wrap gap-3 text-xs font-semibold text-amber-900">
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -134,7 +133,7 @@
                 class="px-4 py-2.5 rounded-xl border border-amber-300 bg-white text-sm font-semibold text-amber-900 hover:bg-amber-100 whitespace-nowrap"
                 @click="requestVerificationOtp"
               >
-                {{ otpSent ? "Resend OTP" : "Send OTP" }}
+                {{ otpSent ? 'Resend OTP' : 'Send OTP' }}
               </button>
             </div>
           </div>
@@ -146,15 +145,20 @@
               class="mt-1 h-4 w-4 rounded border-slate-300 text-primary-600"
               required
             />
-            <span>I agree to the Terms &amp; Conditions and Privacy Policy for {{ company?.name || 'this portal' }}.</span>
+            <span
+              >I agree to the Terms &amp; Conditions and Privacy Policy for
+              {{ company?.name || 'this portal' }}.</span
+            >
           </label>
 
-          <button
-            type="submit"
-            :class="buttonClass"
-            :disabled="loading"
-          >
-            {{ loading ? "Creating account..." : (requiresOtpVerification ? "Verify & Activate Profile" : "Create employee account") }}
+          <button type="submit" :class="buttonClass" :disabled="loading">
+            {{
+              loading
+                ? 'Creating account...'
+                : requiresOtpVerification
+                  ? 'Verify & Activate Profile'
+                  : 'Create employee account'
+            }}
           </button>
         </form>
       </div>
@@ -163,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref } from 'vue';
 
 definePageMeta({
   layout: false,
@@ -176,12 +180,15 @@ const otpSent = ref(false);
 const pendingApprovalMessage = ref<string | null>(null);
 
 if (token.value) {
-  await navigateTo("/employee/dashboard");
+  await navigateTo('/employee/dashboard');
 }
 
 const registrationLayout = computed(() => {
-  const path = getComponentPath("employee-registration") || "default-theme.components.employee-registration";
-  return getThemeComponent(path) || getThemeComponent("default-theme.components.employee-registration");
+  const path =
+    getComponentPath('employee-registration') || 'default-theme.components.employee-registration';
+  return (
+    getThemeComponent(path) || getThemeComponent('default-theme.components.employee-registration')
+  );
 });
 
 const inputClass = computed(() => {
@@ -236,19 +243,19 @@ const titleClass = computed(() => {
 });
 
 const form = reactive({
-  fullname: "",
-  email: "",
-  password: "",
-  password_confirmation: "",
-  mobile_number: "",
-  profile_label: "",
-  otp: "",
-  otp_type: "email" as "email" | "phone",
+  fullname: '',
+  email: '',
+  password: '',
+  password_confirmation: '',
+  mobile_number: '',
+  profile_label: '',
+  otp: '',
+  otp_type: 'email' as 'email' | 'phone',
   terms_accepted: false,
 });
 
 const requestVerificationOtp = async () => {
-  const identifier = form.otp_type === "phone" ? form.mobile_number : form.email;
+  const identifier = form.otp_type === 'phone' ? form.mobile_number : form.email;
   if (!identifier) return;
   await sendOtp({ identifier, type: form.otp_type });
   otpSent.value = true;
@@ -264,12 +271,12 @@ const submitRegistration = async () => {
     });
     if (response?.requires_approval || !response?.data?.token) {
       pendingApprovalMessage.value =
-        response?.message || "Your account registration is pending administrator approval.";
+        response?.message || 'Your account registration is pending administrator approval.';
       return;
     }
-    await navigateTo("/employee/dashboard");
+    await navigateTo('/employee/dashboard');
   } catch (err: any) {
-    if (err?.data?.error_code === "ACCOUNT_EXISTS_VERIFY_OWNERSHIP") {
+    if (err?.data?.error_code === 'ACCOUNT_EXISTS_VERIFY_OWNERSHIP') {
       requiresOtpVerification.value = true;
       await requestVerificationOtp().catch(() => {});
     }
@@ -277,6 +284,6 @@ const submitRegistration = async () => {
 };
 
 useHead({
-  title: "Employee Registration",
+  title: 'Employee Registration',
 });
 </script>

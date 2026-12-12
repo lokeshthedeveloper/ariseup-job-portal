@@ -18,7 +18,8 @@
 defineProps({
   linkClass: {
     type: String,
-    default: 'w-9 h-9 rounded-full bg-primary-100 text-primary-700 hover:bg-primary-600 hover:text-white flex items-center justify-center transition',
+    default:
+      'w-9 h-9 rounded-full bg-primary-100 text-primary-700 hover:bg-primary-600 hover:text-white flex items-center justify-center transition',
   },
 });
 

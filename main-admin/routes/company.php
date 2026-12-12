@@ -191,6 +191,10 @@ Route::prefix('company')->name('company.')->group(function () {
             Route::get('subscription', [CompanyBillingController::class, 'subscription'])->name('subscription.index');
             Route::post('subscription/subscribe', [CompanyBillingController::class, 'subscribePlan'])->name('subscription.subscribe');
             Route::post('subscription/checkout', [CompanyBillingController::class, 'checkoutStripe'])->name('subscription.checkout');
+            Route::get('subscription/gateway/{sessionToken}', [CompanyBillingController::class, 'showGateway'])->name('subscription.gateway');
+            Route::post('subscription/gateway/{sessionToken}/redirect-stripe', [CompanyBillingController::class, 'redirectToStripe'])->name('subscription.gateway.redirect');
+            Route::post('subscription/gateway/{sessionToken}/complete', [CompanyBillingController::class, 'completeGateway'])->name('subscription.gateway.complete');
+            Route::get('subscription/gateway/{sessionToken}/verify', [CompanyBillingController::class, 'verifyGatewayReturn'])->name('subscription.gateway.verify');
             Route::post('subscription/change', [CompanyBillingController::class, 'changePlan'])->name('subscription.change');
             Route::post('subscription/cancel', [CompanyBillingController::class, 'cancelSubscription'])->name('subscription.cancel');
             Route::get('subscription/invoices/{invoice}/pdf', [CompanyBillingController::class, 'downloadInvoicePdf'])->name('subscription.invoices.pdf');

@@ -2,7 +2,9 @@
   <NuxtLayout name="theme">
     <div class="py-10 bg-slate-50 min-h-[75vh]">
       <div class="container mx-auto px-4 max-w-6xl space-y-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
+        >
           <div class="flex items-center gap-4">
             <img
               v-if="employer?.logo_url"
@@ -10,7 +12,10 @@
               :alt="employer.company_name || employer.fullname"
               class="w-14 h-14 rounded-xl object-cover border border-slate-200"
             />
-            <div v-else class="w-14 h-14 rounded-xl bg-primary-50 text-primary-700 font-bold flex items-center justify-center text-lg">
+            <div
+              v-else
+              class="w-14 h-14 rounded-xl bg-primary-50 text-primary-700 font-bold flex items-center justify-center text-lg"
+            >
               {{ (employer?.company_name || employer?.fullname || 'EM').slice(0, 2).toUpperCase() }}
             </div>
             <div>
@@ -19,8 +24,13 @@
               </h1>
               <p class="text-sm text-slate-600">
                 {{ employer?.email }} •
-                <span class="capitalize font-medium text-primary-600">{{ (employer?.role_label || 'owner').replace(/_/g, ' ') }}</span>
-                <span v-if="employer?.is_verified" class="ml-2 px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold">
+                <span class="capitalize font-medium text-primary-600">{{
+                  (employer?.role_label || 'owner').replace(/_/g, ' ')
+                }}</span>
+                <span
+                  v-if="employer?.is_verified"
+                  class="ml-2 px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-semibold"
+                >
                   Verified
                 </span>
               </p>
@@ -79,11 +89,15 @@
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
             <p class="text-xs font-bold uppercase text-slate-500">Total Job Postings</p>
             <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ stats?.totalJobs ?? 0 }}</p>
-            <p class="text-xs text-slate-500 mt-1">{{ stats?.activeJobs ?? 0 }} active • {{ stats?.inactiveJobs ?? 0 }} paused</p>
+            <p class="text-xs text-slate-500 mt-1">
+              {{ stats?.activeJobs ?? 0 }} active • {{ stats?.inactiveJobs ?? 0 }} paused
+            </p>
           </div>
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
             <p class="text-xs font-bold uppercase text-slate-500">Total Applications</p>
-            <p class="text-3xl font-extrabold text-primary-600 mt-2">{{ stats?.applications ?? 0 }}</p>
+            <p class="text-3xl font-extrabold text-primary-600 mt-2">
+              {{ stats?.applications ?? 0 }}
+            </p>
             <p class="text-xs text-slate-500 mt-1">Across your posted jobs</p>
           </div>
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
@@ -93,21 +107,33 @@
           </div>
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
             <p class="text-xs font-bold uppercase text-slate-500">Profile Completeness</p>
-            <p class="text-3xl font-extrabold text-emerald-600 mt-2">{{ stats?.profileCompletion ?? 0 }}%</p>
-            <p class="text-xs text-slate-500 mt-1">{{ stats?.teamMembersCount ?? 0 }} sub-recruiters</p>
+            <p class="text-3xl font-extrabold text-emerald-600 mt-2">
+              {{ stats?.profileCompletion ?? 0 }}%
+            </p>
+            <p class="text-xs text-slate-500 mt-1">
+              {{ stats?.teamMembersCount ?? 0 }} sub-recruiters
+            </p>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h2 class="text-lg font-bold text-slate-900">Recent Job Postings</h2>
-            <NuxtLink to="/employer/jobs" class="text-sm font-semibold text-primary-600 hover:underline">View All →</NuxtLink>
+            <NuxtLink
+              to="/employer/jobs"
+              class="text-sm font-semibold text-primary-600 hover:underline"
+              >View All →</NuxtLink
+            >
           </div>
 
-          <div v-if="loadingDashboard" class="p-8 text-sm text-slate-500">Loading workspace metrics...</div>
+          <div v-if="loadingDashboard" class="p-8 text-sm text-slate-500">
+            Loading workspace metrics...
+          </div>
           <div v-else-if="recentJobs.length === 0" class="p-10 text-center space-y-3">
             <p class="text-base font-semibold text-slate-800">No jobs posted yet</p>
-            <p class="text-sm text-slate-500">Create your first job opening to start receiving candidate applications.</p>
+            <p class="text-sm text-slate-500">
+              Create your first job opening to start receiving candidate applications.
+            </p>
             <NuxtLink
               v-if="canCreateJob"
               to="/employer/jobs/create"
@@ -129,7 +155,11 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="job in recentJobs" :key="job.id" class="border-b border-slate-100 hover:bg-slate-50">
+                <tr
+                  v-for="job in recentJobs"
+                  :key="job.id"
+                  class="border-b border-slate-100 hover:bg-slate-50"
+                >
                   <td class="py-3.5 px-6 font-semibold text-slate-900">{{ job.title }}</td>
                   <td class="py-3.5 px-4 text-slate-600 capitalize">
                     {{ job.employment_type.replace(/_/g, ' ') }} • {{ job.work_mode }}
@@ -138,14 +168,26 @@
                   <td class="py-3.5 px-4">
                     <span
                       class="px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize"
-                      :class="job.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'"
+                      :class="
+                        job.status === 'active'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-slate-100 text-slate-700'
+                      "
                     >
                       {{ job.status }}
                     </span>
                   </td>
                   <td class="py-3.5 px-6 text-right space-x-3">
-                    <NuxtLink :to="`/jobs/${job.slug}`" class="text-primary-600 hover:underline font-medium">Preview</NuxtLink>
-                    <NuxtLink :to="`/employer/jobs/${job.id}/edit`" class="text-slate-700 hover:underline font-medium">Edit</NuxtLink>
+                    <NuxtLink
+                      :to="`/jobs/${job.slug}`"
+                      class="text-primary-600 hover:underline font-medium"
+                      >Preview</NuxtLink
+                    >
+                    <NuxtLink
+                      :to="`/employer/jobs/${job.id}/edit`"
+                      class="text-slate-700 hover:underline font-medium"
+                      >Edit</NuxtLink
+                    >
                   </td>
                 </tr>
               </tbody>

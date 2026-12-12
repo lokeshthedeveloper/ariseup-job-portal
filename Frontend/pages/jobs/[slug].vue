@@ -8,7 +8,10 @@
           </NuxtLink>
         </div>
 
-        <div v-if="pending" class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse space-y-4">
+        <div
+          v-if="pending"
+          class="bg-white rounded-2xl border border-slate-200 p-8 animate-pulse space-y-4"
+        >
           <div class="h-8 bg-slate-200 rounded w-2/3"></div>
           <div class="h-4 bg-slate-200 rounded w-1/3"></div>
           <div class="h-32 bg-slate-200 rounded"></div>
@@ -17,7 +20,9 @@
         <div v-else-if="job" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Main Job Details -->
           <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs space-y-5">
+            <div
+              class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs space-y-5"
+            >
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="flex items-center gap-4">
                   <img
@@ -27,32 +32,59 @@
                     class="w-14 h-14 rounded-xl object-cover border border-slate-200"
                   />
                   <div>
-                    <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">{{ job.title }}</h1>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                      {{ job.title }}
+                    </h1>
                     <p class="text-sm text-slate-600 mt-1">
                       {{ job.display_company_name }}
-                      <span v-if="job.employer?.is_verified" class="ml-2 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">Verified</span>
+                      <span
+                        v-if="job.employer?.is_verified"
+                        class="ml-2 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold"
+                        >Verified</span
+                      >
                     </p>
                   </div>
                 </div>
                 <div class="flex gap-2">
-                  <span v-if="job.is_shared_network" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Partner Network</span>
-                  <span v-if="job.is_urgent" class="px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold">Urgent Hiring</span>
-                  <span v-if="job.is_featured" class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">Featured</span>
+                  <span
+                    v-if="job.is_shared_network"
+                    class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold"
+                    >Partner Network</span
+                  >
+                  <span
+                    v-if="job.is_urgent"
+                    class="px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold"
+                    >Urgent Hiring</span
+                  >
+                  <span
+                    v-if="job.is_featured"
+                    class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold"
+                    >Featured</span
+                  >
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-sm">
+              <div
+                class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-sm"
+              >
                 <div>
                   <span class="block text-xs text-slate-400">Location</span>
-                  <span class="font-semibold text-slate-800">{{ job.location_text || job.city?.name || 'Remote' }}</span>
+                  <span class="font-semibold text-slate-800">{{
+                    job.location_text || job.city?.name || 'Remote'
+                  }}</span>
                 </div>
                 <div>
                   <span class="block text-xs text-slate-400">Experience</span>
-                  <span class="font-semibold text-slate-800">{{ job.exp_min_years }}{{ job.exp_max_years ? ` - ${job.exp_max_years}` : '+' }} Years</span>
+                  <span class="font-semibold text-slate-800"
+                    >{{ job.exp_min_years
+                    }}{{ job.exp_max_years ? ` - ${job.exp_max_years}` : '+' }} Years</span
+                  >
                 </div>
                 <div>
                   <span class="block text-xs text-slate-400">Job Type</span>
-                  <span class="font-semibold text-slate-800 capitalize">{{ job.employment_type.replace(/_/g, ' ') }} ({{ job.work_mode }})</span>
+                  <span class="font-semibold text-slate-800 capitalize"
+                    >{{ job.employment_type.replace(/_/g, ' ') }} ({{ job.work_mode }})</span
+                  >
                 </div>
                 <div>
                   <span class="block text-xs text-slate-400">Compensation</span>
@@ -68,46 +100,73 @@
 
               <div class="pt-4 border-t border-slate-100 space-y-4">
                 <h2 class="text-lg font-bold text-slate-900">Job Description</h2>
-                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ job.description }}</div>
+                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  {{ job.description }}
+                </div>
               </div>
 
               <div v-if="job.responsibilities" class="pt-4 border-t border-slate-100 space-y-2">
                 <h2 class="text-lg font-bold text-slate-900">Key Responsibilities</h2>
-                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ job.responsibilities }}</div>
+                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  {{ job.responsibilities }}
+                </div>
               </div>
 
               <div v-if="job.eligibility" class="pt-4 border-t border-slate-100 space-y-2">
                 <h2 class="text-lg font-bold text-slate-900">Eligibility & Requirements</h2>
-                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ job.eligibility }}</div>
+                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  {{ job.eligibility }}
+                </div>
               </div>
 
-              <div v-if="job.skills && job.skills.length > 0" class="pt-4 border-t border-slate-100">
+              <div
+                v-if="job.skills && job.skills.length > 0"
+                class="pt-4 border-t border-slate-100"
+              >
                 <h3 class="text-sm font-bold text-slate-900 mb-2">Required Skills</h3>
                 <div class="flex flex-wrap gap-2">
-                  <span v-for="sk in job.skills" :key="sk.id" class="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold">
+                  <span
+                    v-for="sk in job.skills"
+                    :key="sk.id"
+                    class="px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold"
+                  >
                     {{ sk.name }}
                   </span>
                 </div>
               </div>
 
-              <div v-if="job.benefits && job.benefits.length > 0" class="pt-4 border-t border-slate-100">
+              <div
+                v-if="job.benefits && job.benefits.length > 0"
+                class="pt-4 border-t border-slate-100"
+              >
                 <h3 class="text-sm font-bold text-slate-900 mb-2">Perks & Benefits</h3>
                 <div class="flex flex-wrap gap-2">
-                  <span v-for="ben in job.benefits" :key="ben" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold capitalize">
+                  <span
+                    v-for="ben in job.benefits"
+                    :key="ben"
+                    class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold capitalize"
+                  >
                     {{ String(ben).replace(/_/g, ' ') }}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div v-if="job.screening_questions && job.screening_questions.length > 0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
-              <h2 class="text-lg font-bold text-slate-900">Screening Questions Asked Upon Application</h2>
+            <div
+              v-if="job.screening_questions && job.screening_questions.length > 0"
+              class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3"
+            >
+              <h2 class="text-lg font-bold text-slate-900">
+                Screening Questions Asked Upon Application
+              </h2>
               <ul class="space-y-2 text-sm text-slate-700">
                 <li v-for="q in job.screening_questions" :key="q.id" class="flex items-start gap-2">
                   <span class="text-primary-600 font-bold">•</span>
                   <span>
                     {{ q.question_text }}
-                    <span v-if="q.is_required" class="text-xs text-red-600 font-semibold">(Required)</span>
+                    <span v-if="q.is_required" class="text-xs text-red-600 font-semibold"
+                      >(Required)</span
+                    >
                   </span>
                 </li>
               </ul>
@@ -118,12 +177,20 @@
           <aside class="space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
               <h3 class="text-lg font-bold text-slate-900">Interested in this role?</h3>
-              <p class="text-xs text-slate-600">{{ job.vacancies }} opening(s) • {{ job.views_count }} views</p>
+              <p class="text-xs text-slate-600">
+                {{ job.vacancies }} opening(s) • {{ job.views_count }} views
+              </p>
 
-              <div v-if="applySuccess" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+              <div
+                v-if="applySuccess"
+                class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"
+              >
                 {{ applySuccess }}
               </div>
-              <div v-if="applyError" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+              <div
+                v-if="applyError"
+                class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"
+              >
                 {{ applyError }}
               </div>
 
@@ -137,18 +204,28 @@
                   Apply with Your Profile
                 </button>
 
-                <form v-if="showApplyForm && !applySuccess" @submit.prevent="submitApplication" class="space-y-3 pt-2 border-t border-slate-100">
+                <form
+                  v-if="showApplyForm && !applySuccess"
+                  @submit.prevent="submitApplication"
+                  class="space-y-3 pt-2 border-t border-slate-100"
+                >
                   <div v-if="candidateResumes.length > 0">
                     <label class="block text-xs font-bold text-slate-600 mb-1">Attach Resume</label>
-                    <select v-model="applyForm.resume_id" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs">
+                    <select
+                      v-model="applyForm.resume_id"
+                      class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs"
+                    >
                       <option :value="null">Use Default Profile Resume</option>
-                      <option v-for="r in candidateResumes" :key="r.id" :value="r.id">{{ r.title }}</option>
+                      <option v-for="r in candidateResumes" :key="r.id" :value="r.id">
+                        {{ r.title }}
+                      </option>
                     </select>
                   </div>
 
                   <div v-for="sq in job.screening_questions || []" :key="sq.id">
                     <label class="block text-xs font-bold text-slate-600 mb-1">
-                      {{ sq.question_text }} <span v-if="sq.is_required" class="text-red-500">*</span>
+                      {{ sq.question_text }}
+                      <span v-if="sq.is_required" class="text-red-500">*</span>
                     </label>
                     <select
                       v-if="sq.answer_type === 'select' && sq.options"
@@ -170,7 +247,12 @@
 
                   <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Cover Note</label>
-                    <textarea v-model="applyForm.cover_note" rows="3" placeholder="Brief note for the hiring team..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"></textarea>
+                    <textarea
+                      v-model="applyForm.cover_note"
+                      rows="3"
+                      placeholder="Brief note for the hiring team..."
+                      class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"
+                    ></textarea>
                   </div>
 
                   <button
@@ -207,19 +289,42 @@
               </template>
             </div>
 
-            <div v-if="job.allow_direct_call && job.direct_call" class="bg-emerald-50 rounded-2xl border border-emerald-200 p-6 space-y-2">
-              <h3 class="text-sm font-bold text-emerald-900 uppercase tracking-wider">Direct Recruiter Contact</h3>
-              <p class="text-sm font-semibold text-emerald-950">{{ job.direct_call.recruiter_name }}</p>
-              <a :href="`tel:${job.direct_call.recruiter_phone}`" class="block text-base font-extrabold text-emerald-700 hover:underline">
+            <div
+              v-if="job.allow_direct_call && job.direct_call"
+              class="bg-emerald-50 rounded-2xl border border-emerald-200 p-6 space-y-2"
+            >
+              <h3 class="text-sm font-bold text-emerald-900 uppercase tracking-wider">
+                Direct Recruiter Contact
+              </h3>
+              <p class="text-sm font-semibold text-emerald-950">
+                {{ job.direct_call.recruiter_name }}
+              </p>
+              <a
+                :href="`tel:${job.direct_call.recruiter_phone}`"
+                class="block text-base font-extrabold text-emerald-700 hover:underline"
+              >
                 {{ job.direct_call.recruiter_phone }}
               </a>
               <p class="text-xs text-emerald-800">Call Timing: {{ job.direct_call.call_timing }}</p>
             </div>
 
-            <div v-if="job.employer" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-2">
-              <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">About {{ job.employer.company_name }}</h3>
-              <p v-if="job.employer.description" class="text-xs text-slate-600 leading-relaxed">{{ job.employer.description }}</p>
-              <a v-if="job.employer.website" :href="job.employer.website" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-primary-600 hover:underline">
+            <div
+              v-if="job.employer"
+              class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-2"
+            >
+              <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                About {{ job.employer.company_name }}
+              </h3>
+              <p v-if="job.employer.description" class="text-xs text-slate-600 leading-relaxed">
+                {{ job.employer.description }}
+              </p>
+              <a
+                v-if="job.employer.website"
+                :href="job.employer.website"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block text-xs font-semibold text-primary-600 hover:underline"
+              >
                 Visit Employer Website →
               </a>
             </div>
@@ -229,7 +334,10 @@
         <div v-else class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
           <h1 class="text-2xl font-bold text-slate-900">Job Posting Not Found</h1>
           <p class="text-sm text-slate-600">This position may have been closed or removed.</p>
-          <NuxtLink to="/jobs" class="inline-block px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold">
+          <NuxtLink
+            to="/jobs"
+            class="inline-block px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold"
+          >
             Browse Other Openings
           </NuxtLink>
         </div>

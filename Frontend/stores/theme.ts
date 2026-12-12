@@ -1,6 +1,6 @@
-import { defineStore } from 'pinia'
-import type { ThemeConfig } from '~/types/theme'
-import { buildThemeCssVariables } from '~/utils/palette'
+import { defineStore } from 'pinia';
+import type { ThemeConfig } from '~/types/theme';
+import { buildThemeCssVariables } from '~/utils/palette';
 
 export const useThemeStore = defineStore('theme', {
   state: () => ({
@@ -19,13 +19,13 @@ export const useThemeStore = defineStore('theme', {
   },
   actions: {
     setConfig(config: ThemeConfig | null) {
-      this.config = config
+      this.config = config;
     },
     setLoading(loading: boolean) {
-      this.loading = loading
+      this.loading = loading;
     },
     setError(error: string | null) {
-      this.error = error
+      this.error = error;
     },
   },
-})
+});

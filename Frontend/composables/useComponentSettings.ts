@@ -1,6 +1,6 @@
-import { computed } from "vue";
-import { useThemeConfig } from "./useThemeConfig";
-import type { ComponentSettings } from "~/types/theme";
+import { computed } from 'vue';
+import { useThemeConfig } from './useThemeConfig';
+import type { ComponentSettings } from '~/types/theme';
 
 export interface ComponentDefaults {
   heading_text?: string;
@@ -19,10 +19,7 @@ export interface ComponentDefaults {
   button_text_color?: string;
 }
 
-export function useComponentSettings(
-  slug: string,
-  defaults: ComponentDefaults = {}
-) {
+export function useComponentSettings(slug: string, defaults: ComponentDefaults = {}) {
   const { themeConfig } = useThemeConfig();
 
   const componentObj = computed(() => {
@@ -34,49 +31,33 @@ export function useComponentSettings(
   });
 
   const isVisible = computed<boolean>(() => {
-    if (rawSettings.value && typeof rawSettings.value.is_visible === "boolean") {
+    if (rawSettings.value && typeof rawSettings.value.is_visible === 'boolean') {
       return rawSettings.value.is_visible;
     }
     return defaults.is_visible ?? true;
   });
 
   const headingText = computed<string>(() => {
-    return (
-      rawSettings.value?.heading_text ||
-      defaults.heading_text ||
-      ""
-    );
+    return rawSettings.value?.heading_text || defaults.heading_text || '';
   });
 
   const subheadingText = computed<string>(() => {
-    return (
-      rawSettings.value?.subheading_text ||
-      defaults.subheading_text ||
-      ""
-    );
+    return rawSettings.value?.subheading_text || defaults.subheading_text || '';
   });
 
   const buttonText = computed<string>(() => {
-    return (
-      rawSettings.value?.button_text ||
-      defaults.button_text ||
-      ""
-    );
+    return rawSettings.value?.button_text || defaults.button_text || '';
   });
 
   const secondaryButtonText = computed<string>(() => {
-    return (
-      rawSettings.value?.secondary_button_text ||
-      defaults.secondary_button_text ||
-      ""
-    );
+    return rawSettings.value?.secondary_button_text || defaults.secondary_button_text || '';
   });
 
   const searchPlaceholder = computed<string>(() => {
     return (
       rawSettings.value?.search_placeholder ||
       defaults.search_placeholder ||
-      "Job title, keywords, or company"
+      'Job title, keywords, or company'
     );
   });
 
@@ -84,40 +65,36 @@ export function useComponentSettings(
     return (
       rawSettings.value?.location_placeholder ||
       defaults.location_placeholder ||
-      "City, state, or remote"
+      'City, state, or remote'
     );
   });
 
   const copyrightText = computed<string>(() => {
-    return (
-      rawSettings.value?.copyright_text ||
-      defaults.copyright_text ||
-      ""
-    );
+    return rawSettings.value?.copyright_text || defaults.copyright_text || '';
   });
 
   const bgColor = computed<string>(() => {
-    return rawSettings.value?.bg_color || defaults.bg_color || "";
+    return rawSettings.value?.bg_color || defaults.bg_color || '';
   });
 
   const textColor = computed<string>(() => {
-    return rawSettings.value?.text_color || defaults.text_color || "";
+    return rawSettings.value?.text_color || defaults.text_color || '';
   });
 
   const headingColor = computed<string>(() => {
-    return rawSettings.value?.heading_color || defaults.heading_color || "";
+    return rawSettings.value?.heading_color || defaults.heading_color || '';
   });
 
   const subheadingColor = computed<string>(() => {
-    return rawSettings.value?.subheading_color || defaults.subheading_color || "";
+    return rawSettings.value?.subheading_color || defaults.subheading_color || '';
   });
 
   const buttonBgColor = computed<string>(() => {
-    return rawSettings.value?.button_bg_color || defaults.button_bg_color || "";
+    return rawSettings.value?.button_bg_color || defaults.button_bg_color || '';
   });
 
   const buttonTextColor = computed<string>(() => {
-    return rawSettings.value?.button_text_color || defaults.button_text_color || "";
+    return rawSettings.value?.button_text_color || defaults.button_text_color || '';
   });
 
   const containerStyle = computed(() => {

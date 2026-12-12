@@ -5,62 +5,115 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Sub-Recruiter Team Management</h1>
-            <p class="text-sm text-slate-600">Invite recruiters and hiring managers with granular feature permissions.</p>
+            <p class="text-sm text-slate-600">
+              Invite recruiters and hiring managers with granular feature permissions.
+            </p>
           </div>
-          <NuxtLink to="/employer/dashboard" class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <NuxtLink
+            to="/employer/dashboard"
+            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
             ← Back to Dashboard
           </NuxtLink>
         </div>
 
-        <div v-if="statusMsg" class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">{{ statusMsg }}</div>
-        <div v-if="errorMsg" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">{{ errorMsg }}</div>
+        <div
+          v-if="statusMsg"
+          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
+        >
+          {{ statusMsg }}
+        </div>
+        <div
+          v-if="errorMsg"
+          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
+        >
+          {{ errorMsg }}
+        </div>
 
         <!-- Add Sub-Recruiter Card -->
-        <form @submit.prevent="addMember" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <form
+          @submit.prevent="addMember"
+          class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4"
+        >
           <h2 class="text-lg font-bold text-slate-900">Add Sub-Recruiter</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Full Name *</label>
-              <input v-model="newForm.fullname" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+              <input
+                v-model="newForm.fullname"
+                type="text"
+                required
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Work Email *</label>
-              <input v-model="newForm.email" type="email" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+              <input
+                v-model="newForm.email"
+                type="email"
+                required
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Mobile *</label>
-              <input v-model="newForm.mobile_number" type="tel" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+              <input
+                v-model="newForm.mobile_number"
+                type="tel"
+                required
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Password *</label>
-              <input v-model="newForm.password" type="password" required minlength="8" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+              <input
+                v-model="newForm.password"
+                type="password"
+                required
+                minlength="8"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Role Label *</label>
-              <select v-model="newForm.role_label" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+              <select
+                v-model="newForm.role_label"
+                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"
+              >
                 <option value="recruiter">Recruiter</option>
                 <option value="hiring_manager">Hiring Manager</option>
               </select>
             </div>
             <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">Allowed Permissions (bounded by portal plan)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5"
+                >Allowed Permissions (bounded by portal plan)</label
+              >
               <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                 <label
                   v-for="perm in availablePermissions"
                   :key="perm.key"
                   class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer"
                 >
-                  <input v-model="newForm.permissions" :value="perm.key" type="checkbox" class="rounded border-slate-300 text-primary-600" />
+                  <input
+                    v-model="newForm.permissions"
+                    :value="perm.key"
+                    type="checkbox"
+                    class="rounded border-slate-300 text-primary-600"
+                  />
                   <span>{{ perm.label || perm.key }}</span>
                 </label>
               </div>
             </div>
           </div>
 
-          <button type="submit" :disabled="saving" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-semibold rounded-xl text-sm cursor-pointer">
+          <button
+            type="submit"
+            :disabled="saving"
+            class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-semibold rounded-xl text-sm cursor-pointer"
+          >
             {{ saving ? 'Adding Member...' : '+ Add Team Member' }}
           </button>
         </form>
@@ -91,20 +144,37 @@
                     <div class="font-semibold text-slate-900">{{ m.fullname }}</div>
                     <div class="text-xs text-slate-500">{{ m.email }} • {{ m.mobile_number }}</div>
                   </td>
-                  <td class="py-3.5 px-4 capitalize text-slate-700">{{ (m.role_label || 'recruiter').replace(/_/g, ' ') }}</td>
-                  <td class="py-3.5 px-4">
-                    <span class="text-xs text-slate-600">{{ (m.permissions || []).length }} permissions enabled</span>
+                  <td class="py-3.5 px-4 capitalize text-slate-700">
+                    {{ (m.role_label || 'recruiter').replace(/_/g, ' ') }}
                   </td>
                   <td class="py-3.5 px-4">
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" :class="m.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'">
+                    <span class="text-xs text-slate-600"
+                      >{{ (m.permissions || []).length }} permissions enabled</span
+                    >
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span
+                      class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                      :class="
+                        m.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                      "
+                    >
                       {{ m.is_active ? 'Active' : 'Suspended' }}
                     </span>
                   </td>
                   <td class="py-3.5 px-6 text-right space-x-2">
-                    <button type="button" @click="toggleMember(m.id)" class="text-xs font-semibold text-primary-600 hover:underline cursor-pointer">
+                    <button
+                      type="button"
+                      @click="toggleMember(m.id)"
+                      class="text-xs font-semibold text-primary-600 hover:underline cursor-pointer"
+                    >
                       {{ m.is_active ? 'Deactivate' : 'Activate' }}
                     </button>
-                    <button type="button" @click="removeMember(m.id)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">
+                    <button
+                      type="button"
+                      @click="removeMember(m.id)"
+                      class="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+                    >
                       Remove
                     </button>
                   </td>

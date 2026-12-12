@@ -1,16 +1,25 @@
 <template>
   <NuxtLayout name="theme">
-    <section class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4">
-      <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6">
+    <section
+      class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4"
+    >
+      <div
+        class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
+      >
         <div class="text-center space-y-2">
           <p class="text-xs font-bold uppercase tracking-wider text-primary-600">
             {{ company?.name || 'Employer Portal' }}
           </p>
           <h1 class="text-3xl font-extrabold text-slate-900">Employer Sign In</h1>
-          <p class="text-sm text-slate-600">Access your hiring dashboard, job postings, and recruiter team.</p>
+          <p class="text-sm text-slate-600">
+            Access your hiring dashboard, job postings, and recruiter team.
+          </p>
         </div>
 
-        <div v-if="errorMsg" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+        <div
+          v-if="errorMsg"
+          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
+        >
           {{ errorMsg }}
         </div>
 
@@ -47,15 +56,26 @@
         </form>
 
         <div class="space-y-3 pt-4 border-t border-slate-100">
-          <p class="text-xs text-center text-slate-500 uppercase tracking-wider font-semibold">Or Continue With</p>
+          <p class="text-xs text-center text-slate-500 uppercase tracking-wider font-semibold">
+            Or Continue With
+          </p>
           <div class="grid grid-cols-3 gap-2">
-            <a :href="socialUrl('google')" class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <a
+              :href="socialUrl('google')"
+              class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            >
               Google
             </a>
-            <a :href="socialUrl('linkedin')" class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <a
+              :href="socialUrl('linkedin')"
+              class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            >
               LinkedIn
             </a>
-            <a :href="socialUrl('facebook')" class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <a
+              :href="socialUrl('facebook')"
+              class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            >
               Facebook
             </a>
           </div>
@@ -91,7 +111,9 @@ const errorMsg = ref<string | null>(null);
 const socialUrl = (provider: string) => {
   const apiBase = getApiBaseUrl().replace(/\/$/, '');
   const hostname = getCurrentHostname();
-  const redirectTo = import.meta.client ? `${window.location.origin}/employer/login` : '/employer/login';
+  const redirectTo = import.meta.client
+    ? `${window.location.origin}/employer/login`
+    : '/employer/login';
   return `${apiBase}/auth/${provider}/redirect?persona=employer&hostname=${encodeURIComponent(hostname)}&redirect_to=${encodeURIComponent(redirectTo)}`;
 };
 

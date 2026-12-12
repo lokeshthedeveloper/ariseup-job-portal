@@ -1,31 +1,61 @@
 <template>
   <NuxtLayout name="theme">
-    <section class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4">
-      <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6">
+    <section
+      class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4"
+    >
+      <div
+        class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
+      >
         <div class="text-center space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-primary-600">{{ company?.name || 'Referral Portal' }}</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-primary-600">
+            {{ company?.name || 'Referral Portal' }}
+          </p>
           <h1 class="text-3xl font-extrabold text-slate-900">Partner Sign In</h1>
-          <p class="text-sm text-slate-600">Access referral links, candidate progress, and commission payouts.</p>
+          <p class="text-sm text-slate-600">
+            Access referral links, candidate progress, and commission payouts.
+          </p>
         </div>
 
-        <div v-if="errorMsg" class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">{{ errorMsg }}</div>
+        <div
+          v-if="errorMsg"
+          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
+        >
+          {{ errorMsg }}
+        </div>
 
         <form @submit.prevent="handleLogin" class="space-y-4">
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
-            <input v-model="email" type="email" required class="w-full px-4 py-3 border border-slate-300 rounded-xl" />
+            <input
+              v-model="email"
+              type="email"
+              required
+              class="w-full px-4 py-3 border border-slate-300 rounded-xl"
+            />
           </div>
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-            <input v-model="password" type="password" required class="w-full px-4 py-3 border border-slate-300 rounded-xl" />
+            <input
+              v-model="password"
+              type="password"
+              required
+              class="w-full px-4 py-3 border border-slate-300 rounded-xl"
+            />
           </div>
-          <button type="submit" :disabled="loading" class="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl cursor-pointer">
+          <button
+            type="submit"
+            :disabled="loading"
+            class="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl cursor-pointer"
+          >
             {{ loading ? 'Signing In...' : 'Sign In' }}
           </button>
         </form>
 
         <p class="text-center text-sm text-slate-600">
-          New partner? <NuxtLink to="/referral/register" class="text-primary-600 hover:underline font-semibold">Join Referral Program</NuxtLink>
+          New partner?
+          <NuxtLink to="/referral/register" class="text-primary-600 hover:underline font-semibold"
+            >Join Referral Program</NuxtLink
+          >
         </p>
       </div>
     </section>

@@ -8,7 +8,7 @@ export default defineNuxtConfig({
 
   // Force inline CSS styles during SSR to prevent FOUC (unstyled flash on refresh)
   features: {
-    inlineStyles: true
+    inlineStyles: true,
   },
 
   // Runtime config for environment variables
@@ -19,19 +19,14 @@ export default defineNuxtConfig({
     // Public keys (exposed to client)
     public: {
       apiUrl: process.env.PUBLIC_API_URL || 'http://localhost:8000',
-    }
+    },
   },
 
   // Modules
-  modules: [
-    '@nuxtjs/tailwindcss',
-    '@pinia/nuxt',
-  ],
+  modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt'],
 
   // CSS
-  css: [
-    '~/assets/css/main.css',
-  ],
+  css: ['~/assets/css/main.css'],
 
   // App configuration
   app: {
@@ -40,18 +35,16 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Multi-tenant Job Portal with White-label Support' }
+        { name: 'description', content: 'Multi-tenant Job Portal with White-label Support' },
       ],
-      link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
-      ]
-    }
+      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+    },
   },
 
   // Development server configuration
   devServer: {
     host: '0.0.0.0',
-    port: 4000
+    port: 4000,
   },
 
   // Vite configuration for multi-tenant virtual hosts
@@ -72,4 +65,4 @@ export default defineNuxtConfig({
       ],
     },
   },
-})
+});

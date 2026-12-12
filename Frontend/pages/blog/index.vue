@@ -5,14 +5,23 @@
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <h1 class="text-4xl font-extrabold text-slate-900">Career Insights & Blog</h1>
           <p class="text-slate-600">
-            Hiring guides, resume strategies, and career updates from {{ company?.name || 'our team' }}.
+            Hiring guides, resume strategies, and career updates from
+            {{ company?.name || 'our team' }}.
           </p>
         </div>
 
-        <div v-if="!blogsEnabled" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
+        <div
+          v-if="!blogsEnabled"
+          class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4"
+        >
           <h2 class="text-xl font-bold text-slate-900">Blog module is unavailable</h2>
-          <p class="text-sm text-slate-600">Articles and career updates are currently not enabled for this portal.</p>
-          <NuxtLink to="/" class="inline-block px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold">
+          <p class="text-sm text-slate-600">
+            Articles and career updates are currently not enabled for this portal.
+          </p>
+          <NuxtLink
+            to="/"
+            class="inline-block px-5 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-semibold"
+          >
             Back to Home
           </NuxtLink>
         </div>
@@ -23,7 +32,11 @@
               type="button"
               @click="selectCategory('')"
               class="px-4 py-1.5 rounded-full text-sm font-medium border transition cursor-pointer"
-              :class="!selectedCategory ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'"
+              :class="
+                !selectedCategory
+                  ? 'bg-primary-600 text-white border-primary-600'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+              "
             >
               All Topics
             </button>
@@ -33,23 +46,36 @@
               type="button"
               @click="selectCategory(cat)"
               class="px-4 py-1.5 rounded-full text-sm font-medium border transition cursor-pointer"
-              :class="selectedCategory === cat ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'"
+              :class="
+                selectedCategory === cat
+                  ? 'bg-primary-600 text-white border-primary-600'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+              "
             >
               {{ cat }}
             </button>
           </div>
 
           <div v-if="pending" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div v-for="i in 3" :key="i" class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse space-y-3">
+            <div
+              v-for="i in 3"
+              :key="i"
+              class="bg-white rounded-2xl border border-slate-200 p-6 animate-pulse space-y-3"
+            >
               <div class="h-40 bg-slate-200 rounded-xl"></div>
               <div class="h-5 bg-slate-200 rounded w-3/4"></div>
               <div class="h-4 bg-slate-200 rounded w-full"></div>
             </div>
           </div>
 
-          <div v-else-if="posts.length === 0" class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+          <div
+            v-else-if="posts.length === 0"
+            class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3"
+          >
             <h2 class="text-xl font-bold text-slate-900">No published articles yet</h2>
-            <p class="text-sm text-slate-600">Check back soon for new career guides and portal announcements.</p>
+            <p class="text-sm text-slate-600">
+              Check back soon for new career guides and portal announcements.
+            </p>
           </div>
 
           <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -67,20 +93,28 @@
                     :alt="post.title"
                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                   />
-                  <div v-else class="w-full h-full flex items-center justify-center bg-primary-50 text-primary-600 font-bold text-xl">
+                  <div
+                    v-else
+                    class="w-full h-full flex items-center justify-center bg-primary-50 text-primary-600 font-bold text-xl"
+                  >
                     {{ (post.category || 'Article').slice(0, 2).toUpperCase() }}
                   </div>
                 </div>
                 <div class="p-6 space-y-3">
                   <div class="flex items-center justify-between text-xs text-slate-500">
-                    <span v-if="post.category" class="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 font-semibold">
+                    <span
+                      v-if="post.category"
+                      class="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 font-semibold"
+                    >
                       {{ post.category }}
                     </span>
                     <span v-if="post.published_at">
                       {{ new Date(post.published_at).toLocaleDateString() }}
                     </span>
                   </div>
-                  <h2 class="text-lg font-bold text-slate-900 group-hover:text-primary-600 transition line-clamp-2">
+                  <h2
+                    class="text-lg font-bold text-slate-900 group-hover:text-primary-600 transition line-clamp-2"
+                  >
                     {{ post.title }}
                   </h2>
                   <p v-if="post.excerpt" class="text-sm text-slate-600 line-clamp-3">
@@ -88,7 +122,9 @@
                   </p>
                 </div>
               </div>
-              <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div
+                class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"
+              >
                 <span>By {{ post.author_name }}</span>
                 <span class="font-semibold text-primary-600">Read Article →</span>
               </div>
@@ -104,7 +140,9 @@
             >
               Previous
             </button>
-            <span class="px-4 py-2 text-sm text-slate-600">Page {{ currentPage }} of {{ lastPage }}</span>
+            <span class="px-4 py-2 text-sm text-slate-600"
+              >Page {{ currentPage }} of {{ lastPage }}</span
+            >
             <button
               type="button"
               :disabled="currentPage >= lastPage"
@@ -160,13 +198,16 @@ const { data: blogPayload, pending } = await useAsyncData<PaginatedBlogs | null>
   async () => {
     if (!blogsEnabled.value) return null;
     try {
-      const res = await portalFetch<{ success: boolean; data: PaginatedBlogs }>('/api/portal/blogs', {
-        query: {
-          ...(selectedCategory.value ? { category: selectedCategory.value } : {}),
-          page: currentPage.value,
-          per_page: 9,
+      const res = await portalFetch<{ success: boolean; data: PaginatedBlogs }>(
+        '/api/portal/blogs',
+        {
+          query: {
+            ...(selectedCategory.value ? { category: selectedCategory.value } : {}),
+            page: currentPage.value,
+            per_page: 9,
+          },
         },
-      });
+      );
       return res?.data || null;
     } catch {
       return null;

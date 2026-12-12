@@ -21,18 +21,27 @@
 
     <div v-else class="py-16 bg-slate-50 min-h-[60vh] flex items-center justify-center">
       <div class="container mx-auto px-4 max-w-3xl text-center space-y-6">
-        <div class="w-20 h-20 mx-auto bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center shadow-xs">
+        <div
+          class="w-20 h-20 mx-auto bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center shadow-xs"
+        >
           <span class="text-2xl font-extrabold text-indigo-600">404</span>
         </div>
         <h1 class="text-3xl font-extrabold text-slate-900">Page Not Found</h1>
         <p class="text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
-          The page <span class="font-mono text-slate-800">/{{ rawSlug }}</span> could not be found on {{ company?.name || 'this portal' }}.
+          The page <span class="font-mono text-slate-800">/{{ rawSlug }}</span> could not be found
+          on {{ company?.name || 'this portal' }}.
         </p>
         <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
-          <NuxtLink to="/" class="px-6 py-3 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 transition-all shadow-md">
+          <NuxtLink
+            to="/"
+            class="px-6 py-3 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 transition-all shadow-md"
+          >
             Back to Home
           </NuxtLink>
-          <NuxtLink to="/jobs" class="px-6 py-3 bg-white text-slate-700 font-semibold border border-slate-300 rounded-xl hover:bg-slate-50 transition-all">
+          <NuxtLink
+            to="/jobs"
+            class="px-6 py-3 bg-white text-slate-700 font-semibold border border-slate-300 rounded-xl hover:bg-slate-50 transition-all"
+          >
             Browse Jobs
           </NuxtLink>
         </div>
@@ -54,7 +63,7 @@ definePageMeta({
 });
 
 const rawSlug = computed(() =>
-  Array.isArray(route.params.slug) ? route.params.slug.join('/') : (route.params.slug || ''),
+  Array.isArray(route.params.slug) ? route.params.slug.join('/') : route.params.slug || '',
 );
 
 interface CmsPagePayload {
@@ -95,7 +104,8 @@ if (import.meta.server && !cmsPage.value) {
 useHead({
   title: computed(() =>
     cmsPage.value
-      ? cmsPage.value.meta_title || `${cmsPage.value.title} - ${company.value?.name || 'Job Portal'}`
+      ? cmsPage.value.meta_title ||
+        `${cmsPage.value.title} - ${company.value?.name || 'Job Portal'}`
       : `Page Not Found - ${company.value?.name || 'Job Portal'}`,
   ),
 });
