@@ -5,11 +5,13 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-md-5">
-        <div class="card shadow">
-            <div class="card-body p-5">
-                <h3 class="text-center mb-4">
-                    <i class="bi bi-lock-fill"></i> Reset Password
-                </h3>
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    <span class="ap-brand-mark mx-auto mb-3" style="width: 44px; height: 44px; font-size: 20px;"><i class="bi bi-lock-fill"></i></span>
+                    <h3 class="h4 fw-bold mb-1">Reset Password</h3>
+                    <p class="text-muted small mb-0">Choose a strong password for your admin account.</p>
+                </div>
 
                 <form method="POST" action="{{ route('admin.password.update') }}">
                     @csrf

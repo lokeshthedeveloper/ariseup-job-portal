@@ -1,27 +1,28 @@
 @extends('layouts.admin')
 
 @section('title', 'Company Default Role Templates')
+@section('page-title', 'Company Default Role Templates')
+@section('page-subtitle', 'Templates automatically cloned into approved companies, filtered by each company plan and overrides.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Company Default Roles</li>
+@endsection
+
+@section('page-actions')
+    <form action="{{ route('admin.company-default-roles.sync-all') }}" method="POST" class="d-inline">
+        @csrf
+        <button type="submit" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-repeat"></i> Sync Missing Templates
+        </button>
+    </form>
+    <a href="{{ route('admin.company-default-roles.create') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle"></i> New Template
+    </a>
+@endsection
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <div>
-        <h2 class="mb-1"><i class="bi bi-diagram-3"></i> Company Default Role Templates</h2>
-        <p class="text-muted mb-0">Templates automatically cloned into approved companies, filtered by each company's plan and feature overrides.</p>
-    </div>
-    <div class="d-flex gap-2">
-        <form action="{{ route('admin.company-default-roles.sync-all') }}" method="POST" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-outline-primary">
-                <i class="bi bi-arrow-repeat"></i> Sync Missing Templates to Companies
-            </button>
-        </form>
-        <a href="{{ route('admin.company-default-roles.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> New Template
-        </a>
-    </div>
-</div>
-
-<div class="card shadow-sm">
+<div class="card">
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle">

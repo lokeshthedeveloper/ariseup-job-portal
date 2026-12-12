@@ -92,7 +92,7 @@
                             <form action="{{ route('admin.rewards.rules.destroy', $r) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">Delete</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                         </td>
                     </tr>

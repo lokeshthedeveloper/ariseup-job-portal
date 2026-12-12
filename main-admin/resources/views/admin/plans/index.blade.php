@@ -1,17 +1,23 @@
 @extends('layouts.admin')
 
 @section('title', 'Subscription Plans')
+@section('page-title', 'Subscription Plans & Feature Entitlements')
+@section('page-subtitle', 'Manage platform subscription tiers, job/employer quotas, domain flags, and tenant assignments.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Subscription Plans</li>
+@endsection
+
+@section('page-actions')
+    @canFeature('plans_subscriptions.create')
+        <a href="{{ route('admin.plans.create') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> Create Plan
+        </a>
+    @endcanFeature
+@endsection
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1"><i class="bi bi-layers"></i> Subscription Plans &amp; Feature Entitlements</h2>
-        <p class="text-muted mb-0">Manage platform subscription tiers, job/employer quotas, and tenant assignments.</p>
-    </div>
-    <a href="{{ route('admin.plans.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> Create Plan
-    </a>
-</div>
 
 <div class="row g-3 mb-4">
     @forelse($plans as $plan)
@@ -45,7 +51,7 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="allow_company_subdomain" value="{{ $plan->allow_company_subdomain ? '0' : '1' }}">
-                            <button type="submit" class="btn btn-xs btn-outline-{{ $plan->allow_company_subdomain ? 'warning' : 'success' }} py-0 px-2">
+                            <button type="submit" class="btn btn-sm btn-outline-{{ $plan->allow_company_subdomain ? 'warning' : 'success' }}">
                                 {{ $plan->allow_company_subdomain ? 'Disallow Subdomain' : 'Allow Subdomain' }}
                             </button>
                         </form>
@@ -53,7 +59,7 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="allow_custom_domain" value="{{ $plan->allow_custom_domain ? '0' : '1' }}">
-                            <button type="submit" class="btn btn-xs btn-outline-{{ $plan->allow_custom_domain ? 'warning' : 'success' }} py-0 px-2">
+                            <button type="submit" class="btn btn-sm btn-outline-{{ $plan->allow_custom_domain ? 'warning' : 'success' }}">
                                 {{ $plan->allow_custom_domain ? 'Disallow Custom Domain' : 'Allow Custom Domain' }}
                             </button>
                         </form>

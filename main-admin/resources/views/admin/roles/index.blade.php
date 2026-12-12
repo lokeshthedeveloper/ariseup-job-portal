@@ -1,19 +1,22 @@
 @extends('layouts.admin')
 
 @section('title', 'Admin Roles & Permissions')
+@section('page-title', 'Admin Roles & Feature Permissions')
+@section('page-subtitle', 'Define internal administrator roles with feature-wise access across the platform.')
 
-@section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1"><i class="bi bi-shield-lock"></i> Admin Roles &amp; Feature Permissions</h2>
-        <p class="text-muted mb-0">Define internal administrator roles with feature-wise access across the platform.</p>
-    </div>
-    <a href="{{ route('admin.roles.create') }}" class="btn btn-primary">
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Admin Roles</li>
+@endsection
+
+@section('page-actions')
+    <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm">
         <i class="bi bi-plus-circle"></i> New Admin Role
     </a>
-</div>
+@endsection
 
-<div class="card shadow-sm">
+@section('content')
+<div class="card">
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle">

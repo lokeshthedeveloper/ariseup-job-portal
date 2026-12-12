@@ -1,19 +1,22 @@
 @extends('layouts.admin')
 
 @section('title', 'Admin Staff Users')
+@section('page-title', 'Admin Staff Users')
+@section('page-subtitle', 'Manage internal platform administrators and assign feature-wise Admin roles.')
 
-@section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1"><i class="bi bi-people"></i> Admin Staff Users</h2>
-        <p class="text-muted mb-0">Manage internal platform administrators and assign feature-wise Admin roles.</p>
-    </div>
-    <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Admin Users</li>
+@endsection
+
+@section('page-actions')
+    <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">
         <i class="bi bi-person-plus"></i> Add Admin User
     </a>
-</div>
+@endsection
 
-<div class="card shadow-sm">
+@section('content')
+<div class="card">
     <div class="card-body">
         <form method="GET" action="{{ route('admin.users.index') }}" class="row g-2 mb-3">
             <div class="col-md-4">
@@ -51,7 +54,7 @@
                             <td>
                                 <div>{{ $admin->email }}</div>
                                 @if($admin->username)
-                                    <small class="text-muted">@{{ $admin->username }}</small>
+                                    <small class="text-muted">{{ '@' . $admin->username }}</small>
                                 @endif
                             </td>
                             <td>

@@ -24,6 +24,8 @@ class Admin extends Authenticatable
         'password',
         'is_super_admin',
         'is_active',
+        'layout_preference',
+        'sidebar_collapsed',
         'last_login_at',
     ];
 
@@ -49,6 +51,7 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'is_super_admin' => 'boolean',
             'is_active' => 'boolean',
+            'sidebar_collapsed' => 'boolean',
             'last_login_at' => 'datetime',
         ];
     }

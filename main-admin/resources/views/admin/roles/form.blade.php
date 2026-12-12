@@ -1,27 +1,31 @@
 @extends('layouts.admin')
 
 @section('title', $role ? 'Edit Admin Role' : 'Create Admin Role')
+@section('page-title', $role ? 'Edit Admin Role: ' . $role->name : 'Create Admin Role')
+@section('page-subtitle', 'Toggle granular feature actions for this platform administrator role.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">Admin Roles</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ $role ? 'Edit' : 'Create' }}</li>
+@endsection
+
+@section('page-actions')
+    <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Roles
+    </a>
+@endsection
 
 @push('vue_assets')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 @endpush
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1"><i class="bi bi-shield-check"></i> {{ $role ? 'Edit Admin Role: ' . $role->name : 'Create Admin Role' }}</h2>
-        <p class="text-muted mb-0">Toggle granular feature actions for this platform administrator role.</p>
-    </div>
-    <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left"></i> Back to Roles
-    </a>
-</div>
-
 <div id="rbac-app">
     <role-permission-matrix
-        :features='@json($features)'
-        :selected-permission-ids='@json($selectedPermissionIds)'
-        :role-data='@json($role ?? new stdClass())'
+        :features="{{ Js::from($features) }}"
+        :selected-permission-ids="{{ Js::from($selectedPermissionIds) }}"
+        :role-data="{{ Js::from($role ?? new stdClass()) }}"
         submit-url="{{ $role ? route('admin.roles.update', $role) : route('admin.roles.store') }}"
         http-method="{{ $role ? 'put' : 'post' }}"
         redirect-url="{{ route('admin.roles.index') }}"

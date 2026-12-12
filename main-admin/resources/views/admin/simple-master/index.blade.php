@@ -1,20 +1,22 @@
 @extends('layouts.admin')
 
 @section('title', $meta['title'])
+@section('page-title', $meta['title'])
+@section('page-subtitle', 'Manage platform ' . strtolower($meta['title']) . ' master records.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ $meta['title'] }}</li>
+@endsection
+
+@section('page-actions')
+    <a href="{{ route($meta['routePrefix'] . '.create') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle"></i> Add {{ $meta['singular'] }}
+    </a>
+@endsection
 
 @section('content')
-<div class="row mb-4">
-    <div class="col-md-6">
-        <h2><i class="bi bi-collection"></i> {{ $meta['title'] }}</h2>
-    </div>
-    <div class="col-md-6 text-end">
-        <a href="{{ route($meta['routePrefix'] . '.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Add {{ $meta['singular'] }}
-        </a>
-    </div>
-</div>
-
-<div class="card shadow-sm">
+<div class="card">
     <div class="card-body">
         <form method="GET" action="{{ route($meta['routePrefix'] . '.index') }}" class="row g-3 mb-3">
             <div class="col-md-4">

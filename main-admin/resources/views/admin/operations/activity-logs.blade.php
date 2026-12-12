@@ -1,11 +1,15 @@
 @extends('layouts.admin')
 
 @section('title', 'Activity Logs')
+@section('page-title', 'Platform Activity & Audit Logs')
+@section('page-subtitle', 'Audit administrative actions, tenant approvals, billing events, and security logs.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Activity Logs</li>
+@endsection
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0"><i class="bi bi-journal-text"></i> Platform Activity &amp; Audit Logs</h2>
-</div>
 
 <form method="GET" class="card shadow-sm mb-4">
     <div class="card-body row g-2 align-items-end">

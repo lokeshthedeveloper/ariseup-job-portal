@@ -1,10 +1,16 @@
 @extends('layouts.admin')
 
 @section('title', 'Platform Referral Partners')
+@section('page-title', 'Cross-Tenant Referral Partners')
+@section('page-subtitle', 'Monitor referral partners, codes, submissions, and commissions across tenant portals.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Referral Partners</li>
+@endsection
 
 @section('content')
-<h2 class="mb-4"><i class="bi bi-share"></i> Cross-Tenant Referral Partners</h2>
-<form method="GET" class="card shadow-sm mb-3 card-body row g-2">
+<form method="GET" class="card mb-4 card-body row g-2 align-items-center">
     <div class="col-md-4">
         <select name="company_id" class="form-select form-select-sm">
             <option value="">All Companies</option>
@@ -13,7 +19,12 @@
             @endforeach
         </select>
     </div>
-    <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Filter</button></div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filter</button>
+        @if(request()->filled('company_id'))
+            <a href="{{ route('admin.monitoring.referrals') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        @endif
+    </div>
 </form>
 
 <div class="card shadow-sm">

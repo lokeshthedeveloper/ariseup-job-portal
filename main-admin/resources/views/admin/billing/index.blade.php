@@ -1,19 +1,57 @@
 @extends('layouts.admin')
 
 @section('title', 'Transactions, Invoices & Refunds')
+@section('page-title', 'Transactions, Invoices & Refunds')
+@section('page-subtitle', 'Configure Stripe gateway credentials, inspect invoices, and process refunds.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Billing &amp; Transactions</li>
+@endsection
+
+@section('page-actions')
+    @canFeature('transactions_billing.export')
+        <a href="{{ route('admin.billing.export') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download"></i> Export CSV
+        </a>
+    @endcanFeature
+@endsection
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0"><i class="bi bi-receipt"></i> Transactions, Invoices &amp; Refunds</h2>
-    <a href="{{ route('admin.billing.export') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-download"></i> Export CSV
-    </a>
-</div>
-
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Total Collected</div><div class="fs-4 fw-bold text-success">INR {{ number_format($summary['paid_total'], 2) }}</div></div></div></div>
-    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Total Refunded</div><div class="fs-4 fw-bold text-danger">INR {{ number_format($summary['refund_total'], 2) }}</div></div></div></div>
-    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="small text-muted">Invoices Issued</div><div class="fs-4 fw-bold">{{ $summary['invoice_count'] }}</div></div></div></div>
+    <div class="col-md-4">
+        <div class="ap-stat-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="ap-stat-label">Total Collected</div>
+                    <div class="ap-stat-value text-success mt-1">INR {{ number_format($summary['paid_total'], 2) }}</div>
+                </div>
+                <span class="ap-stat-icon ap-icon-emerald"><i class="bi bi-currency-rupee"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ap-stat-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="ap-stat-label">Total Refunded</div>
+                    <div class="ap-stat-value text-danger mt-1">INR {{ number_format($summary['refund_total'], 2) }}</div>
+                </div>
+                <span class="ap-stat-icon ap-icon-rose"><i class="bi bi-arrow-counterclockwise"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ap-stat-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="ap-stat-label">Invoices Issued</div>
+                    <div class="ap-stat-value mt-1">{{ $summary['invoice_count'] }}</div>
+                </div>
+                <span class="ap-stat-icon ap-icon-indigo"><i class="bi bi-receipt"></i></span>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Stripe Payment Gateway Service Configuration -->

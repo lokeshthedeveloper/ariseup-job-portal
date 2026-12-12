@@ -1,10 +1,16 @@
 @extends('layouts.admin')
 
 @section('title', 'Platform Employers Monitoring')
+@section('page-title', 'Cross-Tenant Employers')
+@section('page-subtitle', 'Monitor registered employers and job counts across all tenant portals.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Employers Monitoring</li>
+@endsection
 
 @section('content')
-<h2 class="mb-4"><i class="bi bi-building"></i> Cross-Tenant Employers</h2>
-<form method="GET" class="card shadow-sm mb-3 card-body row g-2">
+<form method="GET" class="card mb-4 card-body row g-2 align-items-center">
     <div class="col-md-4">
         <select name="company_id" class="form-select form-select-sm">
             <option value="">All Companies</option>
@@ -14,7 +20,12 @@
         </select>
     </div>
     <div class="col-md-6"><input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Search employer, company name, or email"></div>
-    <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Filter</button></div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filter</button>
+        @if(request()->anyFilled(['company_id', 'q']))
+            <a href="{{ route('admin.monitoring.employers') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        @endif
+    </div>
 </form>
 
 <div class="card shadow-sm">

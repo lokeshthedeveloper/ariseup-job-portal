@@ -1,16 +1,23 @@
 @extends('layouts.admin')
 
 @section('title', 'Database Backups')
+@section('page-title', 'Database Backup Snapshots')
+@section('page-subtitle', 'Create, download, and manage platform database snapshots.')
 
-@section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0"><i class="bi bi-database-down"></i> Database Backup Snapshots</h2>
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Database Backups</li>
+@endsection
+
+@section('page-actions')
     <form action="{{ route('admin.operations.backups.store') }}" method="POST" class="d-flex gap-2">
         @csrf
-        <input type="text" name="notes" class="form-control form-control-sm" placeholder="Optional backup label" style="width: 240px;">
+        <input type="text" name="notes" class="form-control form-control-sm" placeholder="Optional backup label" style="width: 220px;">
         <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Create Backup Now</button>
     </form>
-</div>
+@endsection
+
+@section('content')
 
 <div class="card shadow-sm">
     <div class="table-responsive">

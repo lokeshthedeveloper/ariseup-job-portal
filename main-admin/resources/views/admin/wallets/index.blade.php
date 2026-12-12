@@ -1,14 +1,15 @@
 @extends('layouts.admin')
 
 @section('title', 'Wallets & Credit Rules')
+@section('page-title', 'Wallets, Credit Rules & Ledger')
+@section('page-subtitle', 'Configure global or company-specific operation costs, expiry/rollover policies, and adjust company wallets.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Wallets &amp; Credit Rules</li>
+@endsection
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1"><i class="bi bi-wallet2"></i> Wallets, Credit Rules &amp; Ledger</h2>
-        <p class="text-muted mb-0">Configure global or company-specific operation costs, expiry/rollover policies, and adjust company wallets.</p>
-    </div>
-</div>
 
 <div class="row g-4 mb-4">
     <div class="col-lg-6">

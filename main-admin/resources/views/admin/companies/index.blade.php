@@ -1,20 +1,24 @@
 @extends('layouts.admin')
 
 @section('title', 'Companies Management')
+@section('page-title', 'Companies Management')
+@section('page-subtitle', 'Approve, suspend, manage domains, and configure feature overrides for tenant portals.')
 
-@section('content')
-<div class="row mb-4">
-    <div class="col-md-6">
-        <h2><i class="bi bi-building"></i> Companies Management</h2>
-    </div>
-    <div class="col-md-6 text-end">
-        <a href="{{ route('admin.companies.create') }}" class="btn btn-primary">
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Companies</li>
+@endsection
+
+@section('page-actions')
+    @canFeature('company_management.create')
+        <a href="{{ route('admin.companies.create') }}" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle"></i> Add New Company
         </a>
-    </div>
-</div>
+    @endcanFeature
+@endsection
 
-<div class="card shadow-sm">
+@section('content')
+<div class="card">
     <div class="card-body">
         <!-- Search, Filter, and Bulk Delete -->
         <div class="row mb-3">
@@ -101,14 +105,14 @@
                                 <td>
                                     @php
                                         $approvalBadge = match($company->approval_status) {
-                                            'approved' => 'success',
-                                            'pending' => 'warning text-dark',
-                                            'rejected' => 'danger',
-                                            default => 'secondary',
+                                            'approved' => 'ap-badge-soft-success',
+                                            'pending' => 'ap-badge-soft-warning',
+                                            'rejected' => 'ap-badge-soft-danger',
+                                            default => 'ap-badge-soft-secondary',
                                         };
                                     @endphp
-                                    <span class="badge bg-{{ $approvalBadge }}">{{ ucfirst($company->approval_status ?? 'pending') }}</span>
-                                    <span class="badge bg-{{ $company->is_active ? 'primary' : 'secondary' }}">{{ $company->is_active ? 'Active' : 'Inactive' }}</span>
+                                    <span class="{{ $approvalBadge }} me-1">{{ ucfirst($company->approval_status ?? 'pending') }}</span>
+                                    <span class="{{ $company->is_active ? 'ap-badge-soft-primary' : 'ap-badge-soft-secondary' }}">{{ $company->is_active ? 'Active' : 'Inactive' }}</span>
                                 </td>
                                 <td>{{ $company->created_at->format('M d, Y') }}</td>
                                 <td>

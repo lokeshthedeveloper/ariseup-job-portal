@@ -1,39 +1,42 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\CommunicationController;
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CompanyDefaultRoleController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\EngagementConfigController;
-use App\Http\Controllers\Admin\MonitoringController;
-use App\Http\Controllers\Admin\OperationsController;
-use App\Http\Controllers\Admin\ReferralPlanController;
-use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\RewardRuleController;
-use App\Http\Controllers\Admin\SubscriptionPlanController;
-use App\Http\Controllers\Admin\SkillCategoryController;
-use App\Http\Controllers\Admin\SkillController;
-use App\Http\Controllers\Admin\UniversityController;
-use App\Http\Controllers\Admin\EducationController;
+use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\CourseController;
-use App\Http\Controllers\Admin\SpecializationController;
-use App\Http\Controllers\Admin\IndustryController;
-use App\Http\Controllers\Admin\JobTitleController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DepartmentRoleController;
-use App\Http\Controllers\Admin\JobRoleController;
-use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DistrictController;
+use App\Http\Controllers\Admin\EducationController;
+use App\Http\Controllers\Admin\EngagementConfigController;
+use App\Http\Controllers\Admin\IndustryController;
+use App\Http\Controllers\Admin\JobRoleController;
+use App\Http\Controllers\Admin\JobTitleController;
 use App\Http\Controllers\Admin\LanguageController;
+use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\NoticePeriodController;
+use App\Http\Controllers\Admin\OperationsController;
+use App\Http\Controllers\Admin\PreferenceController;
+use App\Http\Controllers\Admin\ReferralPlanController;
+use App\Http\Controllers\Admin\RewardRuleController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SkillCategoryController;
+use App\Http\Controllers\Admin\SkillController;
+use App\Http\Controllers\Admin\SpecializationController;
 use App\Http\Controllers\Admin\StateController;
-use App\Http\Controllers\Admin\CityController;
+use App\Http\Controllers\Admin\SubscriptionPlanController;
+use App\Http\Controllers\Admin\Theme\ComponentController;
+use App\Http\Controllers\Admin\Theme\ThemeController;
+use App\Http\Controllers\Admin\UniversityController;
 use App\Http\Controllers\Admin\WalletController as AdminWalletController;
+use Illuminate\Support\Facades\Route;
 
 // Admin Authentication Routes
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -51,6 +54,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/dashboard/export', [DashboardController::class, 'exportCsv'])->name('dashboard.export')->middleware('permission:admin_dashboard.export,admin');
+        Route::post('/preferences/layout', [PreferenceController::class, 'updateLayout'])->name('preferences.layout');
 
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -156,110 +160,110 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('skill-categories/{skillCategory}/toggle-status', [SkillCategoryController::class, 'toggleStatus'])
                 ->name('skill-categories.toggle-status');
 
-        // Skill management routes
-        Route::resource('skills', SkillController::class);
-        Route::patch('skills/{skill}/toggle-status', [SkillController::class, 'toggleStatus'])
-            ->name('skills.toggle-status');
+            // Skill management routes
+            Route::resource('skills', SkillController::class);
+            Route::patch('skills/{skill}/toggle-status', [SkillController::class, 'toggleStatus'])
+                ->name('skills.toggle-status');
 
-        // University management routes
-        Route::resource('universities', UniversityController::class);
-        Route::patch('universities/{university}/toggle-status', [UniversityController::class, 'toggleStatus'])
-            ->name('universities.toggle-status');
+            // University management routes
+            Route::resource('universities', UniversityController::class);
+            Route::patch('universities/{university}/toggle-status', [UniversityController::class, 'toggleStatus'])
+                ->name('universities.toggle-status');
 
-        // Education management routes
-        Route::resource('educations', EducationController::class);
-        Route::patch('educations/{education}/toggle-status', [EducationController::class, 'toggleStatus'])
-            ->name('educations.toggle-status');
+            // Education management routes
+            Route::resource('educations', EducationController::class);
+            Route::patch('educations/{education}/toggle-status', [EducationController::class, 'toggleStatus'])
+                ->name('educations.toggle-status');
 
-        // Course management routes
-        Route::resource('courses', CourseController::class);
-        Route::patch('courses/{course}/toggle-status', [CourseController::class, 'toggleStatus'])
-            ->name('courses.toggle-status');
+            // Course management routes
+            Route::resource('courses', CourseController::class);
+            Route::patch('courses/{course}/toggle-status', [CourseController::class, 'toggleStatus'])
+                ->name('courses.toggle-status');
 
-        // Specialization management routes
-        Route::resource('specializations', SpecializationController::class);
-        Route::patch('specializations/{specialization}/toggle-status', [SpecializationController::class, 'toggleStatus'])
-            ->name('specializations.toggle-status');
+            // Specialization management routes
+            Route::resource('specializations', SpecializationController::class);
+            Route::patch('specializations/{specialization}/toggle-status', [SpecializationController::class, 'toggleStatus'])
+                ->name('specializations.toggle-status');
 
-        // Industry management routes
-        Route::resource('industries', IndustryController::class);
-        Route::patch('industries/{industry}/toggle-status', [IndustryController::class, 'toggleStatus'])
-            ->name('industries.toggle-status');
+            // Industry management routes
+            Route::resource('industries', IndustryController::class);
+            Route::patch('industries/{industry}/toggle-status', [IndustryController::class, 'toggleStatus'])
+                ->name('industries.toggle-status');
 
-        // Job Title management routes
-        Route::resource('job-titles', JobTitleController::class);
-        Route::patch('job-titles/{jobTitle}/toggle-status', [JobTitleController::class, 'toggleStatus'])
-            ->name('job-titles.toggle-status');
+            // Job Title management routes
+            Route::resource('job-titles', JobTitleController::class);
+            Route::patch('job-titles/{jobTitle}/toggle-status', [JobTitleController::class, 'toggleStatus'])
+                ->name('job-titles.toggle-status');
 
-        // Department management routes
-        Route::resource('departments', DepartmentController::class);
-        Route::patch('departments/{department}/toggle-status', [DepartmentController::class, 'toggleStatus'])
-            ->name('departments.toggle-status');
+            // Department management routes
+            Route::resource('departments', DepartmentController::class);
+            Route::patch('departments/{department}/toggle-status', [DepartmentController::class, 'toggleStatus'])
+                ->name('departments.toggle-status');
 
-        // Department Role management routes
-        Route::resource('department-roles', DepartmentRoleController::class);
-        Route::patch('department-roles/{departmentRole}/toggle-status', [DepartmentRoleController::class, 'toggleStatus'])
-            ->name('department-roles.toggle-status');
+            // Department Role management routes
+            Route::resource('department-roles', DepartmentRoleController::class);
+            Route::patch('department-roles/{departmentRole}/toggle-status', [DepartmentRoleController::class, 'toggleStatus'])
+                ->name('department-roles.toggle-status');
 
-        // Job Role management routes
-        Route::resource('job-roles', JobRoleController::class);
-        Route::patch('job-roles/{jobRole}/toggle-status', [JobRoleController::class, 'toggleStatus'])
-            ->name('job-roles.toggle-status');
+            // Job Role management routes
+            Route::resource('job-roles', JobRoleController::class);
+            Route::patch('job-roles/{jobRole}/toggle-status', [JobRoleController::class, 'toggleStatus'])
+                ->name('job-roles.toggle-status');
 
-        // Country management routes
-        Route::resource('countries', CountryController::class);
-        Route::patch('countries/{country}/toggle-status', [CountryController::class, 'toggleStatus'])
-            ->name('countries.toggle-status');
+            // Country management routes
+            Route::resource('countries', CountryController::class);
+            Route::patch('countries/{country}/toggle-status', [CountryController::class, 'toggleStatus'])
+                ->name('countries.toggle-status');
 
-        // State management routes
-        Route::resource('states', StateController::class);
-        Route::patch('states/{state}/toggle-status', [StateController::class, 'toggleStatus'])
-            ->name('states.toggle-status');
+            // State management routes
+            Route::resource('states', StateController::class);
+            Route::patch('states/{state}/toggle-status', [StateController::class, 'toggleStatus'])
+                ->name('states.toggle-status');
 
-        // District management routes
-        Route::resource('districts', DistrictController::class)->except(['show']);
-        Route::patch('districts/{district}/toggle-status', [DistrictController::class, 'toggleStatus'])
-            ->name('districts.toggle-status');
+            // District management routes
+            Route::resource('districts', DistrictController::class)->except(['show']);
+            Route::patch('districts/{district}/toggle-status', [DistrictController::class, 'toggleStatus'])
+                ->name('districts.toggle-status');
 
-        // City management routes
-        Route::resource('cities', CityController::class);
-        Route::patch('cities/{city}/toggle-status', [CityController::class, 'toggleStatus'])
-            ->name('cities.toggle-status');
+            // City management routes
+            Route::resource('cities', CityController::class);
+            Route::patch('cities/{city}/toggle-status', [CityController::class, 'toggleStatus'])
+                ->name('cities.toggle-status');
 
-        // Languages management routes
-        Route::resource('languages', LanguageController::class)->except(['show']);
-        Route::patch('languages/{language}/toggle-status', [LanguageController::class, 'toggleStatus'])
-            ->name('languages.toggle-status');
+            // Languages management routes
+            Route::resource('languages', LanguageController::class)->except(['show']);
+            Route::patch('languages/{language}/toggle-status', [LanguageController::class, 'toggleStatus'])
+                ->name('languages.toggle-status');
 
-        // Notice Periods management routes
-        Route::resource('notice-periods', NoticePeriodController::class)->except(['show']);
-        Route::patch('notice-periods/{noticePeriod}/toggle-status', [NoticePeriodController::class, 'toggleStatus'])
-            ->name('notice-periods.toggle-status');
+            // Notice Periods management routes
+            Route::resource('notice-periods', NoticePeriodController::class)->except(['show']);
+            Route::patch('notice-periods/{noticePeriod}/toggle-status', [NoticePeriodController::class, 'toggleStatus'])
+                ->name('notice-periods.toggle-status');
 
-        Route::resource('categories', CategoryController::class)->except(['show']);
-        Route::patch('categories/{category}/toggle-status', [CategoryController::class, 'toggleStatus'])
-            ->name('categories.toggle-status');
+            Route::resource('categories', CategoryController::class)->except(['show']);
+            Route::patch('categories/{category}/toggle-status', [CategoryController::class, 'toggleStatus'])
+                ->name('categories.toggle-status');
         });
 
         // Theme & Component Master Routes (Granular permissions)
         Route::middleware('permission:theme_master.view,admin')->group(function () {
-            Route::get('themes', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'index'])->name('themes.index');
-            Route::get('themes/create', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'create'])->name('themes.create')->middleware('permission:theme_master.create,admin');
-            Route::post('themes', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'store'])->name('themes.store')->middleware('permission:theme_master.create,admin');
-            Route::get('themes/{theme}/edit', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'edit'])->name('themes.edit')->middleware('permission:theme_master.edit,admin');
-            Route::put('themes/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'update'])->name('themes.update')->middleware('permission:theme_master.edit,admin');
-            Route::patch('themes/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'update'])->middleware('permission:theme_master.edit,admin');
-            Route::patch('themes/{theme}/toggle-status', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'toggleStatus'])->name('themes.toggle-status')->middleware('permission:theme_master.edit,admin');
-            Route::delete('themes/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'destroy'])->name('themes.destroy')->middleware('permission:theme_master.delete,admin');
+            Route::get('themes', [ThemeController::class, 'index'])->name('themes.index');
+            Route::get('themes/create', [ThemeController::class, 'create'])->name('themes.create')->middleware('permission:theme_master.create,admin');
+            Route::post('themes', [ThemeController::class, 'store'])->name('themes.store')->middleware('permission:theme_master.create,admin');
+            Route::get('themes/{theme}/edit', [ThemeController::class, 'edit'])->name('themes.edit')->middleware('permission:theme_master.edit,admin');
+            Route::put('themes/{theme}', [ThemeController::class, 'update'])->name('themes.update')->middleware('permission:theme_master.edit,admin');
+            Route::patch('themes/{theme}', [ThemeController::class, 'update'])->middleware('permission:theme_master.edit,admin');
+            Route::patch('themes/{theme}/toggle-status', [ThemeController::class, 'toggleStatus'])->name('themes.toggle-status')->middleware('permission:theme_master.edit,admin');
+            Route::delete('themes/{theme}', [ThemeController::class, 'destroy'])->name('themes.destroy')->middleware('permission:theme_master.delete,admin');
 
-            Route::get('components', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'index'])->name('components.index');
-            Route::get('components/create', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'create'])->name('components.create')->middleware('permission:theme_master.create,admin');
-            Route::post('components', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'store'])->name('components.store')->middleware('permission:theme_master.create,admin');
-            Route::get('components/{component}/edit', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'edit'])->name('components.edit')->middleware('permission:theme_master.edit,admin');
-            Route::put('components/{component}', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'update'])->name('components.update')->middleware('permission:theme_master.edit,admin');
-            Route::patch('components/{component}', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'update'])->middleware('permission:theme_master.edit,admin');
-            Route::patch('components/{component}/toggle-status', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'toggleStatus'])->name('components.toggle-status')->middleware('permission:theme_master.edit,admin');
-            Route::delete('components/{component}', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'destroy'])->name('components.destroy')->middleware('permission:theme_master.delete,admin');
+            Route::get('components', [ComponentController::class, 'index'])->name('components.index');
+            Route::get('components/create', [ComponentController::class, 'create'])->name('components.create')->middleware('permission:theme_master.create,admin');
+            Route::post('components', [ComponentController::class, 'store'])->name('components.store')->middleware('permission:theme_master.create,admin');
+            Route::get('components/{component}/edit', [ComponentController::class, 'edit'])->name('components.edit')->middleware('permission:theme_master.edit,admin');
+            Route::put('components/{component}', [ComponentController::class, 'update'])->name('components.update')->middleware('permission:theme_master.edit,admin');
+            Route::patch('components/{component}', [ComponentController::class, 'update'])->middleware('permission:theme_master.edit,admin');
+            Route::patch('components/{component}/toggle-status', [ComponentController::class, 'toggleStatus'])->name('components.toggle-status')->middleware('permission:theme_master.edit,admin');
+            Route::delete('components/{component}', [ComponentController::class, 'destroy'])->name('components.destroy')->middleware('permission:theme_master.delete,admin');
         });
     });
 });
