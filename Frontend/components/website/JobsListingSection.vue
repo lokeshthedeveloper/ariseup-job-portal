@@ -19,7 +19,7 @@
               : 'bg-zinc-50 border border-zinc-200/90 rounded-2xl p-6'
           "
         >
-          <div>
+          <div :class="isHeaderCentered(false) ? 'text-center' : 'text-left'">
             <span
               :class="
                 normalizedSlug === 'bold'
@@ -399,7 +399,14 @@
 
         <!-- Directory Toolbar (/jobs route) -->
         <div v-else class="p-6 md:p-7 space-y-5" :class="cardClass">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div
+            class="flex gap-3"
+            :class="
+              isHeaderCentered(false)
+                ? 'flex-col items-center text-center'
+                : 'flex-wrap items-center justify-between text-left'
+            "
+          >
             <div>
               <span :class="profile.kickerClass"
                 >{{ company?.name || 'Job Portal' }} Directory</span
@@ -745,6 +752,7 @@ const {
   jobsLimit,
   enableSlider,
   columns,
+  isHeaderCentered,
 } = useResolvedSectionTheme('jobs-listing', {
   heading_text: props.mode === 'home' ? 'Open Job Opportunities' : 'Browse Open Jobs',
   subheading_text: 'Explore curated positions directly published by verified employers.',
@@ -757,11 +765,12 @@ const isSplitLayout = computed(
   () =>
     props.mode === 'home' && (normalizedSlug.value === 'modern' || normalizedSlug.value === 'bold'),
 );
-const isCenteredHeader = computed(
-  () =>
+const isCenteredHeader = computed(() =>
+  isHeaderCentered(
     normalizedSlug.value === 'default-theme' ||
-    normalizedSlug.value === 'light-theme' ||
-    normalizedSlug.value === 'classic',
+      normalizedSlug.value === 'light-theme' ||
+      normalizedSlug.value === 'classic',
+  ),
 );
 const isMatrixGrid = computed(
   () =>

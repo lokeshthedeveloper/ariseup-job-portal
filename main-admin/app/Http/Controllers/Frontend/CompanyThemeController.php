@@ -84,7 +84,7 @@ class CompanyThemeController extends Controller
         $canEdit = ! ($actor instanceof CompanyUser) || $authService->actorCan($actor, 'theme_branding.edit', $company->id);
         $canManageForms = ! ($actor instanceof CompanyUser) || $authService->actorCan($actor, 'theme_branding.manage_forms', $company->id);
 
-        $previewBaseUrl = rtrim((string) config('app.frontend_url', 'http://localhost:4000'), '/');
+        $previewBaseUrl = rtrim((string) config('app.frontend_url', 'http://localhost'), '/');
 
         return view('company.theme.index', compact(
             'themes',
@@ -319,7 +319,7 @@ class CompanyThemeController extends Controller
         // Also validate draft builds cleanly
         $configBuilder->buildForCompany($company, $validated);
 
-        $previewBaseUrl = rtrim((string) config('app.frontend_url', 'http://localhost:4000'), '/');
+        $previewBaseUrl = rtrim((string) config('app.frontend_url', 'http://localhost'), '/');
 
         return response()->json([
             'success' => true,

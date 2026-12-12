@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-12']">
         <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3" :style="headingStyle">
           {{ headingText }}
         </h2>
@@ -86,6 +86,7 @@ const {
   layoutMode,
   authorLayout,
   spacing,
+  sectionHeaderAlignClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'What Our Users Say',
   subheading_text: 'Real experiences from candidates and hiring managers across the portal.',

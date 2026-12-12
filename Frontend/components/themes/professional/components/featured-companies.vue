@@ -6,19 +6,26 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div
+        class="bg-slate-900 text-white rounded-lg border-l-4 border-l-primary-500 p-6 md:p-8 flex gap-4"
+        :class="
+          isHeaderCentered(false)
+            ? 'flex-col items-center text-center'
+            : 'flex-col sm:flex-row sm:items-center justify-between text-left'
+        "
+      >
         <div>
-          <p class="text-xs font-bold uppercase tracking-[0.18em] text-secondary-700 mb-2">
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-primary-300 mb-1.5">
             Verified Employers
           </p>
-          <h2 class="text-3xl md:text-4xl font-bold text-slate-900" :style="headingStyle">
+          <h2 class="text-2xl md:text-3xl font-bold text-white" :style="headingStyle">
             {{ headingText }}
           </h2>
-          <p class="text-base text-slate-600 mt-1" :style="subheadingStyle">{{ subheadingText }}</p>
+          <p class="text-sm text-slate-300 mt-1" :style="subheadingStyle">{{ subheadingText }}</p>
         </div>
         <NuxtLink
           to="/companies"
-          class="text-sm font-semibold text-primary-700 hover:underline shrink-0"
+          class="px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-500 text-white text-xs font-bold shrink-0 transition"
         >
           All Partner Firms &rarr;
         </NuxtLink>
@@ -59,6 +66,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  isHeaderCentered,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Partner Employers',
   subheading_text: 'Vetted enterprise and consultancy hiring organizations.',

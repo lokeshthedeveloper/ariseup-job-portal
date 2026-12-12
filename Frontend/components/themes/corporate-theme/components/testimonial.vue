@@ -7,10 +7,15 @@
   >
     <div :class="containerClass">
       <div
-        class="border-b border-slate-300 pb-6 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4"
+        class="border-b-2 border-slate-900 pb-5 mb-0 flex gap-4"
+        :class="
+          isHeaderCentered(false)
+            ? 'flex-col items-center text-center'
+            : 'flex-col md:flex-row md:items-end justify-between text-left'
+        "
       >
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-700 mb-2">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-700 mb-1.5">
             Client Endorsements
           </p>
           <h2 class="text-3xl font-bold text-slate-950" :style="headingStyle">
@@ -22,19 +27,34 @@
         </p>
       </div>
 
-      <div :class="layoutGridClass">
+      <!-- Hairline Formal Audit Table Matrix -->
+      <div
+        class="bg-slate-300 border-x border-b border-slate-300 gap-px"
+        :class="
+          layoutMode === 'featured_slider'
+            ? 'flex overflow-x-auto snap-x'
+            : layoutMode === 'compact' || layoutMode === 'list'
+              ? 'grid grid-cols-1'
+              : 'grid grid-cols-1 md:grid-cols-3'
+        "
+      >
         <div
-          v-for="item in testimonials"
+          v-for="(item, idx) in testimonials"
           :key="item.name"
-          class="bg-slate-50 border border-slate-300 border-t-4 border-t-slate-900 p-6 rounded-xs flex flex-col justify-between gap-5"
+          class="bg-slate-50 border-t-4 border-t-slate-900 p-7 flex flex-col justify-between gap-6"
           :class="
             layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
           "
         >
-          <div class="space-y-3">
-            <RatingStars />
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                RECORD #0{{ idx + 1 }}
+              </span>
+              <RatingStars />
+            </div>
             <p class="text-slate-700 text-sm leading-relaxed" :style="subheadingStyle">
-              "{{ item.quote }}"
+              &ldquo;{{ item.quote }}&rdquo;
             </p>
           </div>
           <div class="pt-4 border-t border-slate-300 flex items-center gap-3">
@@ -57,7 +77,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import RatingStars from '~/components/website/shared/RatingStars.vue';
 import { getSectionSpacingClass } from '~/utils/themeTokens';
 
@@ -72,17 +91,11 @@ const {
   subheadingStyle,
   layoutMode,
   spacing,
+  isHeaderCentered,
 } = useComponentSettings('testimonial', {
   heading_text: 'Verified Hiring Outcomes',
   subheading_text: 'Feedback from enterprise employers and placed professionals.',
 });
 
 const { testimonials } = usePortalHighlights();
-
-const layoutGridClass = computed(() => {
-  if (layoutMode.value === 'featured_slider') return 'flex overflow-x-auto gap-5 pb-2 snap-x';
-  if (layoutMode.value === 'compact' || layoutMode.value === 'list')
-    return 'grid grid-cols-1 gap-4';
-  return 'grid grid-cols-1 md:grid-cols-3 gap-5';
-});
 </script>

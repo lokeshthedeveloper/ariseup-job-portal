@@ -80,8 +80,12 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   });
 
   const isVisible = computed<boolean>(() => {
-    if (rawSettings.value && typeof rawSettings.value.is_visible === 'boolean') {
-      return rawSettings.value.is_visible;
+    const rawVis = rawSettings.value?.is_visible as unknown;
+    if (rawVis === false || rawVis === 0 || rawVis === '0' || rawVis === 'false') {
+      return false;
+    }
+    if (rawVis === true || rawVis === 1 || rawVis === '1' || rawVis === 'true') {
+      return true;
     }
     return defaults.is_visible ?? true;
   });
@@ -126,6 +130,15 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
 
   // Only emit inline colors when explicitly configured in rawSettings so we never clobber theme gradients/dark mode
   const bgColor = computed<string>(() => nonEmpty(rawSettings.value?.bg_color));
+  const hasCustomBg = computed<boolean>(
+    () => Boolean(bgColor.value) && bgColor.value.toLowerCase() !== 'transparent',
+  );
+  const customBgIsLight = computed<boolean>(
+    () => hasCustomBg.value && isColorDark(bgColor.value) === false,
+  );
+  const customBgIsDark = computed<boolean>(
+    () => hasCustomBg.value && isColorDark(bgColor.value) === true,
+  );
   const textColor = computed<string>(() => nonEmpty(rawSettings.value?.text_color));
   const headingColor = computed<string>(() => nonEmpty(rawSettings.value?.heading_color));
   const subheadingColor = computed<string>(() => nonEmpty(rawSettings.value?.subheading_color));
@@ -296,9 +309,24 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const mobileMenuStyle = computed<'drawer' | 'dropdown' | 'fullscreen'>(
     () => (rawSettings.value?.mobile_menu_style as any) || 'dropdown',
   );
-  const textAlignment = computed<'left' | 'center'>(
-    () => (rawSettings.value?.text_alignment as any) || 'left',
+  const headerTextAlignment = computed<'' | 'left' | 'center'>(() => {
+    const val = rawSettings.value?.text_alignment;
+    return val === 'left' || val === 'center' ? val : '';
+  });
+  const textAlignment = computed<'left' | 'center'>(() =>
+    headerTextAlignment.value === 'center' ? 'center' : 'left',
   );
+  const isHeaderCentered = (defaultCentered = false): boolean => {
+    if (headerTextAlignment.value === 'center') return true;
+    if (headerTextAlignment.value === 'left') return false;
+    return defaultCentered;
+  };
+  const sectionHeaderAlignClass = (defaultCentered = false, extra = 'max-w-2xl'): string =>
+    isHeaderCentered(defaultCentered) ? `text-center ${extra} mx-auto` : `text-left ${extra}`;
+  const splitHeaderWrapClass = (defaultCentered = false): string =>
+    isHeaderCentered(defaultCentered)
+      ? 'flex flex-col items-center text-center gap-3'
+      : 'flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-left';
   const contentWidth = computed<SectionWidthPreset>(
     () => (rawSettings.value?.content_width as SectionWidthPreset) || '',
   );
@@ -417,6 +445,9 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     locationPlaceholder,
     copyrightText,
     bgColor,
+    hasCustomBg,
+    customBgIsLight,
+    customBgIsDark,
     textColor,
     headingColor,
     subheadingColor,
@@ -443,6 +474,10 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     itemSpacing,
     mobileMenuStyle,
     textAlignment,
+    headerTextAlignment,
+    isHeaderCentered,
+    sectionHeaderAlignClass,
+    splitHeaderWrapClass,
     contentWidth,
     containerClass,
     sectionFrameClass,

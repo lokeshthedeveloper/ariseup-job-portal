@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-10']">
         <p class="text-xs italic text-primary-700 mb-2">Editorial Distinctions</p>
         <h2
           class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-3"
@@ -14,29 +14,34 @@
         >
           {{ headingText }}
         </h2>
-        <div class="w-16 border-t border-stone-400 mx-auto my-3" />
+        <div
+          class="w-16 border-t border-stone-400 my-3"
+          :class="isHeaderCentered(true) ? 'mx-auto' : ''"
+        />
         <p class="text-base text-stone-600" :style="subheadingStyle">
           {{ subheadingText }}
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Unboxed Heritage Broadsheet Manifesto Columns -->
+      <div class="max-w-4xl mx-auto bg-white border-y-2 border-stone-300 divide-y divide-stone-200">
         <div
           v-for="item in visiblePillars"
           :key="item.index"
-          class="bg-white border border-stone-200 border-l-4 border-l-primary-700 rounded-r-lg p-6 shadow-sm flex items-start gap-5 hover:shadow-md transition"
+          class="py-6 px-6 md:px-10 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline"
         >
-          <span
-            class="w-10 h-10 rounded-md bg-stone-100 border border-stone-200 font-serif italic text-lg font-bold text-primary-700 flex items-center justify-center shrink-0"
-          >
-            0{{ item.index }}
-          </span>
-          <div>
-            <h3 class="text-lg font-serif font-bold text-stone-900 mb-1.5">{{ item.title }}</h3>
-            <p class="text-sm text-stone-600 leading-relaxed font-sans" :style="subheadingStyle">
-              {{ item.description }}
-            </p>
+          <div class="md:col-span-5 flex items-baseline gap-4">
+            <span class="font-serif italic text-2xl font-bold text-primary-700 shrink-0">
+              0{{ item.index }}.
+            </span>
+            <h3 class="text-lg font-serif font-bold text-stone-900">{{ item.title }}</h3>
           </div>
+          <p
+            class="md:col-span-7 text-sm text-stone-600 leading-relaxed font-sans"
+            :style="subheadingStyle"
+          >
+            {{ item.description }}
+          </p>
         </div>
       </div>
     </div>
@@ -58,6 +63,8 @@ const {
   headingStyle,
   subheadingStyle,
   spacing,
+  isHeaderCentered,
+  sectionHeaderAlignClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Our Guiding Principles',
   subheading_text: 'Thoughtful matching anchored in transparency and mutual respect.',

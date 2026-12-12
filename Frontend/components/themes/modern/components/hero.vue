@@ -31,7 +31,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
           <div
             class="lg:col-span-7 space-y-6"
-            :class="textAlignment === 'center' ? 'text-center lg:text-left' : ''"
+            :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
           >
             <span
               class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-bold"
@@ -55,7 +55,10 @@
 
             <p
               class="text-base md:text-lg leading-relaxed max-w-2xl"
-              :class="bannerAppearance.isDarkSurface ? 'text-white/85' : 'text-zinc-600'"
+              :class="[
+                bannerAppearance.isDarkSurface ? 'text-white/85' : 'text-zinc-600',
+                isHeaderCentered(false) ? 'mx-auto' : '',
+              ]"
               :style="subheadingStyle"
             >
               {{ subheadingText }}
@@ -64,6 +67,7 @@
             <div
               v-if="showTrendingTags && topIndustries.length > 0"
               class="flex flex-wrap items-center gap-2 pt-1"
+              :class="isHeaderCentered(false) ? 'justify-center' : ''"
             >
               <span
                 class="text-xs font-semibold mr-1"
@@ -136,7 +140,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  textAlignment,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

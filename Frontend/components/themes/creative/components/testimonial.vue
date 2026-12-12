@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-12']">
         <span
           class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-primary-100 to-secondary-100 text-primary-800 text-xs font-extrabold uppercase tracking-wider mb-3"
         >
@@ -20,26 +20,24 @@
         </p>
       </div>
 
+      <!-- Staggered Wave Bento Testimonials -->
       <div :class="layoutGridClass">
         <div
-          v-for="item in testimonials"
+          v-for="(item, idx) in testimonials"
           :key="item.name"
-          class="p-7 flex flex-col justify-between gap-6 relative overflow-hidden"
+          class="p-7 rounded-[2rem] bg-white border-2 border-primary-100 shadow-lg flex flex-col justify-between gap-6 relative overflow-hidden transition hover:-translate-y-1"
           :class="[
-            getCardVariantClass(cardStyle, 'creative'),
+            layoutMode === 'grid' && idx === 1 ? 'md:translate-y-4 border-secondary-200' : '',
             layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
           ]"
         >
           <div
-            class="h-1 absolute top-0 inset-x-0 bg-gradient-to-r from-primary-500 to-secondary-500"
+            class="h-1.5 absolute top-0 inset-x-0 bg-gradient-to-r"
+            :class="
+              idx === 1 ? 'from-secondary-500 to-primary-500' : 'from-primary-500 to-secondary-500'
+            "
           />
-          <div class="space-y-3 pt-2">
-            <RatingStars />
-            <p class="text-slate-700 text-sm leading-relaxed" :style="subheadingStyle">
-              "{{ item.quote }}"
-            </p>
-          </div>
-          <div class="flex items-center gap-3 pt-4 border-t border-primary-100">
+          <div class="flex items-center gap-3 pt-1">
             <div
               class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-primary-600 to-secondary-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0"
             >
@@ -50,6 +48,19 @@
               <p class="text-xs text-slate-500">{{ item.role }}</p>
             </div>
           </div>
+
+          <p class="text-slate-700 text-sm leading-relaxed" :style="subheadingStyle">
+            &ldquo;{{ item.quote }}&rdquo;
+          </p>
+
+          <div class="flex items-center justify-between pt-3 border-t border-primary-100">
+            <RatingStars />
+            <span
+              class="text-[11px] font-extrabold uppercase tracking-wider text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full"
+            >
+              Verified
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -59,7 +70,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import RatingStars from '~/components/website/shared/RatingStars.vue';
-import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -70,9 +81,9 @@ const {
   sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  cardStyle,
   layoutMode,
   spacing,
+  sectionHeaderAlignClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Stories Worth Sharing',
   subheading_text: 'Real journeys from makers and teams hiring on our network.',
@@ -84,6 +95,6 @@ const layoutGridClass = computed(() => {
   if (layoutMode.value === 'featured_slider') return 'flex overflow-x-auto gap-6 pb-2 snap-x';
   if (layoutMode.value === 'compact' || layoutMode.value === 'list')
     return 'grid grid-cols-1 gap-4';
-  return 'grid grid-cols-1 md:grid-cols-3 gap-6';
+  return 'grid grid-cols-1 md:grid-cols-3 gap-6 md:pb-4';
 });
 </script>

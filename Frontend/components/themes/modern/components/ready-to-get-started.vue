@@ -6,28 +6,28 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="bg-zinc-950 rounded-3xl p-8 md:p-14 shadow-2xl" :class="layoutClass">
-        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
+      <!-- Sleek Horizontal App Dock Bar -->
+      <div
+        class="bg-zinc-950 rounded-3xl p-8 md:p-10 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
+        <div class="space-y-2 max-w-xl">
           <span
-            class="inline-flex px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-zinc-300 mb-3"
+            class="inline-flex px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-zinc-300"
           >
             Start Today
           </span>
           <h2
-            class="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-4"
+            class="text-2xl md:text-4xl font-extrabold tracking-tight text-white"
             :style="headingStyle"
           >
             {{ headingText }}
           </h2>
-          <p class="text-base md:text-lg text-zinc-400 leading-relaxed" :style="subheadingStyle">
+          <p class="text-sm text-zinc-400 leading-relaxed" :style="subheadingStyle">
             {{ subheadingText }}
           </p>
         </div>
 
-        <div
-          class="flex flex-wrap gap-3 shrink-0"
-          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
-        >
+        <div class="flex flex-wrap gap-3 shrink-0">
           <NuxtLink
             :to="primaryCtaTo"
             class="px-7 py-3 text-sm"
@@ -64,7 +64,6 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  alignment,
   spacing,
   buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
@@ -80,13 +79,5 @@ const primaryCtaTo = computed(() =>
 );
 const primaryCtaLabel = computed(() =>
   activeSession.value.isLoggedIn ? 'Open Workspace' : buttonText.value,
-);
-
-const layoutClass = computed(() =>
-  alignment.value === 'split'
-    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
-    : alignment.value === 'left'
-      ? 'flex flex-col items-start gap-8'
-      : 'flex flex-col items-center',
 );
 </script>

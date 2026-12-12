@@ -6,42 +6,56 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="mb-12 max-w-2xl">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-secondary-700 mb-2">
-          Executive Feedback
-        </p>
-        <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3" :style="headingStyle">
-          {{ headingText }}
-        </h2>
-        <p class="text-base text-slate-600" :style="subheadingStyle">
-          {{ subheadingText }}
-        </p>
-      </div>
-
-      <div :class="layoutGridClass">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div
-          v-for="item in testimonials"
-          :key="item.name"
-          class="bg-white border border-slate-200 border-l-4 border-l-primary-600 rounded-lg p-7 shadow-xs flex flex-col justify-between gap-6"
+          class="lg:col-span-4 bg-slate-900 text-white rounded-lg border-t-4 border-t-primary-500 p-8 shadow-md space-y-4"
+          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
+        >
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-primary-300">
+            Executive Feedback
+          </p>
+          <h2 class="text-2xl md:text-3xl font-bold text-white" :style="headingStyle">
+            {{ headingText }}
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+        </div>
+
+        <div
+          class="lg:col-span-8"
           :class="
-            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
+            layoutMode === 'featured_slider'
+              ? 'flex overflow-x-auto gap-5 pb-2 snap-x'
+              : 'space-y-4'
           "
         >
-          <div class="space-y-3">
-            <RatingStars />
-            <p class="text-slate-600 text-sm leading-relaxed" :style="subheadingStyle">
-              "{{ item.quote }}"
-            </p>
-          </div>
-          <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
-            <div
-              class="w-10 h-10 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0"
-            >
-              {{ item.initials }}
+          <div
+            v-for="item in testimonials"
+            :key="item.name"
+            class="bg-white border border-slate-200 border-l-4 border-l-primary-600 rounded-r-lg p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+            :class="
+              layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
+            "
+          >
+            <div class="space-y-2 flex-1">
+              <RatingStars />
+              <p class="text-slate-600 text-sm leading-relaxed" :style="subheadingStyle">
+                &ldquo;{{ item.quote }}&rdquo;
+              </p>
             </div>
-            <div>
-              <h4 class="font-bold text-sm text-slate-900">{{ item.name }}</h4>
-              <p class="text-xs text-slate-500">{{ item.role }}</p>
+            <div
+              class="flex items-center gap-3 sm:w-52 shrink-0 sm:border-l sm:border-slate-100 sm:pl-5"
+            >
+              <div
+                class="w-10 h-10 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0"
+              >
+                {{ item.initials }}
+              </div>
+              <div class="min-w-0">
+                <h4 class="font-bold text-sm text-slate-900 truncate">{{ item.name }}</h4>
+                <p class="text-xs text-slate-500 truncate">{{ item.role }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -51,7 +65,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import RatingStars from '~/components/website/shared/RatingStars.vue';
 import { getSectionSpacingClass } from '~/utils/themeTokens';
 
@@ -66,17 +79,11 @@ const {
   subheadingStyle,
   layoutMode,
   spacing,
+  isHeaderCentered,
 } = useComponentSettings('testimonial', {
   heading_text: 'Client & Candidate Endorsements',
   subheading_text: 'Proven satisfaction across executive placements and direct hiring.',
 });
 
 const { testimonials } = usePortalHighlights();
-
-const layoutGridClass = computed(() => {
-  if (layoutMode.value === 'featured_slider') return 'flex overflow-x-auto gap-6 pb-2 snap-x';
-  if (layoutMode.value === 'compact' || layoutMode.value === 'list')
-    return 'grid grid-cols-1 gap-4';
-  return 'grid grid-cols-1 md:grid-cols-3 gap-6';
-});
 </script>

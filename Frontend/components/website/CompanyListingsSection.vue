@@ -11,7 +11,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
+      <div class="space-y-2" :class="sectionHeaderAlignClass(true)">
         <span :class="profile.kickerClass">{{ company?.name || 'Hiring Partners' }}</span>
         <h1 class="text-4xl mt-1" :class="profile.headingClass" :style="headingStyle">
           {{ headingText || 'Hiring Companies' }}
@@ -202,6 +202,7 @@ const {
   showBadges,
   showIndustryPills,
   logoSizeTokens,
+  sectionHeaderAlignClass,
 } = useResolvedSectionTheme('company-listings', {
   heading_text: 'Hiring Companies',
   subheading_text: 'Verified employers and client partners hiring across roles.',

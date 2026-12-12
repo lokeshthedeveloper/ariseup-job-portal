@@ -7,22 +7,35 @@
   >
     <div :class="containerClass">
       <div
-        class="bg-sky-50/70 border border-sky-100 rounded-[2.5rem] p-8 md:p-14"
-        :class="layoutClass"
+        class="max-w-4xl mx-auto bg-gradient-to-br from-sky-50 via-white to-rose-50/70 border border-sky-100 rounded-[2.5rem] p-8 md:p-14 text-center space-y-6 shadow-xs"
       >
-        <div :class="alignment === 'center' ? 'max-w-xl mx-auto text-center' : 'max-w-xl'">
-          <h2 class="text-3xl md:text-4xl font-semibold text-slate-800 mb-3" :style="headingStyle">
-            {{ headingText }}
-          </h2>
-          <p class="text-base text-slate-500 leading-relaxed" :style="subheadingStyle">
-            {{ subheadingText }}
-          </p>
+        <div class="inline-flex flex-wrap items-center justify-center gap-2">
+          <span
+            class="px-3.5 py-1 rounded-full bg-white border border-sky-100 text-xs font-semibold text-primary-600"
+          >
+            For Candidates
+          </span>
+          <span
+            class="px-3.5 py-1 rounded-full bg-white border border-rose-100 text-xs font-semibold text-slate-600"
+          >
+            For Employers
+          </span>
         </div>
 
-        <div
-          class="flex flex-wrap gap-3 shrink-0"
-          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
+        <h2
+          class="text-3xl md:text-4xl font-semibold text-slate-800 max-w-xl mx-auto"
+          :style="headingStyle"
         >
+          {{ headingText }}
+        </h2>
+        <p
+          class="text-base text-slate-500 max-w-xl mx-auto leading-relaxed"
+          :style="subheadingStyle"
+        >
+          {{ subheadingText }}
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
           <NuxtLink
             :to="primaryCtaTo"
             class="px-7 py-3 text-sm"
@@ -59,7 +72,6 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  alignment,
   spacing,
   buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
@@ -75,13 +87,5 @@ const primaryCtaTo = computed(() =>
 );
 const primaryCtaLabel = computed(() =>
   activeSession.value.isLoggedIn ? 'Go to Dashboard' : buttonText.value,
-);
-
-const layoutClass = computed(() =>
-  alignment.value === 'split'
-    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
-    : alignment.value === 'left'
-      ? 'flex flex-col items-start gap-8'
-      : 'flex flex-col items-center',
 );
 </script>

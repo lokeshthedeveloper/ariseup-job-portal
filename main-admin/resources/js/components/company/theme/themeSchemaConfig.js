@@ -358,6 +358,18 @@ const CTRL_SPACING = {
   ],
 };
 
+const CTRL_TEXT_ALIGNMENT = {
+  key: 'text_alignment',
+  label: 'Heading & Subheading Alignment',
+  type: 'select',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'left', label: 'Left Aligned' },
+    { value: 'center', label: 'Centered' },
+  ],
+};
+
 const CTRL_CONTENT_WIDTH = {
   key: 'content_width',
   label: 'Section Width Class',
@@ -578,16 +590,7 @@ export const componentStructuralControls = {
     },
   ],
   'hero-section': [
-    {
-      key: 'text_alignment',
-      label: 'Text Alignment',
-      type: 'select',
-      default: 'left',
-      options: [
-        { value: 'left', label: 'Left Aligned' },
-        { value: 'center', label: 'Centered' },
-      ],
-    },
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'content_width',
       label: 'Section Width Class',
@@ -623,6 +626,7 @@ export const componentStructuralControls = {
   ],
   'banner-with-search-job-form': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'show_categories_grid',
       label: 'Show Browse by Category Grid',
@@ -650,6 +654,7 @@ export const componentStructuralControls = {
   ],
   'why-choose-us': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     CTRL_COLUMNS,
     {
       key: 'icon_layout',
@@ -667,6 +672,7 @@ export const componentStructuralControls = {
   ],
   testimonial: [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'layout_mode',
       label: 'Display Mode',
@@ -694,6 +700,7 @@ export const componentStructuralControls = {
   ],
   'featured-companies': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     CTRL_COLUMNS,
     CTRL_LOGO_SIZE,
     {
@@ -717,12 +724,6 @@ export const componentStructuralControls = {
       default: true,
     },
     { key: 'show_badges', label: 'Show Verified Badges', type: 'checkbox', default: true },
-    {
-      key: 'show_trust_strip',
-      label: 'Show Partner Logo Trust Strip',
-      type: 'checkbox',
-      default: true,
-    },
     CTRL_CARD_STYLE,
     CTRL_SPACING,
   ],
@@ -809,6 +810,7 @@ export const componentStructuralControls = {
   ],
   'jobs-listing': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'layout_mode',
       label: 'Card View Style',
@@ -865,6 +867,7 @@ export const componentStructuralControls = {
   ],
   'company-listings': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'layout_mode',
       label: 'View Mode',
@@ -905,6 +908,7 @@ export const componentStructuralControls = {
   ],
   'pricing-section': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     CTRL_COLUMNS,
     CTRL_CARD_STYLE,
     CTRL_BUTTON_STYLE,
@@ -912,6 +916,7 @@ export const componentStructuralControls = {
   ],
   'blog-section': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'layout_mode',
       label: 'Articles Layout',
@@ -928,6 +933,7 @@ export const componentStructuralControls = {
   ],
   'about-section': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'media_position',
       label: 'Image Alignment',
@@ -945,6 +951,7 @@ export const componentStructuralControls = {
   ],
   'contact-section': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     {
       key: 'form_layout',
       label: 'Contact Page Layout',
@@ -962,6 +969,7 @@ export const componentStructuralControls = {
   ],
   'resume-services-section': [
     CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
     CTRL_COLUMNS,
     CTRL_CARD_STYLE,
     CTRL_INPUT_STYLE,
@@ -991,7 +999,14 @@ export const getComponentSchema = (slug) => {
 };
 
 export const getStructuralControls = (slug) => {
-  return componentStructuralControls[slug] || [CTRL_CONTENT_WIDTH, CTRL_CARD_STYLE, CTRL_SPACING];
+  return (
+    componentStructuralControls[slug] || [
+      CTRL_CONTENT_WIDTH,
+      CTRL_TEXT_ALIGNMENT,
+      CTRL_CARD_STYLE,
+      CTRL_SPACING,
+    ]
+  );
 };
 
 export const defaultComponentSettings = {

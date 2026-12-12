@@ -228,6 +228,8 @@ class JobController extends Controller
     {
         $company = $this->tenantContext->company();
 
+        $perPage = min(50, max(1, (int) $request->input('per_page', 18)));
+
         $employers = Employer::query()
             ->where('company_id', $company->id)
             ->whereNull('parent_employer_id')
@@ -236,7 +238,7 @@ class JobController extends Controller
             ->withCount(['jobPostings as active_jobs_count' => fn ($q) => $q->active()])
             ->orderByDesc('is_verified')
             ->orderByDesc('active_jobs_count')
-            ->paginate(18);
+            ->paginate($perPage);
 
         $employers->getCollection()->transform(fn (Employer $emp) => [
             'id' => $emp->id,

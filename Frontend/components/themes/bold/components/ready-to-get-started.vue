@@ -6,36 +6,38 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div :class="layoutClass">
-        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <span
+            class="inline-block bg-slate-950 text-amber-300 px-3 py-1 text-xs font-black uppercase tracking-widest"
+          >
+            NEXT STEP
+          </span>
           <h2
-            class="text-3xl md:text-5xl font-black uppercase tracking-tight text-slate-950 mb-4"
+            class="text-3xl md:text-5xl font-black uppercase tracking-tight leading-none text-slate-950"
             :style="headingStyle"
           >
             {{ headingText }}
           </h2>
-          <p class="text-base font-bold text-slate-900" :style="subheadingStyle">
+          <p class="text-base font-bold text-slate-900 max-w-xl" :style="subheadingStyle">
             {{ subheadingText }}
           </p>
         </div>
 
-        <div
-          class="flex flex-wrap gap-4 shrink-0"
-          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
-        >
+        <div class="lg:col-span-5 flex flex-col gap-3">
           <NuxtLink
             :to="primaryCtaTo"
-            class="px-7 py-3.5 text-sm"
+            class="w-full px-7 py-4 text-sm text-center"
             :class="getButtonVariantClass(buttonStyleVariant, 'bold')"
             :style="buttonStyle"
           >
-            {{ primaryCtaLabel }}
+            {{ primaryCtaLabel }} &rarr;
           </NuxtLink>
           <NuxtLink
             to="/jobs"
-            class="px-7 py-3.5 bg-white border-4 border-slate-950 text-slate-950 font-black uppercase text-sm hover:bg-slate-950 hover:text-white transition"
+            class="w-full px-7 py-4 bg-white border-4 border-slate-950 text-slate-950 font-black uppercase text-sm text-center hover:bg-slate-950 hover:text-white transition"
           >
-            {{ secondaryButtonText }}
+            {{ secondaryButtonText }} &rarr;
           </NuxtLink>
         </div>
       </div>
@@ -59,7 +61,6 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  alignment,
   spacing,
   buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
@@ -75,13 +76,5 @@ const primaryCtaTo = computed(() =>
 );
 const primaryCtaLabel = computed(() =>
   activeSession.value.isLoggedIn ? 'Dashboard' : buttonText.value,
-);
-
-const layoutClass = computed(() =>
-  alignment.value === 'split'
-    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
-    : alignment.value === 'left'
-      ? 'flex flex-col items-start gap-8'
-      : 'flex flex-col items-center',
 );
 </script>

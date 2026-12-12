@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="text-center max-w-2xl mx-auto">
+      <div :class="sectionHeaderAlignClass(true)">
         <p class="text-xs italic text-primary-700 mb-2">Featured Directory</p>
         <h2
           class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-2"
@@ -14,6 +14,10 @@
         >
           {{ headingText }}
         </h2>
+        <div
+          class="w-16 border-t border-stone-400 my-3"
+          :class="isHeaderCentered(true) ? 'mx-auto' : ''"
+        />
         <p class="text-base text-stone-600" :style="subheadingStyle">{{ subheadingText }}</p>
       </div>
 
@@ -27,6 +31,15 @@
         :limit="companiesLimit"
         :logo-size-tokens="logoSizeTokens"
       />
+
+      <div class="text-center pt-2">
+        <NuxtLink
+          to="/companies"
+          class="text-xs font-sans font-bold uppercase tracking-widest text-primary-700 hover:underline"
+        >
+          View Complete Employer Directory &rarr;
+        </NuxtLink>
+      </div>
     </div>
   </section>
 </template>
@@ -52,6 +65,8 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  isHeaderCentered,
+  sectionHeaderAlignClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Hiring Employers',
   subheading_text: 'Respected organizations expanding across functions.',

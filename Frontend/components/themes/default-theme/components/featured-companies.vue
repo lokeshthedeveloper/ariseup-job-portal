@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div :class="splitHeaderWrapClass(false)">
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-primary-600">
             Top Employers
@@ -59,6 +59,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  splitHeaderWrapClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers Hiring',
   subheading_text: 'Discover verified hiring companies and explore their latest job openings.',

@@ -228,15 +228,20 @@ export const useThemeConfig = () => {
   const hasComponent = (componentSlug: string): boolean => {
     const entry = getComponentEntry(componentSlug);
     if (!entry) return false;
-    if (entry.settings && entry.settings.is_visible === false) return false;
+    const rawVis = entry.settings?.is_visible as unknown;
+    if (rawVis === false || rawVis === 0 || rawVis === '0' || rawVis === 'false') return false;
     return true;
   };
 
   const isComponentVisible = (componentSlug: string, defaultVisible = true): boolean => {
     const entry = getComponentEntry(componentSlug);
     if (!entry) return defaultVisible;
-    if (entry.settings && typeof entry.settings.is_visible === 'boolean') {
-      return entry.settings.is_visible;
+    const rawVis = entry.settings?.is_visible as unknown;
+    if (rawVis === false || rawVis === 0 || rawVis === '0' || rawVis === 'false') {
+      return false;
+    }
+    if (rawVis === true || rawVis === 1 || rawVis === '1' || rawVis === 'true') {
+      return true;
     }
     return defaultVisible;
   };

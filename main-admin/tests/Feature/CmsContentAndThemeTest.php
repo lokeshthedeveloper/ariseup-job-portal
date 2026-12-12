@@ -621,6 +621,7 @@ class CmsContentAndThemeTest extends TestCase
                 'theme_id' => $themes['default-theme']->id,
                 'component_settings' => [
                     $components['header']->id => ['heading_text' => 'Saved Brand Name'],
+                    $components['footer']->id => ['bg_color' => '#ffffff'],
                 ],
             ])
             ->assertOk();
@@ -630,15 +631,17 @@ class CmsContentAndThemeTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.theme.slug', 'default-theme')
             ->assertJsonPath('data.components.header.theme_slug', 'default-theme')
-            ->assertJsonPath('data.components.header.settings.heading_text', 'Saved Brand Name');
+            ->assertJsonPath('data.components.header.settings.heading_text', 'Saved Brand Name')
+            ->assertJsonPath('data.components.footer.settings.bg_color', '#ffffff');
 
-        // 2. With theme=classic in local/testing env -> picks classic ephemerally & keeps saved settings
+        // 2. With theme=classic in local/testing env -> picks classic ephemerally & keeps saved non-color settings
         $this->postJson('/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'classic'])
             ->assertOk()
             ->assertJsonPath('data.theme.slug', 'classic')
             ->assertJsonPath('data.components.header.theme_slug', 'classic')
             ->assertJsonPath('data.components.header.component_path', 'classic.components.header')
             ->assertJsonPath('data.components.header.settings.heading_text', 'Saved Brand Name')
+            ->assertJsonPath('data.components.footer.settings.bg_color', null)
             ->assertJsonPath('data.is_preview', false);
 
         // Short alias (?theme=dark) maps cleanly to dark-theme
@@ -774,8 +777,15 @@ class CmsContentAndThemeTest extends TestCase
                         'show_industry_pills' => false,
                     ],
                     $components['featured-companies']->id => [
+                        'heading_text' => 'Top Teams Showcase',
+                        'subheading_text' => 'Active hiring departments',
+                        'text_alignment' => 'center',
                         'companies_limit' => 10,
                         'enable_slider' => true,
+                        'is_visible' => false,
+                    ],
+                    $components['why-choose-us']->id => [
+                        'text_alignment' => 'left',
                     ],
                 ],
             ])
@@ -787,14 +797,24 @@ class CmsContentAndThemeTest extends TestCase
             ->assertJsonPath('data.components.jobs-listing.settings.jobs_limit', 8)
             ->assertJsonPath('data.components.jobs-listing.settings.enable_slider', true)
             ->assertJsonPath('data.components.jobs-listing.settings.show_industry_pills', false)
+            ->assertJsonPath('data.components.featured-companies.settings.heading_text', 'Top Teams Showcase')
+            ->assertJsonPath('data.components.featured-companies.settings.subheading_text', 'Active hiring departments')
+            ->assertJsonPath('data.components.featured-companies.settings.text_alignment', 'center')
             ->assertJsonPath('data.components.featured-companies.settings.companies_limit', 10)
             ->assertJsonPath('data.components.featured-companies.settings.enable_slider', true)
+            ->assertJsonPath('data.components.featured-companies.settings.is_visible', false)
+            ->assertJsonPath('data.components.why-choose-us.settings.text_alignment', 'left')
             ->assertJsonPath('data.tenant_settings.header_config.sticky_header', false)
             ->assertJsonPath('data.components.header.settings.sticky_header', false)
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.heading_text', 'Custom Specialties')
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_categories_grid', true)
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_trust_strip', false)
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.card_style', 'bordered');
+
+        $this->withHeaders(['X-Portal-Hostname' => 'category-section.local'])
+            ->getJson('/api/portal/companies?per_page=10')
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 10);
     }
 
     public function test_font_family_persists_and_clears_cached_config(): void

@@ -28,7 +28,10 @@
         />
 
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-8 space-y-6">
+          <div
+            class="lg:col-span-8 space-y-6"
+            :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
+          >
             <span
               class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-xs text-xs font-extrabold uppercase tracking-[0.2em] text-white"
             >
@@ -40,7 +43,11 @@
             >
               {{ headingText }}
             </h1>
-            <p class="text-lg text-white/85 leading-relaxed max-w-2xl" :style="subheadingStyle">
+            <p
+              class="text-lg text-white/85 leading-relaxed max-w-2xl"
+              :class="isHeaderCentered(false) ? 'mx-auto' : ''"
+              :style="subheadingStyle"
+            >
               {{ subheadingText }}
             </p>
 
@@ -104,6 +111,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

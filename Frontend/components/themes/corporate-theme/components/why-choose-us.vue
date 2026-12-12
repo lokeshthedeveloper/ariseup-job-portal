@@ -7,10 +7,15 @@
   >
     <div :class="containerClass">
       <div
-        class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-300 pb-6 mb-10"
+        class="flex gap-4 border-b-2 border-slate-900 pb-5 mb-0"
+        :class="
+          isHeaderCentered(false)
+            ? 'flex-col items-center text-center'
+            : 'flex-col md:flex-row md:items-end justify-between text-left'
+        "
       >
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-700 mb-2">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-700 mb-1.5">
             Enterprise Standards
           </p>
           <h2 class="text-3xl font-bold text-slate-950" :style="headingStyle">
@@ -22,20 +27,27 @@
         </p>
       </div>
 
-      <div class="grid gap-5" :class="getGridColumnsClass(settings?.columns || '4')">
+      <!-- Hairline Architectural Ledger Matrix -->
+      <div
+        class="grid grid-cols-1 bg-slate-300 border-x border-b border-slate-300 gap-px"
+        :class="visiblePillars.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2 lg:grid-cols-4'"
+      >
         <div
           v-for="item in visiblePillars"
           :key="item.index"
-          class="bg-white border border-slate-300 border-t-4 border-t-primary-700 p-6 rounded-xs"
-          :class="iconLayout === 'left' ? 'flex items-start gap-4' : ''"
+          class="bg-white p-7 flex flex-col justify-between gap-5 border-t-4 border-t-primary-700"
         >
-          <span
-            class="inline-flex w-10 h-10 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider items-center justify-center shrink-0"
-            :class="iconLayout === 'left' ? '' : 'mb-4'"
-          >
-            <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
-            <PillarIcon v-else :index="item.index" />
-          </span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">
+              {{ item.index }} // STANDARD
+            </span>
+            <span
+              class="w-8 h-8 bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0"
+            >
+              <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
+              <PillarIcon v-else :index="item.index" />
+            </span>
+          </div>
           <div>
             <h3 class="text-base font-bold uppercase tracking-wide text-slate-950 mb-2">
               {{ item.title }}
@@ -53,7 +65,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import PillarIcon from '~/components/website/shared/PillarIcon.vue';
-import { getGridColumnsClass, getSectionSpacingClass } from '~/utils/themeTokens';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   settings,
@@ -67,6 +79,7 @@ const {
   subheadingStyle,
   iconLayout,
   spacing,
+  isHeaderCentered,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Corporate Recruitment Framework',
   subheading_text: 'Consistent evaluation, transparent tracking, and verified company records.',

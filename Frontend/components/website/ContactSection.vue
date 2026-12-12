@@ -11,7 +11,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
+      <div class="space-y-2" :class="sectionHeaderAlignClass(true)">
         <span :class="profile.kickerClass">Support & Inquiries</span>
         <h1 class="text-4xl mt-1" :class="profile.headingClass" :style="headingStyle">
           {{ headingText || `Contact ${company?.name || 'Support'}` }}
@@ -207,6 +207,7 @@ const {
   formLayout,
   errorBannerClass,
   successBannerClass,
+  sectionHeaderAlignClass,
 } = useResolvedSectionTheme('contact-section', {
   heading_text: `Contact ${company.value?.name || 'Support'}`,
   subheading_text: 'Have questions about open roles or account access? Reach out below.',

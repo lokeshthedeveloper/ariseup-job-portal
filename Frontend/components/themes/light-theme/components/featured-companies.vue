@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="text-center max-w-2xl mx-auto">
+      <div :class="sectionHeaderAlignClass(true)">
         <span
           class="inline-block px-4 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-primary-600 mb-3"
         >
@@ -53,6 +53,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  sectionHeaderAlignClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers',
   subheading_text: 'Vetted companies actively building teams across roles.',

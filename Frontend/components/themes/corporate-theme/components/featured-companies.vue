@@ -7,7 +7,12 @@
   >
     <div :class="[containerClass, 'space-y-8']">
       <div
-        class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-300 pb-6"
+        class="flex gap-4 border-b border-slate-300 pb-6"
+        :class="
+          isHeaderCentered(false)
+            ? 'flex-col items-center text-center'
+            : 'flex-col md:flex-row md:items-end justify-between text-left'
+        "
       >
         <div>
           <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-700 mb-2">
@@ -61,6 +66,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  isHeaderCentered,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Approved Hiring Employers',
   subheading_text: 'Verified corporate entities and partner departments.',

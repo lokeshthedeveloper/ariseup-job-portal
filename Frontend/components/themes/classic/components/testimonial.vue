@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-10']">
         <p class="text-xs italic text-primary-700 mb-2">Testimonials</p>
         <h2
           class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-3"
@@ -14,33 +14,72 @@
         >
           {{ headingText }}
         </h2>
-        <div class="w-16 border-t border-stone-400 mx-auto my-3" />
+        <div
+          class="w-16 border-t border-stone-400 my-3"
+          :class="isHeaderCentered(true) ? 'mx-auto' : ''"
+        />
         <p class="text-base text-stone-600" :style="subheadingStyle">
           {{ subheadingText }}
         </p>
       </div>
 
-      <div :class="layoutGridClass">
+      <!-- Classic Editorial Lead Pull-Quote + Two-Column Footnotes -->
+      <div v-if="layoutMode === 'featured_slider'" class="flex overflow-x-auto gap-6 pb-2 snap-x">
         <div
           v-for="item in testimonials"
           :key="item.name"
-          class="bg-white border border-stone-200 rounded-lg p-7 shadow-sm flex flex-col justify-between gap-6 text-center"
-          :class="
-            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
-          "
+          class="min-w-[300px] sm:min-w-[360px] snap-start bg-white border border-stone-200 rounded-lg p-7 text-center space-y-4"
         >
-          <div class="space-y-3 flex flex-col items-center">
-            <RatingStars />
+          <RatingStars />
+          <p class="text-stone-700 font-serif italic text-sm leading-relaxed">
+            &ldquo;{{ item.quote }}&rdquo;
+          </p>
+          <div class="pt-3 border-t border-stone-200">
+            <h4 class="font-bold text-sm text-stone-900">{{ item.name }}</h4>
+            <p class="text-xs font-sans text-stone-500">{{ item.role }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div v-else class="max-w-4xl mx-auto bg-white border border-stone-200 rounded-lg shadow-sm">
+        <div v-if="leadQuote" class="p-8 md:p-12 text-center space-y-5 border-b border-stone-200">
+          <div class="flex justify-center"><RatingStars /></div>
+          <blockquote
+            class="text-xl md:text-2xl font-serif italic text-stone-900 leading-relaxed max-w-2xl mx-auto"
+            :style="subheadingStyle"
+          >
+            &ldquo;{{ leadQuote.quote }}&rdquo;
+          </blockquote>
+          <div class="pt-2">
+            <p class="text-sm font-bold text-stone-900">{{ leadQuote.name }}</p>
+            <p class="text-xs font-sans uppercase tracking-wider text-stone-500 mt-0.5">
+              {{ leadQuote.role }}
+            </p>
+          </div>
+        </div>
+
+        <div
+          v-if="secondaryQuotes.length > 0"
+          class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-stone-200"
+        >
+          <div
+            v-for="item in secondaryQuotes"
+            :key="item.name"
+            class="p-7 flex flex-col justify-between gap-4"
+          >
             <p
-              class="text-stone-700 font-serif italic text-sm leading-relaxed"
+              class="text-sm font-serif italic text-stone-700 leading-relaxed"
               :style="subheadingStyle"
             >
               &ldquo;{{ item.quote }}&rdquo;
             </p>
-          </div>
-          <div class="pt-4 border-t border-stone-200">
-            <h4 class="font-bold text-sm text-stone-900">{{ item.name }}</h4>
-            <p class="text-xs font-sans text-stone-500 mt-0.5">{{ item.role }}</p>
+            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-xs text-stone-900">{{ item.name }}</h4>
+                <p class="text-xs text-stone-500">{{ item.role }}</p>
+              </div>
+              <RatingStars />
+            </div>
           </div>
         </div>
       </div>
@@ -64,17 +103,14 @@ const {
   subheadingStyle,
   layoutMode,
   spacing,
+  isHeaderCentered,
+  sectionHeaderAlignClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Words From Our Community',
   subheading_text: 'Reflections from placed talent and hiring leaders.',
 });
 
 const { testimonials } = usePortalHighlights();
-
-const layoutGridClass = computed(() => {
-  if (layoutMode.value === 'featured_slider') return 'flex overflow-x-auto gap-6 pb-2 snap-x';
-  if (layoutMode.value === 'compact' || layoutMode.value === 'list')
-    return 'grid grid-cols-1 gap-4';
-  return 'grid grid-cols-1 md:grid-cols-3 gap-6';
-});
+const leadQuote = computed(() => testimonials[0] || null);
+const secondaryQuotes = computed(() => testimonials.slice(1));
 </script>

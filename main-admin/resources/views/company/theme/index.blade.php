@@ -24,7 +24,7 @@
                 home-banner-preview-url="{{ $homeBannerPreviewUrl ?? '' }}"
                 home-banner-upload-url="{{ route('company.theme.banner') }}"
                 home-banner-delete-url="{{ route('company.theme.banner.delete') }}"
-                preview-base-url="{{ $previewBaseUrl ?? 'http://localhost:4000' }}"
+                preview-base-url="{{ $previewBaseUrl ?? 'http://localhost' }}"
                 preview-token-url="{{ route('company.theme.preview-token') }}"
                 company-host="{{ $company->subdomain ?? 'localhost' }}"
                 company-name="{{ $company->name ?? 'Company Portal' }}"

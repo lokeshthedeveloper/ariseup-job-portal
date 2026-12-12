@@ -11,16 +11,23 @@
       :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
     />
     <div :class="['relative z-10', containerClass]">
-      <div class="text-center max-w-4xl mx-auto space-y-6">
+      <div
+        class="max-w-4xl space-y-6"
+        :class="isHeaderCentered(true) ? 'text-center mx-auto' : 'text-left'"
+      >
         <h1
           class="text-4xl md:text-6xl font-serif font-bold text-white leading-tight"
           :style="headingStyle"
         >
           {{ headingText }}
         </h1>
-        <div class="w-24 border-t-2 border-primary-300 mx-auto" />
+        <div
+          class="w-24 border-t-2 border-primary-300"
+          :class="isHeaderCentered(true) ? 'mx-auto' : ''"
+        />
         <p
-          class="text-lg md:text-xl italic text-stone-200 leading-relaxed max-w-2xl mx-auto"
+          class="text-lg md:text-xl italic text-stone-200 leading-relaxed max-w-2xl"
+          :class="isHeaderCentered(true) ? 'mx-auto' : ''"
           :style="subheadingStyle"
         >
           {{ subheadingText }}
@@ -33,7 +40,7 @@
             variant="classic"
             :dark-surface="true"
             :show-trending-tags="showTrendingTags"
-            :centered="true"
+            :centered="isHeaderCentered(true)"
             :search-placeholder="searchPlaceholder"
             :location-placeholder="locationPlaceholder"
             :button-text="buttonText || 'Search Directory'"
@@ -43,7 +50,8 @@
         </div>
 
         <div
-          class="pt-4 border-t border-white/15 flex flex-wrap items-center justify-center gap-6 text-xs font-sans uppercase tracking-widest text-stone-300"
+          class="pt-4 border-t border-white/15 flex flex-wrap items-center gap-6 text-xs font-sans uppercase tracking-widest text-stone-300"
+          :class="isHeaderCentered(true) ? 'justify-center' : 'justify-start'"
         >
           <NuxtLink to="/jobs" class="hover:text-white transition">Browse Positions</NuxtLink>
           <template v-if="showSecondaryCta">
@@ -75,6 +83,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

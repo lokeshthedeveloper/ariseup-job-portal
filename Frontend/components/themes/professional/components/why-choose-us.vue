@@ -9,6 +9,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div
           class="lg:col-span-4 bg-slate-900 text-white rounded-lg p-8 border-t-4 border-t-primary-500 shadow-lg space-y-4"
+          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
         >
           <p class="text-xs font-bold uppercase tracking-[0.18em] text-primary-300">
             Executive Advantage
@@ -63,6 +64,7 @@ const {
   subheadingStyle,
   iconLayout,
   spacing,
+  isHeaderCentered,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Precision Talent Acquisition',
   subheading_text: 'Designed for accountability, compliance, and speed from shortlist to hire.',

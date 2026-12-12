@@ -31,7 +31,10 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-6 space-y-5">
+        <div
+          class="lg:col-span-6 space-y-5"
+          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
+        >
           <h1
             class="text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight"
             :style="headingStyle"
@@ -39,7 +42,8 @@
             {{ headingText }}
           </h1>
           <p
-            class="text-lg text-slate-300 leading-relaxed border-l-2 border-slate-700 pl-4"
+            class="text-lg text-slate-300 leading-relaxed"
+            :class="isHeaderCentered(false) ? '' : 'border-l-2 border-slate-700 pl-4'"
             :style="subheadingStyle"
           >
             {{ subheadingText }}
@@ -87,6 +91,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

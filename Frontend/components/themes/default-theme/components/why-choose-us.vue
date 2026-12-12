@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-12']">
         <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3" :style="headingStyle">
           {{ headingText }}
         </h2>
@@ -15,7 +15,14 @@
         </p>
       </div>
 
-      <div class="grid gap-6" :class="getGridColumnsClass(settings?.columns || '4')">
+      <div
+        class="grid gap-6"
+        :class="
+          visiblePillars.length === 3
+            ? 'grid-cols-1 md:grid-cols-3'
+            : getGridColumnsClass(settings?.columns || '4')
+        "
+      >
         <div
           v-for="item in visiblePillars"
           :key="item.index"
@@ -66,6 +73,7 @@ const {
   iconLayout,
   cardStyle,
   spacing,
+  sectionHeaderAlignClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Why Choose Us?',
   subheading_text: 'We provide a simplified, transparent, and direct job searching experience.',

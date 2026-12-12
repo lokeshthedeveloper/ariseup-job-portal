@@ -6,41 +6,48 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="mb-12">
-        <span
-          class="inline-block bg-primary-600 text-white px-3 py-1 text-xs font-black uppercase tracking-widest mb-3"
-        >
-          THE ADVANTAGE
-        </span>
-        <h2
-          class="text-3xl md:text-5xl font-black uppercase tracking-tight text-white mb-3"
-          :style="headingStyle"
-        >
-          {{ headingText }}
-        </h2>
-        <p class="text-base text-slate-300 max-w-2xl font-medium" :style="subheadingStyle">
-          {{ subheadingText }}
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Brutalist Manifesto Poster -->
         <div
-          v-for="item in visiblePillars"
-          :key="item.index"
-          class="bg-slate-900 border-4 border-white p-8 shadow-[6px_6px_0px_0px_rgb(var(--color-primary-600))] flex items-start gap-5"
+          class="lg:col-span-5 bg-amber-300 text-slate-950 border-4 border-white p-8 space-y-4"
+          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
         >
           <span
-            class="inline-flex w-12 h-12 bg-amber-300 text-slate-950 font-black text-lg items-center justify-center shrink-0"
+            class="inline-block bg-slate-950 text-amber-300 px-3 py-1 text-xs font-black uppercase tracking-widest"
           >
-            <span>0{{ item.index }}</span>
+            THE ADVANTAGE
           </span>
-          <div>
-            <h3 class="text-xl font-black uppercase tracking-wide text-white mb-2">
-              {{ item.title }}
-            </h3>
-            <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
-              {{ item.description }}
-            </p>
+          <h2
+            class="text-3xl md:text-5xl font-black uppercase tracking-tight leading-none text-slate-950"
+            :style="headingStyle"
+          >
+            {{ headingText }}
+          </h2>
+          <p class="text-sm font-bold text-slate-900 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+        </div>
+
+        <!-- Right Stacked Hard-Shadow Strips -->
+        <div class="lg:col-span-7 space-y-4">
+          <div
+            v-for="item in visiblePillars"
+            :key="item.index"
+            class="bg-slate-900 border-4 border-white p-6 shadow-[6px_6px_0px_0px_rgb(var(--color-primary-600))] flex items-center gap-5"
+          >
+            <span
+              class="inline-flex w-14 h-14 bg-primary-600 text-white border-2 border-white font-black text-xl items-center justify-center shrink-0"
+            >
+              0{{ item.index }}
+            </span>
+            <div>
+              <h3 class="text-lg font-black uppercase tracking-wide text-white mb-1">
+                {{ item.title }}
+              </h3>
+              <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
+                {{ item.description }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -63,6 +70,7 @@ const {
   headingStyle,
   subheadingStyle,
   spacing,
+  isHeaderCentered,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Why Top Talent Chooses Us',
   subheading_text: 'Zero gatekeeping. Direct company openings and rapid feedback.',

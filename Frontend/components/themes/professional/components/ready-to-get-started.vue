@@ -6,39 +6,36 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div
-        class="bg-slate-800/70 border border-slate-700 border-l-4 border-l-primary-500 rounded-lg p-8 md:p-12"
-        :class="layoutClass"
-      >
-        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary-300 mb-2">
-            Next Step
-          </p>
-          <h2 class="text-3xl md:text-4xl font-bold text-white mb-3" :style="headingStyle">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 border-l-4 border-l-primary-500 pl-6 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary-300">Next Step</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-white" :style="headingStyle">
             {{ headingText }}
           </h2>
-          <p class="text-base text-slate-300 leading-relaxed" :style="subheadingStyle">
+          <p class="text-sm text-slate-300 leading-relaxed max-w-xl" :style="subheadingStyle">
             {{ subheadingText }}
           </p>
         </div>
 
-        <div
-          class="flex flex-wrap gap-3 shrink-0"
-          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
-        >
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <NuxtLink
             :to="primaryCtaTo"
-            class="px-6 py-3 text-sm"
-            :class="getButtonVariantClass(buttonStyleVariant, 'professional')"
+            class="bg-slate-800 hover:bg-primary-600 border border-slate-700 hover:border-primary-500 rounded-lg p-5 transition flex flex-col justify-between gap-3"
             :style="buttonStyle"
           >
-            {{ primaryCtaLabel }}
+            <span class="text-[11px] font-bold uppercase tracking-wider text-primary-300">
+              Candidates
+            </span>
+            <span class="text-sm font-bold text-white">{{ primaryCtaLabel }} &rarr;</span>
           </NuxtLink>
           <NuxtLink
             to="/employer/register"
-            class="px-6 py-3 rounded-lg bg-slate-900 border border-slate-600 text-white hover:bg-slate-700 text-sm font-semibold transition"
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-5 transition flex flex-col justify-between gap-3"
           >
-            {{ secondaryButtonText }}
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Employers
+            </span>
+            <span class="text-sm font-bold text-white">{{ secondaryButtonText }} &rarr;</span>
           </NuxtLink>
         </div>
       </div>
@@ -48,7 +45,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -62,9 +59,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  alignment,
   spacing,
-  buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Connect With Verified Talent & Leaders',
   subheading_text: 'Structured onboarding for both job seekers and recruitment teams.',
@@ -78,13 +73,5 @@ const primaryCtaTo = computed(() =>
 );
 const primaryCtaLabel = computed(() =>
   activeSession.value.isLoggedIn ? 'Open Workspace' : buttonText.value,
-);
-
-const layoutClass = computed(() =>
-  alignment.value === 'split'
-    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
-    : alignment.value === 'left'
-      ? 'flex flex-col items-start gap-8'
-      : 'flex flex-col items-center',
 );
 </script>

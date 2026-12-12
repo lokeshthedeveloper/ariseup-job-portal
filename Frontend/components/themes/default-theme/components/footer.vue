@@ -1,7 +1,12 @@
 <template>
   <footer
     v-if="isVisible"
-    class="bg-slate-50 border-t border-slate-200 py-12 text-slate-700"
+    class="py-12 border-t transition-colors"
+    :class="
+      customBgIsDark
+        ? 'bg-slate-950 border-slate-800 text-slate-300'
+        : 'bg-slate-50 border-slate-200 text-slate-700'
+    "
     :style="containerStyle"
   >
     <div :class="containerClass">
@@ -11,9 +16,13 @@
             v-if="showFooterLogo"
             :heading-text="headingText"
             :logo-size="logoSize"
-            title-class="text-slate-900"
+            :title-class="customBgIsDark ? 'text-white' : 'text-slate-900'"
           />
-          <p class="text-slate-600 max-w-md text-sm leading-relaxed" :style="subheadingStyle">
+          <p
+            class="max-w-md text-sm leading-relaxed"
+            :class="customBgIsDark ? 'text-slate-400' : 'text-slate-600'"
+            :style="subheadingStyle"
+          >
             {{ footerTagline || subheadingText }}
           </p>
           <PortalSocialIcons v-if="showSocialLinks" />
@@ -21,7 +30,8 @@
 
         <div>
           <h4
-            class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4"
+            class="text-sm font-bold uppercase tracking-wider mb-4"
+            :class="customBgIsDark ? 'text-white' : 'text-slate-900'"
             :style="headingStyle"
           >
             Quick Links
@@ -37,7 +47,8 @@
 
         <div v-if="columnLayout !== '2_col'">
           <h4
-            class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4"
+            class="text-sm font-bold uppercase tracking-wider mb-4"
+            :class="customBgIsDark ? 'text-white' : 'text-slate-900'"
             :style="headingStyle"
           >
             Employers & Partners
@@ -53,7 +64,8 @@
 
         <div v-if="columnLayout === '4_col'">
           <h4
-            class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4"
+            class="text-sm font-bold uppercase tracking-wider mb-4"
+            :class="customBgIsDark ? 'text-white' : 'text-slate-900'"
             :style="headingStyle"
           >
             Job Categories
@@ -69,7 +81,10 @@
       </div>
 
       <div
-        class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500"
+        class="pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4 text-sm"
+        :class="
+          customBgIsDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+        "
       >
         <p :style="subheadingStyle">
           &copy; {{ new Date().getFullYear() }} {{ companyName }}.
@@ -101,6 +116,7 @@ const {
   subheadingText,
   copyrightText,
   containerStyle,
+  customBgIsDark,
   containerClass,
   headingStyle,
   subheadingStyle,

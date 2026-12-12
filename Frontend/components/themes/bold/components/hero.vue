@@ -11,7 +11,7 @@
       :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
     />
     <div :class="['relative z-10 space-y-8', containerClass]">
-      <div class="space-y-4">
+      <div class="space-y-4" :class="isHeaderCentered(false) ? 'text-center' : 'text-left'">
         <span
           class="inline-block bg-amber-300 text-slate-950 border-2 border-slate-950 px-3.5 py-1 text-xs font-black uppercase tracking-widest"
         >
@@ -23,7 +23,11 @@
         >
           {{ headingText }}
         </h1>
-        <p class="text-lg font-semibold text-white/90 max-w-3xl" :style="subheadingStyle">
+        <p
+          class="text-lg font-semibold text-white/90 max-w-3xl"
+          :class="isHeaderCentered(false) ? 'mx-auto' : ''"
+          :style="subheadingStyle"
+        >
           {{ subheadingText }}
         </p>
       </div>
@@ -76,6 +80,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

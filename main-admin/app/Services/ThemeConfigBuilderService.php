@@ -154,6 +154,19 @@ class ThemeConfigBuilderService
                         : (json_decode((string) $savedRow->settings, true) ?: null);
                 }
 
+                // When previewing ?theme=<slug> in dev mode, avoid leaking saved flat colors
+                // from the DB theme onto contrasting dark/light theme templates.
+                if (! empty($draft['_is_dev_theme_override']) && is_array($decodedSettings)) {
+                    $keepTransparentHeader = $component->slug === 'header'
+                        && strtolower((string) ($decodedSettings['bg_color'] ?? '')) === 'transparent';
+                    foreach (['bg_color', 'text_color', 'heading_color', 'subheading_color', 'button_bg_color', 'button_text_color', 'link_color'] as $colorKey) {
+                        if ($colorKey === 'bg_color' && $keepTransparentHeader) {
+                            continue;
+                        }
+                        unset($decodedSettings[$colorKey]);
+                    }
+                }
+
                 $components[$component->slug] = [
                     'id' => $cid,
                     'slug' => $component->slug,

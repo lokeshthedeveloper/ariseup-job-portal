@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-10']">
         <span
           class="inline-block px-4 py-1 rounded-full bg-sky-50 text-primary-600 text-xs font-medium mb-3"
         >
@@ -20,33 +20,42 @@
         </p>
       </div>
 
-      <div :class="layoutGridClass">
+      <!-- Wide Pastel Conversation Strips -->
+      <div
+        :class="
+          layoutMode === 'featured_slider'
+            ? 'flex overflow-x-auto gap-5 pb-2 snap-x'
+            : 'max-w-4xl mx-auto space-y-4'
+        "
+      >
         <div
-          v-for="item in testimonials"
+          v-for="(item, idx) in testimonials"
           :key="item.name"
-          class="p-8 bg-sky-50/40 flex flex-col justify-between gap-6"
+          class="rounded-[2rem] border p-6 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
           :class="[
-            getCardVariantClass(cardStyle, 'light-theme'),
-            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
+            idx % 2 === 0 ? 'bg-sky-50/70 border-sky-100' : 'bg-rose-50/60 border-rose-100',
+            layoutMode === 'featured_slider' ? 'min-w-[320px] sm:min-w-[440px] snap-start' : '',
           ]"
         >
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-4 shrink-0 sm:w-56">
             <div
-              class="w-10 h-10 rounded-full bg-white border border-slate-200 text-primary-600 font-semibold text-sm flex items-center justify-center shrink-0"
+              class="w-12 h-12 rounded-full bg-white border border-slate-200 text-primary-600 font-semibold text-sm flex items-center justify-center shrink-0 shadow-2xs"
             >
               {{ item.initials }}
             </div>
-            <div>
-              <h4 class="font-semibold text-sm text-slate-800">{{ item.name }}</h4>
-              <p class="text-xs text-slate-400">{{ item.role }}</p>
+            <div class="min-w-0">
+              <h4 class="font-semibold text-sm text-slate-900 truncate">{{ item.name }}</h4>
+              <p class="text-xs text-slate-500 truncate">{{ item.role }}</p>
+              <div class="mt-1"><RatingStars /></div>
             </div>
           </div>
-          <div class="space-y-3">
-            <RatingStars />
-            <p class="text-slate-600 text-sm leading-relaxed" :style="subheadingStyle">
-              "{{ item.quote }}"
-            </p>
-          </div>
+
+          <p
+            class="text-slate-700 text-sm md:text-base leading-relaxed flex-1 sm:border-l sm:border-slate-200/70 sm:pl-6"
+            :style="subheadingStyle"
+          >
+            &ldquo;{{ item.quote }}&rdquo;
+          </p>
         </div>
       </div>
     </div>
@@ -54,9 +63,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import RatingStars from '~/components/website/shared/RatingStars.vue';
-import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -67,20 +75,13 @@ const {
   sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  cardStyle,
   layoutMode,
   spacing,
+  sectionHeaderAlignClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Member Perspectives',
   subheading_text: 'Calm, respectful hiring stories from across the network.',
 });
 
 const { testimonials } = usePortalHighlights();
-
-const layoutGridClass = computed(() => {
-  if (layoutMode.value === 'featured_slider') return 'flex overflow-x-auto gap-6 pb-2 snap-x';
-  if (layoutMode.value === 'compact' || layoutMode.value === 'list')
-    return 'grid grid-cols-1 gap-4';
-  return 'grid grid-cols-1 md:grid-cols-3 gap-6';
-});
 </script>

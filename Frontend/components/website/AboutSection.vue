@@ -11,7 +11,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
+      <div class="space-y-2" :class="sectionHeaderAlignClass(true)">
         <span :class="profile.kickerClass">{{ company?.name || 'About Us' }}</span>
         <h1 class="text-4xl mt-1" :class="profile.headingClass" :style="headingStyle">
           {{ cmsPage?.title || headingText || `About ${company?.name || 'Our Portal'}` }}
@@ -117,6 +117,7 @@ const {
   sectionFrameClass,
   spacingClass,
   mediaPosition,
+  sectionHeaderAlignClass,
 } = useResolvedSectionTheme('about-section', {
   heading_text: `About ${company.value?.name || 'Our Portal'}`,
   subheading_text: 'Connecting ambitious candidates with trusted employers and hiring teams.',

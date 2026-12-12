@@ -6,23 +6,37 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div
+        class="bg-amber-300 border-4 border-slate-950 p-6 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] flex gap-4"
+        :class="
+          isHeaderCentered(false)
+            ? 'flex-col items-center text-center'
+            : 'flex-col sm:flex-row sm:items-center justify-between text-left'
+        "
+      >
         <div>
           <span
-            class="inline-block bg-slate-950 text-white px-3 py-1 text-xs font-black uppercase tracking-widest mb-3"
+            class="inline-block bg-slate-950 text-white px-2.5 py-0.5 text-[11px] font-black uppercase tracking-widest mb-2"
           >
             WHO IS HIRING
           </span>
           <h2
-            class="text-3xl md:text-5xl font-black uppercase tracking-tight text-slate-950"
+            class="text-3xl md:text-4xl font-black uppercase tracking-tight text-slate-950"
             :style="headingStyle"
           >
             {{ headingText }}
           </h2>
+          <p
+            v-if="subheadingText"
+            class="text-sm font-bold text-slate-900 mt-1"
+            :style="subheadingStyle"
+          >
+            {{ subheadingText }}
+          </p>
         </div>
         <NuxtLink
           to="/companies"
-          class="px-4 py-2 border-4 border-slate-950 bg-amber-300 text-slate-950 text-xs font-black uppercase tracking-wider shrink-0"
+          class="px-5 py-2.5 border-4 border-slate-950 bg-white hover:bg-slate-950 hover:text-white text-slate-950 text-xs font-black uppercase tracking-wider shrink-0 transition"
         >
           View All &rarr;
         </NuxtLink>
@@ -49,10 +63,12 @@ import { getSectionSpacingClass } from '~/utils/themeTokens';
 const {
   isVisible,
   headingText,
+  subheadingText,
   containerStyle,
   containerClass,
   sectionFrameClass,
   headingStyle,
+  subheadingStyle,
   columns,
   showBadges,
   showIndustryPills,
@@ -61,6 +77,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  isHeaderCentered,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers',
   subheading_text: 'Organizations hiring directly through this portal.',

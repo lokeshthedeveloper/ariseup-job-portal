@@ -11,7 +11,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
+      <div class="space-y-2" :class="sectionHeaderAlignClass(true)">
         <span :class="profile.kickerClass">{{ company?.name || 'Career Insights' }}</span>
         <h1 class="text-4xl mt-1" :class="profile.headingClass" :style="headingStyle">
           {{ headingText || 'Career Insights & Blog' }}
@@ -167,6 +167,7 @@ const {
   spacingClass,
   gridClass,
   layoutMode,
+  sectionHeaderAlignClass,
 } = useResolvedSectionTheme('blog-section', {
   heading_text: 'Career Insights & Blog',
   subheading_text: 'Hiring guides, resume strategies, and career updates.',

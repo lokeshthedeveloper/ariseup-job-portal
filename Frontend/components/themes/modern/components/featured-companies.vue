@@ -5,11 +5,15 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="[containerClass, 'space-y-8']">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
+    <div :class="containerClass">
+      <!-- Asymmetric Split Showcase: Sticky Header Left, Partner Matrix Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div
+          class="lg:col-span-4 lg:sticky lg:top-24 space-y-4"
+          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
+        >
           <span
-            class="inline-flex px-3 py-1 rounded-full bg-zinc-100 text-xs font-bold text-zinc-700 mb-3"
+            class="inline-flex px-3 py-1 rounded-full bg-zinc-100 text-xs font-bold text-zinc-700"
           >
             Active Teams
           </span>
@@ -19,26 +23,30 @@
           >
             {{ headingText }}
           </h2>
-          <p class="text-base text-zinc-500 mt-1" :style="subheadingStyle">{{ subheadingText }}</p>
+          <p class="text-sm text-zinc-500 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+          <NuxtLink
+            to="/companies"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-950 text-white hover:bg-primary-600 text-xs font-bold transition"
+          >
+            View All Companies &rarr;
+          </NuxtLink>
         </div>
-        <NuxtLink
-          to="/companies"
-          class="text-xs font-bold text-zinc-900 hover:text-primary-600 transition shrink-0"
-        >
-          View All Companies &rarr;
-        </NuxtLink>
-      </div>
 
-      <TopEmployersGrid
-        theme-slug="modern"
-        :columns="columns || '4'"
-        :card-style="cardStyle"
-        :show-badges="showBadges"
-        :show-industry-pills="showIndustryPills"
-        :enable-slider="enableSlider"
-        :limit="companiesLimit"
-        :logo-size-tokens="logoSizeTokens"
-      />
+        <div class="lg:col-span-8">
+          <TopEmployersGrid
+            theme-slug="modern"
+            :columns="columns || '2'"
+            :card-style="cardStyle"
+            :show-badges="showBadges"
+            :show-industry-pills="showIndustryPills"
+            :enable-slider="enableSlider"
+            :limit="companiesLimit"
+            :logo-size-tokens="logoSizeTokens"
+          />
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -64,6 +72,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  isHeaderCentered,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers Hiring Now',
   subheading_text: 'Fast-growing product companies and enterprise teams.',

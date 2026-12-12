@@ -1,8 +1,15 @@
 <template>
   <div class="space-y-8">
     <!-- Theme-Distinct Section Header -->
-    <div v-if="normalizedSlug === 'classic'" class="text-center max-w-2xl mx-auto space-y-2.5">
-      <div class="inline-flex items-center justify-center gap-3">
+    <div
+      v-if="normalizedSlug === 'classic'"
+      class="max-w-2xl space-y-2.5"
+      :class="isCenteredHeader(true) ? 'text-center mx-auto' : 'text-left'"
+    >
+      <div
+        class="inline-flex items-center gap-3"
+        :class="isCenteredHeader(true) ? 'justify-center' : ''"
+      >
         <span class="w-8 h-px bg-primary-700/40" />
         <span class="text-xs font-sans uppercase tracking-[0.22em] text-primary-700 font-semibold">
           Hiring Index
@@ -23,7 +30,8 @@
 
     <div
       v-else-if="normalizedSlug === 'light-theme'"
-      class="text-center max-w-2xl mx-auto space-y-2"
+      class="max-w-2xl space-y-2"
+      :class="isCenteredHeader(true) ? 'text-center mx-auto' : 'text-left'"
     >
       <span
         class="inline-block px-3.5 py-1 rounded-full bg-sky-50 border border-sky-100 text-xs font-semibold text-primary-600"
@@ -40,7 +48,12 @@
 
     <div
       v-else-if="normalizedSlug !== 'modern'"
-      class="flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+      class="flex gap-4"
+      :class="
+        isCenteredHeader(false)
+          ? 'flex-col items-center text-center'
+          : 'flex-col sm:flex-row sm:items-end justify-between text-left'
+      "
     >
       <div>
         <span :class="profile.kickerClass">Explore Specialties</span>
@@ -318,7 +331,10 @@
         v-else-if="normalizedSlug === 'modern'"
         class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
       >
-        <div class="lg:col-span-4 space-y-4">
+        <div
+          class="lg:col-span-4 space-y-4"
+          :class="isCenteredHeader(false) ? 'text-center' : 'text-left'"
+        >
           <span :class="profile.kickerClass">Explore Specialties</span>
           <h2 class="text-3xl leading-tight" :class="profile.headingClass" :style="headingStyle">
             {{ effectiveHeading }}
@@ -467,6 +483,7 @@ const props = withDefaults(
     subheadingStyle?: Record<string, string>;
     cardStyle?: string;
     highlightFirstCard?: boolean;
+    textAlignment?: '' | 'left' | 'center';
   }>(),
   {
     themeSlug: 'default-theme',
@@ -478,6 +495,7 @@ const props = withDefaults(
     subheadingStyle: () => ({}),
     cardStyle: '',
     highlightFirstCard: true,
+    textAlignment: '',
   },
 );
 
@@ -511,6 +529,11 @@ const effectiveSubheading = computed(() => {
 });
 
 const normalizedSlug = computed(() => normalizeThemeSlug(props.themeSlug));
+const isCenteredHeader = (defaultCentered = false): boolean => {
+  if (props.textAlignment === 'center') return true;
+  if (props.textAlignment === 'left') return false;
+  return defaultCentered;
+};
 const profile = computed(() => getThemeProfile(normalizedSlug.value));
 const cardClass = computed(() => getCardVariantClass(props.cardStyle, normalizedSlug.value));
 const { topIndustries } = usePortalPublicSummary();

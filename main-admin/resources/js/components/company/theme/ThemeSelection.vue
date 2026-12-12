@@ -1025,6 +1025,19 @@
                   </div>
                 </div>
               </div>
+
+              <div
+                v-if="canEdit"
+                class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3"
+              >
+                <button
+                  type="submit"
+                  :disabled="isPending"
+                  class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs cursor-pointer disabled:opacity-60"
+                >
+                  {{ isPending ? 'Saving...' : 'Save Changes' }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1270,7 +1283,7 @@ const props = defineProps({
   homeBannerPreviewUrl: { type: String, default: '' },
   homeBannerUploadUrl: { type: String, default: '' },
   homeBannerDeleteUrl: { type: String, default: '' },
-  previewBaseUrl: { type: String, default: 'http://localhost:4000' },
+  previewBaseUrl: { type: String, default: 'http://localhost' },
   previewTokenUrl: { type: String, default: '' },
   companyHost: { type: String, default: 'localhost' },
   companyName: { type: String, default: 'Company Portal' },
@@ -1637,7 +1650,7 @@ const { isPending: isGeneratingPreview, mutate: refreshLivePreview } = useMutati
       } catch {
         // Optional hydration
       }
-      const base = (props.previewBaseUrl || 'http://localhost:4000').replace(/\/$/, '');
+      const base = (props.previewBaseUrl || 'http://localhost').replace(/\/$/, '');
       const routePath = previewRoute.value === '/' ? '' : previewRoute.value;
       const hostParam = props.companyHost
         ? `&preview_host=${encodeURIComponent(props.companyHost)}`

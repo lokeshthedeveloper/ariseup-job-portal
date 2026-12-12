@@ -41,7 +41,7 @@ export interface ComponentSettings {
   font_size?: 'sm' | 'md' | 'lg';
   item_spacing?: 'tight' | 'normal' | 'relaxed';
   mobile_menu_style?: 'drawer' | 'dropdown' | 'fullscreen';
-  text_alignment?: 'left' | 'center';
+  text_alignment?: '' | 'left' | 'center';
   content_width?: SectionWidthPreset;
   media_position?: 'left' | 'right' | 'background' | 'none';
   section_height?: 'compact' | 'standard' | 'tall';

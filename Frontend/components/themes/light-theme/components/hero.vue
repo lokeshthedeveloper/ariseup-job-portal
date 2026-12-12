@@ -26,7 +26,10 @@
           class="pointer-events-none absolute -bottom-20 -left-20 w-56 h-56 rounded-full border-[20px] border-secondary-100/50"
         />
 
-        <div class="relative z-10 text-center max-w-3xl mx-auto space-y-6">
+        <div
+          class="relative z-10 max-w-3xl space-y-6"
+          :class="isHeaderCentered(true) ? 'text-center mx-auto' : 'text-left'"
+        >
           <span
             class="inline-block px-4 py-1 rounded-full text-xs font-semibold"
             :class="
@@ -47,8 +50,11 @@
           </h1>
 
           <p
-            class="text-base md:text-lg leading-relaxed max-w-2xl mx-auto"
-            :class="bannerAppearance.hasBannerImage ? 'text-slate-200' : 'text-slate-500'"
+            class="text-base md:text-lg leading-relaxed max-w-2xl"
+            :class="[
+              bannerAppearance.hasBannerImage ? 'text-slate-200' : 'text-slate-500',
+              isHeaderCentered(true) ? 'mx-auto' : '',
+            ]"
             :style="subheadingStyle"
           >
             {{ subheadingText }}
@@ -59,7 +65,7 @@
             variant="pill"
             :dark-surface="bannerAppearance.hasBannerImage"
             :show-trending-tags="showTrendingTags"
-            :centered="true"
+            :centered="isHeaderCentered(true)"
             :search-placeholder="searchPlaceholder"
             :location-placeholder="locationPlaceholder"
             :button-text="buttonText || 'Search Jobs'"
@@ -68,8 +74,11 @@
           />
 
           <div
-            class="pt-4 border-t flex flex-wrap items-center justify-center gap-2.5"
-            :class="bannerAppearance.hasBannerImage ? 'border-white/15' : 'border-slate-100'"
+            class="pt-4 border-t flex flex-wrap items-center gap-2.5"
+            :class="[
+              bannerAppearance.hasBannerImage ? 'border-white/15' : 'border-slate-100',
+              isHeaderCentered(true) ? 'justify-center' : 'justify-start',
+            ]"
           >
             <NuxtLink
               to="/jobs?work_mode=remote"
@@ -127,6 +136,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

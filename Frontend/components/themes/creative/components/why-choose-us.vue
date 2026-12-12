@@ -6,7 +6,7 @@
     :style="containerStyle"
   >
     <div :class="containerClass">
-      <div class="text-center max-w-2xl mx-auto mb-12">
+      <div :class="[sectionHeaderAlignClass(true), 'mb-12']">
         <span
           class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-primary-100 to-secondary-100 text-primary-800 text-xs font-extrabold uppercase tracking-wider mb-3"
         >
@@ -20,28 +20,47 @@
         </p>
       </div>
 
-      <div class="grid gap-6" :class="getGridColumnsClass(settings?.columns || '4')">
+      <!-- Asymmetric Studio Bento Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div
-          v-for="item in visiblePillars"
-          :key="item.index"
-          class="p-7 hover:-translate-y-1 hover:shadow-xl transition"
-          :class="[
-            getCardVariantClass(cardStyle, 'creative'),
-            iconLayout === 'left' ? 'flex items-start gap-4' : '',
-          ]"
+          v-if="leadPillar"
+          class="lg:col-span-5 rounded-[2rem] bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 text-white p-8 flex flex-col justify-between gap-6 shadow-xl"
         >
           <div
-            class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-600 to-secondary-600 text-white font-extrabold flex items-center justify-center shadow-md shrink-0"
-            :class="iconLayout === 'left' ? '' : 'mb-5'"
+            class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-xs text-white font-extrabold flex items-center justify-center"
           >
-            <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
-            <PillarIcon v-else :index="item.index" />
+            <span v-if="iconLayout === 'numbered'">{{ leadPillar.index }}</span>
+            <PillarIcon v-else :index="leadPillar.index" />
           </div>
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-950 mb-2">{{ item.title }}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed" :style="subheadingStyle">
-              {{ item.description }}
+          <div class="space-y-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-white/75">
+              Core Advantage {{ leadPillar.index }}
+            </span>
+            <h3 class="text-2xl font-extrabold text-white">{{ leadPillar.title }}</h3>
+            <p class="text-sm text-white/85 leading-relaxed" :style="subheadingStyle">
+              {{ leadPillar.description }}
             </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 gap-5">
+          <div
+            v-for="item in secondaryPillars"
+            :key="item.index"
+            class="rounded-[1.75rem] border-2 border-primary-100 bg-gradient-to-r from-primary-50/40 via-white to-secondary-50/40 p-6 flex items-start gap-5 hover:border-secondary-300 hover:shadow-lg transition"
+          >
+            <div
+              class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-600 to-secondary-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md"
+            >
+              <span v-if="iconLayout === 'numbered'">{{ item.index }}</span>
+              <PillarIcon v-else :index="item.index" />
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-950 mb-1.5">{{ item.title }}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed" :style="subheadingStyle">
+                {{ item.description }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -52,11 +71,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import PillarIcon from '~/components/website/shared/PillarIcon.vue';
-import {
-  getCardVariantClass,
-  getGridColumnsClass,
-  getSectionSpacingClass,
-} from '~/utils/themeTokens';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   settings,
@@ -69,8 +84,8 @@ const {
   headingStyle,
   subheadingStyle,
   iconLayout,
-  cardStyle,
   spacing,
+  sectionHeaderAlignClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Built to Stand Out',
   subheading_text: 'Expressive candidate profiles paired with responsive recruiter pipelines.',
@@ -81,4 +96,6 @@ const visiblePillars = computed(() => {
   const cols = String(settings.value?.columns || '4');
   return cols === '3' ? pillars.slice(0, 3) : pillars.slice(0, 4);
 });
+const leadPillar = computed(() => visiblePillars.value[0] || null);
+const secondaryPillars = computed(() => visiblePillars.value.slice(1));
 </script>

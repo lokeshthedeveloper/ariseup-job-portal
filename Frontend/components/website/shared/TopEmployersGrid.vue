@@ -67,10 +67,10 @@
     <div v-else-if="isSliderActive" class="relative group/slider space-y-6">
       <div class="relative">
         <button
-          v-if="filteredCompanies.length > 1"
           type="button"
           aria-label="Previous companies"
-          class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 cursor-pointer transition"
+          :disabled="filteredCompanies.length <= 1"
+          class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 cursor-pointer transition disabled:opacity-35 disabled:cursor-default"
           :class="sliderArrowClass"
           @click="stepSlider(-1)"
         >
@@ -98,21 +98,24 @@
               "
             >
               <div class="flex flex-col items-center text-center justify-between gap-4 h-full">
-                <div class="h-12 flex items-center justify-center">
+                <div class="flex items-center justify-center">
                   <img
                     v-if="emp.logo_url"
                     :src="emp.logo_url"
                     :alt="emp.company_name"
-                    class="max-h-11 w-auto object-contain"
+                    class="object-contain"
+                    :class="logoSizeTokens.cardBoxClass"
                   />
                   <div
                     v-else
-                    class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm"
-                    :class="
+                    class="rounded-2xl flex items-center justify-center font-extrabold"
+                    :class="[
+                      logoSizeTokens.cardBoxClass,
+                      logoSizeTokens.cardTextClass,
                       normalizedSlug === 'creative'
                         ? 'bg-gradient-to-br from-primary-600 to-secondary-600 text-white'
-                        : 'bg-primary-50 text-primary-700 border border-primary-100'
-                    "
+                        : 'bg-primary-50 text-primary-700 border border-primary-100',
+                    ]"
                   >
                     {{ emp.company_name.slice(0, 2).toUpperCase() }}
                   </div>
@@ -191,10 +194,10 @@
         </div>
 
         <button
-          v-if="filteredCompanies.length > 1"
           type="button"
           aria-label="Next companies"
-          class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 cursor-pointer transition"
+          :disabled="filteredCompanies.length <= 1"
+          class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 cursor-pointer transition disabled:opacity-35 disabled:cursor-default"
           :class="sliderArrowClass"
           @click="stepSlider(1)"
         >
@@ -336,14 +339,14 @@
         v-for="(emp, idx) in filteredCompanies"
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
-        class="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-primary-400 p-4 flex items-center justify-between gap-3.5 transition"
+        class="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-primary-400 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition relative overflow-hidden"
       >
-        <div class="flex items-center gap-3.5 min-w-0">
+        <div class="flex items-center gap-4 min-w-0">
           <img
             v-if="emp.logo_url"
             :src="emp.logo_url"
             :alt="emp.company_name"
-            class="object-contain bg-white p-1 border border-slate-700 rounded-xl shrink-0"
+            class="object-contain bg-white p-1.5 border border-slate-700 rounded-xl shrink-0"
             :class="logoSizeTokens.cardBoxClass"
           />
           <div
@@ -353,25 +356,170 @@
           >
             {{ emp.company_name.slice(0, 2).toUpperCase() }}
           </div>
-          <div class="min-w-0">
-            <span class="block text-[10px] font-mono text-primary-300">
-              PARTNER_{{ String(idx + 1).padStart(2, '0') }}
-            </span>
-            <h3 class="text-sm font-bold text-white truncate">{{ emp.company_name }}</h3>
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span class="text-[10px] font-mono text-primary-300 uppercase">
+                NODE_{{ String(idx + 1).padStart(2, '0') }}
+              </span>
+            </div>
+            <h3 class="text-base font-bold text-white truncate">{{ emp.company_name }}</h3>
             <p class="text-xs text-slate-400 truncate">
-              {{ emp.location || emp.industry?.name || 'Verified Team' }}
+              {{ emp.location || emp.industry?.name || 'Verified Hiring Team' }}
             </p>
           </div>
         </div>
-        <span
-          class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-primary-300 shrink-0"
-        >
-          {{ emp.active_jobs_count || 0 }}
-        </span>
+        <div class="flex items-center gap-3 shrink-0 self-end sm:self-center">
+          <span
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-primary-300"
+          >
+            {{ emp.active_jobs_count || 0 }} roles
+          </span>
+          <span
+            class="w-9 h-9 rounded-xl bg-primary-600/20 text-primary-300 group-hover:bg-primary-600 group-hover:text-white flex items-center justify-center text-sm font-bold transition"
+          >
+            &rarr;
+          </span>
+        </div>
       </NuxtLink>
     </div>
 
-    <!-- 5. LIGHT THEME STATIC GRID / CREATIVE / MODERN / PROFESSIONAL / DEFAULT -->
+    <!-- 5. CREATIVE THEME: Gradient studio bento cards -->
+    <div v-else-if="normalizedSlug === 'creative'" class="grid gap-6" :class="balancedGridClass">
+      <NuxtLink
+        v-for="emp in filteredCompanies"
+        :key="emp.id"
+        :to="`/jobs?employer_id=${emp.id}`"
+        class="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-white to-primary-50/50 border-2 border-primary-100 hover:border-secondary-400 p-6 shadow-md hover:-translate-y-1 hover:shadow-xl transition flex flex-col justify-between gap-5"
+      >
+        <div
+          class="h-1.5 absolute top-0 inset-x-0 bg-gradient-to-r from-primary-500 via-secondary-500 to-primary-600"
+        />
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <img
+            v-if="emp.logo_url"
+            :src="emp.logo_url"
+            :alt="emp.company_name"
+            class="object-contain bg-white p-1.5 border border-primary-100 rounded-2xl shrink-0"
+            :class="logoSizeTokens.cardBoxClass"
+          />
+          <div
+            v-else
+            class="flex items-center justify-center bg-gradient-to-tr from-primary-600 to-secondary-600 text-white font-extrabold rounded-2xl shadow-sm shrink-0"
+            :class="[logoSizeTokens.cardBoxClass, logoSizeTokens.cardTextClass]"
+          >
+            {{ emp.company_name.slice(0, 2).toUpperCase() }}
+          </div>
+          <span
+            class="px-3 py-1 rounded-full bg-gradient-to-r from-primary-100 to-secondary-100 text-primary-800 text-[11px] font-extrabold uppercase tracking-wider"
+          >
+            {{ emp.active_jobs_count || 0 }} open
+          </span>
+        </div>
+        <div class="space-y-1 min-w-0">
+          <h3 class="text-base font-extrabold text-slate-950 truncate">{{ emp.company_name }}</h3>
+          <p class="text-xs text-slate-600 truncate">
+            {{ emp.location || emp.industry?.name || 'Hiring Collaborators' }}
+          </p>
+        </div>
+        <div class="pt-3 border-t border-primary-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-500">{{ emp.company_type || 'Partner' }}</span>
+          <span class="font-extrabold text-primary-700 group-hover:translate-x-0.5 transition">
+            Discover Roles &rarr;
+          </span>
+        </div>
+      </NuxtLink>
+    </div>
+
+    <!-- 6. MODERN THEME: Minimalist zinc-to-white cards with floating action arrow -->
+    <div v-else-if="normalizedSlug === 'modern'" class="grid gap-5" :class="balancedGridClass">
+      <NuxtLink
+        v-for="emp in filteredCompanies"
+        :key="emp.id"
+        :to="`/jobs?employer_id=${emp.id}`"
+        class="group rounded-2xl bg-zinc-50 hover:bg-white border border-zinc-200 hover:border-zinc-950 p-6 transition flex flex-col justify-between gap-6"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <img
+            v-if="emp.logo_url"
+            :src="emp.logo_url"
+            :alt="emp.company_name"
+            class="object-contain bg-white p-1.5 border border-zinc-200 rounded-xl shrink-0"
+            :class="logoSizeTokens.cardBoxClass"
+          />
+          <div
+            v-else
+            class="flex items-center justify-center bg-zinc-950 text-white font-bold rounded-xl shrink-0"
+            :class="[logoSizeTokens.cardBoxClass, logoSizeTokens.cardTextClass]"
+          >
+            {{ emp.company_name.slice(0, 2).toUpperCase() }}
+          </div>
+          <span
+            class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-600 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 flex items-center justify-center text-xs font-bold transition"
+          >
+            &#8599;
+          </span>
+        </div>
+        <div class="min-w-0 space-y-2">
+          <h3 class="text-base font-extrabold tracking-tight text-zinc-950 truncate">
+            {{ emp.company_name }}
+          </h3>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-zinc-200/70 text-zinc-700 font-medium">
+              {{ emp.location || emp.industry?.name || 'Verified' }}
+            </span>
+            <span class="font-bold text-primary-600"> {{ emp.active_jobs_count || 0 }} roles </span>
+          </div>
+        </div>
+      </NuxtLink>
+    </div>
+
+    <!-- 7. PROFESSIONAL THEME: Executive left-bordered brief cards -->
+    <div
+      v-else-if="normalizedSlug === 'professional'"
+      class="grid gap-5"
+      :class="balancedGridClass"
+    >
+      <NuxtLink
+        v-for="emp in filteredCompanies"
+        :key="emp.id"
+        :to="`/jobs?employer_id=${emp.id}`"
+        class="group rounded-r-xl bg-white border border-slate-200 border-l-4 border-l-primary-600 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4"
+      >
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img
+            v-if="emp.logo_url"
+            :src="emp.logo_url"
+            :alt="emp.company_name"
+            class="object-contain bg-white p-1 border border-slate-200 rounded-lg shrink-0"
+            :class="logoSizeTokens.cardBoxClass"
+          />
+          <div
+            v-else
+            class="flex items-center justify-center bg-slate-900 text-white font-bold rounded-lg shrink-0"
+            :class="[logoSizeTokens.cardBoxClass, logoSizeTokens.cardTextClass]"
+          >
+            {{ emp.company_name.slice(0, 2).toUpperCase() }}
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 truncate">{{ emp.company_name }}</h3>
+            <p class="text-xs text-slate-500 truncate mt-0.5">
+              {{ emp.location || emp.industry?.name || 'Executive Hiring Partner' }}
+            </p>
+          </div>
+        </div>
+        <div
+          class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold"
+        >
+          <span class="text-slate-500">Direct Desk</span>
+          <span class="text-primary-700 group-hover:underline">
+            {{ emp.active_jobs_count || 0 }} Openings &rarr;
+          </span>
+        </div>
+      </NuxtLink>
+    </div>
+
+    <!-- 8. LIGHT & DEFAULT THEME STATIC GRIDS -->
     <div v-else class="space-y-6">
       <div class="grid gap-4" :class="balancedGridClass">
         <NuxtLink
@@ -387,11 +535,13 @@
                 v-if="emp.logo_url"
                 :src="emp.logo_url"
                 :alt="emp.company_name"
-                class="max-h-11 w-auto object-contain"
+                class="object-contain"
+                :class="logoSizeTokens.cardBoxClass"
               />
               <div
                 v-else
-                class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-primary-700 font-bold text-sm flex items-center justify-center"
+                class="rounded-2xl bg-sky-50 border border-sky-100 text-primary-700 font-bold flex items-center justify-center"
+                :class="[logoSizeTokens.cardBoxClass, logoSizeTokens.cardTextClass]"
               >
                 {{ emp.company_name.slice(0, 2).toUpperCase() }}
               </div>
@@ -425,11 +575,8 @@
                   v-if="emp.logo_url"
                   :src="emp.logo_url"
                   :alt="emp.company_name"
-                  class="object-contain bg-white p-1 border border-current/15 shrink-0"
-                  :class="[
-                    logoSizeTokens.cardBoxClass,
-                    normalizedSlug === 'creative' ? 'rounded-2xl' : 'rounded-xl',
-                  ]"
+                  class="object-contain bg-white p-1 border border-slate-200 rounded-xl shrink-0"
+                  :class="logoSizeTokens.cardBoxClass"
                 />
                 <div
                   v-else
@@ -489,7 +636,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, toRef } from 'vue';
 import type { LogoSizeTokens } from '~/utils/themePatterns';
 import {
   getCardVariantClass,
@@ -523,16 +670,24 @@ const props = withDefaults(
 const normalizedSlug = computed(() => normalizeThemeSlug(props.themeSlug));
 const profile = computed(() => getThemeProfile(normalizedSlug.value));
 const cardClass = computed(() => getCardVariantClass(props.cardStyle, normalizedSlug.value));
-const { companies, pending } = usePortalCompanies(props.limit);
+const limitRef = toRef(props, 'limit');
+const { companies, pending } = usePortalCompanies(limitRef);
 
 const selectedIndustry = ref('');
 const sliderTrackRef = ref<HTMLElement | null>(null);
 
+const formatCompanyCategory = (emp: any): string => {
+  if (emp?.industry?.name) return String(emp.industry.name);
+  const rawType = String(emp?.company_type || '').trim();
+  if (!rawType) return '';
+  return rawType.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+};
+
 const industryFilterOptions = computed(() => {
   const names = new Set<string>();
   companies.value.forEach((emp: any) => {
-    const label = emp.industry?.name || emp.company_type;
-    if (label) names.add(String(label));
+    const label = formatCompanyCategory(emp);
+    if (label) names.add(label);
   });
   return Array.from(names).slice(0, 6);
 });
@@ -540,7 +695,7 @@ const industryFilterOptions = computed(() => {
 const filteredCompanies = computed(() => {
   if (!selectedIndustry.value) return companies.value;
   return companies.value.filter(
-    (emp: any) => (emp.industry?.name || emp.company_type) === selectedIndustry.value,
+    (emp: any) => formatCompanyCategory(emp) === selectedIndustry.value,
   );
 });
 
@@ -567,10 +722,17 @@ const fallbackGridClass = computed(() => getGridColumnsClass(String(props.column
 
 const balancedGridClass = computed(() => {
   if (!pending.value && filteredCompanies.value.length === 1) {
+    if (
+      normalizedSlug.value === 'dark-theme' ||
+      normalizedSlug.value === 'corporate-theme' ||
+      normalizedSlug.value === 'professional'
+    ) {
+      return 'grid-cols-1 max-w-2xl mx-auto';
+    }
     return 'grid-cols-1 max-w-md mx-auto';
   }
   if (!pending.value && filteredCompanies.value.length === 2) {
-    return 'grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto';
+    return 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto';
   }
   return getGridColumnsClass(String(props.columns || '4'));
 });
@@ -583,6 +745,9 @@ const sliderCardWidthClass = computed(() => {
 });
 
 const sliderCardShellClass = computed(() => {
+  if (props.cardStyle && props.cardStyle !== 'auto') {
+    return `${cardClass.value} ${profile.value.cardHoverClass} p-5`;
+  }
   switch (normalizedSlug.value) {
     case 'bold':
       return 'bg-white border-4 border-slate-950 p-5 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)]';

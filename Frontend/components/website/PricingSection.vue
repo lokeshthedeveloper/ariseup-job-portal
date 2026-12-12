@@ -11,7 +11,7 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-10']">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
+      <div class="space-y-2" :class="sectionHeaderAlignClass(true)">
         <span :class="profile.kickerClass">{{ company?.name || 'Transparent Plans' }}</span>
         <h1 class="text-4xl mt-1" :class="profile.headingClass" :style="headingStyle">
           {{ headingText || 'Transparent Pricing Plans' }}
@@ -173,6 +173,7 @@ const {
   sectionFrameClass,
   spacingClass,
   columns,
+  sectionHeaderAlignClass,
 } = useResolvedSectionTheme('pricing-section', {
   heading_text: 'Transparent Pricing Plans',
   subheading_text: 'Flexible packages for employers, candidates, and referral partners.',

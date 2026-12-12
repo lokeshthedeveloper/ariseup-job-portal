@@ -7,34 +7,41 @@
   >
     <div :class="containerClass">
       <div
-        class="bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 rounded-[2.5rem] p-8 md:p-14 shadow-2xl"
-        :class="layoutClass"
+        class="bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 rounded-[2.5rem] p-8 md:p-12 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
       >
-        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
-          <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4" :style="headingStyle">
+        <div class="lg:col-span-7 space-y-4">
+          <span
+            class="inline-block px-4 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider text-white"
+          >
+            Join the Studio Network
+          </span>
+          <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight" :style="headingStyle">
             {{ headingText }}
           </h2>
-          <p class="text-base md:text-lg text-white/85 leading-relaxed" :style="subheadingStyle">
+          <p
+            class="text-base md:text-lg text-white/85 leading-relaxed max-w-xl"
+            :style="subheadingStyle"
+          >
             {{ subheadingText }}
           </p>
         </div>
 
-        <div
-          class="flex flex-wrap gap-3 shrink-0"
-          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
-        >
+        <!-- Floating Right Action Stack -->
+        <div class="lg:col-span-5 bg-white text-slate-900 rounded-3xl p-6 space-y-3 shadow-xl">
           <NuxtLink
             :to="primaryCtaTo"
-            class="px-7 py-3.5 rounded-2xl bg-white text-primary-700 font-extrabold text-sm hover:bg-primary-50 shadow-xl transition"
+            class="w-full px-6 py-3.5 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-extrabold text-sm flex items-center justify-between hover:opacity-95 transition shadow-md"
             :style="buttonStyle"
           >
-            {{ primaryCtaLabel }}
+            <span>{{ primaryCtaLabel }}</span>
+            <span>&rarr;</span>
           </NuxtLink>
           <NuxtLink
             to="/jobs"
-            class="px-7 py-3.5 rounded-2xl border-2 border-white/60 text-white font-bold text-sm hover:border-white transition"
+            class="w-full px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-primary-50 text-slate-900 font-bold text-sm flex items-center justify-between transition"
           >
-            {{ secondaryButtonText }}
+            <span>{{ secondaryButtonText }}</span>
+            <span>&rarr;</span>
           </NuxtLink>
         </div>
       </div>
@@ -58,7 +65,6 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  alignment,
   spacing,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Turn Ambition Into Action',
@@ -74,13 +80,5 @@ const primaryCtaTo = computed(() =>
 );
 const primaryCtaLabel = computed(() =>
   activeSession.value.isLoggedIn ? 'Open Studio' : buttonText.value,
-);
-
-const layoutClass = computed(() =>
-  alignment.value === 'split'
-    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
-    : alignment.value === 'left'
-      ? 'flex flex-col items-start gap-8'
-      : 'flex flex-col items-center',
 );
 </script>

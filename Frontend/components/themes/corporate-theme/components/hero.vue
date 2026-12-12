@@ -14,7 +14,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div
           class="lg:col-span-8 bg-white/95 backdrop-blur-sm border border-slate-300 border-t-4 border-t-primary-700 p-8 md:p-10 flex flex-col justify-between space-y-6"
-          :class="textAlignment === 'center' ? 'text-center lg:text-left' : ''"
+          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
         >
           <div class="space-y-4">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-700">
@@ -26,7 +26,11 @@
             >
               {{ headingText }}
             </h1>
-            <p class="text-base text-slate-600 leading-relaxed max-w-2xl" :style="subheadingStyle">
+            <p
+              class="text-base text-slate-600 leading-relaxed max-w-2xl"
+              :class="isHeaderCentered(false) ? 'mx-auto' : ''"
+              :style="subheadingStyle"
+            >
               {{ subheadingText }}
             </p>
           </div>
@@ -103,7 +107,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
-  textAlignment,
+  isHeaderCentered,
   containerClass,
   sectionFrameClass,
   sectionHeight,

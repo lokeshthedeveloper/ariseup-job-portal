@@ -6,26 +6,18 @@
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span
-            class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-primary-100 to-secondary-100 text-primary-800 text-xs font-extrabold uppercase tracking-wider mb-3"
-          >
-            Hiring Teams
-          </span>
-          <h2 class="text-3xl md:text-4xl font-extrabold text-slate-950" :style="headingStyle">
-            {{ headingText }}
-          </h2>
-          <p class="text-base text-slate-600 mt-1" :style="subheadingStyle">
-            {{ subheadingText }}
-          </p>
-        </div>
-        <NuxtLink
-          to="/companies"
-          class="text-sm font-extrabold text-primary-600 hover:underline shrink-0"
+      <div :class="sectionHeaderAlignClass(true)">
+        <span
+          class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-primary-100 to-secondary-100 text-primary-800 text-xs font-extrabold uppercase tracking-wider mb-3"
         >
-          See All Teams &rarr;
-        </NuxtLink>
+          Hiring Teams
+        </span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-950" :style="headingStyle">
+          {{ headingText }}
+        </h2>
+        <p class="text-base text-slate-600 mt-2" :style="subheadingStyle">
+          {{ subheadingText }}
+        </p>
       </div>
 
       <TopEmployersGrid
@@ -38,6 +30,15 @@
         :limit="companiesLimit"
         :logo-size-tokens="logoSizeTokens"
       />
+
+      <div class="text-center">
+        <NuxtLink
+          to="/companies"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 text-white text-xs font-extrabold shadow-md hover:opacity-95 transition"
+        >
+          Explore All Hiring Studios &rarr;
+        </NuxtLink>
+      </div>
     </div>
   </section>
 </template>
@@ -63,6 +64,7 @@ const {
   cardStyle,
   spacing,
   logoSizeTokens,
+  sectionHeaderAlignClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers Hiring',
   subheading_text: 'Design studios, product engineering teams, and scaling ventures.',

@@ -27,6 +27,7 @@
           :subheading-style="subheadingStyle"
           :card-style="cardStyle"
           :highlight-first-card="false"
+          :text-alignment="headerTextAlignment"
         />
       </div>
     </div>
@@ -51,5 +52,6 @@ const {
   sectionHeight,
   showCategoriesGrid,
   showTrustStrip,
+  headerTextAlignment,
 } = useComponentSettings('banner-with-search-job-form', {});
 </script>
