@@ -180,6 +180,11 @@ class CompanyImportExportController extends Controller
         $actor = CompanyPortalContext::user();
         abort_if(!$company, 403);
 
+        $expectedState = (string) session()->pull('gmail_oauth_state', '');
+        if ($expectedState !== '' && ! hash_equals($expectedState, (string) $request->query('state', ''))) {
+            return redirect()->route('company.imports.index')->with('error', 'Invalid Gmail authorization state. Please try connecting again.');
+        }
+
         $code = (string) $request->query('code', '');
         if ($code === '') {
             return redirect()->route('company.imports.index')->with('error', 'Gmail authorization cancelled.');

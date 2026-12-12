@@ -1,99 +1,192 @@
-<div class="header header-light dark-text">
-    <div class="container">
-        <nav id="navigation" class="navigation navigation-landscape">
-            <div class="nav-header">
-                <a class="nav-brand" href="{{ route('home') }}">
-                    <!-- Using text logo to match frontend -->
-                    <h1 class="sitename" style="font-size: 24px; font-weight: 700; color: #333; margin: 0;">
-                        {{ config('app.name', 'JobPortal') }}</h1>
-                </a>
-                <div class="nav-toggle"></div>
-                <div class="mobile_nav">
-                    <ul>
-                        <li>
-                            <a href="{{ route('company.logout') }}"
-                                onclick="event.preventDefault(); document.getElementById('logout-form-mobile').submit();"
-                                class="theme-cl fs-lg">
-                                <i class="fa-solid fa-arrow-right-to-bracket"></i>
-                            </a>
-                            <form id="logout-form-mobile" action="{{ route('company.logout') }}" method="POST"
-                                class="d-none">
-                                @csrf
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="nav-menus-wrapper" style="transition-property: none;">
-                <ul class="nav-menu">
-                    <li><a href="{{ route('company.dashboard') }}">Dashboard</a></li>
-                    @canFeature('theme_branding.view')
-                    <li><a href="{{ route('company.theme.index') }}">Theme &amp; Layout</a></li>
-                    @endcanFeature
-                    @canFeature('cms_pages.view')
-                    <li><a href="{{ route('company.pages.index') }}">CMS Pages</a></li>
-                    @endcanFeature
-                    @canFeature('blogs.view')
-                    <li><a href="{{ route('company.blogs.index') }}">Blogs</a></li>
-                    @endcanFeature
-                </ul>
+@php
+    $headerCompany = \App\Services\CompanyPortalContext::company();
+    $headerActor = \App\Services\CompanyPortalContext::user();
+    $actorDisplayName = $headerActor->name ?? $headerActor->contact_name ?? $headerCompany->name ?? 'User';
+    $actorEmail = $headerActor->email ?? $headerCompany->email ?? '';
 
-                <ul class="nav-menu nav-menu-social align-to-right dhsbrd">
-                    @php
-                        $headerCompany = \App\Services\CompanyPortalContext::company();
-                        $headerActor = \App\Services\CompanyPortalContext::user();
-                    @endphp
-                    <li>
-                        <div class="btn-group account-drop">
-                            <button type="button" class="btn btn-order-by-filt" data-bs-toggle="dropdown"
-                                aria-haspopup="true" aria-expanded="false">
-                                <img src="{{ $headerCompany && $headerCompany->logo_url ? $headerCompany->logo_url : asset('company-assets/img/user-1.png') }}"
-                                    class="img-fluid circle" alt="{{ $headerCompany->name ?? 'Company' }}">
-                            </button>
-                            <div class="dropdown-menu pull-right animated flipInX">
-                                <div class="drp_menu_headr bg-main">
-                                    <h4>Hi, {{ $headerActor->name ?? $headerActor->contact_name ?? $headerCompany->name ?? 'User' }}</h4>
-                                    <div class="drp_menu_headr-right">
-                                        <form action="{{ route('company.logout') }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn btn-whites">Logout</button>
-                                        </form>
-                                    </div>
-                                </div>
-                                <ul>
-                                    <li><a href="{{ route('company.dashboard') }}" class="sub-menu-item"><i
-                                                class="fa fa-tachometer-alt"></i>Dashboard</a></li>
-                                    <li><a href="{{ route('company.profile') }}" class="sub-menu-item"><i
-                                                class="fa fa-user-tie"></i>My Profile</a></li>
-                                    @canFeature('domain_settings.view')
-                                    <li><a href="{{ route('company.domains.index') }}" class="sub-menu-item"><i
-                                                class="fa-solid fa-globe"></i>Domains</a></li>
-                                    @endcanFeature
-                                    <li><a href="{{ route('company.logout') }}"
-                                            onclick="event.preventDefault(); document.getElementById('logout-form-header').submit();"
-                                            class="sub-menu-item"><i class="fa-solid fa-power-off"></i>Log Out</a></li>
-                                    <form id="logout-form-header" action="{{ route('company.logout') }}" method="POST"
-                                        class="d-none">
-                                        @csrf
-                                    </form>
-                                </ul>
-                            </div>
-                        </div>
-                    </li>
-                    @if($headerCompany && $headerCompany->subdomain)
-                    <li class="list-buttons ms-2">
-                        @php
-                            $portalUrl = str_starts_with($headerCompany->subdomain, 'http')
-                                ? $headerCompany->subdomain
-                                : request()->getScheme() . '://' . $headerCompany->subdomain;
-                        @endphp
-                        <a href="{{ $portalUrl }}" target="_blank" rel="noopener">
-                            <i class="bi bi-box-arrow-up-right me-2"></i>View Portal
-                        </a>
-                    </li>
-                    @endif
-                </ul>
-            </div>
-        </nav>
+    $primaryDomainHost = null;
+    $unverifiedDomainsCount = 0;
+    $pendingCandidatesCount = 0;
+    $recentHeaderLogs = collect();
+
+    if ($headerCompany) {
+        $primaryDomainHost = $headerCompany->domains()
+            ->where('status', 'active')
+            ->orderByDesc('is_primary')
+            ->value('domain')
+            ?: $headerCompany->subdomain;
+
+        $unverifiedDomainsCount = $headerCompany->domains()->where('is_verified', false)->count();
+        $pendingCandidatesCount = \App\Models\CompanyEmployee::where('company_id', $headerCompany->id)
+            ->where('approval_status', \App\Models\CompanyEmployee::APPROVAL_PENDING)
+            ->count();
+        $recentHeaderLogs = \App\Models\ActivityLog::where('company_id', $headerCompany->id)
+            ->latest('id')
+            ->limit(4)
+            ->get();
+    }
+
+    $portalUrl = null;
+    if ($primaryDomainHost) {
+        if (str_starts_with($primaryDomainHost, 'http')) {
+            $portalUrl = $primaryDomainHost;
+        } else {
+            $frontendUrl = (string) config('app.frontend_url', 'http://localhost');
+            $scheme = parse_url($frontendUrl, PHP_URL_SCHEME) ?: request()->getScheme();
+            $port = parse_url($frontendUrl, PHP_URL_PORT);
+            $portalUrl = $scheme . '://' . $primaryDomainHost . ($port ? ':' . $port : '');
+        }
+    }
+
+    $alertItems = [];
+    if ($headerCompany && $headerCompany->approval_status !== 'approved') {
+        $alertItems[] = [
+            'title' => 'Portal Status: ' . ucfirst($headerCompany->approval_status),
+            'sub' => 'Awaiting platform activation',
+            'url' => route('company.dashboard'),
+            'tone' => 'warning',
+        ];
+    }
+    if ($pendingCandidatesCount > 0 && \Illuminate\Support\Facades\Blade::check('canFeature', 'employee_management.view')) {
+        $alertItems[] = [
+            'title' => $pendingCandidatesCount . ' Pending Candidate Approval' . ($pendingCandidatesCount > 1 ? 's' : ''),
+            'sub' => 'Review new registrations',
+            'url' => route('company.employees.index', ['approval_status' => 'pending']),
+            'tone' => 'indigo',
+        ];
+    }
+    if ($unverifiedDomainsCount > 0 && \Illuminate\Support\Facades\Blade::check('canFeature', 'domain_settings.view')) {
+        $alertItems[] = [
+            'title' => $unverifiedDomainsCount . ' Domain' . ($unverifiedDomainsCount > 1 ? 's' : '') . ' Pending DNS',
+            'sub' => 'Verify DNS configuration',
+            'url' => route('company.domains.index'),
+            'tone' => 'info',
+        ];
+    }
+    $notifCount = count($alertItems);
+@endphp
+
+<header class="cp-topbar">
+    <div class="cp-topbar-left">
+        <button id="cpSidebarToggle" type="button" class="cp-mobile-toggle" aria-label="Open navigation" aria-controls="cpSidebar" aria-expanded="false">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+
+        <span class="cp-topbar-domain" title="{{ $primaryDomainHost ?? 'No primary domain assigned' }}">
+            <span class="cp-status-dot bg-{{ $headerCompany?->approval_status === 'approved' ? 'success' : 'warning' }}"></span>
+            <span class="text-truncate">{{ $primaryDomainHost ?? ($headerCompany?->name ?? 'Company Portal') }}</span>
+        </span>
     </div>
-</div>
+
+    <div class="cp-topbar-right">
+        @canFeature('job_posting.create')
+            <a href="{{ route('company.jobs.create') }}" class="btn btn-primary btn-sm d-none d-sm-inline-flex">
+                <i class="bi bi-plus-lg"></i>
+                <span>Post Job</span>
+            </a>
+        @endcanFeature
+
+        @if($portalUrl)
+            <a href="{{ $portalUrl }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-box-arrow-up-right"></i>
+                <span class="d-none d-md-inline">View Portal</span>
+            </a>
+        @endif
+
+        <!-- Notifications Dropdown -->
+        <div class="dropdown">
+            <button type="button" class="cp-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Workspace Notifications">
+                <i class="bi bi-bell"></i>
+                @if($notifCount > 0)
+                    <span class="cp-notif-badge">{{ $notifCount }}</span>
+                @endif
+            </button>
+            <div class="dropdown-menu dropdown-menu-end cp-notif-menu">
+                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small text-dark">Workspace Alerts</span>
+                    @if($notifCount > 0)
+                        <span class="badge cp-badge-soft-indigo">{{ $notifCount }} pending</span>
+                    @endif
+                </div>
+
+                @forelse($alertItems as $item)
+                    <a href="{{ $item['url'] }}" class="dropdown-item flex-column align-items-start gap-0 py-2">
+                        <span class="fw-semibold text-dark small">{{ $item['title'] }}</span>
+                        <span class="text-muted" style="font-size: 11.5px;">{{ $item['sub'] }}</span>
+                    </a>
+                @empty
+                    <div class="px-3 py-2 text-muted small">All workspace checks are clear.</div>
+                @endforelse
+
+                @if($recentHeaderLogs->isNotEmpty())
+                    <div class="px-3 py-1 border-top mt-1">
+                        <span class="text-uppercase text-muted fw-bold" style="font-size: 10.5px;">Recent Activity</span>
+                    </div>
+                    @foreach($recentHeaderLogs as $log)
+                        <div class="px-3 py-1.5 d-flex justify-content-between align-items-center gap-2" style="font-size: 12px;">
+                            <span class="text-truncate text-secondary">{{ str_replace('.', ' · ', $log->action) }}</span>
+                            <span class="text-muted shrink-0" style="font-size: 11px;">{{ $log->created_at?->diffForHumans(null, true, true) }}</span>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+        </div>
+
+        <!-- Account Profile Dropdown -->
+        <div class="dropdown">
+            <button type="button" class="cp-profile-trigger" data-bs-toggle="dropdown" aria-expanded="false">
+                <img src="{{ $headerCompany && $headerCompany->logo_url ? $headerCompany->logo_url : asset('company-assets/img/user-1.png') }}" alt="{{ $actorDisplayName }}">
+                <span class="cp-profile-trigger-name">{{ $actorDisplayName }}</span>
+                <i class="bi bi-chevron-down text-muted" style="font-size: 11px;"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="px-3 py-2 border-bottom mb-1">
+                    <div class="fw-semibold text-dark text-truncate" style="font-size: 13.5px;">{{ $actorDisplayName }}</div>
+                    @if($actorEmail)
+                        <div class="text-muted text-truncate" style="font-size: 12px;">{{ $actorEmail }}</div>
+                    @endif
+                </li>
+                <li>
+                    <a href="{{ route('company.dashboard') }}" class="dropdown-item">
+                        <i class="bi bi-speedometer2 text-muted"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                @canFeature('company_profile.view')
+                <li>
+                    <a href="{{ route('company.profile') }}" class="dropdown-item">
+                        <i class="bi bi-building text-muted"></i>
+                        <span>Company Profile</span>
+                    </a>
+                </li>
+                @endcanFeature
+                @canFeature('domain_settings.view')
+                <li>
+                    <a href="{{ route('company.domains.index') }}" class="dropdown-item">
+                        <i class="bi bi-globe text-muted"></i>
+                        <span>Domains &amp; DNS</span>
+                    </a>
+                </li>
+                @endcanFeature
+                @canFeature('tenant_subscriptions.view_plans')
+                <li>
+                    <a href="{{ route('company.subscription.index') }}" class="dropdown-item">
+                        <i class="bi bi-credit-card text-muted"></i>
+                        <span>Subscription &amp; Billing</span>
+                    </a>
+                </li>
+                @endcanFeature
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <form action="{{ route('company.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Log Out</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

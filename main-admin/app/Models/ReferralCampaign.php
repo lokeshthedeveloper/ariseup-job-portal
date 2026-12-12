@@ -54,4 +54,9 @@ class ReferralCampaign extends Model
     {
         return $this->hasMany(ReferralCampaignAcceptance::class);
     }
+
+    public function referrals(): HasMany
+    {
+        return $this->hasMany(Referral::class, 'referral_campaign_id');
+    }
 }

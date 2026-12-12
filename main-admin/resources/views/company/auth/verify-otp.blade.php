@@ -33,7 +33,7 @@
                                 <i class="bi bi-shield-check"></i>
                             </div>
                             <h3>Enter Verification Code</h3>
-                            <p class="text-muted">We've sent a 6-digit code to <strong id="identifierDisplay"></strong></p>
+                            <p class="text-muted">We've sent verification codes to <strong id="identifierDisplay">{{ collect([$email ?? null, $phone ?? null])->filter()->implode(' & ') }}</strong></p>
                         </div>
 
                         <!-- Alert Messages -->
@@ -106,17 +106,17 @@
     <style>
         /* Page Title Styles */
         .page-title {
-            background: linear-gradient(rgba(63, 187, 192, 0.8), rgba(63, 187, 192, 0.8)), url('https://images.unsplash.com/photo-1563986768609-322da13575f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center center;
+            background: linear-gradient(rgba(79, 70, 229, 0.88), rgba(67, 56, 202, 0.88)), url('https://images.unsplash.com/photo-1563986768609-322da13575f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center center;
             background-size: cover;
-            padding: 60px 0;
+            padding: 26px 0;
             margin-bottom: 60px;
         }
 
         .page-title h1 {
             color: #fff;
-            font-size: 48px;
+            font-size: 32px;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .breadcrumbs {
@@ -162,58 +162,60 @@
         }
 
         .icon-wrapper {
-            width: 80px;
-            height: 80px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
-            background: rgba(63, 187, 192, 0.1);
+            background: rgba(79, 70, 229, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto;
-            font-size: 40px;
-            color: #3fbbc0;
+            font-size: 34px;
+            color: #4f46e5;
         }
 
-        /* OTP Input */
-        #otp {
+        /* OTP Inputs */
+        #email_otp,
+        #phone_otp {
             font-size: 24px;
             letter-spacing: 8px;
             font-weight: 600;
-            padding: 15px;
+            padding: 14px;
         }
 
-        #otp:focus {
-            border-color: #3fbbc0;
-            box-shadow: 0 0 0 0.2rem rgba(63, 187, 192, 0.25);
+        #email_otp:focus,
+        #phone_otp:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.2);
         }
 
         /* Buttons */
         .btn-primary {
-            background: #3fbbc0;
-            border-color: #3fbbc0;
+            background: #4f46e5;
+            border-color: #4f46e5;
             color: #fff;
             padding: 12px 30px;
             font-weight: 600;
         }
 
         .btn-primary:hover {
-            background: #65c9cd;
-            border-color: #65c9cd;
+            background: #4338ca;
+            border-color: #4338ca;
         }
 
         .btn-primary:disabled {
-            background: #ccc;
-            border-color: #ccc;
+            background: #94a3b8;
+            border-color: #94a3b8;
             cursor: not-allowed;
         }
 
         .btn-link {
-            color: #3fbbc0;
+            color: #4f46e5;
             text-decoration: none;
         }
 
         .btn-link:hover {
-            color: #65c9cd;
+            color: #4338ca;
             text-decoration: underline;
         }
 
@@ -275,7 +277,8 @@
                 font-size: 32px;
             }
 
-            #otp {
+            #email_otp,
+            #phone_otp {
                 font-size: 20px;
                 letter-spacing: 4px;
             }

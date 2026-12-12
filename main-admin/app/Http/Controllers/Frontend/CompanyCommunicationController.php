@@ -127,7 +127,8 @@ class CompanyCommunicationController extends Controller
             'employers' => Employer::where('company_id', $companyId)->where('is_active', true)->count(),
             'referrals' => ReferralPartner::where('company_id', $companyId)->where('is_active', true)->count(),
             default => CompanyEmployee::where('company_id', $companyId)->where('status', CompanyEmployee::STATUS_ACTIVE)->count()
-                + Employer::where('company_id', $companyId)->where('is_active', true)->count(),
+                + Employer::where('company_id', $companyId)->where('is_active', true)->count()
+                + ReferralPartner::where('company_id', $companyId)->where('is_active', true)->count(),
         };
     }
 }

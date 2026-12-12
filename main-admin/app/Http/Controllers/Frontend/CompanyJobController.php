@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\City;
 use App\Models\Country;
 use App\Models\Department;
 use App\Models\DepartmentRole;
+use App\Models\District;
 use App\Models\Education;
 use App\Models\Employer;
 use App\Models\Industry;
@@ -15,6 +17,7 @@ use App\Models\JobRole;
 use App\Models\JobTitle;
 use App\Models\Language;
 use App\Models\Skill;
+use App\Models\State;
 use App\Services\BillingAndQuotaService;
 use App\Services\CompanyPortalContext;
 use App\Services\JobPostingService;
@@ -77,7 +80,7 @@ class CompanyJobController extends Controller
         $validated = $request->validate($this->jobService->validationRules());
         $isPremium = in_array($validated['posting_tier'] ?? 'free', ['paid', 'advance', 'e_hire', 'urgent'], true);
         $quota = app(BillingAndQuotaService::class)->canPostJob($company, $isPremium);
-        if (!$quota['allowed']) {
+        if (! $quota['allowed']) {
             return back()->withInput()->with('error', $quota['reason']);
         }
 
@@ -109,7 +112,7 @@ class CompanyJobController extends Controller
 
         return view('company.jobs.form', array_merge(
             ['job' => $job, 'company' => $company],
-            $this->formLookups($company->id)
+            $this->formLookups($company->id, $job)
         ));
     }
 
@@ -120,9 +123,15 @@ class CompanyJobController extends Controller
 
         $validated = $request->validate($this->jobService->validationRules());
         $isPremium = in_array($validated['posting_tier'] ?? 'free', ['paid', 'advance', 'e_hire', 'urgent'], true);
-        $quota = app(BillingAndQuotaService::class)->canPostJob($company, $isPremium);
-        if (!$quota['allowed']) {
-            return back()->withInput()->with('error', $quota['reason']);
+        $wasActive = $job->status === 'active';
+        $willBeActive = ($validated['status'] ?? $job->status) === 'active';
+        $wasPremium = in_array($job->posting_tier ?? 'free', ['paid', 'advance', 'e_hire', 'urgent'], true);
+
+        if ((! $wasActive && $willBeActive) || (! $wasPremium && $isPremium)) {
+            $quota = app(BillingAndQuotaService::class)->canPostJob($company, $isPremium);
+            if (! $quota['allowed']) {
+                return back()->withInput()->with('error', $quota['reason']);
+            }
         }
 
         $employer = null;
@@ -183,8 +192,13 @@ class CompanyJobController extends Controller
         return redirect()->route('company.jobs.index')->with('success', 'Job posting deleted.');
     }
 
-    private function formLookups(int $companyId): array
+    private function formLookups(int $companyId, ?JobPosting $job = null): array
     {
+        $selectedCountryId = old('country_id', $job?->country_id);
+        $selectedStateId = old('state_id', $job?->state_id);
+        $selectedCityId = old('city_id', $job?->city_id);
+        $selectedDistrictId = $selectedCityId ? City::whereKey((int) $selectedCityId)->value('district_id') : null;
+
         return [
             'employers' => Employer::where('company_id', $companyId)
                 ->whereNull('parent_employer_id')
@@ -199,6 +213,18 @@ class CompanyJobController extends Controller
             'skills' => Skill::where('status', 1)->orderBy('name')->get(['id', 'name']),
             'languages' => Language::where('status', 1)->orderBy('name')->get(['id', 'name']),
             'countries' => Country::where('status', 1)->orderBy('name')->get(['id', 'name']),
+            'states' => $selectedCountryId
+                ? State::where('country_id', (int) $selectedCountryId)->where('status', 1)->orderBy('name')->get(['id', 'name'])
+                : collect(),
+            'districts' => $selectedStateId
+                ? District::where('state_id', (int) $selectedStateId)->where('status', 1)->orderBy('name')->get(['id', 'name'])
+                : collect(),
+            'cities' => $selectedDistrictId
+                ? City::where('district_id', (int) $selectedDistrictId)->where('status', 1)->orderBy('name')->get(['id', 'name'])
+                : ($selectedStateId
+                    ? City::where('state_id', (int) $selectedStateId)->where('status', 1)->orderBy('name')->get(['id', 'name'])
+                    : collect()),
+            'selectedDistrictId' => $selectedDistrictId,
             'standardQuestions' => JobPosting::standardScreeningTemplates(),
             'benefitOptions' => JobPosting::STANDARD_BENEFITS,
         ];

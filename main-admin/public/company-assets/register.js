@@ -201,8 +201,21 @@ function clearError(input) {
 // Show alert message
 function showAlert(message, type = "info") {
     const alertElement = document.getElementById("alertMessage");
-    alertElement.className = `alert ${type}`;
-    alertElement.textContent = message;
+    const alertText = document.getElementById("alertText");
+    if (!alertElement) return;
+    const bsClass = type === "error"
+        ? "alert-danger"
+        : type === "success"
+            ? "alert-success"
+            : type === "warning"
+                ? "alert-warning"
+                : "alert-info";
+    alertElement.className = `alert alert-dismissible fade show ${bsClass}`;
+    if (alertText) {
+        alertText.textContent = message;
+    } else {
+        alertElement.textContent = message;
+    }
     alertElement.style.display = "flex";
 
     // Auto hide after 5 seconds
@@ -347,14 +360,20 @@ async function registerStep2() {
         } else {
             // Handle errors
             if (data.errors) {
+                const unmappedErrors = [];
                 Object.keys(data.errors).forEach((key) => {
                     let inputKey = key;
                     if (key === 'name') inputKey = 'company_name';
                     const input = document.querySelector(`[name="${inputKey}"]`);
                     if (input) {
                         showError(input, data.errors[key][0]);
+                    } else {
+                        unmappedErrors.push(data.errors[key][0]);
                     }
                 });
+                if (unmappedErrors.length > 0) {
+                    showAlert(unmappedErrors[0], "error");
+                }
             } else {
                 showAlert(data.message || "Company registration failed", "error");
             }

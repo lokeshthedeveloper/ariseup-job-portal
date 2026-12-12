@@ -29,6 +29,12 @@
                                 </div>
                             @endif
 
+                            @if (session('error'))
+                                <div class="alert alert-danger">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
+
                             @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul class="mb-0">
@@ -42,15 +48,20 @@
                             <form action="{{ route('company.reset-password.submit') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="token" value="{{ $token }}">
-                                <input type="hidden" name="email" value="{{ request('email') }}">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', request('email')) }}" required readonly>
+                                    @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                                 <div class="mb-3">
                                     <label for="password" class="form-label">New Password</label>
-                                    <input type="password" class="form-control" id="password" name="password" required>
+                                    <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required autocomplete="new-password">
+                                    @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="mb-3">
                                     <label for="password_confirmation" class="form-label">Confirm Password</label>
                                     <input type="password" class="form-control" id="password_confirmation"
-                                        name="password_confirmation" required>
+                                        name="password_confirmation" required autocomplete="new-password">
                                 </div>
                                 <div class="d-grid">
                                     <button type="submit" class="btn btn-primary">Reset Password</button>
@@ -67,17 +78,17 @@
 @push('styles')
     <style>
         .page-title {
-            background: linear-gradient(rgba(63, 187, 192, 0.8), rgba(63, 187, 192, 0.8)), url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center center;
+            background: linear-gradient(rgba(79, 70, 229, 0.88), rgba(67, 56, 202, 0.88)), url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center center;
             background-size: cover;
-            padding: 60px 0;
+            padding: 26px 0;
             margin-bottom: 60px;
         }
 
         .page-title h1 {
             color: #fff;
-            font-size: 48px;
+            font-size: 32px;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .breadcrumbs {

@@ -379,43 +379,43 @@
         }
 
         .step-item.active .step-circle {
-            background: #3fbbc0;
-            border-color: #3fbbc0;
+            background: #4f46e5;
+            border-color: #4f46e5;
             color: #fff;
         }
 
         .step-item.completed .step-circle {
-            background: #4CAF50;
-            border-color: #4CAF50;
+            background: #10b981;
+            border-color: #10b981;
             color: #fff;
         }
 
         .step-label {
             font-size: 13px;
-            color: #666;
+            color: #64748b;
         }
 
         .step-item.active .step-label {
-            color: #3fbbc0;
+            color: #4f46e5;
             font-weight: 600;
         }
 
         /* Form Elements */
         .form-label {
             font-weight: 600;
-            color: #2c4964;
-            margin-bottom: 8px;
+            color: #1e293b;
+            margin-bottom: 6px;
         }
 
         .form-control {
-            border: 1px solid #dee2e6;
-            border-radius: 5px;
-            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 14px;
         }
 
         .form-control:focus {
-            border-color: #3fbbc0;
-            box-shadow: 0 0 0 0.2rem rgba(63, 187, 192, 0.25);
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.2);
         }
 
         /* Verification Options */
@@ -452,14 +452,14 @@
 
         /* Buttons */
         .btn-primary {
-            background: #3fbbc0;
-            border-color: #3fbbc0;
+            background: #4f46e5;
+            border-color: #4f46e5;
             color: #fff;
         }
 
         .btn-primary:hover {
-            background: #65c9cd;
-            border-color: #65c9cd;
+            background: #4338ca;
+            border-color: #4338ca;
         }
 
         .btn.loading::after {
@@ -517,13 +517,10 @@
 
 @push('scripts')
     <script>
-        // Set these BEFORE loading register.js so they're available immediately
         window.initialStep = {{ $initialStep ?? 1 }};
         window.userId = {{ $companyId ?? 'null' }};
-        console.log('Initial Step from Backend:', window.initialStep);
-        console.log('Company ID from Backend:', window.userId);
     </script>
-    <script src="{{ asset('company-assets/register.js') }}?v={{ time() }}"></script>
+    <script src="{{ asset('company-assets/register.js') }}?v={{ filemtime(public_path('company-assets/register.js')) }}"></script>
     <script>
         $(document).ready(function() {
             // Country Change

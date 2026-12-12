@@ -128,7 +128,7 @@ class CompanyReferralController extends Controller
             'reason' => 'required|string|max:255',
         ]);
 
-        $this->referralService->withdrawCandidate($referral, $validated['reason'], auth('company')->user());
+        $this->referralService->withdrawCandidate($referral, $validated['reason'], CompanyPortalContext::user());
 
         return back()->with('success', 'Referral marked as withdrawn and reserved budget released.');
     }
@@ -144,7 +144,7 @@ class CompanyReferralController extends Controller
         ]);
 
         $newPartner = ReferralPartner::where('company_id', $company->id)->findOrFail($validated['new_partner_id']);
-        $this->referralService->reassignAttribution($referral, $newPartner, $validated['reason'], auth('company')->user());
+        $this->referralService->reassignAttribution($referral, $newPartner, $validated['reason'], CompanyPortalContext::user());
 
         return back()->with('success', 'Referral attribution reassigned with audit log.');
     }
@@ -208,12 +208,14 @@ class CompanyReferralController extends Controller
         $commissions = ReferralCommission::where('company_id', $company->id)
             ->with(['partner:id,fullname,email', 'referral.jobPosting:id,title'])
             ->latest()
-            ->paginate(20);
+            ->paginate(20, ['*'], 'commissions_page')
+            ->withQueryString();
 
         $payouts = ReferralPayout::where('company_id', $company->id)
             ->with('partner:id,fullname,email')
             ->latest()
-            ->paginate(15);
+            ->paginate(15, ['*'], 'payouts_page')
+            ->withQueryString();
 
         return view('company.referrals.payouts', compact('commissions', 'payouts', 'company'));
     }
@@ -246,7 +248,7 @@ class CompanyReferralController extends Controller
                 $commission,
                 $validated['payout_method'],
                 $validated['payout_reference'],
-                auth('company')->user()
+                CompanyPortalContext::user()
             );
         } catch (\Throwable $e) {
             return back()->with('error', $e->getMessage());
@@ -264,7 +266,7 @@ class CompanyReferralController extends Controller
             'reason' => 'required|string|max:255',
         ]);
 
-        $this->referralService->clawbackEarlyExit($commission, $validated['reason'], auth('company')->user());
+        $this->referralService->clawbackEarlyExit($commission, $validated['reason'], CompanyPortalContext::user());
 
         return back()->with('success', 'Early-exit clawback recorded cleanly.');
     }

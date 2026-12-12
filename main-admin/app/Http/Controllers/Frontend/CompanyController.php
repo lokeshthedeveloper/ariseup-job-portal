@@ -11,6 +11,7 @@ use App\Models\CompanyUser;
 use App\Models\Country;
 use App\Models\District;
 use App\Models\Employer;
+use App\Models\HiringPipelineStage;
 use App\Models\Industry;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
@@ -101,9 +102,11 @@ class CompanyController extends Controller
         if ($resolvedCompany) {
             $staffQuery->where('company_id', $resolvedCompany->id);
         }
-        $staff = $staffQuery->first();
+        $staff = $staffQuery->get()->first(
+            fn (CompanyUser $candidate) => Hash::check((string) $request->password, $candidate->password)
+        );
 
-        if ($staff && Hash::check((string) $request->password, $staff->password)) {
+        if ($staff) {
             if (! $staff->isActive()) {
                 return back()->withErrors(['email' => 'Your staff account is inactive. Please contact your company administrator.']);
             }
@@ -401,6 +404,23 @@ class CompanyController extends Controller
             ->limit(6)
             ->get();
 
+        $recentJobs = JobPosting::where('company_id', $company->id)
+            ->withCount('applications as live_applications_count')
+            ->latest('id')
+            ->limit(5)
+            ->get(['id', 'title', 'display_company_name', 'work_mode', 'status', 'created_at']);
+
+        $funnelStages = HiringPipelineStage::whereHas('pipeline', fn ($q) => $q->where('company_id', $company->id))
+            ->orderBy('sort_order')
+            ->withCount(['applications' => fn ($q) => $q->where('company_id', $company->id)])
+            ->get();
+
+        $data['pending_candidate_count'] = CompanyEmployee::where('company_id', $company->id)
+            ->where('approval_status', CompanyEmployee::APPROVAL_PENDING)
+            ->count();
+
+        $data['applications_count'] = JobApplication::where('company_id', $company->id)->count();
+
         $recentActivity = ActivityLog::where('company_id', $company->id)
             ->latest('id')
             ->limit(6)
@@ -408,7 +428,15 @@ class CompanyController extends Controller
 
         $usageSummary = $billingService->companyUsageSummary($company);
 
-        return view('company.dashboard', compact('data', 'company', 'recentApplications', 'recentActivity', 'usageSummary'));
+        return view('company.dashboard', compact(
+            'data',
+            'company',
+            'recentApplications',
+            'recentJobs',
+            'funnelStages',
+            'recentActivity',
+            'usageSummary'
+        ));
     }
 
     public function profile()
@@ -455,6 +483,13 @@ class CompanyController extends Controller
             'linkedin' => 'nullable|url',
             'youtube' => 'nullable|url',
             'twitter' => 'nullable|url',
+            'require_candidate_approval' => 'nullable|boolean',
+            'candidate_privacy_mode' => 'nullable|in:' . implode(',', ResumeUnlock::PRIVACY_MODES),
+            'share_jobs_pool' => 'nullable|boolean',
+            'share_candidate_pool' => 'nullable|boolean',
+            'share_referral_pool' => 'nullable|boolean',
+            'access_shared_jobs' => 'nullable|boolean',
+            'access_shared_candidates' => 'nullable|boolean',
         ]);
 
         if ($request->boolean('remove_logo') && $company->logo) {

@@ -642,6 +642,22 @@
         <!-- Individual Component List -->
         <div class="space-y-4">
           <div
+            v-if="filteredComponents.length === 0"
+            class="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center"
+          >
+            <p class="text-sm font-semibold text-slate-700 m-0">
+              No components match &ldquo;{{ componentSearch }}&rdquo;
+            </p>
+            <button
+              type="button"
+              class="mt-2 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-md hover:bg-indigo-100 cursor-pointer"
+              @click="componentSearch = ''"
+            >
+              Clear Search
+            </button>
+          </div>
+
+          <div
             v-for="component in filteredComponents"
             :key="component.id"
             class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden transition-all"
@@ -1837,6 +1853,7 @@ const onFaviconSelected = (event) => {
   if (file && props.faviconUploadUrl) {
     uploadFavicon(file);
   }
+  if (event?.target) event.target.value = '';
 };
 
 // Company Logo Upload & Delete
@@ -1879,6 +1896,7 @@ const onLogoSelected = (event) => {
   if (file && props.logoUploadUrl) {
     uploadLogo(file);
   }
+  if (event?.target) event.target.value = '';
 };
 
 // Home Banner Image Upload & Delete
@@ -1921,6 +1939,7 @@ const onBannerSelected = (event) => {
   if (file && props.homeBannerUploadUrl) {
     uploadBanner(file);
   }
+  if (event?.target) event.target.value = '';
 };
 
 // Save Configuration Mutation

@@ -109,6 +109,12 @@ class AuthController extends Controller
             /** @var Company $company */
             $company = Company::findOrFail($request->company_id);
 
+            $authedCompanyId = Auth::guard('company')->id();
+            if (($authedCompanyId !== null && (int) $authedCompanyId !== (int) $company->id)
+                || ($authedCompanyId === null && ($company->email_verified_at !== null || $company->phone_verified_at !== null || $company->name))) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized company registration session.'], 403);
+            }
+
             $slug = \App\Helpers\SlugHelper::generateUniqueSlug(Company::class, $request->name, 'slug', $company->id);
 
             $industryName = $request->industry;
@@ -119,6 +125,12 @@ class AuthController extends Controller
                 }
             }
 
+            $countryName = \App\Models\Country::find($request->country)?->name ?? (string) $request->country;
+            $stateName = \App\Models\State::find($request->state)?->name ?? (string) $request->state;
+            $districtName = \App\Models\District::find($request->district)?->name ?? (string) $request->district;
+            $cityName = \App\Models\City::find($request->city)?->name ?? (string) $request->city;
+            $formattedAddress = implode(', ', array_filter([$cityName, $stateName, $countryName])) ?: null;
+
             $company->update([
                 'name'                    => $request->name,
                 'slug'                    => $slug,
@@ -128,11 +140,11 @@ class AuthController extends Controller
                 'industry_id'             => $request->industry_id,
                 'industry'                => $industryName,
                 'company_size'            => $request->company_size,
-                'country'                 => $request->country,
-                'state'                   => $request->state,
-                'district'                => $request->district,
-                'city'                    => $request->city,
-                'address'                 => null,
+                'country'                 => $countryName,
+                'state'                   => $stateName,
+                'district'                => $districtName,
+                'city'                    => $cityName,
+                'address'                 => $formattedAddress,
                 'website'                 => $request->website,
                 'social_media_links'      => $request->social_media_links,
                 'job_categories'          => $request->job_categories,
@@ -302,7 +314,7 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'email'      => 'required|email',
-            'phone'      => 'required|string',
+            'phone'      => 'nullable|string',
             'email_otp'  => 'nullable|string|between:4,6',
             'phone_otp'  => 'nullable|string|between:4,6',
         ]);

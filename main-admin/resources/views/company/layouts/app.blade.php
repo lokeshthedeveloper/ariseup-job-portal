@@ -9,139 +9,93 @@
     <title>@yield('title', 'Company Dashboard - ' . config('app.name'))</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('company-assets/img/favicon.png') }}">
 
-    <!-- Frontend CSS (for Header/Footer) -->
+    <!-- Fonts & Core UI Frameworks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('frontend-assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend-assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend-assets/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('frontend-assets/css/main.css') }}" rel="stylesheet">
-
-    <!-- Theme CSS (for Dashboard) -->
-    <link href="{{ asset('company-assets/css/styles.css') }}" rel="stylesheet">
-    <link href="{{ asset('company-assets/css/colors.css') }}" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
-
-    <style>
-        /* Prevent Tailwind's .collapse utility from hiding the Bootstrap sidebar on desktop */
-        @media (min-width: 992px) {
-            #MobNav.collapse {
-                visibility: visible !important;
-                display: block !important;
-            }
-        }
-
-        /* Fix header and dashboard spacing */
-        .header {
-            margin-bottom: 0 !important;
-        }
-
-        .dashboard-wrap {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
-        }
-
-        .dashboard-content {
-            min-height: calc(100vh - 200px);
-        }
-
-        /* Footer alignment */
-        .dashboard-content>.row:last-child {
-            margin-top: 2rem;
-        }
-
-        /* Ensure sidebar toggle works */
-        .mobNavigation {
-            cursor: pointer;
-        }
-
-        /* Remove extra spacing from frontend CSS */
-        #main-wrapper {
-            padding-top: 0 !important;
-        }
-    </style>
 </head>
 
-<body>
-    <!-- Preloader -->
-    <div id="preloader">
-        <div class="preloader"><span></span><span></span></div>
-    </div>
+<body class="cp-portal-body">
+    <div id="main-wrapper" class="cp-shell">
+        <div id="cpSidebarBackdrop" class="cp-sidebar-backdrop" aria-hidden="true"></div>
 
-    <!-- Main wrapper -->
-    <div id="main-wrapper">
+        @include('company.partials.sidebar')
 
-        <!-- Header -->
-        @include('company.partials.header')
+        <div class="cp-main">
+            @include('company.partials.header')
 
-        <!-- Dashboard Detail -->
-        <div class="dashboard-wrap bg-light">
-
-            <!-- Sidebar -->
-            @include('company.partials.sidebar')
-
-            <div class="dashboard-content">
-                <div class="dashboard-tlbar d-block mb-4">
-                    <div class="row">
-                        <div class="colxl-12 col-lg-12 col-md-12">
-                            <h1 class="mb-1 fs-3 fw-medium">@yield('page-title', 'Dashboard')</h1>
-                            <nav aria-label="breadcrumb">
-                                <ol class="breadcrumb">
-                                    <li class="breadcrumb-item text-muted"><a href="{{ route('company.dashboard') }}">Company</a></li>
-                                    <li class="breadcrumb-item text-main active" aria-current="page">@yield('page-title', 'Dashboard')</li>
-                                </ol>
-                            </nav>
-                        </div>
+            <main class="cp-container">
+                <div class="cp-page-head">
+                    <div class="cp-page-head-main">
+                        <nav aria-label="breadcrumb">
+                            <ol class="cp-breadcrumb">
+                                <li><a href="{{ route('company.dashboard') }}">Company</a></li>
+                                @hasSection('breadcrumbs')
+                                    @yield('breadcrumbs')
+                                @else
+                                    <li class="cp-breadcrumb-sep" aria-hidden="true">/</li>
+                                    <li class="text-dark fw-semibold" aria-current="page">@yield('page-title', 'Dashboard')</li>
+                                @endif
+                            </ol>
+                        </nav>
+                        <h1 class="cp-page-title">@yield('page-title', 'Dashboard')</h1>
+                        @hasSection('page-subtitle')
+                            <p class="cp-page-subtitle">@yield('page-subtitle')</p>
+                        @endif
                     </div>
+                    @hasSection('page-actions')
+                        <div class="cp-page-actions">
+                            @yield('page-actions')
+                        </div>
+                    @endif
                 </div>
 
-                <div class="dashboard-widg-bar d-block">
-                    @yield('content')
-                </div>
+                @include('company.partials.alerts')
 
-                <!-- Footer -->
-                @include('company.partials.footer')
+                @yield('content')
+            </main>
 
-            </div>
+            @include('company.partials.footer')
         </div>
-        <!-- dashboard Detail End -->
-
-        <a href="#main-wrapper" id="back2Top" class="top-scroll" title="Back to top"><i class="bi bi-arrow-up"></i></a>
-
     </div>
-    <!-- End Wrapper -->
 
-    <!-- Theme JS -->
-    <script src="{{ asset('company-assets/js/jquery.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/popper.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/rangeslider.js') }}"></script>
-    <script src="{{ asset('company-assets/js/jquery.nice-select.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/slick.js') }}"></script>
-    <script src="{{ asset('company-assets/js/counterup.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/custom.js') }}"></script>
+    <!-- Bootstrap 5 Bundle (Popper included, no jQuery / legacy plugins) -->
+    <script src="{{ asset('frontend-assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
     <script>
-        // Simple mobile nav toggle for frontend header
-        document.addEventListener('DOMContentLoaded', function() {
-            const mobileNavToggleBtn = document.querySelector('.mobile-nav-toggle');
-            if (mobileNavToggleBtn) {
-                mobileNavToggleBtn.addEventListener('click', function() {
-                    document.querySelector('body').classList.toggle('mobile-nav-active');
-                    this.classList.toggle('bi-list');
-                    this.classList.toggle('bi-x');
-                });
-            }
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('cpSidebar');
+            const backdrop = document.getElementById('cpSidebarBackdrop');
+            const toggleBtn = document.getElementById('cpSidebarToggle');
+            const closeBtn = document.getElementById('cpSidebarClose');
+
+            const setSidebarOpen = (open) => {
+                if (!sidebar || !backdrop) return;
+                sidebar.classList.toggle('is-open', open);
+                backdrop.classList.toggle('is-open', open);
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                }
+            };
+
+            toggleBtn?.addEventListener('click', () => {
+                setSidebarOpen(!sidebar.classList.contains('is-open'));
+            });
+            closeBtn?.addEventListener('click', () => setSidebarOpen(false));
+            backdrop?.addEventListener('click', () => setSidebarOpen(false));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') setSidebarOpen(false);
+            });
         });
     </script>
 
-    <!-- Morris.js charts -->
-    <script src="{{ asset('company-assets/js/raphael/raphael.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/morris.js/morris.min.js') }}"></script>
-    <script src="{{ asset('company-assets/js/custom/dashboard.js') }}"></script>
-
     @stack('scripts')
-
 </body>
 
 </html>

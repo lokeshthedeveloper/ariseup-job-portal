@@ -66,6 +66,11 @@ class CompanyEmployeeController extends Controller
 
         $membership->load(['employee', 'employeeProfile.industry', 'employeeProfile.department', 'employeeProfile.city', 'employeeProfile.state']);
         $employee = $membership->employee;
+        if (! $employee) {
+            return redirect()->route('company.employees.index')
+                ->with('error', 'This candidate account is unavailable or was removed.');
+        }
+
         $profile = $membership->employeeProfile;
 
         $actor = CompanyPortalContext::user();

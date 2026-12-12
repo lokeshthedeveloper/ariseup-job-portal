@@ -27,6 +27,10 @@ class CompanyThemeController extends Controller
         $company = CompanyPortalContext::company();
 
         if (! $company) {
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Company profile not found.'], 403);
+            }
+
             return redirect()->route('company.dashboard')
                 ->with('error', 'Company profile not found.');
         }
@@ -108,6 +112,10 @@ class CompanyThemeController extends Controller
         $company = CompanyPortalContext::company();
 
         if (! $company) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Company profile not found.'], 403);
+            }
+
             return redirect()->route('company.dashboard')
                 ->with('error', 'Company profile not found.');
         }

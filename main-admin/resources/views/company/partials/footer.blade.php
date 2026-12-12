@@ -1,9 +1,8 @@
-<div class="row">
-    <div class="col-md-12">
-        <div class="py-3 text-center">©
-            <script>
-                document.write(new Date().getFullYear())
-            </script> {{ config('app.name', 'JobPortal') }}. All Rights Reserved.
-        </div>
+<footer class="cp-footer">
+    <div>
+        &copy; {{ date('Y') }} <strong>{{ config('app.name', 'JobPortal') }}</strong>. All rights reserved.
     </div>
-</div>
+    <div>
+        Multi-Tenant Recruitment &amp; White-Label ERP
+    </div>
+</footer>

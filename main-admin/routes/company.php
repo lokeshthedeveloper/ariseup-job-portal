@@ -80,7 +80,7 @@ Route::prefix('company')->name('company.')->group(function () {
             Route::get('/domains', [CompanyDomainController::class, 'index'])->name('domains.index');
             Route::post('/domains', [CompanyDomainController::class, 'store'])->name('domains.store')->middleware('permission:domain_settings.create,company');
             Route::post('/domains/{domain}/verify', [CompanyDomainController::class, 'verify'])->name('domains.verify')->middleware('permission:domain_settings.verify_dns,company');
-            Route::post('/domains/{domain}/toggle-status', [CompanyDomainController::class, 'toggleStatus'])->name('domains.toggle-status')->middleware('permission:domain_settings.edit,company');
+            Route::post('/domains/{domain}/toggle-status', [CompanyDomainController::class, 'toggleStatus'])->name('domains.toggle-status')->middleware('permission:domain_settings.verify_dns,company');
         });
 
         // Theme Management

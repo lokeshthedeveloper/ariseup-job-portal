@@ -13,20 +13,37 @@ let phoneCountdownSeconds = 60;
 
 // Initialize on page load
 document.addEventListener("DOMContentLoaded", function () {
-    // Check if user data is available
-    if (!window.userEmail || !window.userPhone) {
-        showAlert("User data missing. Redirecting to login...", "error");
+    // Check if user data is available (allow email-only or email + phone)
+    if (!window.userEmail && !window.userPhone) {
+        showAlert("User verification details are missing. Redirecting to login...", "error");
         setTimeout(() => {
             window.location.href = "/company/login";
         }, 2000);
         return;
     }
 
+    const identifierDisplay = document.getElementById("identifierDisplay");
+    if (identifierDisplay) {
+        identifierDisplay.textContent = [window.userEmail, window.userPhone].filter(Boolean).join(" & ");
+    }
+
+    const emailGroup = document.getElementById("email_otp")?.closest(".form-group");
+    const phoneGroup = document.getElementById("phone_otp")?.closest(".form-group");
+    if (window.verificationNeeded && !window.verificationNeeded.email && emailGroup) {
+        document.getElementById("email_otp")?.removeAttribute("required");
+        emailGroup.style.display = "none";
+    }
+    if ((!window.userPhone || (window.verificationNeeded && !window.verificationNeeded.phone)) && phoneGroup) {
+        document.getElementById("phone_otp")?.removeAttribute("required");
+        phoneGroup.style.display = "none";
+        if (window.verificationNeeded) window.verificationNeeded.phone = false;
+    }
+
     // Send OTPs only for unverified methods
-    if (window.verificationNeeded && window.verificationNeeded.email) {
+    if (window.verificationNeeded && window.verificationNeeded.email && window.userEmail) {
         sendOtp('email');
     }
-    if (window.verificationNeeded && window.verificationNeeded.phone) {
+    if (window.verificationNeeded && window.verificationNeeded.phone && window.userPhone) {
         sendOtp('phone');
     }
 
@@ -242,8 +259,20 @@ function clearError(input) {
 function showAlert(message, type = "info") {
     const alertElement = document.getElementById("alertMessage");
     const alertText = document.getElementById("alertText");
-    alertElement.className = `alert alert-dismissible fade show ${type}`;
-    alertText.textContent = message;
+    if (!alertElement) return;
+    const bsClass = type === "error"
+        ? "alert-danger"
+        : type === "success"
+            ? "alert-success"
+            : type === "warning"
+                ? "alert-warning"
+                : "alert-info";
+    alertElement.className = `alert alert-dismissible fade show ${bsClass}`;
+    if (alertText) {
+        alertText.textContent = message;
+    } else {
+        alertElement.textContent = message;
+    }
     alertElement.style.display = "block";
     setTimeout(() => {
         alertElement.classList.remove("show");

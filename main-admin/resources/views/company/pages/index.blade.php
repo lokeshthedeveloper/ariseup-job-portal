@@ -2,63 +2,82 @@
 
 @section('title', 'CMS Pages - ' . config('app.name'))
 @section('page-title', 'CMS Pages')
+@section('page-subtitle', 'Manage custom About, Privacy, Terms, and informational pages for ' . $company->name . '.')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item"><a href="{{ route('company.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active" aria-current="page">CMS Pages</li>
+@endsection
+
+@section('page-actions')
+    <a href="{{ route('company.pages.create') }}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-plus"></i> New Page
+    </a>
+@endsection
 
 @section('content')
-<div class="dashboard-widg-bar d-block">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div>
-                <h4 class="mb-0">White-Label CMS Pages</h4>
-                <small class="text-muted">Manage About, Privacy, Terms, and custom landing pages for {{ $company->name }}.</small>
-            </div>
-            <a href="{{ route('company.pages.create') }}" class="btn btn-primary btn-sm">
-                <i class="fa-solid fa-plus me-1"></i> New Page
-            </a>
-        </div>
-        <div class="card-body">
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">White-Label CMS Pages</h5>
+        <small class="text-muted">Control header and footer navigation placement per page.</small>
+    </div>
+    <div class="card-body p-0">
+        @if($pages->isEmpty())
+            @include('company.components.empty-state', [
+                'icon' => 'fa-file-lines',
+                'title' => 'No CMS pages created yet',
+                'description' => 'Publish About Us, Privacy Policy, or landing pages tailored to your brand.',
+                'actionLabel' => 'New Page',
+                'actionUrl' => route('company.pages.create'),
+            ])
+        @else
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Title</th>
                             <th>Slug</th>
                             <th>Menu Placement</th>
                             <th>Status</th>
-                            <th width="160">Actions</th>
+                            <th style="width: 170px;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($pages as $page)
+                        @foreach($pages as $page)
                             <tr>
-                                <td><strong>{{ $page->title }}</strong></td>
+                                <td class="fw-semibold">{{ $page->title }}</td>
                                 <td><code>/pages/{{ $page->slug }}</code></td>
                                 <td>
-                                    @if($page->show_in_header) <span class="badge bg-primary">Header</span> @endif
-                                    @if($page->show_in_footer) <span class="badge bg-info text-dark">Footer</span> @endif
+                                    @if($page->show_in_header) <span class="cp-badge-soft-primary me-1">Header</span> @endif
+                                    @if($page->show_in_footer) <span class="cp-badge-soft-info me-1">Footer</span> @endif
                                     @if(!$page->show_in_header && !$page->show_in_footer) <span class="text-muted small">Hidden</span> @endif
                                 </td>
                                 <td>
-                                    <span class="badge bg-{{ $page->is_published ? 'success' : 'secondary' }}">
+                                    <span class="{{ $page->is_published ? 'cp-badge-soft-success' : 'cp-badge-soft-secondary' }}">
                                         {{ $page->is_published ? 'Published' : 'Draft' }}
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('company.pages.edit', $page) }}" class="btn btn-sm btn-warning">Edit</a>
-                                    <form action="{{ route('company.pages.destroy', $page) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this page?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></button>
-                                    </form>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ route('company.pages.edit', $page) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <form action="{{ route('company.pages.destroy', $page) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this page?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete page">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
-                        @empty
-                            <tr><td colspan="5" class="text-center text-muted py-4">No CMS pages created yet.</td></tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>
-            <div class="mt-3">{{ $pages->links() }}</div>
-        </div>
+        @endif
     </div>
+    @if($pages->hasPages())
+        <div class="card-footer bg-white d-flex justify-content-end">{{ $pages->links() }}</div>
+    @endif
 </div>
 @endsection
