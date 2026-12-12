@@ -216,7 +216,7 @@ const PROFILES: Record<ThemeSlug, ThemeVisualProfile> = {
     outlineBtnClass:
       'bg-transparent border-2 border-stone-700 hover:bg-stone-800 hover:text-white text-stone-800 rounded-md font-serif font-semibold transition',
     dividerClass: 'border-stone-300',
-    fontClass: 'font-serif',
+    fontClass: '',
   },
   modern: {
     slug: 'modern',
@@ -456,20 +456,23 @@ export function getFontStylesheetUrl(fontFamily?: string | null): string {
   const font = (fontFamily || 'Plus Jakarta Sans').trim();
   const families = new Set<string>([
     'Plus Jakarta Sans:wght@400;500;600;700;800',
+    'Inter:wght@400;500;600;700;800',
+    'Poppins:wght@400;500;600;700;800',
+    'Roboto:wght@400;500;700;900',
+    'Merriweather:ital,wght@0,400;0,700;1,400',
     'Playfair Display:ital,wght@0,600;0,700;1,600',
   ]);
 
-  const map: Record<string, string> = {
-    'Plus Jakarta Sans': 'Plus Jakarta Sans:wght@400;500;600;700;800',
-    Inter: 'Inter:wght@400;500;600;700;800',
-    Poppins: 'Poppins:wght@400;500;600;700;800',
-    Roboto: 'Roboto:wght@400;500;700;900',
-    Merriweather: 'Merriweather:ital,wght@0,400;0,700;1,400',
-  };
+  const knownKeys = new Set([
+    'Plus Jakarta Sans',
+    'Inter',
+    'Poppins',
+    'Roboto',
+    'Merriweather',
+    'Playfair Display',
+  ]);
 
-  if (map[font]) {
-    families.add(map[font]);
-  } else if (font.length > 0 && font.length <= 60) {
+  if (!knownKeys.has(font) && font.length > 0 && font.length <= 60) {
     families.add(`${encodeURIComponent(font).replace(/%20/g, '+')}:wght@400;500;600;700`);
   }
 
@@ -515,4 +518,17 @@ export function getFooterGridClass(colLayout?: string | null): string {
   if (colLayout === '2_col') return 'grid-cols-1 md:grid-cols-2';
   if (colLayout === '4_col') return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5';
   return 'grid-cols-1 md:grid-cols-4';
+}
+
+export function getEstimatedHeaderHeight(
+  themeSlug?: string,
+  headerHeight?: string | null,
+  logoSize?: string | null,
+): number {
+  const twoRow = themeSlug === 'classic' || themeSlug === 'corporate-theme';
+  let base = twoRow ? 116 : 74;
+  if (headerHeight === 'compact') base = twoRow ? 102 : 62;
+  if (headerHeight === 'tall') base = twoRow ? 134 : 90;
+  if (logoSize === 'large') base += 14;
+  return base;
 }

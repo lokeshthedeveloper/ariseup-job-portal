@@ -1,14 +1,17 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-stone-50 border-b border-stone-300 text-stone-900 font-serif"
+    class="bg-stone-50 border-b border-stone-200 text-stone-900"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-8']">
       <div class="text-center max-w-2xl mx-auto">
         <p class="text-xs italic text-primary-700 mb-2">Featured Directory</p>
-        <h2 class="text-3xl md:text-4xl font-bold text-stone-900 mb-2" :style="headingStyle">
+        <h2
+          class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-2"
+          :style="headingStyle"
+        >
           {{ headingText }}
         </h2>
         <p class="text-base text-stone-600" :style="subheadingStyle">{{ subheadingText }}</p>

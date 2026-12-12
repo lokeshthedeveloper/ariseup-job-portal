@@ -117,15 +117,26 @@ useHead(() => {
   const portalMode = config?.company?.portal_mode || 'corporate_erp';
   const activeLocale =
     portalMode === 'corporate_erp' ? 'en' : config?.tenant_settings?.default_locale || 'en';
-  const fontFamily = config?.tenant_settings?.font_family || 'Inter';
+  const rawFont = String(config?.tenant_settings?.font_family || 'Plus Jakarta Sans').trim();
+  const fontFamily = rawFont.replace(/["\\;\n\r{}]/g, '') || 'Plus Jakarta Sans';
+  const isSerifFont = fontFamily.toLowerCase() === 'merriweather';
   const faviconHref = config?.tenant_settings?.favicon_path || '/favicon.ico';
   const fontStylesheetHref = getFontStylesheetUrl(fontFamily);
+
+  const sansStack = `"${fontFamily}", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+  const serifStack = isSerifFont
+    ? '"Merriweather", "Playfair Display", Georgia, Cambria, serif'
+    : '"Playfair Display", Georgia, Cambria, serif';
 
   let css = ':root {\n';
   for (const [varName, rgb] of Object.entries(vars)) {
     css += `  ${varName}: ${rgb};\n`;
   }
-  css += `}\nbody { font-family: "${fontFamily}", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }`;
+  css += `  --portal-font-sans: ${sansStack};\n`;
+  css += `  --portal-font-serif: ${serifStack};\n`;
+  css += `  --portal-font-family: ${isSerifFont ? 'var(--portal-font-serif)' : 'var(--portal-font-sans)'};\n`;
+  css += '}\n';
+  css += 'html, body { font-family: var(--portal-font-family); }';
 
   return {
     htmlAttrs: {

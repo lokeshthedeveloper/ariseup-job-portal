@@ -4,11 +4,16 @@
     class="relative overflow-hidden border-b border-slate-200 transition-all"
     :class="[
       getHeroPaddingClass(sectionHeight),
-      isHeroMergedHeader ? '' : sectionFrameClass,
+      sectionFrameClass,
       bannerAppearance.isDarkSurface ? 'text-white' : 'text-slate-900',
     ]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10', containerClass]">
       <div
         class="space-y-6"
@@ -102,7 +107,7 @@ const {
   bannerAppearance,
   showTrendingTags,
   showSecondaryCta,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Find The Job That Fits Your Life',
   subheading_text:

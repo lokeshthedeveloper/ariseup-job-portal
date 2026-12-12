@@ -2,9 +2,14 @@
   <section
     v-if="isVisible"
     class="relative overflow-hidden transition-all"
-    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10', containerClass]">
       <div
         class="rounded-[2.75rem] p-8 md:p-14 shadow-lg border relative overflow-hidden transition-all"
@@ -129,7 +134,7 @@ const {
   bannerAppearance,
   showTrendingTags,
   showSecondaryCta,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Search Your Dream Career',
   subheading_text: 'Explore verified opportunities from respected teams hiring across industries.',

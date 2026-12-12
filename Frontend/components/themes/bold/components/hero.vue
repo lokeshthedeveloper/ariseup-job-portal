@@ -2,9 +2,14 @@
   <section
     v-if="isVisible"
     class="border-b-4 border-slate-950 text-white relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10 space-y-8', containerClass]">
       <div class="space-y-4">
         <span
@@ -78,7 +83,7 @@ const {
   bannerAppearance,
   showTrendingTags,
   showSecondaryCta,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Real Roles. Zero Fluff.',
   subheading_text: 'High-impact career opportunities straight from verified hiring teams.',

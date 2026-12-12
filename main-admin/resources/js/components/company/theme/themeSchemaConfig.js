@@ -153,11 +153,10 @@ export const componentFeatureSchemas = {
   'banner-with-search-job-form': {
     has_heading: true,
     has_subheading: true,
-    has_button: true,
-    has_search_inputs: true,
-    heading_label: 'Search Banner Heading',
-    subheading_label: 'Search Banner Subheading',
-    button_label: 'Search Button Text',
+    has_button: false,
+    has_search_inputs: false,
+    heading_label: 'Categories Heading Text',
+    subheading_label: 'Categories Subtitle',
   },
   'why-choose-us': {
     has_heading: true,
@@ -628,36 +627,15 @@ export const componentStructuralControls = {
       default: true,
     },
     {
-      key: 'show_trending_tags',
-      label: 'Show Trending Search Tags',
+      key: 'show_trust_strip',
+      label: 'Show Partner Logo Trust Strip',
       type: 'checkbox',
       default: true,
     },
-    CTRL_BANNER_PATTERN,
-    {
-      key: 'search_position',
-      label: 'Search Box Placement',
-      type: 'select',
-      default: 'bottom',
-      options: [
-        { value: 'bottom', label: 'Centered Below Copy' },
-        { value: 'right', label: 'Split Right Column' },
-      ],
-    },
-    {
-      key: 'search_layout',
-      label: 'Search Inputs Layout',
-      type: 'select',
-      default: 'row',
-      options: [
-        { value: 'row', label: 'Single Horizontal Row' },
-        { value: 'stacked', label: 'Vertical Stacked Form' },
-      ],
-    },
-    CTRL_INPUT_STYLE,
+    CTRL_CARD_STYLE,
     {
       key: 'section_height',
-      label: 'Banner Height',
+      label: 'Section Padding Height',
       type: 'select',
       default: 'standard',
       options: [
@@ -666,7 +644,6 @@ export const componentStructuralControls = {
         { value: 'tall', label: 'Tall' },
       ],
     },
-    CTRL_BUTTON_STYLE,
   ],
   'why-choose-us': [
     CTRL_CONTENT_WIDTH,
@@ -1006,11 +983,8 @@ export const defaultComponentSettings = {
     is_visible: true,
   },
   'banner-with-search-job-form': {
-    heading_text: 'Find Your Dream Job Today',
-    subheading_text: 'Connect with verified employers and explore roles matched to your skills.',
-    button_text: 'Search Jobs',
-    search_placeholder: 'Job title, keywords, or company',
-    location_placeholder: 'City, state, or remote',
+    heading_text: 'Browse by category',
+    subheading_text: 'Explore verified hiring departments and open specialties.',
     is_visible: true,
   },
   'why-choose-us': {

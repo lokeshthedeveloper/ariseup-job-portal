@@ -59,6 +59,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   } = useThemeConfig();
 
   const route = useRoute();
+  const isHeaderScrolled = useState<boolean>('portalHeaderScrolled', () => false);
 
   const findComponentBySlug = (targetSlug: string) => {
     const components = themeConfig.value?.components;
@@ -136,6 +137,17 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     () => slug === 'header' && bgColor.value.toLowerCase() === 'transparent',
   );
 
+  const isStickyEnabled = computed<boolean>(() => {
+    const headerCfgSticky = themeConfig.value?.tenant_settings?.header_config?.sticky_header;
+    const compSticky = rawSettings.value?.sticky_header;
+    if (headerCfgSticky === false || compSticky === false) {
+      return false;
+    }
+    if (typeof compSticky === 'boolean') return compSticky;
+    if (typeof headerCfgSticky === 'boolean') return headerCfgSticky;
+    return true;
+  });
+
   const isHeroMergedHeader = computed<boolean>(() => {
     if ((route?.path || '/') !== '/') return false;
     const headerRaw = findComponentBySlug('header')?.settings || null;
@@ -149,6 +161,13 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
       isComponentVisible('hero', true) &&
       isComponentVisible('slider', true)
     );
+  });
+
+  const isDirectHeroOverlay = computed<boolean>(() => {
+    if (!isHeroMergedHeader.value) return false;
+    const hasSidebar = isComponentVisible('sidebar', true);
+    const hasNav = isComponentVisible('navigation', true);
+    return !hasSidebar && !hasNav;
   });
 
   const heroHeaderAppearance = computed(() => {
@@ -184,12 +203,15 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
 
   const containerStyle = computed(() => {
     const style: Record<string, string> = {};
-    if (slug === 'header' && isHeroMergedHeader.value) {
+    if (slug === 'header' && isDirectHeroOverlay.value && !isHeaderScrolled.value) {
       style.background = 'transparent';
       style.backgroundColor = 'transparent';
       style.backgroundImage = 'none';
     } else if (isTransparentHeader.value && heroHeaderAppearance.value) {
       Object.assign(style, heroHeaderAppearance.value.style);
+      if (isDirectHeroOverlay.value && isHeaderScrolled.value) {
+        style.backdropFilter = 'blur(12px)';
+      }
     } else if (bgColor.value) {
       style.background = bgColor.value;
       if (!bgColor.value.includes('gradient')) {
@@ -292,13 +314,13 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const sectionHeight = computed<'compact' | 'standard' | 'tall'>(
     () => (rawSettings.value?.section_height as any) || 'standard',
   );
-  const searchPosition = computed<'bottom' | 'inline' | 'right'>(
+  const searchPosition = computed<'bottom' | 'top' | 'inline' | 'right'>(
     () => (rawSettings.value?.search_position as any) || 'bottom',
   );
   const inputStyle = computed(() => rawSettings.value?.input_style || undefined);
-  const searchLayout = computed<'row' | 'stacked'>(() =>
-    rawSettings.value?.search_layout === 'stacked' ? 'stacked' : 'row',
-  );
+  const searchLayout = computed<
+    'row' | 'stacked' | 'filter_matrix' | 'tabbed_explorer' | 'split_assistant' | 'compact_strip'
+  >(() => (rawSettings.value?.search_layout as any) || 'filter_matrix');
   const formLayout = computed<'split' | 'centered' | 'wide'>(
     () => (rawSettings.value?.form_layout as any) || 'split',
   );
@@ -442,6 +464,9 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     showSecondaryCta,
     isTransparentHeader,
     isHeroMergedHeader,
+    isDirectHeroOverlay,
+    isStickyEnabled,
+    isHeaderScrolled,
     headerSurfaceDark,
   };
 }

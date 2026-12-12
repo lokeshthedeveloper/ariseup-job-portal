@@ -1,14 +1,17 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-stone-100 border-b border-stone-300 text-stone-900 font-serif"
+    class="bg-stone-100 border-b border-stone-200 text-stone-900"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
     <div :class="containerClass">
       <div class="text-center max-w-2xl mx-auto mb-12">
         <p class="text-xs italic text-primary-700 mb-2">Testimonials</p>
-        <h2 class="text-3xl md:text-4xl font-bold text-stone-900 mb-3" :style="headingStyle">
+        <h2
+          class="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-3"
+          :style="headingStyle"
+        >
           {{ headingText }}
         </h2>
         <div class="w-16 border-t border-stone-400 mx-auto my-3" />
@@ -21,14 +24,17 @@
         <div
           v-for="item in testimonials"
           :key="item.name"
-          class="bg-white border border-stone-300 rounded-md p-8 flex flex-col justify-between gap-6 text-center"
+          class="bg-white border border-stone-200 rounded-lg p-7 shadow-sm flex flex-col justify-between gap-6 text-center"
           :class="
             layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
           "
         >
           <div class="space-y-3 flex flex-col items-center">
             <RatingStars />
-            <p class="text-stone-700 italic text-sm leading-relaxed" :style="subheadingStyle">
+            <p
+              class="text-stone-700 font-serif italic text-sm leading-relaxed"
+              :style="subheadingStyle"
+            >
               &ldquo;{{ item.quote }}&rdquo;
             </p>
           </div>

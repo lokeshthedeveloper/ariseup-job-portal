@@ -45,9 +45,10 @@ export interface ComponentSettings {
   content_width?: SectionWidthPreset;
   media_position?: 'left' | 'right' | 'background' | 'none';
   section_height?: 'compact' | 'standard' | 'tall';
-  search_position?: 'bottom' | 'inline' | 'right';
+  search_position?: 'bottom' | 'top' | 'inline' | 'right';
   input_style?: 'rounded' | 'square' | 'pill';
-  search_layout?: 'row' | 'stacked';
+  search_layout?:
+    'row' | 'stacked' | 'filter_matrix' | 'tabbed_explorer' | 'split_assistant' | 'compact_strip';
   form_layout?: 'split' | 'centered' | 'wide';
   card_style?: 'elevated' | 'bordered' | 'flat' | 'glass';
   sidebar_position?: 'left' | 'right' | 'top';

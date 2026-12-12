@@ -62,14 +62,7 @@
 
       <!-- Second Desktop Row: Nav + Auth -->
       <div class="hidden lg:flex items-center justify-between gap-4 pt-3">
-        <span
-          class="text-[11px] font-sans uppercase tracking-[0.2em]"
-          :class="headerSurfaceDark ? 'text-stone-300' : 'text-stone-500'"
-        >
-          Career Folio
-        </span>
-
-        <nav class="flex items-center flex-wrap gap-7 font-serif" :class="navAlignClass">
+        <nav class="flex flex-1 items-center flex-wrap gap-7 font-serif" :class="navAlignClass">
           <NuxtLink
             v-for="item in primaryNavLinks"
             :key="item.to"
@@ -116,7 +109,6 @@ import { computed, ref } from 'vue';
 import { getHeaderPaddingClass } from '~/utils/themeTokens';
 
 const {
-  settings,
   isVisible,
   headingText,
   buttonText,
@@ -134,7 +126,9 @@ const {
   mobileMenuStyle,
   logoSize,
   isTransparentHeader,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
+  isStickyEnabled,
+  isHeaderScrolled,
   headerSurfaceDark,
 } = useComponentSettings('header', {
   heading_text: 'Heritage Portal',
@@ -142,7 +136,7 @@ const {
   secondary_button_text: 'Sign In',
 });
 
-const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
+const { primaryNavLinks } = usePortalNavigation();
 const isMenuOpen = ref(false);
 
 const surfaceClass = computed(() => {
@@ -152,23 +146,24 @@ const surfaceClass = computed(() => {
   return headerSurfaceDark.value ? 'bg-stone-950 text-stone-100' : 'bg-stone-50 text-stone-900';
 });
 
-const stickyClass = computed(() =>
-  !isHeroMergedHeader.value && (settings.value?.sticky_header ?? isStickyHeader.value)
-    ? 'sticky top-0'
-    : 'relative',
-);
+const stickyClass = computed(() => (isStickyEnabled.value ? 'sticky top-0' : 'relative'));
 
 const frameClass = computed(() => {
-  if (borderShadow.value === 'none') return '';
-  if (isHeroMergedHeader.value) {
-    return headerSurfaceDark.value ? 'border-b border-white/10' : 'border-b border-stone-900/10';
+  if (borderShadow.value === 'none') {
+    return isDirectHeroOverlay.value && isHeaderScrolled.value ? 'shadow-md' : '';
+  }
+  if (isDirectHeroOverlay.value) {
+    const tone = headerSurfaceDark.value
+      ? 'border-b border-white/10'
+      : 'border-b border-stone-900/10';
+    return isHeaderScrolled.value ? `${tone} shadow-md` : tone;
   }
   if (isTransparentHeader.value && headerSurfaceDark.value) {
     if (borderShadow.value === 'shadow') return 'border-b border-white/20 shadow-sm';
-    return 'border-b-2 border-double border-white/25';
+    return 'border-b border-white/20';
   }
   if (borderShadow.value === 'shadow') return 'border-b border-stone-300 shadow-sm';
-  return 'border-b-2 border-double border-stone-300';
+  return 'border-b border-stone-200';
 });
 
 const navAlignClass = computed(() => {

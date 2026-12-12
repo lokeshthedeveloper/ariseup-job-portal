@@ -9,7 +9,7 @@
     <div
       class="border-b"
       :class="
-        isHeroMergedHeader
+        isDirectHeroOverlay
           ? headerSurfaceDark
             ? 'bg-black/25 text-slate-200 border-white/10'
             : 'bg-slate-900/85 text-slate-200 border-slate-800/40'
@@ -129,7 +129,6 @@ import { computed, ref } from 'vue';
 import { getHeaderPaddingClass } from '~/utils/themeTokens';
 
 const {
-  settings,
   isVisible,
   headingText,
   buttonText,
@@ -147,7 +146,9 @@ const {
   mobileMenuStyle,
   logoSize,
   isTransparentHeader,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
+  isStickyEnabled,
+  isHeaderScrolled,
   headerSurfaceDark,
 } = useComponentSettings('header', {
   heading_text: 'Corporate Portal',
@@ -155,7 +156,7 @@ const {
   secondary_button_text: 'Sign In',
 });
 
-const { companyName, companyEmail, primaryNavLinks, isStickyHeader } = usePortalNavigation();
+const { companyName, companyEmail, primaryNavLinks } = usePortalNavigation();
 const isMenuOpen = ref(false);
 
 const surfaceClass = computed(() => {
@@ -165,18 +166,17 @@ const surfaceClass = computed(() => {
   return headerSurfaceDark.value ? 'bg-slate-950 text-white' : 'bg-white text-slate-900';
 });
 
-const stickyClass = computed(() =>
-  !isHeroMergedHeader.value && (settings.value?.sticky_header ?? isStickyHeader.value)
-    ? 'sticky top-0'
-    : 'relative',
-);
+const stickyClass = computed(() => (isStickyEnabled.value ? 'sticky top-0' : 'relative'));
 
 const frameClass = computed(() => {
-  if (borderShadow.value === 'none') return '';
-  if (isHeroMergedHeader.value) {
-    return headerSurfaceDark.value
+  if (borderShadow.value === 'none') {
+    return isDirectHeroOverlay.value && isHeaderScrolled.value ? 'shadow-md' : '';
+  }
+  if (isDirectHeroOverlay.value) {
+    const tone = headerSurfaceDark.value
       ? 'border-b border-white/10'
       : 'border-b border-slate-900/10';
+    return isHeaderScrolled.value ? `${tone} shadow-md` : tone;
   }
   if (isTransparentHeader.value) {
     const borderTone = headerSurfaceDark.value

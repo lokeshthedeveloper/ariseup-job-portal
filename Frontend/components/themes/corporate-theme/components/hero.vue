@@ -2,9 +2,14 @@
   <section
     v-if="isVisible"
     class="border-b-2 border-slate-300 relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10', containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div
@@ -106,7 +111,7 @@ const {
   bannerAppearance,
   showTrendingTags,
   showSecondaryCta,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Enterprise Talent Acquisition Without Friction',
   subheading_text:

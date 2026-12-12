@@ -1,7 +1,7 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-stone-900 text-stone-100 border-y-4 border-primary-700 font-serif"
+    class="bg-stone-900 text-stone-100 border-y-4 border-primary-700"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
@@ -9,7 +9,10 @@
       <div :class="layoutClass">
         <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
           <p class="text-xs italic text-primary-300 mb-2">Invitation</p>
-          <h2 class="text-3xl md:text-4xl font-bold text-stone-50 mb-4" :style="headingStyle">
+          <h2
+            class="text-3xl md:text-4xl font-serif font-bold text-stone-50 mb-4"
+            :style="headingStyle"
+          >
             {{ headingText }}
           </h2>
           <p class="text-base text-stone-300 leading-relaxed" :style="subheadingStyle">

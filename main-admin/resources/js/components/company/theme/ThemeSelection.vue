@@ -86,12 +86,9 @@
           class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100"
         >
           <div>
-            <h3 class="text-base font-bold text-slate-800 m-0">
-              Portal Theme, Typography &amp; Branding
-            </h3>
+            <h3 class="text-base font-bold text-slate-800 m-0">Portal Typography &amp; Branding</h3>
             <p class="text-sm text-slate-500 m-0 mt-1">
-              Configure base layout preset, brand colors, font family, favicon, and global layout
-              structure.
+              Configure portal font family, brand colors, company logo, favicon, and home banner.
             </p>
           </div>
           <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded">
@@ -99,33 +96,25 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Portal Font Family -->
+        <div
+          class="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
           <div>
-            <label for="base_theme_id" class="block text-sm font-bold text-slate-700 mb-1">
-              Base Portal Theme
+            <label for="font_family" class="block text-sm font-bold text-slate-800">
+              Portal Font Family
             </label>
-            <select
-              id="base_theme_id"
-              v-model="internalSelectedThemeId"
-              :disabled="!canEdit"
-              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 disabled:bg-slate-100"
-            >
-              <option :value="null">Default Theme</option>
-              <option v-for="theme in themes" :key="theme.id" :value="theme.id">
-                {{ theme.name }}
-              </option>
-            </select>
+            <span class="text-xs text-slate-500">
+              Applied across navigation, cards, body copy, and interactive controls on your portal.
+            </span>
           </div>
 
-          <div>
-            <label for="font_family" class="block text-sm font-bold text-slate-700 mb-1">
-              Font Family
-            </label>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
             <select
               id="font_family"
               v-model="internalFontFamily"
               :disabled="!canEdit"
-              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 disabled:bg-slate-100"
+              class="w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 disabled:bg-slate-100"
             >
               <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
               <option value="Inter">Inter</option>
@@ -133,31 +122,12 @@
               <option value="Roboto">Roboto</option>
               <option value="Merriweather">Merriweather</option>
             </select>
-          </div>
-
-          <div>
-            <label for="layout_structure" class="block text-sm font-bold text-slate-700 mb-1">
-              Layout Structure
-            </label>
-            <select
-              id="layout_structure"
-              v-model="internalLayoutStructure"
-              :disabled="!canEdit"
-              class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 disabled:bg-slate-100"
+            <span
+              class="px-3 py-1.5 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+              :style="{ fontFamily: `${internalFontFamily}, sans-serif` }"
             >
-              <option value="default">Default Standard (1280px)</option>
-              <option value="full">Full Width (100% Edge-to-Edge)</option>
-              <option value="fluid">Fluid Widescreen (1600px)</option>
-              <option value="wide">Wide Canvas (1440px)</option>
-              <option value="boxed">Boxed Framed (1280px Card Frame)</option>
-              <option value="standard">Standard Aligned (1280px)</option>
-              <option value="contained">Contained Medium (1152px)</option>
-              <option value="narrow">Narrow Focused (896px)</option>
-              <option value="compact">Compact Editorial (768px)</option>
-              <option value="corporate">Corporate Enterprise (1152px)</option>
-              <option value="modern">Modern SaaS (1280px)</option>
-              <option value="startup">Startup Wide (1440px)</option>
-            </select>
+              Aa Bb Cc &mdash; {{ internalFontFamily }}
+            </span>
           </div>
         </div>
 
@@ -1699,7 +1669,7 @@ watch(
 onMounted(() => {
   internalSelectedThemeId.value = props.selectedTheme ? Number(props.selectedTheme) : null;
   internalFontFamily.value = props.tenantSetting?.font_family || 'Plus Jakarta Sans';
-  internalLayoutStructure.value = props.tenantSetting?.layout_structure || 'default';
+  internalLayoutStructure.value = 'default';
   internalFaviconUrl.value = props.faviconPreviewUrl || '';
   internalLogoUrl.value = props.logoPreviewUrl || '';
   internalLogoSize.value = props.tenantSetting?.logo_size || 'medium';
@@ -1753,6 +1723,16 @@ onMounted(() => {
     };
   });
 
+  // Keep Header component sticky_header & global header_config.sticky_header synchronized
+  const headerComp = props.components.find((c) => c.slug === 'header');
+  if (headerComp && internalComponentSettings.value[headerComp.id]) {
+    const initialSticky =
+      props.tenantSetting?.header_config?.sticky_header !== false &&
+      internalComponentSettings.value[headerComp.id].sticky_header !== false;
+    internalHeaderConfig.value.sticky_header = initialSticky;
+    internalComponentSettings.value[headerComp.id].sticky_header = initialSticky;
+  }
+
   if (props.selectedComponents && !Array.isArray(props.selectedComponents)) {
     for (const [componentId, themeId] of Object.entries(props.selectedComponents)) {
       internalSelectedComponents.value[componentId] = themeId !== null ? Number(themeId) : null;
@@ -1764,6 +1744,32 @@ onMounted(() => {
     refreshLivePreview();
   }
 });
+
+const headerComponentObj = computed(() => props.components.find((c) => c.slug === 'header'));
+watch(
+  () => internalHeaderConfig.value.sticky_header,
+  (val) => {
+    const comp = headerComponentObj.value;
+    if (
+      comp &&
+      internalComponentSettings.value[comp.id] &&
+      internalComponentSettings.value[comp.id].sticky_header !== Boolean(val)
+    ) {
+      internalComponentSettings.value[comp.id].sticky_header = Boolean(val);
+    }
+  },
+);
+watch(
+  () => {
+    const comp = headerComponentObj.value;
+    return comp ? internalComponentSettings.value[comp.id]?.sticky_header : undefined;
+  },
+  (val) => {
+    if (typeof val === 'boolean' && internalHeaderConfig.value.sticky_header !== val) {
+      internalHeaderConfig.value.sticky_header = val;
+    }
+  },
+);
 
 // Favicon Upload & Delete
 const { isPending: isUploadingFavicon, mutate: uploadFavicon } = useMutation({

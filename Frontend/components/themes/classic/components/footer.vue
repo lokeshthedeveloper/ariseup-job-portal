@@ -1,7 +1,7 @@
 <template>
   <footer
     v-if="isVisible"
-    class="bg-stone-900 text-stone-300 border-t-4 border-double border-stone-700 py-14 font-serif"
+    class="bg-stone-900 text-stone-300 border-t-4 border-double border-stone-700 py-14"
     :style="containerStyle"
   >
     <div :class="containerClass">
@@ -30,7 +30,9 @@
         </div>
 
         <div>
-          <h4 class="text-base font-bold text-stone-100 mb-4" :style="headingStyle">Directory</h4>
+          <h4 class="text-base font-serif font-bold text-stone-100 mb-4" :style="headingStyle">
+            Directory
+          </h4>
           <ul class="space-y-2.5 text-sm">
             <li v-for="link in footerQuickLinks" :key="link.to">
               <NuxtLink
@@ -45,7 +47,7 @@
         </div>
 
         <div v-if="columnLayout !== '2_col'">
-          <h4 class="text-base font-bold text-stone-100 mb-4" :style="headingStyle">
+          <h4 class="text-base font-serif font-bold text-stone-100 mb-4" :style="headingStyle">
             For Organizations
           </h4>
           <ul class="space-y-2.5 text-sm">
@@ -62,7 +64,9 @@
         </div>
 
         <div v-if="columnLayout === '4_col'">
-          <h4 class="text-base font-bold text-stone-100 mb-4" :style="headingStyle">Specialties</h4>
+          <h4 class="text-base font-serif font-bold text-stone-100 mb-4" :style="headingStyle">
+            Specialties
+          </h4>
           <ul class="space-y-2.5 text-sm">
             <li v-for="link in categoryNavLinks.slice(0, 4)" :key="link.to">
               <NuxtLink

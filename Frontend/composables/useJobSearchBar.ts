@@ -49,6 +49,8 @@ export interface PortalPublicSummary {
   active_jobs_count: number;
   hiring_companies_count: number;
   industries: PortalIndustryCategory[];
+  employment_types: string[];
+  work_modes: string[];
 }
 
 export const usePortalPublicSummary = () => {
@@ -84,16 +86,27 @@ export const usePortalPublicSummary = () => {
               b.active_jobs_count - a.active_jobs_count || a.name.localeCompare(b.name),
           );
 
+        const rawTypes = Array.isArray(jobsRes?.facets?.employment_types)
+          ? jobsRes.facets.employment_types
+          : ['full_time', 'part_time', 'contract', 'internship', 'freelance'];
+        const rawModes = Array.isArray(jobsRes?.facets?.work_modes)
+          ? jobsRes.facets.work_modes
+          : ['remote', 'hybrid', 'onsite'];
+
         return {
           active_jobs_count: Number.isFinite(jobsTotal) ? jobsTotal : 0,
           hiring_companies_count: Number.isFinite(companiesTotal) ? companiesTotal : 0,
           industries,
+          employment_types: rawTypes.map((v: any) => String(v)).filter(Boolean),
+          work_modes: rawModes.map((v: any) => String(v)).filter(Boolean),
         };
       } catch {
         return {
           active_jobs_count: 0,
           hiring_companies_count: 0,
           industries: [],
+          employment_types: ['full_time', 'part_time', 'contract', 'internship', 'freelance'],
+          work_modes: ['remote', 'hybrid', 'onsite'],
         };
       }
     },
@@ -103,10 +116,23 @@ export const usePortalPublicSummary = () => {
   const activeJobsCount = computed(() => data.value?.active_jobs_count ?? 0);
   const hiringCompaniesCount = computed(() => data.value?.hiring_companies_count ?? 0);
   const topIndustries = computed(() => (data.value?.industries || []).slice(0, 10));
+  const employmentTypes = computed(
+    () =>
+      data.value?.employment_types || [
+        'full_time',
+        'part_time',
+        'contract',
+        'internship',
+        'freelance',
+      ],
+  );
+  const workModes = computed(() => data.value?.work_modes || ['remote', 'hybrid', 'onsite']);
 
   return {
     activeJobsCount,
     hiringCompaniesCount,
     topIndustries,
+    employmentTypes,
+    workModes,
   };
 };

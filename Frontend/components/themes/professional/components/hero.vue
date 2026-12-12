@@ -2,9 +2,14 @@
   <section
     v-if="isVisible"
     class="text-white border-b border-slate-800 relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10', containerClass]">
       <div
         class="border-b border-white/15 pb-5 mb-8 flex flex-wrap items-center justify-between gap-4"
@@ -89,7 +94,7 @@ const {
   bannerAppearance,
   showTrendingTags,
   showSecondaryCta,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Strategic Careers & Executive Hiring',
   subheading_text:

@@ -1,13 +1,21 @@
 <template>
   <section
     v-if="isVisible"
-    class="border-b-2 border-stone-300 font-serif text-white relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    class="border-b border-stone-200/80 text-white relative overflow-hidden"
+    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10', containerClass]">
       <div class="text-center max-w-4xl mx-auto space-y-6">
-        <h1 class="text-4xl md:text-6xl font-bold text-white leading-tight" :style="headingStyle">
+        <h1
+          class="text-4xl md:text-6xl font-serif font-bold text-white leading-tight"
+          :style="headingStyle"
+        >
           {{ headingText }}
         </h1>
         <div class="w-24 border-t-2 border-primary-300 mx-auto" />
@@ -45,7 +53,7 @@
             </NuxtLink>
           </template>
           <span>&bull;</span>
-          <NuxtLink to="/blog" class="hover:text-white transition">Career Folio</NuxtLink>
+          <NuxtLink to="/blog" class="hover:text-white transition">Blog &amp; Insights</NuxtLink>
         </div>
       </div>
     </div>
@@ -74,7 +82,7 @@ const {
   bannerAppearance,
   showTrendingTags,
   showSecondaryCta,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Enduring Careers Built on Craft',
   subheading_text:

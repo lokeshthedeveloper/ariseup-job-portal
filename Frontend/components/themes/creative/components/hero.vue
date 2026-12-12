@@ -4,11 +4,16 @@
     class="relative overflow-hidden transition-all"
     :class="[
       getHeroPaddingClass(sectionHeight),
-      isHeroMergedHeader ? '' : sectionFrameClass,
+      sectionFrameClass,
       bannerAppearance.isDarkSurface ? 'text-white' : 'text-slate-900',
     ]"
-    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+    :style="bannerAppearance.style"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="['relative z-10', containerClass]">
       <div
         class="rounded-[2.5rem] p-8 md:p-14 border-2 shadow-2xl relative overflow-hidden"
@@ -105,7 +110,7 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Work Where Your Ambition Thrives',
   subheading_text:

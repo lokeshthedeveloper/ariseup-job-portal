@@ -45,6 +45,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          'var(--portal-font-sans, "Plus Jakarta Sans")',
           'Inter',
           'system-ui',
           '-apple-system',
@@ -54,6 +55,14 @@ export default {
           'Helvetica Neue',
           'Arial',
           'sans-serif',
+        ],
+        serif: [
+          'var(--portal-font-serif, "Playfair Display")',
+          'Georgia',
+          'Cambria',
+          '"Times New Roman"',
+          'Times',
+          'serif',
         ],
       },
     },

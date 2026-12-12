@@ -1,8 +1,6 @@
 <template>
   <NuxtLayout name="theme">
-    <template v-if="showHeroSection" #hero>
-      <component :is="heroComponent" />
-    </template>
+    <component :is="heroComponent" v-if="showHeroSection" />
 
     <component :is="bannerComponent" />
 

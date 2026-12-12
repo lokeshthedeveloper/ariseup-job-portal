@@ -144,6 +144,31 @@
             </option>
           </select>
           <select
+            v-model="filters.exp_max"
+            class="px-3 py-1.5 text-xs outline-none"
+            :class="inputClass"
+            @change="applyFilters(1)"
+          >
+            <option value="">Any Experience</option>
+            <option value="1">Entry / 0–1 yr</option>
+            <option value="3">Up to 3 yrs</option>
+            <option value="5">Up to 5 yrs</option>
+            <option value="8">Up to 8 yrs</option>
+            <option value="15">8+ yrs</option>
+          </select>
+          <select
+            v-model="filters.salary_min"
+            class="px-3 py-1.5 text-xs outline-none"
+            :class="inputClass"
+            @change="applyFilters(1)"
+          >
+            <option value="">Any Salary</option>
+            <option value="30000">30,000+</option>
+            <option value="60000">60,000+</option>
+            <option value="100000">100,000+</option>
+            <option value="150000">150,000+</option>
+          </select>
+          <select
             v-model="filters.sort"
             class="px-3 py-1.5 text-xs outline-none"
             :class="inputClass"
@@ -439,6 +464,8 @@ const filters = reactive({
   industry_id: String(route.query.industry_id || ''),
   industry: String(route.query.industry || ''),
   employer_id: String(route.query.employer_id || ''),
+  exp_max: String(route.query.exp_max || ''),
+  salary_min: String(route.query.salary_min || ''),
   sort: String(route.query.sort || 'featured'),
 });
 
@@ -454,6 +481,8 @@ watch(
     filters.industry_id = String(q.industry_id || '');
     filters.industry = String(q.industry || '');
     filters.employer_id = String(q.employer_id || '');
+    filters.exp_max = String(q.exp_max || '');
+    filters.salary_min = String(q.salary_min || '');
     filters.sort = String(q.sort || 'featured');
     currentPage.value = Number(q.page || 1);
   },
@@ -479,6 +508,8 @@ const {
           ...(filters.industry_id ? { industry_id: filters.industry_id } : {}),
           ...(filters.industry ? { industry: filters.industry } : {}),
           ...(filters.employer_id ? { employer_id: filters.employer_id } : {}),
+          ...(filters.exp_max ? { exp_max: filters.exp_max } : {}),
+          ...(filters.salary_min ? { salary_min: filters.salary_min } : {}),
           sort: filters.sort || 'featured',
           page: currentPage.value,
           per_page: perPage.value,
@@ -506,7 +537,9 @@ const hasActiveFilters = computed(() =>
     filters.work_mode ||
     filters.industry_id ||
     filters.industry ||
-    filters.employer_id,
+    filters.employer_id ||
+    filters.exp_max ||
+    filters.salary_min,
   ),
 );
 
@@ -544,6 +577,8 @@ const resetFilters = async () => {
   filters.industry_id = '';
   filters.industry = '';
   filters.employer_id = '';
+  filters.exp_max = '';
+  filters.salary_min = '';
   filters.sort = 'featured';
   currentPage.value = 1;
   await refresh();

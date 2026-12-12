@@ -3,24 +3,30 @@
     v-if="isVisible"
     class="border-b border-zinc-200/80 transition-all"
     :class="[
-      isHeroMergedHeader ? 'bg-transparent' : 'bg-white',
+      isDirectHeroOverlay ? '' : 'bg-white',
       getHeroPaddingClass(sectionHeight),
-      isHeroMergedHeader ? '' : sectionFrameClass,
+      sectionFrameClass,
     ]"
+    :style="isDirectHeroOverlay ? bannerAppearance.style : {}"
   >
+    <div
+      v-if="isDirectHeroOverlay"
+      aria-hidden="true"
+      :style="{ height: 'var(--portal-hero-header-h, 0px)' }"
+    />
     <div :class="containerClass">
       <div
         class="rounded-[2rem] p-8 md:p-12 lg:p-14 border shadow-xl shadow-zinc-200/40 relative overflow-hidden"
         :class="[
           bannerAppearance.isDarkSurface
-            ? isHeroMergedHeader
+            ? isDirectHeroOverlay
               ? 'bg-zinc-950/45 border-white/15 backdrop-blur-md text-white'
               : 'border-zinc-800 text-white'
-            : isHeroMergedHeader
+            : isDirectHeroOverlay
               ? 'bg-white/65 border-zinc-200/80 backdrop-blur-md text-zinc-900'
               : 'border-zinc-200/80 text-zinc-900',
         ]"
-        :style="isHeroMergedHeader ? {} : bannerAppearance.style"
+        :style="isDirectHeroOverlay ? {} : bannerAppearance.style"
       >
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
           <div
@@ -137,7 +143,7 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
 } = useComponentSettings('hero-section', {
   heading_text: 'Faster Path to Your Next Role',
   subheading_text: 'Clean search, verified hiring teams, and transparent application tracking.',

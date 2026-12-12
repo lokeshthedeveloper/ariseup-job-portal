@@ -100,7 +100,6 @@ import { computed, ref } from 'vue';
 import { getHeaderPaddingClass } from '~/utils/themeTokens';
 
 const {
-  settings,
   isVisible,
   headingText,
   buttonText,
@@ -118,7 +117,9 @@ const {
   mobileMenuStyle,
   logoSize,
   isTransparentHeader,
-  isHeroMergedHeader,
+  isDirectHeroOverlay,
+  isStickyEnabled,
+  isHeaderScrolled,
   headerSurfaceDark,
 } = useComponentSettings('header', {
   heading_text: 'Company Portal',
@@ -126,7 +127,7 @@ const {
   secondary_button_text: 'Login',
 });
 
-const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
+const { primaryNavLinks } = usePortalNavigation();
 const isMenuOpen = ref(false);
 
 const surfaceClass = computed(() => {
@@ -138,16 +139,17 @@ const surfaceClass = computed(() => {
     : 'bg-white text-slate-900';
 });
 
-const stickyClass = computed(() =>
-  !isHeroMergedHeader.value && (settings.value?.sticky_header ?? isStickyHeader.value)
-    ? 'sticky top-0'
-    : 'relative',
-);
+const stickyClass = computed(() => (isStickyEnabled.value ? 'sticky top-0' : 'relative'));
 
 const frameClass = computed(() => {
-  if (borderShadow.value === 'none') return '';
-  if (isHeroMergedHeader.value) {
-    return headerSurfaceDark.value ? 'border-b border-white/10' : 'border-b border-slate-900/5';
+  if (borderShadow.value === 'none') {
+    return isDirectHeroOverlay.value && isHeaderScrolled.value ? 'shadow-lg' : '';
+  }
+  if (isDirectHeroOverlay.value) {
+    const tone = headerSurfaceDark.value
+      ? 'border-b border-white/10'
+      : 'border-b border-slate-900/5';
+    return isHeaderScrolled.value ? `${tone} shadow-lg` : tone;
   }
   if (!headerSurfaceDark.value) {
     return borderShadow.value === 'shadow'

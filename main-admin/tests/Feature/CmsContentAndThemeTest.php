@@ -736,4 +736,65 @@ class CmsContentAndThemeTest extends TestCase
             ->assertJsonPath('data.components.header.settings.bg_color', 'transparent')
             ->assertJsonPath('data.components.hero-section.settings.bg_color', '#3b0764');
     }
+
+    public function test_banner_category_toggles_and_sticky_header_config_persist(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Category Section Corp', 'category-section.local');
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['default-theme']->id,
+                'header_config' => [
+                    'sticky_header' => false,
+                    'show_employer_menu' => true,
+                    'show_referral_menu' => true,
+                ],
+                'component_settings' => [
+                    $components['header']->id => ['sticky_header' => false],
+                    $components['banner-with-search-job-form']->id => [
+                        'heading_text' => 'Custom Specialties',
+                        'show_categories_grid' => true,
+                        'show_trust_strip' => false,
+                        'card_style' => 'bordered',
+                    ],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->postJson('/api/company/config', ['hostname' => 'category-section.local'])
+            ->assertOk()
+            ->assertJsonPath('data.tenant_settings.header_config.sticky_header', false)
+            ->assertJsonPath('data.components.header.settings.sticky_header', false)
+            ->assertJsonPath('data.components.banner-with-search-job-form.settings.heading_text', 'Custom Specialties')
+            ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_categories_grid', true)
+            ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_trust_strip', false)
+            ->assertJsonPath('data.components.banner-with-search-job-form.settings.card_style', 'bordered');
+    }
+
+    public function test_font_family_persists_and_clears_cached_config(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $tenant = $this->createVerifiedTenant('Typography Corp', 'typography.local');
+
+        $this->postJson('/api/company/config', ['hostname' => 'typography.local'])
+            ->assertOk()
+            ->assertJsonPath('data.tenant_settings.font_family', 'Plus Jakarta Sans');
+
+        foreach (['Poppins', 'Roboto', 'Merriweather', 'Inter'] as $font) {
+            $this->actingAs($tenant, 'company')
+                ->putJson(route('company.theme.update'), [
+                    'font_family' => $font,
+                ])
+                ->assertOk()
+                ->assertJsonPath('success', true);
+
+            $this->postJson('/api/company/config', ['hostname' => 'typography.local'])
+                ->assertOk()
+                ->assertJsonPath('data.tenant_settings.font_family', $font);
+        }
+    }
 }
