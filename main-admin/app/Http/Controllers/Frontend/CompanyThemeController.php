@@ -570,6 +570,9 @@ class CompanyThemeController extends Controller
             'show_trust_strip',
             'show_trending_tags',
             'show_secondary_cta',
+            'jobs_limit',
+            'companies_limit',
+            'enable_slider',
         ];
 
         $booleanKeys = [
@@ -585,6 +588,7 @@ class CompanyThemeController extends Controller
             'show_trust_strip',
             'show_trending_tags',
             'show_secondary_cta',
+            'enable_slider',
         ];
 
         $clean = [];
@@ -602,8 +606,14 @@ class CompanyThemeController extends Controller
                 } else {
                     $clean[$key] = $trimmed;
                 }
-            } elseif (is_int($val) || is_float($val)) {
-                $clean[$key] = $val;
+            } elseif (
+                is_int($val)
+                || is_float($val)
+                || (is_string($val) && is_numeric(trim($val)) && in_array($key, ['jobs_limit', 'companies_limit'], true))
+            ) {
+                $clean[$key] = in_array($key, ['jobs_limit', 'companies_limit'], true)
+                    ? max(1, min(24, (int) $val))
+                    : $val;
             }
         }
 

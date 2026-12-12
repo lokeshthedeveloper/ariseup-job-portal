@@ -389,6 +389,21 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const showTrustStrip = computed<boolean>(() => rawSettings.value?.show_trust_strip !== false);
   const showTrendingTags = computed<boolean>(() => rawSettings.value?.show_trending_tags !== false);
   const showSecondaryCta = computed<boolean>(() => rawSettings.value?.show_secondary_cta !== false);
+  const jobsLimit = computed<number>(() => {
+    const parsed = Number(rawSettings.value?.jobs_limit);
+    if (!Number.isFinite(parsed) || parsed < 1) return 6;
+    return Math.min(24, Math.round(parsed));
+  });
+  const companiesLimit = computed<number>(() => {
+    const parsed = Number(rawSettings.value?.companies_limit);
+    if (!Number.isFinite(parsed) || parsed < 1) return 8;
+    return Math.min(24, Math.round(parsed));
+  });
+  const enableSlider = computed<boolean>(
+    () =>
+      rawSettings.value?.enable_slider === true ||
+      rawSettings.value?.layout_mode === 'featured_slider',
+  );
 
   return {
     settings: rawSettings,
@@ -462,6 +477,9 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     showTrustStrip,
     showTrendingTags,
     showSecondaryCta,
+    jobsLimit,
+    companiesLimit,
+    enableSlider,
     isTransparentHeader,
     isHeroMergedHeader,
     isDirectHeroOverlay,

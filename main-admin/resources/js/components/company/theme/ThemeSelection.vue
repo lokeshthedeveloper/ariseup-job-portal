@@ -897,6 +897,19 @@
                         class="h-4 w-4 rounded border-slate-300 text-indigo-600"
                       />
                     </label>
+                    <div v-else-if="ctrl.type === 'number'">
+                      <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        {{ ctrl.label }}
+                      </label>
+                      <input
+                        v-model.number="internalComponentSettings[component.id][ctrl.key]"
+                        type="number"
+                        :min="ctrl.min ?? 1"
+                        :max="ctrl.max ?? 24"
+                        :disabled="!canEdit"
+                        class="w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                      />
+                    </div>
                     <div v-else>
                       <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         {{ ctrl.label }}

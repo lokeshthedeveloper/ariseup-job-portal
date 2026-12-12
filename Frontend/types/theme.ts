@@ -73,6 +73,9 @@ export interface ComponentSettings {
   show_trust_strip?: boolean;
   show_trending_tags?: boolean;
   show_secondary_cta?: boolean;
+  jobs_limit?: number;
+  companies_limit?: number;
+  enable_slider?: boolean;
   [key: string]: any;
 }
 

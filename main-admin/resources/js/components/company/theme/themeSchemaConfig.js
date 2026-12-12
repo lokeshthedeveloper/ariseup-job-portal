@@ -45,6 +45,9 @@ export const STRUCTURAL_FIELD_KEYS = [
   'show_trust_strip',
   'show_trending_tags',
   'show_secondary_cta',
+  'jobs_limit',
+  'companies_limit',
+  'enable_slider',
 ];
 
 export const LOGO_SIZE_OPTIONS = [
@@ -693,6 +696,26 @@ export const componentStructuralControls = {
     CTRL_CONTENT_WIDTH,
     CTRL_COLUMNS,
     CTRL_LOGO_SIZE,
+    {
+      key: 'companies_limit',
+      label: 'Number of Companies to Show',
+      type: 'number',
+      min: 1,
+      max: 24,
+      default: 8,
+    },
+    {
+      key: 'enable_slider',
+      label: 'Show Companies as Slider Carousel',
+      type: 'checkbox',
+      default: false,
+    },
+    {
+      key: 'show_industry_pills',
+      label: 'Show Industry Filter Pills',
+      type: 'checkbox',
+      default: true,
+    },
     { key: 'show_badges', label: 'Show Verified Badges', type: 'checkbox', default: true },
     {
       key: 'show_trust_strip',
@@ -807,6 +830,26 @@ export const componentStructuralControls = {
         { value: 'top', label: 'Top Toolbar' },
         { value: 'left', label: 'Left Sidebar Panel (Directory)' },
       ],
+    },
+    {
+      key: 'jobs_limit',
+      label: 'Number of Jobs to Show (Home)',
+      type: 'number',
+      min: 1,
+      max: 24,
+      default: 6,
+    },
+    {
+      key: 'enable_slider',
+      label: 'Show Jobs as Slider Carousel',
+      type: 'checkbox',
+      default: false,
+    },
+    {
+      key: 'show_industry_pills',
+      label: 'Show Category Filter Pills (Home)',
+      type: 'checkbox',
+      default: true,
     },
     { key: 'show_badges', label: 'Show Urgent / Featured Badges', type: 'checkbox', default: true },
     CTRL_CARD_STYLE,
@@ -1007,6 +1050,9 @@ export const defaultComponentSettings = {
   'featured-companies': {
     heading_text: 'Featured Companies',
     subheading_text: 'Verified employers actively hiring on our portal.',
+    companies_limit: 8,
+    enable_slider: false,
+    show_industry_pills: true,
     is_visible: true,
   },
   'employee-login': {
@@ -1030,6 +1076,9 @@ export const defaultComponentSettings = {
     heading_text: 'Open Job Opportunities',
     subheading_text: 'Explore curated positions published by verified employers.',
     button_text: 'Find Jobs',
+    jobs_limit: 6,
+    enable_slider: false,
+    show_industry_pills: true,
     is_visible: true,
   },
   'job-details': { button_text: 'Apply with Your Profile', is_visible: true },

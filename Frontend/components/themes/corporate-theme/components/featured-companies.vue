@@ -31,6 +31,9 @@
         :columns="columns || '4'"
         :card-style="cardStyle"
         :show-badges="showBadges"
+        :show-industry-pills="showIndustryPills"
+        :enable-slider="enableSlider"
+        :limit="companiesLimit"
         :logo-size-tokens="logoSizeTokens"
       />
     </div>
@@ -52,6 +55,9 @@ const {
   subheadingStyle,
   columns,
   showBadges,
+  showIndustryPills,
+  enableSlider,
+  companiesLimit,
   cardStyle,
   spacing,
   logoSizeTokens,

@@ -765,8 +765,30 @@ class CmsContentAndThemeTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true);
 
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'component_settings' => [
+                    $components['jobs-listing']->id => [
+                        'jobs_limit' => 8,
+                        'enable_slider' => true,
+                        'show_industry_pills' => false,
+                    ],
+                    $components['featured-companies']->id => [
+                        'companies_limit' => 10,
+                        'enable_slider' => true,
+                    ],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
         $this->postJson('/api/company/config', ['hostname' => 'category-section.local'])
             ->assertOk()
+            ->assertJsonPath('data.components.jobs-listing.settings.jobs_limit', 8)
+            ->assertJsonPath('data.components.jobs-listing.settings.enable_slider', true)
+            ->assertJsonPath('data.components.jobs-listing.settings.show_industry_pills', false)
+            ->assertJsonPath('data.components.featured-companies.settings.companies_limit', 10)
+            ->assertJsonPath('data.components.featured-companies.settings.enable_slider', true)
             ->assertJsonPath('data.tenant_settings.header_config.sticky_header', false)
             ->assertJsonPath('data.components.header.settings.sticky_header', false)
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.heading_text', 'Custom Specialties')
