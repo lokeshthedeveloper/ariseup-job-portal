@@ -4,20 +4,22 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\CompanyFeatureOverride;
-use App\Models\ContactInquiry;
+use App\Models\CompanyUser;
+use App\Models\Component;
 use App\Models\Domain;
 use App\Models\Feature;
+use App\Models\Industry;
+use App\Models\Permission;
 use App\Models\ResumeServiceOrder;
 use App\Models\ResumeWritingService;
-use App\Models\TenantBlog;
-use App\Models\TenantPage;
-use App\Models\TenantPricingItem;
+use App\Models\Role;
 use App\Models\Theme;
 use App\Services\FeatureAuthorizationService;
+use Database\Seeders\ComponentSeeder;
 use Database\Seeders\RbacSeeder;
+use Database\Seeders\ThemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -35,9 +37,9 @@ class CmsContentAndThemeTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain): Company
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -202,8 +204,8 @@ class CmsContentAndThemeTest extends TestCase
         // Candidate orders service with uploaded CV
         $orderRes = $this->withHeaders([
             'X-Portal-Hostname' => 'resume.local',
-            'Authorization' => 'Bearer ' . $empToken,
-        ])->post('/api/employee/resume-services/' . $service->id . '/order', [
+            'Authorization' => 'Bearer '.$empToken,
+        ])->post('/api/employee/resume-services/'.$service->id.'/order', [
             'notes' => 'Targeting VP Engineering roles.',
             'resume_file' => UploadedFile::fake()->create('old-cv.pdf', 120, 'application/pdf'),
         ])->assertStatus(201);
@@ -212,7 +214,7 @@ class CmsContentAndThemeTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'resume.local',
-            'Authorization' => 'Bearer ' . $empToken,
+            'Authorization' => 'Bearer '.$empToken,
         ])->getJson('/api/employee/resume-service-orders')
             ->assertOk()
             ->assertJsonPath('data.0.id', $orderId)
@@ -289,5 +291,320 @@ class CmsContentAndThemeTest extends TestCase
         $enabledFeatures = $configRes->json('data.enabled_features');
         $this->assertContains('blogs', $enabledFeatures);
         $this->assertContains('cms_pages', $enabledFeatures);
+    }
+
+    public function test_per_component_multi_theme_isolation_and_structural_overrides(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $this->assertSame(25, Component::count());
+
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+
+        $tenantA = $this->createVerifiedTenant('Alpha Studio', 'alpha-theme.local');
+        $tenantB = $this->createVerifiedTenant('Beta Group', 'beta-theme.local');
+
+        $this->actingAs($tenantA, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['corporate-theme']->id,
+                'primary_color' => '#1d4ed8',
+                'secondary_color' => '#0f172a',
+                'components' => [
+                    $components['header']->id => $themes['classic']->id,
+                    $components['footer']->id => $themes['dark-theme']->id,
+                ],
+                'component_settings' => [
+                    $components['header']->id => [
+                        'header_height' => 'tall',
+                        'sticky_header' => false,
+                    ],
+                    $components['footer']->id => [
+                        'column_layout' => '4_col',
+                        'copyright_text' => 'Alpha Custom Copyright.',
+                    ],
+                ],
+            ])
+            ->assertOk();
+
+        $this->actingAs($tenantB, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['modern']->id,
+                'primary_color' => '#15803d',
+                'secondary_color' => '#16a34a',
+                'components' => [
+                    $components['header']->id => $themes['modern']->id,
+                    $components['footer']->id => $themes['light-theme']->id,
+                ],
+            ])
+            ->assertOk();
+
+        $configA = $this->postJson('/api/company/config', ['hostname' => 'alpha-theme.local'])
+            ->assertOk()
+            ->assertJsonPath('data.company.primary_color', '#1d4ed8')
+            ->assertJsonPath('data.theme.slug', 'corporate-theme')
+            ->assertJsonPath('data.components.header.theme_slug', 'classic')
+            ->assertJsonPath('data.components.footer.theme_slug', 'dark-theme')
+            ->assertJsonPath('data.components.jobs-listing.theme_slug', 'corporate-theme')
+            ->assertJsonPath('data.components.header.settings.header_height', 'tall')
+            ->assertJsonPath('data.components.header.settings.sticky_header', false)
+            ->assertJsonPath('data.components.footer.settings.column_layout', '4_col');
+
+        $this->assertSame(
+            'Alpha Custom Copyright.',
+            $configA->json('data.components.footer.settings.copyright_text')
+        );
+
+        $this->postJson('/api/company/config', ['hostname' => 'beta-theme.local'])
+            ->assertOk()
+            ->assertJsonPath('data.company.primary_color', '#15803d')
+            ->assertJsonPath('data.theme.slug', 'modern')
+            ->assertJsonPath('data.components.header.theme_slug', 'modern')
+            ->assertJsonPath('data.components.footer.theme_slug', 'light-theme')
+            ->assertJsonPath('data.components.jobs-listing.theme_slug', 'modern');
+    }
+
+    public function test_partial_component_update_preserves_untouched_and_clears_none(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Partial Corp', 'partial.local');
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['corporate-theme']->id,
+                'components' => [
+                    $components['header']->id => $themes['bold']->id,
+                    $components['footer']->id => $themes['dark-theme']->id,
+                ],
+                'component_settings' => [
+                    $components['footer']->id => [
+                        'copyright_text' => 'Preserved Footer Copyright.',
+                    ],
+                ],
+            ])
+            ->assertOk();
+
+        // Update only header to None (null) and why-choose-us to creative, omitting footer completely
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'components' => [
+                    $components['header']->id => null,
+                    $components['why-choose-us']->id => $themes['creative']->id,
+                ],
+            ])
+            ->assertOk();
+
+        $this->postJson('/api/company/config', ['hostname' => 'partial.local'])
+            ->assertOk()
+            ->assertJsonPath('data.components.header.theme_id', null)
+            ->assertJsonPath('data.components.header.theme_slug', 'default-theme')
+            ->assertJsonPath('data.components.why-choose-us.theme_slug', 'creative')
+            ->assertJsonPath('data.components.footer.theme_slug', 'dark-theme')
+            ->assertJsonPath('data.components.footer.settings.copyright_text', 'Preserved Footer Copyright.');
+    }
+
+    public function test_live_preview_token_returns_draft_without_mutating_saved_portal(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Preview Studio', 'preview-tenant.local');
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['light-theme']->id,
+                'primary_color' => '#0284c7',
+            ])
+            ->assertOk();
+
+        $previewRes = $this->actingAs($tenant, 'company')
+            ->postJson(route('company.theme.preview-token'), [
+                'theme_id' => $themes['bold']->id,
+                'primary_color' => '#dc2626',
+                'components' => [
+                    $components['hero-section']->id => $themes['dark-theme']->id,
+                ],
+            ])
+            ->assertOk();
+
+        $token = $previewRes->json('preview_token');
+        $this->assertNotEmpty($token);
+
+        $this->getJson('/api/company/config/preview/'.$token)
+            ->assertOk()
+            ->assertJsonPath('data.is_preview', true)
+            ->assertJsonPath('data.theme.slug', 'bold')
+            ->assertJsonPath('data.company.primary_color', '#dc2626')
+            ->assertJsonPath('data.components.hero-section.theme_slug', 'dark-theme');
+
+        // Live portal remains completely untouched
+        $this->postJson('/api/company/config', ['hostname' => 'preview-tenant.local'])
+            ->assertOk()
+            ->assertJsonPath('data.theme.slug', 'light-theme')
+            ->assertJsonPath('data.company.primary_color', '#0284c7');
+    }
+
+    public function test_company_staff_rbac_enforces_theme_manage_forms_permission(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $company = $this->createVerifiedTenant('RBAC Theme Co', 'rbac-theme.local');
+
+        $role = Role::create([
+            'company_id' => $company->id,
+            'scope' => Role::SCOPE_COMPANY,
+            'name' => 'Theme Editor Without Forms',
+            'slug' => 'theme-editor-no-forms',
+            'is_active' => true,
+        ]);
+
+        $permIds = Permission::whereIn('key', ['theme_branding.view', 'theme_branding.edit'])->pluck('id')->all();
+        $role->permissions()->sync($permIds);
+
+        $staff = CompanyUser::create([
+            'company_id' => $company->id,
+            'name' => 'UI Staff',
+            'email' => 'uistaff@rbactheme.test',
+            'password' => Hash::make('secret123'),
+            'is_owner' => false,
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $staff->assignRoles([$role->id], $company->id);
+
+        $this->actingAs($staff, 'company_user')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['dark-theme']->id,
+                'registration_form_config' => ['show_profile_label' => false],
+            ])
+            ->assertStatus(403);
+
+        $this->actingAs($staff, 'company_user')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['dark-theme']->id,
+                'primary_color' => '#2563eb',
+            ])
+            ->assertOk();
+    }
+
+    public function test_company_logo_size_banner_upload_and_pattern_fallback(): void
+    {
+        Storage::fake('public');
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Brand Pattern Corp', 'brand-pattern.local');
+
+        $logoFile = UploadedFile::fake()->image('brand-logo.png', 200, 80);
+        $this->actingAs($tenant, 'company')
+            ->postJson(route('company.theme.logo'), ['logo' => $logoFile])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $bannerFile = UploadedFile::fake()->image('hero-banner.png', 1200, 600);
+        $this->actingAs($tenant, 'company')
+            ->postJson(route('company.theme.banner'), ['banner' => $bannerFile])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['modern']->id,
+                'logo_size' => 'large',
+                'home_banner_pattern' => 'geometric-grid',
+                'component_settings' => [
+                    $components['header']->id => ['logo_size' => 'large'],
+                    $components['hero-section']->id => ['banner_pattern' => 'diagonal-stripes'],
+                ],
+            ])
+            ->assertOk();
+
+        $configWithBanner = $this->postJson('/api/company/config', ['hostname' => 'brand-pattern.local'])
+            ->assertOk()
+            ->assertJsonPath('data.tenant_settings.logo_size', 'large')
+            ->assertJsonPath('data.tenant_settings.home_banner_pattern', 'geometric-grid')
+            ->assertJsonPath('data.components.header.settings.logo_size', 'large')
+            ->assertJsonPath('data.components.hero-section.settings.banner_pattern', 'diagonal-stripes');
+
+        $this->assertNotEmpty($configWithBanner->json('data.company.logo_url'));
+        $this->assertNotEmpty($configWithBanner->json('data.tenant_settings.home_banner_image'));
+
+        // Removing home banner returns null image so frontend renders primary+secondary pattern fallback
+        $this->actingAs($tenant, 'company')
+            ->deleteJson(route('company.theme.banner'))
+            ->assertOk();
+
+        $this->postJson('/api/company/config', ['hostname' => 'brand-pattern.local'])
+            ->assertOk()
+            ->assertJsonPath('data.tenant_settings.home_banner_image', null)
+            ->assertJsonPath('data.tenant_settings.home_banner_pattern', 'geometric-grid');
+
+        // Updating company profile also supports small/medium/large logo sizing
+        $this->actingAs($tenant, 'company')
+            ->put(route('company.profile.update'), [
+                'name' => 'Brand Pattern Corp',
+                'logo_size' => 'small',
+            ])
+            ->assertRedirect();
+
+        $this->postJson('/api/company/config', ['hostname' => 'brand-pattern.local'])
+            ->assertOk()
+            ->assertJsonPath('data.tenant_settings.logo_size', 'small');
+
+        // Removing logo clears company logo_url cleanly
+        $this->actingAs($tenant, 'company')
+            ->deleteJson(route('company.theme.logo'))
+            ->assertOk();
+
+        $this->postJson('/api/company/config', ['hostname' => 'brand-pattern.local'])
+            ->assertOk()
+            ->assertJsonPath('data.company.logo_url', null);
+
+        // Industry facets include active_jobs_count integer field
+        Industry::firstOrCreate(['name' => 'Software Engineering', 'code' => 'SWE', 'status' => 1]);
+        $jobsRes = $this->withHeaders(['X-Portal-Hostname' => 'brand-pattern.local'])
+            ->getJson('/api/portal/jobs')
+            ->assertOk();
+        $this->assertIsInt($jobsRes->json('facets.industries.0.active_jobs_count'));
+    }
+
+    public function test_layout_structure_presets_and_component_content_width_persist(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Width Preset Corp', 'width-preset.local');
+
+        foreach (['full', 'fluid', 'wide', 'boxed', 'standard', 'contained', 'narrow', 'compact'] as $preset) {
+            $this->actingAs($tenant, 'company')
+                ->putJson(route('company.theme.update'), [
+                    'theme_id' => $themes['default-theme']->id,
+                    'layout_structure' => $preset,
+                    'component_settings' => [
+                        $components['hero-section']->id => ['content_width' => 'full'],
+                        $components['why-choose-us']->id => ['content_width' => 'boxed'],
+                        $components['ready-to-get-started']->id => ['content_width' => 'narrow'],
+                    ],
+                ])
+                ->assertOk()
+                ->assertJsonPath('success', true);
+        }
+
+        $configRes = $this->postJson('/api/company/config', ['hostname' => 'width-preset.local'])
+            ->assertOk()
+            ->assertJsonPath('data.tenant_settings.layout_structure', 'compact')
+            ->assertJsonPath('data.components.hero-section.settings.content_width', 'full')
+            ->assertJsonPath('data.components.why-choose-us.settings.content_width', 'boxed')
+            ->assertJsonPath('data.components.ready-to-get-started.settings.content_width', 'narrow');
+
+        $this->assertEquals('compact', $configRes->json('data.tenant_settings.layout_structure'));
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['default-theme']->id,
+                'layout_structure' => 'invalid-width-mode',
+            ])
+            ->assertStatus(422);
     }
 }

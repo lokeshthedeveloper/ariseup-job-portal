@@ -1,7 +1,7 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-6xl space-y-6">
+    <div class="py-10 bg-slate-50 min-h-[75vh]" :class="getSectionFrameClass(layoutStructure)">
+      <div :class="[getLayoutContainerClass(layoutStructure), 'space-y-6']">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -196,11 +196,12 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { portalFetch } from '~/utils/api';
+import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
 
 definePageMeta({ layout: false });
 
 const route = useRoute();
-const { company } = useThemeConfig();
+const { company, layoutStructure } = useThemeConfig();
 const { locale, toggleLocale, t } = useHyperlocalLocale();
 const { token: employeeToken } = useEmployeeAuth();
 const { token: employerToken } = useEmployerAuth();

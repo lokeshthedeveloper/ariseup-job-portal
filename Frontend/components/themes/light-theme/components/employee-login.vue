@@ -1,40 +1,64 @@
 <template>
   <section
-    class="bg-gradient-to-br from-primary-50 via-white to-secondary-50"
     v-if="isVisible"
+    class="bg-sky-50/40 text-slate-800 py-14"
+    :class="sectionFrameClass"
     :style="containerStyle"
   >
     <div
-      class="mx-auto grid min-h-[calc(100vh-8rem)] max-w-7xl gap-12 px-6 py-14 lg:grid-cols-[1fr_1fr] lg:px-10"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="flex items-center">
-        <div>
-          <p
-            class="text-xs font-semibold uppercase tracking-[0.3em] text-primary-600"
-            :style="subheadingStyle"
-          >
-            Employee Login
-          </p>
-          <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-lg mx-auto space-y-6"
+      >
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl font-semibold text-slate-800" :style="headingStyle">
             {{ headingText || title }}
           </h1>
-          <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600" :style="subheadingStyle">
+          <p class="text-sm text-slate-500" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
-          <div class="mt-8 flex w-fit items-center gap-3 rounded-full bg-white px-5 py-3 shadow-md">
-            <span class="h-2.5 w-2.5 rounded-full bg-primary-500" />
-            <span class="text-sm font-medium text-slate-700">{{
-              company?.name || 'Your company'
-            }}</span>
-          </div>
+        </div>
+        <div class="p-6 md:p-8" :class="getCardVariantClass(cardStyle, 'light-theme')">
+          <slot />
         </div>
       </div>
 
-      <div class="flex items-center justify-center">
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-5 space-y-5" :class="mediaPosition === 'left' ? 'lg:order-2' : ''">
+          <span
+            class="inline-flex px-4 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-primary-600"
+          >
+            Candidate Access
+          </span>
+          <h1 class="text-4xl font-semibold text-slate-800" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-base text-slate-500 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div class="p-5" :class="getCardVariantClass(cardStyle, 'light-theme')">
+            <p class="text-xs text-slate-400">Organization</p>
+            <p class="mt-1 text-lg font-semibold text-slate-800">
+              {{ company?.name || 'Your Portal' }}
+            </p>
+          </div>
+        </div>
+
         <div
-          class="w-full max-w-lg rounded-[2rem] border border-primary-100 bg-white p-6 shadow-xl shadow-primary-100/70 md:p-8"
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
         >
-          <slot />
+          <div
+            class="w-full p-6 md:p-9"
+            :class="[
+              getCardVariantClass(cardStyle, 'light-theme'),
+              formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg',
+            ]"
+          >
+            <slot />
+          </div>
         </div>
       </div>
     </div>
@@ -42,32 +66,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  cardStyle,
+  mediaPosition,
 } = useComponentSettings('employee-login', {
-  heading_text: 'Candidate Sign In',
-  subheading_text: 'Enter your credentials to access your account',
-  button_text: 'Sign In',
-  bg_color: '#ffffff',
-  heading_color: '#0f172a',
-  subheading_color: '#475569',
-  button_bg_color: '#0284c7',
-  button_text_color: '#ffffff',
+  heading_text: 'Welcome Back',
+  subheading_text: 'Continue managing your profile and active applications.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null } | null;
   title: string;
   subtitle: string;
 }>();

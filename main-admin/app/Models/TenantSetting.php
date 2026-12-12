@@ -13,6 +13,9 @@ class TenantSetting extends Model
     protected $fillable = [
         'company_id',
         'favicon_path',
+        'logo_size',
+        'home_banner_image',
+        'home_banner_pattern',
         'font_family',
         'layout_structure',
         'header_config',

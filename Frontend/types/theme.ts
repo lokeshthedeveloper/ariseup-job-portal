@@ -1,3 +1,15 @@
+export type SectionWidthPreset =
+  | ''
+  | 'inherit'
+  | 'full'
+  | 'fluid'
+  | 'wide'
+  | 'boxed'
+  | 'standard'
+  | 'contained'
+  | 'narrow'
+  | 'compact';
+
 export interface ComponentSettings {
   heading_text?: string;
   subheading_text?: string;
@@ -13,11 +25,60 @@ export interface ComponentSettings {
   subheading_color?: string;
   button_bg_color?: string;
   button_text_color?: string;
+  link_color?: string;
+  logo_alignment?: 'left' | 'center';
+  header_height?: 'compact' | 'standard' | 'tall';
+  nav_position?: 'left' | 'center' | 'right';
+  button_style?: 'solid' | 'outline' | 'pill' | 'sharp';
+  sticky_header?: boolean;
+  border_shadow?: 'none' | 'border' | 'shadow';
+  column_layout?: '2_col' | '3_col' | '4_col';
+  show_footer_logo?: boolean;
+  show_social_links?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  active_link_style?: 'underline' | 'pill' | 'bar';
+  hover_style?: 'color' | 'bg' | 'lift';
+  font_size?: 'sm' | 'md' | 'lg';
+  item_spacing?: 'tight' | 'normal' | 'relaxed';
+  mobile_menu_style?: 'drawer' | 'dropdown' | 'fullscreen';
+  text_alignment?: 'left' | 'center';
+  content_width?: SectionWidthPreset;
+  media_position?: 'left' | 'right' | 'background' | 'none';
+  section_height?: 'compact' | 'standard' | 'tall';
+  search_position?: 'bottom' | 'inline' | 'right';
+  input_style?: 'rounded' | 'square' | 'pill';
+  search_layout?: 'row' | 'stacked';
+  form_layout?: 'split' | 'centered' | 'wide';
+  card_style?: 'elevated' | 'bordered' | 'flat' | 'glass';
+  sidebar_position?: 'left' | 'right' | 'top';
+  stats_layout?: 'grid_4' | 'grid_2' | 'compact_strip';
+  nav_style?: 'pills' | 'tabs' | 'list';
+  columns?: string | number;
+  icon_layout?: 'top' | 'left' | 'numbered';
+  layout_mode?: 'grid' | 'list' | 'compact' | 'featured_slider';
+  author_layout?: 'bottom' | 'top_badge' | 'side';
+  alignment?: 'left' | 'center' | 'split';
+  spacing?: 'compact' | 'standard' | 'spacious';
+  filter_position?: 'top' | 'left';
+  show_badges?: boolean;
+  show_industry_pills?: boolean;
+  position?: 'left' | 'right';
+  sidebar_width?: 'compact' | 'standard' | 'wide';
+  show_role_links?: boolean;
+  collapsible?: boolean;
+  logo_size?: 'small' | 'medium' | 'large';
+  banner_pattern?: string;
+  show_categories_grid?: boolean;
+  show_trust_strip?: boolean;
   [key: string]: any;
 }
 
 export interface ThemeComponent {
+  id?: number;
   slug: string;
+  name?: string;
+  theme_id?: number | null;
+  theme_slug?: string | null;
   component_path: string;
   settings?: ComponentSettings | null;
 }
@@ -41,6 +102,9 @@ export interface ThemeConfig {
   };
   tenant_settings?: {
     favicon_path?: string | null;
+    logo_size?: 'small' | 'medium' | 'large';
+    home_banner_image?: string | null;
+    home_banner_pattern?: string | null;
     font_family?: string;
     layout_structure?: string;
     default_locale?: string;
@@ -49,6 +113,7 @@ export interface ThemeConfig {
     footer_config?: Record<string, any> | null;
     registration_form_config?: Record<string, any> | null;
     theme_page_mappings?: Record<string, string> | null;
+    seo_defaults?: Record<string, any> | null;
     nav_pages?: Array<{
       title: string;
       slug: string;
@@ -63,6 +128,7 @@ export interface ThemeConfig {
     slug: string;
   };
   components: Record<string, ThemeComponent>;
+  is_preview?: boolean;
   cached_at: string;
 }
 

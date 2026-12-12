@@ -1,5 +1,25 @@
 export function getCurrentHostname(): string {
   try {
+    const previewHost = useState<string | null>('previewCompanyHost', () => null);
+    if (previewHost.value) {
+      return previewHost.value;
+    }
+  } catch {
+    // Ignore outside Nuxt context
+  }
+
+  if (import.meta.client) {
+    try {
+      const q = new URLSearchParams(window.location.search).get('preview_host');
+      if (q && q.trim()) {
+        return q.trim().split(':')[0];
+      }
+    } catch {
+      // ignore URL error
+    }
+  }
+
+  try {
     const event = useRequestEvent();
     const host =
       event?.node?.req?.headers?.host ||

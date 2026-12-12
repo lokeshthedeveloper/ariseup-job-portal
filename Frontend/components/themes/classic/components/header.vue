@@ -1,46 +1,53 @@
 <template>
   <header
-    class="bg-white shadow-sm border-b border-gray-200 z-50 font-serif"
-    :class="{ 'sticky top-0': isStickyHeader }"
     v-if="isVisible"
+    class="bg-stone-50 text-stone-900 z-50 transition-all"
+    :class="[stickyClass, frameClass]"
     :style="containerStyle"
   >
-    <nav class="container mx-auto px-6 py-4">
+    <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
       <div class="flex items-center justify-between gap-4">
-        <PortalLogo
-          :heading-text="headingText"
-          badge-class="w-10 h-10 bg-primary-900 rounded-full flex items-center justify-center shadow-inner shrink-0"
-          title-class="text-2xl font-bold tracking-tight text-primary-900 hover:text-primary-700 transition"
-        />
+        <div :class="logoAlignment === 'center' ? 'lg:order-2' : ''">
+          <PortalLogo
+            :heading-text="headingText"
+            :logo-size="logoSize"
+            badge-class="bg-stone-900 text-stone-50 rounded-full flex items-center justify-center border-2 border-primary-700 shrink-0"
+            title-class="font-serif tracking-tight text-stone-900 hover:text-primary-700 transition"
+          />
+        </div>
 
-        <div
-          class="hidden lg:flex items-center space-x-6 font-sans font-medium text-gray-600 text-sm"
+        <nav
+          class="hidden lg:flex items-center flex-wrap gap-7 flex-1 font-serif"
+          :class="[logoAlignment === 'center' ? 'lg:order-1 lg:flex-none' : '', navAlignClass]"
         >
           <NuxtLink
             v-for="item in primaryNavLinks"
             :key="item.to"
             :to="item.to"
-            class="hover:text-primary-900 transition"
+            class="text-sm font-semibold text-stone-700 hover:text-primary-800 underline-offset-4 hover:underline transition"
+            :style="linkStyle"
           >
             {{ item.label }}
           </NuxtLink>
-        </div>
+        </nav>
 
-        <div class="hidden lg:flex items-center font-sans">
+        <div class="hidden lg:flex items-center lg:order-3">
           <PortalAuthControls
             variant="classic"
             :button-text="buttonText"
             :secondary-button-text="secondaryButtonText"
+            :button-variant="buttonStyleVariant"
             :button-style="buttonStyle"
           />
         </div>
 
         <button
-          @click="toggleMenu"
-          class="lg:hidden text-gray-600 hover:text-primary-900"
+          type="button"
+          class="lg:hidden p-2 rounded-md border border-stone-300 text-stone-800 cursor-pointer"
           aria-label="Toggle Menu"
+          @click="isMenuOpen = !isMenuOpen"
         >
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               v-if="!isMenuOpen"
               stroke-linecap="round"
@@ -61,34 +68,60 @@
 
       <PortalMobileMenu
         v-if="isMenuOpen"
-        class="lg:hidden font-sans"
-        variant="classic"
+        class="lg:hidden"
+        variant="light"
         :button-text="buttonText"
         :secondary-button-text="secondaryButtonText"
+        :mobile-menu-style="mobileMenuStyle"
         @close="isMenuOpen = false"
       />
-    </nav>
+    </div>
   </header>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed, ref } from 'vue';
+import { getHeaderPaddingClass } from '~/utils/themeTokens';
 
-const { isVisible, headingText, buttonText, containerStyle, buttonStyle, secondaryButtonText } =
-  useComponentSettings('header', {
-    heading_text: 'Company Portal',
-    button_text: 'Get Started',
-    secondary_button_text: 'Login',
-    bg_color: '#fafaf9',
-    heading_color: '#1c1917',
-    button_bg_color: '#b45309',
-    button_text_color: '#ffffff',
-  });
+const {
+  settings,
+  isVisible,
+  headingText,
+  buttonText,
+  secondaryButtonText,
+  containerStyle,
+  containerClass,
+  linkStyle,
+  buttonStyle,
+  logoAlignment,
+  headerHeight,
+  navPosition,
+  buttonStyleVariant,
+  borderShadow,
+  mobileMenuStyle,
+  logoSize,
+} = useComponentSettings('header', {
+  heading_text: 'Heritage Portal',
+  button_text: 'Register',
+  secondary_button_text: 'Sign In',
+});
 
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);
-const toggleMenu = () => {
-  isMenuOpen.value = !isMenuOpen.value;
-};
+
+const stickyClass = computed(() =>
+  (settings.value?.sticky_header ?? isStickyHeader.value) ? 'sticky top-0' : 'relative',
+);
+
+const frameClass = computed(() => {
+  if (borderShadow.value === 'none') return '';
+  if (borderShadow.value === 'shadow') return 'border-b border-stone-300 shadow-sm';
+  return 'border-b-2 border-double border-stone-300';
+});
+
+const navAlignClass = computed(() => {
+  if (navPosition.value === 'left') return 'justify-start';
+  if (navPosition.value === 'right') return 'justify-end';
+  return 'justify-center';
+});
 </script>

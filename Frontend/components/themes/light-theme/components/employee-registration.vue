@@ -1,41 +1,67 @@
 <template>
-  <section class="bg-white" v-if="isVisible" :style="containerStyle">
+  <section
+    v-if="isVisible"
+    class="bg-sky-50/40 text-slate-800 py-14"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
     <div
-      class="mx-auto grid min-h-[calc(100vh-8rem)] max-w-7xl gap-12 px-6 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:px-10"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="flex items-center">
-        <div>
-          <p
-            class="text-xs font-semibold uppercase tracking-[0.3em] text-amber-600"
-            :style="subheadingStyle"
-          >
-            Employee Portal
-          </p>
-          <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-xl mx-auto space-y-6"
+      >
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl font-semibold text-slate-800" :style="headingStyle">
             {{ headingText || title }}
           </h1>
-          <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600" :style="subheadingStyle">
+          <p class="text-sm text-slate-500" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
-
-          <div class="mt-8 flex flex-wrap gap-4">
-            <div
-              class="rounded-full border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700"
-            >
-              {{ company?.name || 'Your company' }}
-            </div>
-            <div class="rounded-full bg-amber-100 px-5 py-3 text-sm font-medium text-amber-800">
-              Clean onboarding layout
-            </div>
-          </div>
+        </div>
+        <div class="p-6 md:p-9" :class="getCardVariantClass(cardStyle, 'light-theme')">
+          <slot />
         </div>
       </div>
 
-      <div class="flex items-center justify-center">
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-start">
         <div
-          class="w-full max-w-xl rounded-[2rem] border border-slate-200 bg-slate-50 p-6 shadow-xl shadow-slate-200/70 md:p-8"
+          class="lg:col-span-5 space-y-5 lg:sticky lg:top-24"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
         >
-          <slot />
+          <span
+            class="inline-flex px-4 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-primary-600"
+          >
+            Onboarding
+          </span>
+          <h1 class="text-4xl font-semibold text-slate-800" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-base text-slate-500 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div class="p-5" :class="getCardVariantClass(cardStyle, 'light-theme')">
+            <p class="text-xs text-slate-400">Organization</p>
+            <p class="mt-1 text-lg font-semibold text-slate-800">
+              {{ company?.name || 'Your Portal' }}
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full p-6 md:p-9"
+            :class="[
+              getCardVariantClass(cardStyle, 'light-theme'),
+              formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl',
+            ]"
+          >
+            <slot />
+          </div>
         </div>
       </div>
     </div>
@@ -43,32 +69,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  cardStyle,
+  mediaPosition,
 } = useComponentSettings('employee-registration', {
-  heading_text: 'Candidate Registration',
-  subheading_text: 'Join our platform and unlock top job opportunities',
-  button_text: 'Create Account',
-  bg_color: '#ffffff',
-  heading_color: '#0f172a',
-  subheading_color: '#475569',
-  button_bg_color: '#0284c7',
-  button_text_color: '#ffffff',
+  heading_text: 'Register Your Profile',
+  subheading_text: 'Quick setup for curated role matches and clean status updates.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null } | null;
   title: string;
   subtitle: string;
 }>();

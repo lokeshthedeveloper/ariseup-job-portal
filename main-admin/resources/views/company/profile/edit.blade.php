@@ -49,19 +49,40 @@
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="logo" class="form-label">Company Logo</label>
-                            @if ($company->logo_url)
-                                <div class="mb-2">
-                                    <img src="{{ $company->logo_url }}" alt="Current Logo" class="img-thumbnail"
-                                        style="max-height: 100px;">
-                                </div>
-                            @endif
-                            <input type="file" class="form-control @error('logo') is-invalid @enderror" id="logo"
-                                name="logo">
-                            @error('logo')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="row align-items-start">
+                            <div class="col-md-7 mb-3">
+                                <label for="logo" class="form-label">Company Logo</label>
+                                @if ($company->logo_url)
+                                    <div class="mb-2 d-flex align-items-center gap-3">
+                                        <img src="{{ $company->logo_url }}" alt="Current Logo" class="img-thumbnail"
+                                            style="max-height: 90px;">
+                                        <label class="form-check-label small text-danger d-flex align-items-center gap-1">
+                                            <input type="checkbox" class="form-check-input" name="remove_logo" value="1">
+                                            Remove current logo
+                                        </label>
+                                    </div>
+                                @endif
+                                <input type="file" class="form-control @error('logo') is-invalid @enderror" id="logo"
+                                    name="logo" accept="image/png,image/jpeg,image/jpg,image/gif,image/svg+xml,image/webp">
+                                @error('logo')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-md-5 mb-3">
+                                <label for="logo_size" class="form-label">Logo Display Size</label>
+                                @php
+                                    $selectedLogoSize = old('logo_size', $tenantSetting->logo_size ?? 'medium');
+                                @endphp
+                                <select name="logo_size" id="logo_size" class="form-select @error('logo_size') is-invalid @enderror">
+                                    <option value="small" {{ $selectedLogoSize === 'small' ? 'selected' : '' }}>Small (Compact Header &amp; Cards)</option>
+                                    <option value="medium" {{ $selectedLogoSize === 'medium' ? 'selected' : '' }}>Medium (Standard Balanced)</option>
+                                    <option value="large" {{ $selectedLogoSize === 'large' ? 'selected' : '' }}>Large (Prominent Brand Showcase)</option>
+                                </select>
+                                <div class="form-text">Controls logo display scale across portal headers, footers, and company sections.</div>
+                                @error('logo_size')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
 
                         <div class="row">

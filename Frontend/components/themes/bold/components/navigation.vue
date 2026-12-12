@@ -1,32 +1,51 @@
 <template>
-  <div
-    class="bg-white text-slate-800 p-4 font-black uppercase text-center border-b-4 border-secondary-500 shadow-sm text-xs"
+  <nav
     v-if="isVisible"
+    class="bg-slate-950 text-white border-b-4 border-primary-600 py-2.5"
     :style="containerStyle"
   >
-    <div class="container mx-auto flex flex-wrap justify-center gap-6">
-      <NuxtLink to="/employee/dashboard" class="hover:text-primary-600 transition"
-        >Dashboard</NuxtLink
+    <div :class="containerClass">
+      <div
+        class="flex items-center justify-between flex-wrap gap-3"
+        :class="orientation === 'vertical' ? 'flex-col items-start' : ''"
       >
-      <NuxtLink to="/jobs" class="hover:text-primary-600 transition">Browse Jobs</NuxtLink>
-      <NuxtLink to="/employee/profile" class="hover:text-primary-600 transition"
-        >My Profile</NuxtLink
-      >
-      <NuxtLink to="/employee/resume-builder" class="hover:text-primary-600 transition"
-        >Resume Builder</NuxtLink
-      >
+        <div
+          class="flex items-center flex-wrap"
+          :class="[
+            orientation === 'vertical' ? 'flex-col items-start' : '',
+            getNavGapClass(itemSpacing),
+          ]"
+        >
+          <NuxtLink
+            v-for="item in categoryNavLinks"
+            :key="item.to"
+            :to="item.to"
+            class="px-3 py-1 border-2 border-slate-700 hover:border-primary-400 hover:bg-primary-600 hover:text-white font-black uppercase tracking-wider transition"
+            :class="getNavSizeClass(fontSize)"
+            :style="linkStyle"
+          >
+            {{ item.label }}
+          </NuxtLink>
+        </div>
+
+        <NuxtLink
+          to="/contact"
+          class="hidden md:inline-block px-3 py-1 bg-amber-300 text-slate-950 font-black uppercase text-xs tracking-wider"
+        >
+          Support Desk
+        </NuxtLink>
+      </div>
     </div>
-  </div>
+  </nav>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getNavGapClass, getNavSizeClass } from '~/utils/themeTokens';
 
-const { isVisible, containerStyle } = useComponentSettings('navigation', {
-  heading_text: 'Navigation',
-  subheading_text: 'Quick Links',
-  bg_color: '#ffffff',
-  heading_color: '#0f172a',
-  subheading_color: '#334155',
-});
+const { isVisible, containerStyle, containerClass, linkStyle, orientation, fontSize, itemSpacing } =
+  useComponentSettings('navigation', {
+    heading_text: 'Navigation',
+  });
+
+const { categoryNavLinks } = usePortalNavigation();
 </script>

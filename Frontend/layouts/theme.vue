@@ -1,18 +1,24 @@
 <template>
-  <div class="min-h-screen flex flex-col" :class="`theme-${themeSlug}`">
+  <div
+    class="min-h-screen flex flex-col overflow-x-clip"
+    :class="[`theme-${themeSlug}`, profile.pageBgClass, profile.fontClass]"
+  >
     <div class="flex flex-col min-h-screen">
-      <!-- Dynamic Header -->
       <component :is="headerComponent" v-if="headerComponent" />
 
-      <!-- Dynamic Navigation (if separate from header) -->
       <component :is="navComponent" v-if="navComponent" />
 
-      <!-- Main Content -->
-      <main class="flex-grow">
-        <slot />
-      </main>
+      <div
+        class="flex-grow flex flex-col lg:flex-row"
+        :class="sidebarPosition === 'right' ? 'lg:flex-row-reverse' : ''"
+      >
+        <component :is="sidebarComponent" v-if="sidebarComponent" />
 
-      <!-- Dynamic Footer -->
+        <main class="flex-1 min-w-0">
+          <slot />
+        </main>
+      </div>
+
       <component :is="footerComponent" v-if="footerComponent" />
     </div>
   </div>
@@ -20,22 +26,32 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { getThemeProfile } from '~/utils/themeTokens';
 
-const { themeSlug, getComponentPath, getThemeComponent } = useThemeConfig();
+const { themeSlug, resolveThemeComponent, isComponentVisible } = useThemeConfig();
 
-// Dynamic component loading based on component-specific theme
+const profile = computed(() => getThemeProfile(themeSlug.value));
+
+const { sidebarPosition: sidebarPosSetting } = useComponentSettings('sidebar');
+const sidebarPosition = computed(() => (sidebarPosSetting.value === 'right' ? 'right' : 'left'));
+
 const headerComponent = computed(() => {
-  const path = getComponentPath('header') || 'default-theme.components.header';
-  return getThemeComponent(path) || getThemeComponent('default-theme.components.header');
+  if (!isComponentVisible('header', true)) return null;
+  return resolveThemeComponent('header');
 });
 
 const navComponent = computed(() => {
-  const path = getComponentPath('navigation');
-  return path ? getThemeComponent(path) : null;
+  if (!isComponentVisible('navigation', true)) return null;
+  return resolveThemeComponent('navigation');
+});
+
+const sidebarComponent = computed(() => {
+  if (!isComponentVisible('sidebar', true)) return null;
+  return resolveThemeComponent('sidebar');
 });
 
 const footerComponent = computed(() => {
-  const path = getComponentPath('footer') || 'default-theme.components.footer';
-  return getThemeComponent(path) || getThemeComponent('default-theme.components.footer');
+  if (!isComponentVisible('footer', true)) return null;
+  return resolveThemeComponent('footer');
 });
 </script>

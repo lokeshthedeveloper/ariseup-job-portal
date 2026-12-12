@@ -1,91 +1,54 @@
 <template>
-  <section class="py-20 bg-white" v-if="isVisible" :style="containerStyle">
-    <div class="container mx-auto px-4">
-      <div class="text-center max-w-2xl mx-auto mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4" :style="headingStyle">
+  <section
+    v-if="isVisible"
+    class="bg-sky-50/40 text-slate-800"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
+    :style="containerStyle"
+  >
+    <div :class="[containerClass, 'space-y-8']">
+      <div class="text-center max-w-2xl mx-auto">
+        <span
+          class="inline-block px-4 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-primary-600 mb-3"
+        >
+          Hiring Now
+        </span>
+        <h2 class="text-3xl md:text-4xl font-semibold text-slate-800 mb-2" :style="headingStyle">
           {{ headingText }}
         </h2>
-        <p class="text-lg text-gray-600" :style="subheadingStyle">
-          {{ subheadingText }}
-        </p>
+        <p class="text-base text-slate-500" :style="subheadingStyle">{{ subheadingText }}</p>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
-        <NuxtLink
-          to="/jobs?industry=technology"
-          class="bg-gray-50 border border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:shadow-md transition"
-        >
-          <div
-            class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center font-bold text-primary-600 text-2xl mb-4"
-          >
-            IT
-          </div>
-          <h4 class="font-bold text-gray-900 mb-1">Technology Teams</h4>
-          <span class="text-sm text-gray-500">Browse Openings</span>
-        </NuxtLink>
-
-        <NuxtLink
-          to="/jobs?industry=marketing"
-          class="bg-gray-50 border border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:shadow-md transition"
-        >
-          <div
-            class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center font-bold text-purple-600 text-2xl mb-4"
-          >
-            MK
-          </div>
-          <h4 class="font-bold text-gray-900 mb-1">Growth & Marketing</h4>
-          <span class="text-sm text-gray-500">Browse Openings</span>
-        </NuxtLink>
-
-        <NuxtLink
-          to="/jobs?industry=healthcare"
-          class="bg-gray-50 border border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:shadow-md transition"
-        >
-          <div
-            class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center font-bold text-primary-600 text-2xl mb-4"
-          >
-            HC
-          </div>
-          <h4 class="font-bold text-gray-900 mb-1">Healthcare Teams</h4>
-          <span class="text-sm text-gray-500 font-medium">Browse Openings</span>
-        </NuxtLink>
-
-        <NuxtLink
-          to="/jobs?industry=finance"
-          class="bg-gray-50 border border-gray-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:shadow-md transition"
-        >
-          <div
-            class="w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center font-bold text-amber-600 text-2xl mb-4"
-          >
-            FN
-          </div>
-          <h4 class="font-bold text-gray-900 mb-1">Finance & Ops</h4>
-          <span class="text-sm text-gray-500">Browse Openings</span>
-        </NuxtLink>
-      </div>
+      <TopEmployersGrid
+        theme-slug="light-theme"
+        :columns="columns || '4'"
+        :card-style="cardStyle"
+        :show-badges="showBadges"
+        :logo-size-tokens="logoSizeTokens"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import TopEmployersGrid from '~/components/website/shared/TopEmployersGrid.vue';
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  columns,
+  showBadges,
+  cardStyle,
+  spacing,
+  logoSizeTokens,
 } = useComponentSettings('featured-companies', {
-  heading_text: 'Featured Companies',
-  subheading_text: 'Work with industry leaders who are actively hiring.',
-  bg_color: '#ffffff',
-  heading_color: '#0f172a',
-  subheading_color: '#475569',
+  heading_text: 'Top Employers',
+  subheading_text: 'Vetted companies actively building teams across roles.',
 });
-
-// Default theme featured companies
 </script>

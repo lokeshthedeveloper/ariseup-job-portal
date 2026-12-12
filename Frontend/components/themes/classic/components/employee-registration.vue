@@ -1,63 +1,88 @@
 <template>
   <section
-    class="min-h-[calc(100vh-10rem)] flex items-center justify-center py-12 px-4"
     v-if="isVisible"
+    class="bg-stone-100 text-stone-900 font-serif py-14"
+    :class="sectionFrameClass"
     :style="containerStyle"
   >
     <div
-      class="max-w-2xl w-full bg-white border border-gray-200 rounded-2xl p-8 shadow-md font-serif"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="text-center mb-8">
-        <p class="text-xs font-sans uppercase tracking-widest text-primary-600 mb-2">
-          {{ company?.name || 'Portal' }}
-        </p>
-        <h2 class="text-3xl font-bold text-primary-900 mb-2" :style="headingStyle">
-          {{ headingText || title }}
-        </h2>
-        <p class="text-gray-500 text-sm font-sans" :style="subheadingStyle">
-          {{ subheadingText || subtitle }}
-        </p>
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-xl mx-auto space-y-6"
+      >
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl font-bold text-stone-900" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-sm text-stone-600" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+        </div>
+        <div class="bg-white border-2 border-stone-300 rounded-md p-6 md:p-8 font-sans">
+          <slot />
+        </div>
       </div>
-      <slot />
+
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-start">
+        <div
+          class="lg:col-span-5 space-y-5 lg:sticky lg:top-24"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
+        >
+          <p class="text-xs italic text-primary-700">New Membership</p>
+          <h1 class="text-4xl font-bold text-stone-900" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <div class="w-16 border-t-2 border-primary-700" />
+          <p class="text-base text-stone-700 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div class="bg-white border border-stone-300 rounded-md p-5">
+            <p class="text-xs italic text-stone-500">Organization</p>
+            <p class="mt-1 text-lg font-bold text-stone-900">
+              {{ company?.name || 'Your Portal' }}
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center font-sans"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full bg-white border-2 border-stone-300 rounded-md p-6 md:p-8 shadow-xs"
+            :class="formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl'"
+          >
+            <slot />
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
-
-defineProps({
-  company: {
-    type: Object,
-    default: null,
-  },
-  title: {
-    type: String,
-    default: 'Candidate Registration',
-  },
-  subtitle: {
-    type: String,
-    default: 'Join our platform and unlock top job opportunities',
-  },
-});
-
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  mediaPosition,
 } = useComponentSettings('employee-registration', {
-  heading_text: 'Candidate Registration',
-  subheading_text: 'Join our platform and unlock top job opportunities',
-  button_text: 'Create Account',
-  bg_color: '#fafaf9',
-  heading_color: '#1c1917',
-  subheading_color: '#57534e',
-  button_bg_color: '#b45309',
-  button_text_color: '#ffffff',
+  heading_text: 'Register Membership',
+  subheading_text: 'Create your distinguished career folio in a few thoughtful steps.',
 });
+
+defineProps<{
+  company?: { name?: string | null } | null;
+  title: string;
+  subtitle: string;
+}>();
 </script>

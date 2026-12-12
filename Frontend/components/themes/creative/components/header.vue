@@ -1,42 +1,52 @@
 <template>
   <header
-    class="bg-white shadow-md z-50 border-b border-purple-100"
-    :class="{ 'sticky top-0': isStickyHeader }"
     v-if="isVisible"
+    class="bg-white/95 backdrop-blur-md text-slate-900 z-50 transition-all"
+    :class="[stickyClass, frameClass]"
     :style="containerStyle"
   >
-    <div class="container mx-auto px-4">
-      <div class="flex items-center justify-between h-20 gap-4">
-        <PortalLogo
-          :heading-text="headingText"
-          badge-class="w-10 h-10 bg-gradient-to-br from-primary-600 to-secondary-500 rounded-2xl flex items-center justify-center shrink-0"
-          title-class="text-2xl font-extrabold text-primary-700 hover:text-primary-600 transition"
-        />
+    <div class="h-1.5 bg-gradient-to-r from-primary-500 via-secondary-500 to-primary-600" />
+    <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
+      <div class="flex items-center justify-between gap-4">
+        <div :class="logoAlignment === 'center' ? 'lg:order-2' : ''">
+          <PortalLogo
+            :heading-text="headingText"
+            :logo-size="logoSize"
+            badge-class="bg-gradient-to-tr from-primary-600 to-secondary-500 flex items-center justify-center shadow-lg shadow-primary-500/25 shrink-0"
+            title-class="tracking-tight text-slate-900 hover:text-primary-600 transition"
+          />
+        </div>
 
-        <nav class="hidden md:flex items-center space-x-6">
+        <nav
+          class="hidden lg:flex items-center flex-wrap gap-2 flex-1"
+          :class="[logoAlignment === 'center' ? 'lg:order-1 lg:flex-none' : '', navAlignClass]"
+        >
           <NuxtLink
             v-for="item in primaryNavLinks"
             :key="item.to"
             :to="item.to"
-            class="text-gray-700 hover:text-primary-600 font-medium transition-colors duration-200 text-sm"
+            class="px-3.5 py-2 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-gradient-to-r hover:from-primary-50 hover:to-secondary-50 hover:text-primary-700 transition"
+            :style="linkStyle"
           >
             {{ item.label }}
           </NuxtLink>
         </nav>
 
-        <div class="hidden md:flex items-center">
+        <div class="hidden lg:flex items-center lg:order-3">
           <PortalAuthControls
             variant="light"
             :button-text="buttonText"
             :secondary-button-text="secondaryButtonText"
+            :button-variant="buttonStyleVariant || 'pill'"
             :button-style="buttonStyle"
           />
         </div>
 
         <button
-          @click="toggleMenu"
-          class="md:hidden p-2 text-gray-700 hover:text-primary-600"
+          type="button"
+          class="lg:hidden p-2.5 rounded-2xl bg-primary-50 text-primary-700 cursor-pointer"
           aria-label="Toggle Menu"
+          @click="isMenuOpen = !isMenuOpen"
         >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -59,10 +69,11 @@
 
       <PortalMobileMenu
         v-if="isMenuOpen"
-        class="md:hidden"
+        class="lg:hidden"
         variant="light"
         :button-text="buttonText"
         :secondary-button-text="secondaryButtonText"
+        :mobile-menu-style="mobileMenuStyle"
         @close="isMenuOpen = false"
       />
     </div>
@@ -70,23 +81,48 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed, ref } from 'vue';
+import { getHeaderPaddingClass } from '~/utils/themeTokens';
 
-const { isVisible, headingText, buttonText, containerStyle, buttonStyle, secondaryButtonText } =
-  useComponentSettings('header', {
-    heading_text: 'Company Portal',
-    button_text: 'Sign Up',
-    secondary_button_text: 'Login',
-    bg_color: '#ffffff',
-    heading_color: '#581c87',
-    button_bg_color: '#7c3aed',
-    button_text_color: '#ffffff',
-  });
+const {
+  settings,
+  isVisible,
+  headingText,
+  buttonText,
+  secondaryButtonText,
+  containerStyle,
+  containerClass,
+  linkStyle,
+  buttonStyle,
+  logoAlignment,
+  headerHeight,
+  navPosition,
+  buttonStyleVariant,
+  borderShadow,
+  mobileMenuStyle,
+  logoSize,
+} = useComponentSettings('header', {
+  heading_text: 'Creative Portal',
+  button_text: 'Get Hired',
+  secondary_button_text: 'Sign In',
+});
 
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);
-const toggleMenu = () => {
-  isMenuOpen.value = !isMenuOpen.value;
-};
+
+const stickyClass = computed(() =>
+  (settings.value?.sticky_header ?? isStickyHeader.value) ? 'sticky top-0' : 'relative',
+);
+
+const frameClass = computed(() => {
+  if (borderShadow.value === 'none') return '';
+  if (borderShadow.value === 'shadow') return 'shadow-lg shadow-primary-900/5';
+  return 'border-b border-primary-100';
+});
+
+const navAlignClass = computed(() => {
+  if (navPosition.value === 'left') return 'justify-start';
+  if (navPosition.value === 'right') return 'justify-end';
+  return 'justify-center';
+});
 </script>

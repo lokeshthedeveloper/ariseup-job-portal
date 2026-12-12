@@ -1,102 +1,121 @@
 <template>
   <NuxtLayout name="theme">
-    <section
-      class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4"
+    <EmployerAuthShell
+      component-slug="employer-login"
+      title="Employer Sign In"
+      subtitle="Access your hiring dashboard, job postings, and recruiter team."
+      badge="Employer Portal"
     >
-      <div
-        class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
-      >
-        <div class="text-center space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-primary-600">
-            {{ company?.name || 'Employer Portal' }}
-          </p>
-          <h1 class="text-3xl font-extrabold text-slate-900">Employer Sign In</h1>
-          <p class="text-sm text-slate-600">
-            Access your hiring dashboard, job postings, and recruiter team.
-          </p>
-        </div>
-
-        <div
-          v-if="errorMsg"
-          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-        >
-          {{ errorMsg }}
-        </div>
-
-        <form @submit.prevent="handleLogin" class="space-y-4">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Work Email</label>
-            <input
-              v-model="email"
-              type="email"
-              required
-              placeholder="hr@yourcompany.com"
-              class="w-full px-4 py-3 border border-slate-300 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-            <input
-              v-model="password"
-              type="password"
-              required
-              placeholder="Enter your password"
-              class="w-full px-4 py-3 border border-slate-300 rounded-xl text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full py-3 bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-semibold rounded-xl transition cursor-pointer"
+      <template #default="{ profile, inputClass, buttonClass, isDark }">
+        <div class="space-y-6">
+          <div
+            v-if="errorMsg"
+            class="p-4 rounded-xl border text-sm font-medium"
+            :class="
+              isDark
+                ? 'bg-rose-950/60 border-rose-500/40 text-rose-200'
+                : 'bg-rose-50 border-rose-200 text-rose-700'
+            "
           >
-            {{ loading ? 'Signing In...' : 'Sign In as Employer' }}
-          </button>
-        </form>
-
-        <div class="space-y-3 pt-4 border-t border-slate-100">
-          <p class="text-xs text-center text-slate-500 uppercase tracking-wider font-semibold">
-            Or Continue With
-          </p>
-          <div class="grid grid-cols-3 gap-2">
-            <a
-              :href="socialUrl('google')"
-              class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-            >
-              Google
-            </a>
-            <a
-              :href="socialUrl('linkedin')"
-              class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-            >
-              LinkedIn
-            </a>
-            <a
-              :href="socialUrl('facebook')"
-              class="py-2 text-center border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-            >
-              Facebook
-            </a>
+            {{ errorMsg }}
           </div>
-        </div>
 
-        <p class="text-center text-sm text-slate-600">
-          Need an employer account?
-          <NuxtLink to="/employer/register" class="text-primary-600 hover:underline font-semibold">
-            Register Company / Consultancy
-          </NuxtLink>
-        </p>
-      </div>
-    </section>
+          <form class="space-y-4" @submit.prevent="handleLogin">
+            <div>
+              <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                Work Email
+              </label>
+              <input
+                v-model="email"
+                type="email"
+                required
+                placeholder="hr@yourcompany.com"
+                class="w-full px-4 py-3 text-sm outline-none"
+                :class="inputClass"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                Password
+              </label>
+              <input
+                v-model="password"
+                type="password"
+                required
+                placeholder="Enter your password"
+                class="w-full px-4 py-3 text-sm outline-none"
+                :class="inputClass"
+              />
+            </div>
+
+            <button
+              type="submit"
+              :disabled="loading"
+              class="w-full py-3 text-sm cursor-pointer disabled:opacity-60"
+              :class="buttonClass"
+            >
+              {{ loading ? 'Signing In...' : 'Sign In as Employer' }}
+            </button>
+          </form>
+
+          <div
+            v-if="registrationFormConfig?.show_social_login !== false"
+            class="space-y-3 pt-4 border-t"
+            :class="profile.dividerClass"
+          >
+            <p
+              class="text-xs text-center uppercase tracking-wider font-semibold"
+              :class="profile.mutedTextClass"
+            >
+              Or Continue With
+            </p>
+            <div class="grid grid-cols-3 gap-2">
+              <a
+                :href="socialUrl('google')"
+                class="py-2 text-center text-xs font-semibold transition"
+                :class="profile.outlineBtnClass"
+              >
+                Google
+              </a>
+              <a
+                :href="socialUrl('linkedin')"
+                class="py-2 text-center text-xs font-semibold transition"
+                :class="profile.outlineBtnClass"
+              >
+                LinkedIn
+              </a>
+              <a
+                :href="socialUrl('facebook')"
+                class="py-2 text-center text-xs font-semibold transition"
+                :class="profile.outlineBtnClass"
+              >
+                Facebook
+              </a>
+            </div>
+          </div>
+
+          <p class="text-center text-sm" :class="profile.mutedTextClass">
+            Need an employer account?
+            <NuxtLink
+              to="/employer/register"
+              class="text-primary-600 hover:underline font-semibold"
+            >
+              Register Company / Consultancy
+            </NuxtLink>
+          </p>
+        </div>
+      </template>
+    </EmployerAuthShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import EmployerAuthShell from '~/components/website/EmployerAuthShell.vue';
 import { getApiBaseUrl, getCurrentHostname } from '~/utils/api';
 
-const { company } = useThemeConfig();
+const { company, registrationFormConfig } = useThemeConfig();
 const { token, login, fetchEmployer, loading } = useEmployerAuth();
 const route = useRoute();
 

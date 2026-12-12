@@ -1,9 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Company\AuthController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Frontend\CompanyAtsController;
 use App\Http\Controllers\Frontend\CompanyAnalyticsController;
+use App\Http\Controllers\Frontend\CompanyAtsController;
 use App\Http\Controllers\Frontend\CompanyBillingController;
 use App\Http\Controllers\Frontend\CompanyBlogController;
 use App\Http\Controllers\Frontend\CompanyCandidateSearchController;
@@ -24,7 +23,7 @@ use App\Http\Controllers\Frontend\CompanyRoleController;
 use App\Http\Controllers\Frontend\CompanyTeamController;
 use App\Http\Controllers\Frontend\CompanyThemeController;
 use App\Http\Controllers\Frontend\CompanyWalletController;
-
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,7 +34,6 @@ use App\Http\Controllers\Frontend\CompanyWalletController;
 | These routes are prefixed with 'company' and use the company middleware.
 |
 */
-
 
 // Company Registration OTP Verification Route
 Route::get('/company-registration/verify-otp', [CompanyController::class, 'showVerifyOtp'])->name('company.verify-otp');
@@ -89,7 +87,13 @@ Route::prefix('company')->name('company.')->group(function () {
         Route::middleware('permission:theme_branding.view,company')->group(function () {
             Route::get('/theme', [CompanyThemeController::class, 'index'])->name('theme.index');
             Route::put('/theme', [CompanyThemeController::class, 'update'])->name('theme.update')->middleware('permission:theme_branding.edit,company');
+            Route::post('/theme/preview-token', [CompanyThemeController::class, 'createPreviewToken'])->name('theme.preview-token')->middleware('permission:theme_branding.edit,company');
             Route::post('/theme/favicon', [CompanyThemeController::class, 'uploadFavicon'])->name('theme.favicon')->middleware('permission:theme_branding.edit,company');
+            Route::delete('/theme/favicon', [CompanyThemeController::class, 'deleteFavicon'])->name('theme.favicon.delete')->middleware('permission:theme_branding.edit,company');
+            Route::post('/theme/logo', [CompanyThemeController::class, 'uploadLogo'])->name('theme.logo')->middleware('permission:theme_branding.edit,company');
+            Route::delete('/theme/logo', [CompanyThemeController::class, 'deleteLogo'])->name('theme.logo.delete')->middleware('permission:theme_branding.edit,company');
+            Route::post('/theme/banner', [CompanyThemeController::class, 'uploadHomeBanner'])->name('theme.banner')->middleware('permission:theme_branding.edit,company');
+            Route::delete('/theme/banner', [CompanyThemeController::class, 'deleteHomeBanner'])->name('theme.banner.delete')->middleware('permission:theme_branding.edit,company');
         });
 
         // CMS Pages, Blogs, Pricing & Resume Writing Services

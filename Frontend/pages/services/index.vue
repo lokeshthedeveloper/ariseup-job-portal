@@ -1,7 +1,7 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-12 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-6xl space-y-8">
+    <div class="py-12 bg-slate-50 min-h-[75vh]" :class="getSectionFrameClass(layoutStructure)">
+      <div :class="[getLayoutContainerClass(layoutStructure), 'space-y-8']">
         <div
           v-if="!isHyperlocalEnabled"
           class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4"
@@ -112,10 +112,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { portalFetch } from '~/utils/api';
+import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
 
 definePageMeta({ layout: false });
 
-const { company } = useThemeConfig();
+const { company, layoutStructure } = useThemeConfig();
 const { locale, isHyperlocalEnabled, toggleLocale, t } = useHyperlocalLocale();
 
 const categories = ref<Array<Record<string, any>>>([]);

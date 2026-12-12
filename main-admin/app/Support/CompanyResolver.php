@@ -69,7 +69,7 @@ class CompanyResolver
             ];
         }
 
-        $cleanHost = str_replace('www.', '', $normalizedHost);
+        $cleanHost = self::stripLeadingWww($normalizedHost);
         $cacheKey = "tenant:host_map:{$cleanHost}";
 
         $mapping = Cache::remember($cacheKey, now()->addHours(12), function () use ($normalizedHost, $cleanHost) {
@@ -130,6 +130,12 @@ class CompanyResolver
 
         if ($company->subdomain) {
             $hosts[] = $company->subdomain;
+            if (!str_contains($company->subdomain, '.')) {
+                $baseSub = strtolower(trim($company->subdomain));
+                foreach (['ariseup.in', 'local', 'test', 'localhost'] as $suffix) {
+                    $hosts[] = "{$baseSub}.{$suffix}";
+                }
+            }
         }
 
         if ($company->website) {
@@ -140,17 +146,22 @@ class CompanyResolver
             $hosts[] = $domainHost;
         }
 
-        foreach ($hosts as $rawHost) {
+        foreach (array_unique($hosts) as $rawHost) {
             $normalized = Domain::normalizeHost($rawHost);
             if (!$normalized) {
                 continue;
             }
-            $clean = str_replace('www.', '', $normalized);
+            $clean = self::stripLeadingWww($normalized);
             foreach (array_unique([$normalized, $clean]) as $hostVariant) {
                 Cache::forget("tenant:host_map:{$hostVariant}");
                 Cache::forget("theme_config:{$hostVariant}");
             }
         }
+    }
+
+    public static function stripLeadingWww(string $host): string
+    {
+        return (string) preg_replace('/^www\./i', '', $host);
     }
 
     private function findCompanyFallback(string $hostname, string $cleanHost): ?Company

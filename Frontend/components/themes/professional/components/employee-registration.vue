@@ -1,38 +1,60 @@
 <template>
-  <section class="bg-[#f4f1ea]" v-if="isVisible" :style="containerStyle">
+  <section
+    v-if="isVisible"
+    class="bg-slate-50 text-slate-900 py-14"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
     <div
-      class="mx-auto grid min-h-[calc(100vh-8rem)] max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[0.95fr_1.05fr] lg:px-10"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="rounded-[2.25rem] bg-[#17324d] p-8 text-white shadow-2xl shadow-[#17324d]/20">
-        <p class="text-xs uppercase tracking-[0.34em] text-[#d7e5f2]" :style="subheadingStyle">
-          Curated Access
-        </p>
-        <h1 class="mt-6 text-4xl font-semibold leading-tight">{{ headingText || title }}</h1>
-        <p class="mt-5 text-lg leading-8 text-[#d7e5f2]" :style="subheadingStyle">
-          {{ subheadingText || subtitle }}
-        </p>
-
-        <div class="mt-10 space-y-4">
-          <div class="rounded-2xl bg-white/10 p-5">
-            <p class="text-sm text-[#d7e5f2]" :style="subheadingStyle">Company portal</p>
-            <p class="mt-2 text-xl font-semibold" :style="subheadingStyle">
-              {{ company?.name || 'Your company' }}
-            </p>
-          </div>
-          <div class="rounded-2xl border border-white/15 p-5">
-            <p class="text-sm text-[#d7e5f2]" :style="subheadingStyle">Experience</p>
-            <p class="mt-2 text-xl font-semibold" :style="subheadingStyle">
-              Editorial, premium and structured
-            </p>
-          </div>
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-xl mx-auto space-y-6"
+      >
+        <div class="border-l-4 border-primary-600 pl-4">
+          <h1 class="text-3xl font-bold text-slate-900" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-sm text-slate-600 mt-1" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-6 md:p-8 shadow-md">
+          <slot />
         </div>
       </div>
 
-      <div class="flex items-center justify-center">
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-start">
         <div
-          class="w-full max-w-xl rounded-[2.25rem] bg-white p-6 shadow-2xl shadow-[#17324d]/10 md:p-8"
+          class="lg:col-span-5 bg-slate-900 text-white rounded-lg p-8 border-l-4 border-l-primary-500 space-y-5 lg:sticky lg:top-24"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
         >
-          <slot />
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary-300">
+            Executive Onboarding
+          </p>
+          <h1 class="text-3xl font-bold text-white" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div class="pt-4 border-t border-slate-800">
+            <p class="text-xs text-slate-400">Host Portal</p>
+            <p class="mt-1 text-base font-bold text-white">{{ company?.name || 'Your Portal' }}</p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full bg-white border border-slate-200 rounded-lg p-6 md:p-8 shadow-md"
+            :class="formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl'"
+          >
+            <slot />
+          </div>
         </div>
       </div>
     </div>
@@ -40,32 +62,25 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
-
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  mediaPosition,
 } = useComponentSettings('employee-registration', {
-  heading_text: 'Candidate Registration',
-  subheading_text: 'Join our platform and unlock top job opportunities',
-  button_text: 'Create Account',
-  bg_color: '#ffffff',
-  heading_color: '#111827',
-  subheading_color: '#4b5563',
-  button_bg_color: '#2563eb',
-  button_text_color: '#ffffff',
+  heading_text: 'Candidate Profile Registration',
+  subheading_text: 'Register to manage applications, interviews, and saved roles.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null } | null;
   title: string;
   subtitle: string;
 }>();

@@ -1,52 +1,26 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-6xl space-y-6">
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
-        >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Applicant Tracking System (ATS)</h1>
-            <p class="text-sm text-slate-600">
-              Review candidates on your job postings, manage pipeline stages, interviews, and
-              offers.
-            </p>
-          </div>
-          <div class="flex gap-2">
-            <NuxtLink
-              to="/employer/talent-search"
-              class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800"
-            >
-              Resume Search &amp; Wallet
-            </NuxtLink>
-            <button
-              type="button"
-              @click="
-                viewTab = viewTab === 'ats' ? 'shared' : 'ats';
-                if (viewTab === 'shared') loadSharedCandidates();
-              "
-              class="px-4 py-2 border rounded-xl text-sm font-semibold cursor-pointer"
-              :class="
-                viewTab === 'shared'
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-              "
-            >
-              {{ viewTab === 'shared' ? '← Back to ATS Pipeline' : 'Shared Talent Pool' }}
-            </button>
-            <NuxtLink
-              to="/chat"
-              class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Messages
-            </NuxtLink>
-            <NuxtLink
-              to="/employer/dashboard"
-              class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              ← Dashboard
-            </NuxtLink>
-          </div>
+    <EmployerDashboardShell
+      page-title="Applicant Tracking System (ATS)"
+      page-subtitle="Review candidates on your job postings, manage pipeline stages, interviews, and offers."
+    >
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            class="px-4 py-2 border rounded-xl text-sm font-semibold cursor-pointer"
+            :class="
+              viewTab === 'shared'
+                ? 'bg-primary-600 text-white border-primary-600'
+                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+            "
+            @click="
+              viewTab = viewTab === 'ats' ? 'shared' : 'ats';
+              if (viewTab === 'shared') loadSharedCandidates();
+            "
+          >
+            {{ viewTab === 'shared' ? '← Back to ATS Pipeline' : 'Shared Talent Pool' }}
+          </button>
         </div>
 
         <div
@@ -442,12 +416,13 @@
           </div>
         </div>
       </div>
-    </div>
+    </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

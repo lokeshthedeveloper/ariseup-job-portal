@@ -1,61 +1,92 @@
 <template>
   <section
-    class="bg-gradient-to-r from-slate-600 via-indigo-600 to-slate-700 py-20 text-white shadow-inner"
     v-if="isVisible"
+    class="bg-white text-white"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div class="container mx-auto px-4 text-center max-w-4xl">
-      <h2 class="text-4xl md:text-5xl font-bold mb-6 tracking-tight" :style="headingStyle">
-        {{ headingText }}
-      </h2>
-      <p
-        class="text-xl text-slate-100 mb-10 max-w-2xl mx-auto leading-relaxed"
-        :style="subheadingStyle"
-      >
-        {{ subheadingText }}
-      </p>
-      <div class="flex flex-wrap justify-center gap-4">
-        <NuxtLink
-          to="/employee/register"
-          class="bg-white text-slate-600 font-bold py-3.5 px-10 rounded-xl hover:bg-slate-50 transition transform hover:scale-[1.03] shadow-lg shadow-slate-900/20"
-          :style="buttonStyle"
+    <div :class="containerClass">
+      <div class="bg-zinc-950 rounded-3xl p-8 md:p-14 shadow-2xl" :class="layoutClass">
+        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
+          <span
+            class="inline-flex px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-zinc-300 mb-3"
+          >
+            Start Today
+          </span>
+          <h2
+            class="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-4"
+            :style="headingStyle"
+          >
+            {{ headingText }}
+          </h2>
+          <p class="text-base md:text-lg text-zinc-400 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+        </div>
+
+        <div
+          class="flex flex-wrap gap-3 shrink-0"
+          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
         >
-          {{ buttonText }}
-        </NuxtLink>
-        <NuxtLink
-          to="/jobs"
-          class="bg-transparent border-2 border-white/80 text-white hover:border-white font-bold py-3.5 px-10 rounded-xl hover:bg-white/10 transition transform hover:scale-[1.03]"
-        >
-          Browse Jobs
-        </NuxtLink>
+          <NuxtLink
+            :to="primaryCtaTo"
+            class="px-7 py-3 text-sm"
+            :class="getButtonVariantClass(buttonStyleVariant || 'pill', 'modern')"
+            :style="buttonStyle"
+          >
+            {{ primaryCtaLabel }}
+          </NuxtLink>
+          <NuxtLink
+            to="/jobs"
+            class="px-7 py-3 rounded-full bg-zinc-900 border border-zinc-700 text-white hover:border-zinc-500 text-sm font-semibold transition"
+          >
+            {{ secondaryButtonText }}
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed } from 'vue';
+import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
   buttonText,
-  textColor,
+  secondaryButtonText,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  alignment,
+  spacing,
+  buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
-  heading_text: 'Ready to Get Started?',
-  subheading_text: 'Join thousands of professionals and top employers.',
-  button_text: 'Create Free Account',
-  bg_color: '#6366f1',
-  heading_color: '#ffffff',
-  subheading_color: '#e0e7ff',
-  button_bg_color: '#ffffff',
-  button_text_color: '#312e81',
+  heading_text: 'Ready to Move Faster?',
+  subheading_text: 'Sign up once, apply seamlessly, or launch your team hiring workflow.',
+  button_text: 'Get Started',
+  secondary_button_text: 'Browse Jobs',
 });
 
-// Default theme CTA
+const { activeSession } = usePortalNavigation();
+const primaryCtaTo = computed(() =>
+  activeSession.value.isLoggedIn ? activeSession.value.dashboardPath : '/employee/register',
+);
+const primaryCtaLabel = computed(() =>
+  activeSession.value.isLoggedIn ? 'Open Workspace' : buttonText.value,
+);
+
+const layoutClass = computed(() =>
+  alignment.value === 'split'
+    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
+    : alignment.value === 'left'
+      ? 'flex flex-col items-start gap-8'
+      : 'flex flex-col items-center',
+);
 </script>

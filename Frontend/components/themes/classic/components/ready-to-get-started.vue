@@ -1,61 +1,85 @@
 <template>
   <section
-    class="bg-primary-900 py-24 text-white font-serif border-t border-primary-950"
     v-if="isVisible"
+    class="bg-stone-900 text-stone-100 border-y-4 border-primary-700 font-serif"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div class="container mx-auto px-6 text-center max-w-4xl">
-      <h2 class="text-4xl md:text-5xl font-bold mb-6" :style="headingStyle">
-        {{ headingText }}
-      </h2>
-      <p
-        class="text-lg text-primary-100 mb-10 max-w-2xl mx-auto font-sans leading-relaxed"
-        :style="subheadingStyle"
-      >
-        {{ subheadingText }}
-      </p>
-      <div class="flex flex-col sm:flex-row justify-center items-center gap-5 font-sans">
-        <NuxtLink
-          to="/employee/register"
-          class="w-full sm:w-auto bg-white text-primary-900 font-semibold py-4 px-10 rounded-lg hover:bg-slate-50 transition shadow-lg"
-          :style="buttonStyle"
+    <div :class="containerClass">
+      <div :class="layoutClass">
+        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
+          <p class="text-xs italic text-primary-300 mb-2">Invitation</p>
+          <h2 class="text-3xl md:text-4xl font-bold text-stone-50 mb-4" :style="headingStyle">
+            {{ headingText }}
+          </h2>
+          <p class="text-base text-stone-300 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+        </div>
+
+        <div
+          class="flex flex-wrap gap-3 font-sans shrink-0"
+          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
         >
-          {{ buttonText }}
-        </NuxtLink>
-        <NuxtLink
-          to="/jobs"
-          class="w-full sm:w-auto bg-transparent border border-white/60 text-white font-semibold py-4 px-10 rounded-lg hover:bg-white/10 transition"
-        >
-          Browse Opportunities
-        </NuxtLink>
+          <NuxtLink
+            :to="primaryCtaTo"
+            class="px-7 py-3 text-sm"
+            :class="getButtonVariantClass(buttonStyleVariant, 'classic')"
+            :style="buttonStyle"
+          >
+            {{ primaryCtaLabel }}
+          </NuxtLink>
+          <NuxtLink
+            to="/jobs"
+            class="px-7 py-3 rounded-md border border-stone-500 text-stone-100 hover:bg-stone-800 text-sm font-serif font-semibold transition"
+          >
+            {{ secondaryButtonText }}
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed } from 'vue';
+import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
   buttonText,
-  textColor,
+  secondaryButtonText,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  alignment,
+  spacing,
+  buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
-  heading_text: 'Ready to Get Started?',
-  subheading_text: 'Join thousands of professionals and top employers.',
-  button_text: 'Create Free Account',
-  bg_color: '#b45309',
-  heading_color: '#ffffff',
-  subheading_color: '#fef3c7',
-  button_bg_color: '#ffffff',
-  button_text_color: '#78350f',
+  heading_text: 'Begin Your Next Tenure',
+  subheading_text: 'Join distinguished candidates and verified hiring institutions.',
+  button_text: 'Register Profile',
+  secondary_button_text: 'Consult Open Roles',
 });
 
-// Classic theme CTA
+const { activeSession } = usePortalNavigation();
+const primaryCtaTo = computed(() =>
+  activeSession.value.isLoggedIn ? activeSession.value.dashboardPath : '/employee/register',
+);
+const primaryCtaLabel = computed(() =>
+  activeSession.value.isLoggedIn ? 'Enter Dashboard' : buttonText.value,
+);
+
+const layoutClass = computed(() =>
+  alignment.value === 'split'
+    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
+    : alignment.value === 'left'
+      ? 'flex flex-col items-start gap-8'
+      : 'flex flex-col items-center',
+);
 </script>

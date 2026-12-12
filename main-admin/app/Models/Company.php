@@ -200,7 +200,7 @@ class Company extends Authenticatable
     public function selectedComponents()
     {
         return $this->belongsToMany(Component::class, 'company_selected_components')
-            ->withPivot('theme_id')
+            ->withPivot(['theme_id', 'component_path', 'settings'])
             ->withTimestamps();
     }
 

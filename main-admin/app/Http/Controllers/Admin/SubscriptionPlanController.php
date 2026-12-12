@@ -111,6 +111,7 @@ class SubscriptionPlanController extends Controller
 
         $plan = SubscriptionPlan::platform()->findOrFail((int) $validated['plan_id']);
         $bundle = $billingService->assignPlanToCompany($company, $plan, $validated['billing_cycle'], 'admin_assigned');
+        app(\App\Support\CompanyResolver::class)->clearCacheForCompany($company);
 
         ActivityLog::record('admin.plan.assigned', Auth::guard('admin')->user(), $company, $company->id, [
             'plan' => $plan->name,

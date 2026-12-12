@@ -1,29 +1,18 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-6xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Your Job Postings</h1>
-            <p class="text-sm text-slate-600">
-              Only job openings created under your employer account appear here.
-            </p>
-          </div>
-          <div class="flex gap-2">
-            <NuxtLink
-              to="/employer/dashboard"
-              class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Dashboard
-            </NuxtLink>
-            <NuxtLink
-              v-if="can('job_posting.create')"
-              to="/employer/jobs/create"
-              class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm transition"
-            >
-              + Post New Job
-            </NuxtLink>
-          </div>
+    <EmployerDashboardShell
+      page-title="Your Job Postings"
+      page-subtitle="Only job openings created under your employer account appear here."
+    >
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <NuxtLink
+            v-if="can('job_posting.create')"
+            to="/employer/jobs/create"
+            class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm transition"
+          >
+            + Post New Job
+          </NuxtLink>
         </div>
 
         <form
@@ -147,12 +136,13 @@
           </div>
         </div>
       </div>
-    </div>
+    </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { usePermissions } from '~/composables/usePermissions';
 import { portalFetch } from '~/utils/api';
 

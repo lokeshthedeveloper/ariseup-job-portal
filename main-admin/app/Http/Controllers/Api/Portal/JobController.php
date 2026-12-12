@@ -12,14 +12,14 @@ use App\Services\JobSearchService;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class JobController extends Controller
 {
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly JobSearchService $searchService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -61,11 +61,42 @@ class JobController extends Controller
             'published_at' => $job->published_at?->toIso8601String(),
         ]);
 
+        $scopedActiveQuery = JobPosting::query()
+            ->withoutGlobalScope('company_tenant')
+            ->active()
+            ->where(function ($scope) use ($company) {
+                $scope->where('company_id', $company->id);
+                if ($company->access_shared_jobs && app(FeatureAuthorizationService::class)->isFeatureEnabledForCompany($company->id, 'shared_network_pool')) {
+                    $scope->orWhere(function ($shared) {
+                        $shared->where('visibility', 'shared_network')
+                            ->whereHas('company', fn ($c) => $c->where('share_jobs_pool', true)
+                                ->where('approval_status', Company::APPROVAL_APPROVED)
+                                ->where('is_active', true));
+                    });
+                }
+            });
+
+        $industryCounts = (clone $scopedActiveQuery)
+            ->whereNotNull('industry_id')
+            ->select('industry_id', DB::raw('COUNT(*) as aggregate_count'))
+            ->groupBy('industry_id')
+            ->pluck('aggregate_count', 'industry_id');
+
+        $industriesFacet = Industry::where('status', 1)
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Industry $industry) => [
+                'id' => $industry->id,
+                'name' => $industry->name,
+                'active_jobs_count' => (int) ($industryCounts[$industry->id] ?? 0),
+            ])
+            ->values();
+
         return response()->json([
             'success' => true,
             'data' => $jobs,
             'facets' => [
-                'industries' => Industry::where('status', 1)->orderBy('name')->get(['id', 'name']),
+                'industries' => $industriesFacet,
                 'employment_types' => JobPosting::EMPLOYMENT_TYPES,
                 'work_modes' => JobPosting::WORK_MODES,
             ],
@@ -110,7 +141,7 @@ class JobController extends Controller
             ])
             ->first();
 
-        if (!$job) {
+        if (! $job) {
             return response()->json([
                 'success' => false,
                 'message' => 'Job posting not found.',

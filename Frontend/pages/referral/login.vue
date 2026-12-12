@@ -1,10 +1,8 @@
 <template>
   <NuxtLayout name="theme">
-    <section
-      class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4"
-    >
+    <PortalWorkspaceShell narrow>
       <div
-        class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
+        class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
       >
         <div class="text-center space-y-2">
           <p class="text-xs font-bold uppercase tracking-wider text-primary-600">
@@ -58,12 +56,13 @@
           >
         </p>
       </div>
-    </section>
+    </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
 
 const { company } = useThemeConfig();
 const { login, loading } = useReferralAuth();

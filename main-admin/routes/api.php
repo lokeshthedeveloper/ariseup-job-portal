@@ -25,7 +25,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('company')->group(function () {
     Route::post('/config', [\App\Http\Controllers\Api\Company\ConfigController::class, 'getConfig']);
-    Route::post('/config/clear-cache', [\App\Http\Controllers\Api\Company\ConfigController::class, 'clearCache']);
+    Route::get('/config/preview/{token}', [\App\Http\Controllers\Api\Company\ConfigController::class, 'previewConfig']);
+    Route::post('/config/clear-cache', [\App\Http\Controllers\Api\Company\ConfigController::class, 'clearCache'])
+        ->middleware('throttle:30,1');
 });
 
 Route::prefix('portal')->middleware('resolve_tenant:required')->group(function () {

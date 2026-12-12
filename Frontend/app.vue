@@ -3,16 +3,16 @@
     <!-- Global Loader - Shows until theme config is loaded -->
     <div
       v-if="pending"
-      class="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50"
+      class="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-secondary-50"
     >
       <div class="text-center">
         <div class="relative mb-8">
           <div class="w-24 h-24 mx-auto">
             <div
-              class="absolute inset-0 border-4 border-blue-200 rounded-full animate-spin border-t-blue-600"
+              class="absolute inset-0 border-4 border-primary-200 rounded-full animate-spin border-t-primary-600"
             ></div>
             <div
-              class="absolute inset-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full animate-pulse flex items-center justify-center"
+              class="absolute inset-3 bg-gradient-to-br from-primary-500 to-secondary-600 rounded-full animate-pulse flex items-center justify-center"
             >
               <svg
                 class="w-10 h-10 text-white"
@@ -31,16 +31,18 @@
           </div>
         </div>
 
-        <h2 class="text-2xl font-bold text-gray-800 mb-2">Loading Your Experience</h2>
-        <p class="text-gray-600 animate-pulse">Preparing your personalized job portal...</p>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Loading Your Experience</h2>
+        <p class="text-slate-600 animate-pulse">Preparing your personalized job portal...</p>
 
         <div class="flex justify-center space-x-2 mt-6">
-          <div class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:0ms]"></div>
           <div
-            class="w-3 h-3 bg-purple-600 rounded-full animate-bounce [animation-delay:150ms]"
+            class="w-3 h-3 bg-primary-600 rounded-full animate-bounce [animation-delay:0ms]"
           ></div>
           <div
-            class="w-3 h-3 bg-blue-600 rounded-full animate-bounce [animation-delay:300ms]"
+            class="w-3 h-3 bg-secondary-600 rounded-full animate-bounce [animation-delay:150ms]"
+          ></div>
+          <div
+            class="w-3 h-3 bg-primary-600 rounded-full animate-bounce [animation-delay:300ms]"
           ></div>
         </div>
       </div>
@@ -81,11 +83,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { buildThemeCssVariables } from '~/utils/palette';
+import { getFontStylesheetUrl } from '~/utils/themeTokens';
 
+const route = useRoute();
 const themeConfig = useState<any>('themeConfig');
 const themeErrorCode = useState<string | null>('themeErrorCode', () => null);
+const { applyLivePreviewDraft, isPreviewMode } = useThemeConfig();
 
 const portalErrorTitle = computed(() => {
   switch (themeErrorCode.value) {
@@ -113,6 +118,7 @@ useHead(() => {
     portalMode === 'corporate_erp' ? 'en' : config?.tenant_settings?.default_locale || 'en';
   const fontFamily = config?.tenant_settings?.font_family || 'Inter';
   const faviconHref = config?.tenant_settings?.favicon_path || '/favicon.ico';
+  const fontStylesheetHref = getFontStylesheetUrl(fontFamily);
 
   let css = ':root {\n';
   for (const [varName, rgb] of Object.entries(vars)) {
@@ -125,7 +131,10 @@ useHead(() => {
       lang: activeLocale,
     },
     titleTemplate: (title) => (title ? `${title} - ${companyName}` : companyName),
-    link: [{ rel: 'icon', href: faviconHref }],
+    link: [
+      { rel: 'icon', href: faviconHref },
+      { rel: 'stylesheet', href: fontStylesheetHref },
+    ],
     style: [
       {
         id: 'theme-colors',
@@ -133,6 +142,41 @@ useHead(() => {
       },
     ],
   };
+});
+
+const handlePreviewMessage = async (event: MessageEvent) => {
+  if (!isPreviewMode.value) return;
+  const payload = event.data;
+  if (!payload || typeof payload !== 'object') return;
+
+  if (payload.type === 'DEMO_PORTAL_THEME_PREVIEW' && payload.config) {
+    applyLivePreviewDraft(payload.config);
+    return;
+  }
+
+  if (
+    payload.type === 'DEMO_PORTAL_NAVIGATE' &&
+    typeof payload.path === 'string' &&
+    payload.path.startsWith('/') &&
+    !payload.path.startsWith('//')
+  ) {
+    const query: Record<string, any> = {};
+    if (typeof route.query.preview_token === 'string') {
+      query.preview_token = route.query.preview_token;
+    }
+    if (typeof route.query.preview_host === 'string') {
+      query.preview_host = route.query.preview_host;
+    }
+    await navigateTo({ path: payload.path, query });
+  }
+};
+
+onMounted(() => {
+  window.addEventListener('message', handlePreviewMessage);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('message', handlePreviewMessage);
 });
 
 const { pending, error } = await useAsyncData(

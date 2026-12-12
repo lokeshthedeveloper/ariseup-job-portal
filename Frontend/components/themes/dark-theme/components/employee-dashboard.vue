@@ -1,39 +1,92 @@
 <template>
-  <section class="min-h-screen bg-slate-950 text-white" v-if="isVisible" :style="containerStyle">
-    <div class="mx-auto max-w-7xl px-6 py-10 lg:px-10">
-      <div class="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <aside
-          class="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-2xl shadow-cyan-950/30 backdrop-blur"
-        >
-          <p class="text-xs uppercase tracking-[0.3em] text-cyan-300" :style="subheadingStyle">
-            Employee Portal
-          </p>
-          <h1 class="mt-4 text-3xl font-semibold">{{ employee?.fullname }}</h1>
-          <p class="mt-3 text-slate-300" :style="subheadingStyle">{{ company?.name }}</p>
+  <section
+    v-if="isVisible"
+    class="bg-slate-950 text-slate-100 py-10"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
+    <div :class="[containerClass, 'space-y-6']">
+      <div
+        class="rounded-2xl bg-slate-900 border border-slate-800 p-7 shadow-2xl relative overflow-hidden"
+      >
+        <div
+          class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-primary-600/20 blur-3xl"
+        />
+        <div class="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-primary-400">
+              {{ headingText || 'Command Center' }}
+            </span>
+            <h1 class="mt-2 text-3xl font-bold text-white" :style="headingStyle">
+              {{ employee?.fullname || 'Candidate Workspace' }}
+            </h1>
+            <p class="mt-1 text-sm text-slate-400" :style="subheadingStyle">
+              {{ subheadingText || `${company?.name || 'Portal'} active career console` }}
+            </p>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Email</span>
+            <span class="font-medium text-white">{{ employee?.email || 'Authenticated' }}</span>
+          </div>
+        </div>
+      </div>
 
-          <div class="mt-8 space-y-4">
-            <div class="rounded-2xl bg-slate-900/80 p-4">
-              <p class="text-xs uppercase tracking-[0.2em] text-slate-500" :style="subheadingStyle">
-                Email
-              </p>
-              <p class="mt-2 text-sm text-slate-100" :style="subheadingStyle">
-                {{ employee?.email }}
-              </p>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 p-4">
-              <p class="text-xs uppercase tracking-[0.2em] text-slate-500" :style="subheadingStyle">
-                Mobile
-              </p>
-              <p class="mt-2 text-sm text-slate-100" :style="subheadingStyle">
-                {{ employee?.mobile_number }}
-              </p>
-            </div>
+      <div
+        class="grid gap-6"
+        :class="
+          sidebarPosition === 'top'
+            ? 'grid-cols-1'
+            : sidebarPosition === 'right'
+              ? 'lg:grid-cols-[1fr_280px]'
+              : 'lg:grid-cols-[280px_1fr]'
+        "
+      >
+        <aside
+          class="p-5 space-y-4"
+          :class="[
+            getCardVariantClass(cardStyle, 'dark-theme'),
+            sidebarPosition === 'right' ? 'lg:order-2' : '',
+          ]"
+        >
+          <p class="text-xs font-bold uppercase tracking-widest text-primary-400">Navigation</p>
+          <nav
+            class="flex gap-1.5"
+            :class="navStyle === 'tabs' || sidebarPosition === 'top' ? 'flex-wrap' : 'flex-col'"
+          >
+            <NuxtLink
+              to="/employee/dashboard"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-950 border border-slate-800 hover:border-primary-500 transition"
+            >
+              Overview
+            </NuxtLink>
+            <NuxtLink
+              to="/employee/profile"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-950 border border-slate-800 hover:border-primary-500 transition"
+            >
+              Profile Settings
+            </NuxtLink>
+            <NuxtLink
+              to="/employee/resume-builder"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-950 border border-slate-800 hover:border-primary-500 transition"
+            >
+              Resume Builder
+            </NuxtLink>
+            <NuxtLink
+              to="/jobs"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-950 border border-slate-800 hover:border-primary-500 transition"
+            >
+              Search Openings
+            </NuxtLink>
+          </nav>
+          <div
+            v-if="employee?.mobile_number"
+            class="pt-3 border-t border-slate-800 text-xs text-slate-400"
+          >
+            Mobile: <span class="text-slate-200">{{ employee.mobile_number }}</span>
           </div>
         </aside>
 
-        <div
-          class="space-y-6 rounded-[2rem] border border-white/10 bg-slate-900/80 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.65)]"
-        >
+        <div class="space-y-6 min-w-0 text-slate-900">
           <slot />
         </div>
       </div>
@@ -42,30 +95,27 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  sidebarPosition,
+  cardStyle,
+  navStyle,
 } = useComponentSettings('employee-dashboard', {
-  heading_text: 'Candidate Dashboard',
-  subheading_text: 'Manage your applications, saved jobs, and profile',
-  button_text: 'Update Profile',
-  bg_color: '#020617',
-  heading_color: '#ffffff',
-  subheading_color: '#94a3b8',
+  heading_text: 'Candidate Console',
+  subheading_text: 'Active applications, scheduled interviews, and verified credentials.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null; website?: string | null } | null;
   employee?: {
     fullname?: string | null;
     email?: string | null;

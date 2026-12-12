@@ -1,65 +1,103 @@
 <template>
   <footer
-    class="bg-white text-slate-800 border-t-4 border-primary-500 py-14"
     v-if="isVisible"
+    class="bg-slate-950 text-white border-t-8 border-primary-600 py-14"
     :style="containerStyle"
   >
-    <div class="container mx-auto px-4">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-        <div class="md:col-span-2 space-y-5">
+    <div :class="containerClass">
+      <div class="grid gap-10 mb-12" :class="getFooterGridClass(columnLayout)">
+        <div class="space-y-5" :class="columnLayout === '2_col' ? '' : 'md:col-span-2'">
           <PortalLogo
+            v-if="showFooterLogo"
             :heading-text="headingText"
-            badge-class="w-10 h-10 bg-primary-500 border-4 border-secondary-500 rounded-none flex items-center justify-center shrink-0"
-            title-class="text-2xl font-black uppercase tracking-wider text-slate-900"
+            :logo-size="logoSize"
+            badge-class="bg-primary-600 border-4 border-white rounded-none flex items-center justify-center shadow-[4px_4px_0px_0px_rgb(var(--color-secondary-500))] shrink-0"
+            title-class="uppercase tracking-wider text-white"
           />
-          <p
-            class="text-slate-600 max-w-sm leading-relaxed font-medium text-sm"
-            :style="subheadingStyle"
-          >
+          <p class="text-slate-300 max-w-md text-sm font-medium" :style="subheadingStyle">
             {{ footerTagline || subheadingText }}
           </p>
           <PortalSocialIcons
-            link-class="w-10 h-10 bg-slate-50 border-4 border-slate-900 rounded-none flex items-center justify-center text-slate-900 font-black hover:bg-slate-900 hover:text-white transition shadow-[3px_3px_0px_0px_rgba(var(--color-secondary-500),1)]"
+            v-if="showSocialLinks"
+            link-class="w-10 h-10 rounded-none bg-slate-900 border-2 border-white text-white hover:bg-primary-600 hover:border-primary-600 flex items-center justify-center transition"
           />
         </div>
 
-        <div class="font-bold uppercase text-xs tracking-wide">
-          <h4 class="text-primary-700 mb-4 font-black tracking-widest text-sm">Explore</h4>
-          <ul class="space-y-2.5">
+        <div>
+          <h4
+            class="text-sm font-black uppercase tracking-widest text-primary-400 mb-4"
+            :style="headingStyle"
+          >
+            Quick Links
+          </h4>
+          <ul class="space-y-2.5 text-xs font-bold uppercase tracking-wider">
             <li v-for="link in footerQuickLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="hover:text-primary-600 transition">{{
-                link.label
-              }}</NuxtLink>
+              <NuxtLink
+                :to="link.to"
+                class="text-slate-300 hover:text-primary-400 transition"
+                :style="linkStyle"
+              >
+                {{ link.label }}
+              </NuxtLink>
             </li>
           </ul>
         </div>
 
-        <div class="font-bold uppercase text-xs tracking-wide">
-          <h4 class="text-primary-700 mb-4 font-black tracking-widest text-sm">Employers</h4>
-          <ul class="space-y-2.5">
+        <div v-if="columnLayout !== '2_col'">
+          <h4
+            class="text-sm font-black uppercase tracking-widest text-secondary-400 mb-4"
+            :style="headingStyle"
+          >
+            Employers
+          </h4>
+          <ul class="space-y-2.5 text-xs font-bold uppercase tracking-wider">
             <li v-for="link in footerEmployerLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="hover:text-primary-600 transition">{{
-                link.label
-              }}</NuxtLink>
+              <NuxtLink
+                :to="link.to"
+                class="text-slate-300 hover:text-secondary-400 transition"
+                :style="linkStyle"
+              >
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="columnLayout === '4_col'">
+          <h4
+            class="text-sm font-black uppercase tracking-widest text-amber-400 mb-4"
+            :style="headingStyle"
+          >
+            Job Tracks
+          </h4>
+          <ul class="space-y-2.5 text-xs font-bold uppercase tracking-wider">
+            <li v-for="link in categoryNavLinks.slice(0, 4)" :key="link.to">
+              <NuxtLink
+                :to="link.to"
+                class="text-slate-300 hover:text-amber-300 transition"
+                :style="linkStyle"
+              >
+                {{ link.label }}
+              </NuxtLink>
             </li>
           </ul>
         </div>
       </div>
 
       <div
-        class="border-t-2 border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-bold uppercase tracking-wider"
+        class="pt-8 border-t-4 border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-black uppercase tracking-widest text-slate-400"
       >
         <p :style="subheadingStyle">
           &copy; {{ new Date().getFullYear() }} {{ companyName }}.
           {{ copyrightText || 'All rights reserved.' }}
         </p>
-        <div class="flex space-x-6">
-          <NuxtLink to="/pages/privacy" class="hover:text-slate-800 transition"
-            >Privacy Policy</NuxtLink
-          >
-          <NuxtLink to="/pages/terms" class="hover:text-slate-800 transition"
-            >Terms of Service</NuxtLink
-          >
+        <div class="flex items-center gap-6">
+          <NuxtLink to="/pages/privacy" class="hover:text-white transition" :style="linkStyle">
+            Privacy
+          </NuxtLink>
+          <NuxtLink to="/pages/terms" class="hover:text-white transition" :style="linkStyle">
+            Terms
+          </NuxtLink>
         </div>
       </div>
     </div>
@@ -67,17 +105,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getFooterGridClass } from '~/utils/themeTokens';
 
-const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } =
-  useComponentSettings('footer', {
-    heading_text: 'Footer Title',
-    subheading_text: 'Connecting ambitious professionals with forward-thinking employers.',
-    copyright_text: 'All rights reserved.',
-    bg_color: '#ffffff',
-    heading_color: '#0f172a',
-    subheading_color: '#334155',
-  });
+const {
+  isVisible,
+  headingText,
+  subheadingText,
+  copyrightText,
+  containerStyle,
+  containerClass,
+  headingStyle,
+  subheadingStyle,
+  linkStyle,
+  columnLayout,
+  showFooterLogo,
+  showSocialLinks,
+  logoSize,
+} = useComponentSettings('footer', {
+  heading_text: 'Bold Careers',
+  subheading_text: 'High-impact opportunities without noise.',
+  copyright_text: 'All rights reserved.',
+});
 
-const { companyName, footerTagline, footerQuickLinks, footerEmployerLinks } = usePortalNavigation();
+const { companyName, footerTagline, footerQuickLinks, footerEmployerLinks, categoryNavLinks } =
+  usePortalNavigation();
 </script>

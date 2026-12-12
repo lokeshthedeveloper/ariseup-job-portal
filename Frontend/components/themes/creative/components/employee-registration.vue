@@ -1,37 +1,67 @@
 <template>
   <section
-    class="bg-gradient-to-br from-primary-50 via-white to-cyan-50"
     v-if="isVisible"
+    class="bg-gradient-to-br from-primary-50/80 via-white to-secondary-50/80 text-slate-900 py-14"
+    :class="sectionFrameClass"
     :style="containerStyle"
   >
     <div
-      class="mx-auto grid min-h-[calc(100vh-8rem)] max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[1fr_1fr] lg:px-10"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="flex items-center">
-        <div>
-          <p
-            class="text-xs font-semibold uppercase tracking-[0.3em] text-primary-600"
-            :style="subheadingStyle"
-          >
-            Fast-track hiring
-          </p>
-          <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-xl mx-auto space-y-6"
+      >
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl font-extrabold text-slate-950" :style="headingStyle">
             {{ headingText || title }}
           </h1>
-          <p class="mt-5 max-w-xl text-lg leading-8 text-slate-600" :style="subheadingStyle">
+          <p class="text-sm text-slate-600" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
         </div>
+        <div class="p-6 md:p-8" :class="getCardVariantClass(cardStyle, 'creative')">
+          <slot />
+        </div>
       </div>
 
-      <div class="relative flex items-center justify-center">
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-start">
         <div
-          class="absolute inset-8 rounded-[2rem] bg-gradient-to-r from-primary-600 to-cyan-500 blur-3xl opacity-15"
-        />
-        <div
-          class="relative w-full max-w-xl rounded-[2rem] bg-white p-6 shadow-2xl shadow-primary-200/70 md:p-8"
+          class="lg:col-span-5 space-y-5 lg:sticky lg:top-24"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
         >
-          <slot />
+          <span
+            class="inline-flex px-4 py-1 rounded-full bg-gradient-to-r from-primary-100 to-secondary-100 text-xs font-extrabold uppercase tracking-wider text-primary-800"
+          >
+            Join Talent Studio
+          </span>
+          <h1 class="text-4xl font-extrabold text-slate-950" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-base text-slate-600 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div
+            class="rounded-3xl bg-gradient-to-tr from-primary-600 to-secondary-600 p-6 text-white shadow-xl"
+          >
+            <p class="text-xs font-bold uppercase tracking-widest text-white/80">Brand Portal</p>
+            <p class="mt-1 text-xl font-extrabold">{{ company?.name || 'Your Portal' }}</p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full p-6 md:p-8"
+            :class="[
+              getCardVariantClass(cardStyle, 'creative'),
+              formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl',
+            ]"
+          >
+            <slot />
+          </div>
         </div>
       </div>
     </div>
@@ -39,32 +69,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  cardStyle,
+  mediaPosition,
 } = useComponentSettings('employee-registration', {
-  heading_text: 'Candidate Registration',
-  subheading_text: 'Join our platform and unlock top job opportunities',
-  button_text: 'Create Account',
-  bg_color: '#faf5ff',
-  heading_color: '#581c87',
-  subheading_color: '#7e22ce',
-  button_bg_color: '#9333ea',
-  button_text_color: '#ffffff',
+  heading_text: 'Create Your Profile',
+  subheading_text: 'Highlight your experience and apply directly to leading teams.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null } | null;
   title: string;
   subtitle: string;
 }>();

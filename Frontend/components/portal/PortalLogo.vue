@@ -1,8 +1,13 @@
 <template>
   <NuxtLink to="/" class="inline-flex items-center gap-3 focus:outline-none">
-    <img v-if="companyLogoUrl" :src="companyLogoUrl" :alt="brandLabel" :class="logoClass" />
-    <div v-else :class="badgeClass">
-      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <img v-if="companyLogoUrl" :src="companyLogoUrl" :alt="brandLabel" :class="resolvedImgClass" />
+    <div v-else :class="[resolvedBoxClass, badgeClass]">
+      <svg
+        :class="[resolvedIconClass, 'text-white']"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
         <path
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -11,33 +16,48 @@
         />
       </svg>
     </div>
-    <span :class="titleClass">{{ brandLabel }}</span>
+    <span :class="[titleClass, sizeTokens.titleClass]">{{ brandLabel }}</span>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { getLogoSizeTokens, type LogoSize } from '~/utils/themePatterns';
 
 const props = defineProps({
   headingText: {
     type: String,
     default: '',
   },
+  logoSize: {
+    type: String as () => LogoSize | undefined,
+    default: undefined,
+  },
   logoClass: {
     type: String,
-    default: 'h-10 w-auto object-contain rounded',
+    default: '',
   },
   badgeClass: {
     type: String,
-    default: 'w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center shrink-0',
+    default: 'bg-primary-600 flex items-center justify-center shrink-0',
   },
   titleClass: {
     type: String,
-    default: 'text-xl font-bold text-gray-900',
+    default: 'font-bold text-gray-900',
   },
 });
 
-const { companyName, companyLogoUrl } = usePortalNavigation();
+const { companyName, companyLogoUrl, companyLogoSize } = usePortalNavigation();
+
+const effectiveSize = computed<LogoSize>(() => {
+  const candidate = props.logoSize || companyLogoSize.value;
+  return candidate === 'small' || candidate === 'large' ? candidate : 'medium';
+});
+
+const sizeTokens = computed(() => getLogoSizeTokens(effectiveSize.value));
+const resolvedImgClass = computed(() => props.logoClass || sizeTokens.value.imgClass);
+const resolvedBoxClass = computed(() => sizeTokens.value.boxClass);
+const resolvedIconClass = computed(() => sizeTokens.value.iconClass);
 
 const brandLabel = computed(() => {
   if (props.headingText && props.headingText !== 'Company Portal') {

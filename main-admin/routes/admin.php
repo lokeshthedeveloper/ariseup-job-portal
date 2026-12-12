@@ -241,16 +241,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('categories.toggle-status');
         });
 
-        // Theme Management Routes
+        // Theme & Component Master Routes (Granular permissions)
         Route::middleware('permission:theme_master.view,admin')->group(function () {
-            Route::resource('themes', \App\Http\Controllers\Admin\Theme\ThemeController::class)->except(['show']);
-            Route::patch('themes/{theme}/toggle-status', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'toggleStatus'])
-                ->name('themes.toggle-status');
+            Route::get('themes', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'index'])->name('themes.index');
+            Route::get('themes/create', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'create'])->name('themes.create')->middleware('permission:theme_master.create,admin');
+            Route::post('themes', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'store'])->name('themes.store')->middleware('permission:theme_master.create,admin');
+            Route::get('themes/{theme}/edit', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'edit'])->name('themes.edit')->middleware('permission:theme_master.edit,admin');
+            Route::put('themes/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'update'])->name('themes.update')->middleware('permission:theme_master.edit,admin');
+            Route::patch('themes/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'update'])->middleware('permission:theme_master.edit,admin');
+            Route::patch('themes/{theme}/toggle-status', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'toggleStatus'])->name('themes.toggle-status')->middleware('permission:theme_master.edit,admin');
+            Route::delete('themes/{theme}', [\App\Http\Controllers\Admin\Theme\ThemeController::class, 'destroy'])->name('themes.destroy')->middleware('permission:theme_master.delete,admin');
 
-            // Component Management Routes
-            Route::resource('components', \App\Http\Controllers\Admin\Theme\ComponentController::class)->except(['show']);
-            Route::patch('components/{component}/toggle-status', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'toggleStatus'])
-                ->name('components.toggle-status');
+            Route::get('components', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'index'])->name('components.index');
+            Route::get('components/create', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'create'])->name('components.create')->middleware('permission:theme_master.create,admin');
+            Route::post('components', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'store'])->name('components.store')->middleware('permission:theme_master.create,admin');
+            Route::get('components/{component}/edit', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'edit'])->name('components.edit')->middleware('permission:theme_master.edit,admin');
+            Route::put('components/{component}', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'update'])->name('components.update')->middleware('permission:theme_master.edit,admin');
+            Route::patch('components/{component}', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'update'])->middleware('permission:theme_master.edit,admin');
+            Route::patch('components/{component}/toggle-status', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'toggleStatus'])->name('components.toggle-status')->middleware('permission:theme_master.edit,admin');
+            Route::delete('components/{component}', [\App\Http\Controllers\Admin\Theme\ComponentController::class, 'destroy'])->name('components.destroy')->middleware('permission:theme_master.delete,admin');
         });
     });
 });

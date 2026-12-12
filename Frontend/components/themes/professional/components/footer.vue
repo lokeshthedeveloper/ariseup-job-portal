@@ -1,106 +1,106 @@
 <template>
   <footer
-    class="bg-slate-900 text-slate-300 border-t border-slate-800"
     v-if="isVisible"
+    class="bg-slate-900 text-slate-300 border-t border-slate-800 py-14"
     :style="containerStyle"
   >
-    <div class="container mx-auto px-4 py-12">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div class="space-y-4">
+    <div :class="containerClass">
+      <div class="grid gap-10 mb-10" :class="getFooterGridClass(columnLayout)">
+        <div
+          class="space-y-4 border-l-4 border-primary-600 pl-5"
+          :class="columnLayout === '2_col' ? '' : 'md:col-span-2'"
+        >
           <PortalLogo
+            v-if="showFooterLogo"
             :heading-text="headingText"
-            badge-class="w-10 h-10 bg-slate-800 rounded-md flex items-center justify-center shrink-0"
-            title-class="text-xl font-bold text-white"
+            :logo-size="logoSize"
+            badge-class="bg-primary-600 text-white flex items-center justify-center shrink-0"
+            title-class="text-white"
           />
-          <p class="text-slate-400 text-sm leading-relaxed" :style="subheadingStyle">
+          <p class="text-slate-400 max-w-md text-sm leading-relaxed" :style="subheadingStyle">
             {{ footerTagline || subheadingText }}
           </p>
-          <div v-if="companyWebsite || companyEmail" class="space-y-1.5 text-sm text-slate-400">
-            <div v-if="companyWebsite">
-              <a
-                :href="
-                  companyWebsite.startsWith('http') ? companyWebsite : `https://${companyWebsite}`
-                "
-                target="_blank"
-                rel="noopener"
-                class="hover:text-white transition"
-              >
-                {{ companyWebsite }}
-              </a>
-            </div>
-            <div v-if="companyEmail">
-              <a :href="`mailto:${companyEmail}`" class="hover:text-white transition">{{
-                companyEmail
-              }}</a>
-            </div>
-          </div>
           <PortalSocialIcons
-            link-class="w-9 h-9 rounded bg-slate-800 text-slate-300 hover:bg-primary-600 hover:text-white flex items-center justify-center transition"
+            v-if="showSocialLinks"
+            link-class="w-9 h-9 rounded-lg bg-slate-800 text-slate-300 hover:bg-primary-600 hover:text-white flex items-center justify-center transition"
           />
         </div>
 
         <div>
-          <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">
-            For Job Seekers
+          <h4
+            class="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4"
+            :style="headingStyle"
+          >
+            Portal Links
           </h4>
-          <ul class="space-y-2 text-sm">
-            <li>
-              <NuxtLink to="/jobs" class="text-slate-400 hover:text-white transition"
-                >Browse Jobs</NuxtLink
-              >
-            </li>
-            <li>
-              <NuxtLink
-                to="/employee/resume-builder"
-                class="text-slate-400 hover:text-white transition"
-                >Resume Builder</NuxtLink
-              >
-            </li>
-            <li>
-              <NuxtLink to="/resume-services" class="text-slate-400 hover:text-white transition"
-                >Resume Services</NuxtLink
-              >
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">For Employers</h4>
-          <ul class="space-y-2 text-sm">
-            <li v-for="link in footerEmployerLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="text-slate-400 hover:text-white transition">{{
-                link.label
-              }}</NuxtLink>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Company</h4>
-          <ul class="space-y-2 text-sm">
+          <ul class="space-y-2.5 text-sm">
             <li v-for="link in footerQuickLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="text-slate-400 hover:text-white transition">{{
-                link.label
-              }}</NuxtLink>
+              <NuxtLink
+                :to="link.to"
+                class="text-slate-400 hover:text-primary-400 transition"
+                :style="linkStyle"
+              >
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="columnLayout !== '2_col'">
+          <h4
+            class="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4"
+            :style="headingStyle"
+          >
+            Employers
+          </h4>
+          <ul class="space-y-2.5 text-sm">
+            <li v-for="link in footerEmployerLinks" :key="link.to">
+              <NuxtLink
+                :to="link.to"
+                class="text-slate-400 hover:text-primary-400 transition"
+                :style="linkStyle"
+              >
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="columnLayout === '4_col'">
+          <h4
+            class="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4"
+            :style="headingStyle"
+          >
+            Job Channels
+          </h4>
+          <ul class="space-y-2.5 text-sm">
+            <li v-for="link in categoryNavLinks.slice(0, 4)" :key="link.to">
+              <NuxtLink
+                :to="link.to"
+                class="text-slate-400 hover:text-primary-400 transition"
+                :style="linkStyle"
+              >
+                {{ link.label }}
+              </NuxtLink>
             </li>
           </ul>
         </div>
       </div>
 
       <div
-        class="border-t border-slate-800 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400"
+        class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400"
       >
         <p :style="subheadingStyle">
           &copy; {{ new Date().getFullYear() }} {{ companyName }}.
           {{ copyrightText || 'All rights reserved.' }}
         </p>
-        <div class="flex space-x-6">
-          <NuxtLink to="/pages/privacy" class="hover:text-white transition"
-            >Privacy Policy</NuxtLink
-          >
-          <NuxtLink to="/pages/terms" class="hover:text-white transition"
-            >Terms of Service</NuxtLink
-          >
+        <div class="flex items-center gap-6">
+          <NuxtLink to="/pages/privacy" class="hover:text-white transition" :style="linkStyle">
+            Privacy Policy
+          </NuxtLink>
+          <NuxtLink to="/pages/terms" class="hover:text-white transition" :style="linkStyle">
+            Terms of Service
+          </NuxtLink>
         </div>
       </div>
     </div>
@@ -108,24 +108,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
-
-const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } =
-  useComponentSettings('footer', {
-    heading_text: 'Footer Title',
-    subheading_text: 'Building careers and connecting verified talent with great organizations.',
-    copyright_text: 'All rights reserved.',
-    bg_color: '#0f172a',
-    heading_color: '#ffffff',
-    subheading_color: '#94a3b8',
-  });
+import { getFooterGridClass } from '~/utils/themeTokens';
 
 const {
-  companyName,
-  companyEmail,
-  companyWebsite,
-  footerTagline,
-  footerQuickLinks,
-  footerEmployerLinks,
-} = usePortalNavigation();
+  isVisible,
+  headingText,
+  subheadingText,
+  copyrightText,
+  containerStyle,
+  containerClass,
+  headingStyle,
+  subheadingStyle,
+  linkStyle,
+  columnLayout,
+  showFooterLogo,
+  showSocialLinks,
+  logoSize,
+} = useComponentSettings('footer', {
+  heading_text: 'Executive Portal',
+  subheading_text: 'Precision talent acquisition for enterprise recruitment teams.',
+  copyright_text: 'All rights reserved.',
+});
+
+const { companyName, footerTagline, footerQuickLinks, footerEmployerLinks, categoryNavLinks } =
+  usePortalNavigation();
 </script>

@@ -1,59 +1,98 @@
 <template>
-  <section class="bg-slate-50" v-if="isVisible" :style="containerStyle">
-    <div class="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+  <section
+    v-if="isVisible"
+    class="bg-slate-50 text-slate-900 py-10"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
+    <div :class="[containerClass, 'space-y-6']">
       <div
-        class="rounded-[2rem] bg-gradient-to-r from-slate-900 via-sky-900 to-cyan-700 p-8 text-white shadow-2xl shadow-sky-200/50"
+        class="rounded-2xl bg-gradient-to-r from-primary-700 via-primary-800 to-secondary-800 p-7 text-white shadow-lg"
       >
-        <p class="text-sm uppercase tracking-[0.3em] text-cyan-100" :style="subheadingStyle">
-          Welcome back
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
+          {{ headingText || 'Candidate Workspace' }}
         </p>
-        <div class="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 class="text-4xl font-semibold">{{ employee?.fullname }}</h1>
-            <p class="mt-2 text-base text-sky-100" :style="subheadingStyle">
-              {{ company?.name }} employee workspace on your branded portal.
+            <h1 class="text-3xl font-bold" :style="headingStyle">
+              {{ employee?.fullname || 'Welcome Back' }}
+            </h1>
+            <p class="mt-1 text-sm text-white/80" :style="subheadingStyle">
+              {{ subheadingText || `${company?.name || 'Portal'} career workspace` }}
             </p>
           </div>
-          <div class="rounded-2xl bg-white/12 px-5 py-4 backdrop-blur">
-            <p class="text-xs uppercase tracking-[0.24em] text-sky-100" :style="subheadingStyle">
-              Account email
-            </p>
-            <p class="mt-2 text-lg font-medium" :style="subheadingStyle">{{ employee?.email }}</p>
+          <div class="rounded-xl bg-white/10 px-4 py-2.5 text-sm">
+            <span class="text-xs text-white/70 block">Account</span>
+            <span class="font-medium">{{ employee?.email || 'Authenticated Candidate' }}</span>
           </div>
         </div>
       </div>
 
-      <div class="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div
+        class="grid gap-6"
+        :class="
+          sidebarPosition === 'top'
+            ? 'grid-cols-1'
+            : sidebarPosition === 'right'
+              ? 'lg:grid-cols-[1fr_280px]'
+              : 'lg:grid-cols-[280px_1fr]'
+        "
+      >
         <aside
-          class="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/70"
+          class="p-5 space-y-4"
+          :class="[
+            getCardVariantClass(cardStyle, 'default-theme'),
+            sidebarPosition === 'right' ? 'lg:order-2' : '',
+          ]"
         >
-          <p
-            class="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500"
-            :style="subheadingStyle"
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick Access</p>
+          <nav
+            class="flex gap-1.5"
+            :class="navStyle === 'tabs' || sidebarPosition === 'top' ? 'flex-wrap' : 'flex-col'"
           >
-            Profile
-          </p>
-          <div class="mt-6 space-y-4">
-            <div class="rounded-2xl bg-slate-100 p-4">
-              <p class="text-xs uppercase tracking-[0.2em] text-slate-500" :style="subheadingStyle">
-                Mobile
-              </p>
-              <p class="mt-2 text-sm font-medium text-slate-900" :style="subheadingStyle">
-                {{ employee?.mobile_number }}
-              </p>
-            </div>
-            <div class="rounded-2xl bg-sky-50 p-4">
-              <p class="text-xs uppercase tracking-[0.2em] text-sky-700" :style="subheadingStyle">
-                Website
-              </p>
-              <p class="mt-2 break-all text-sm font-medium text-slate-900" :style="subheadingStyle">
-                {{ company?.website || 'Not available' }}
-              </p>
-            </div>
+            <NuxtLink
+              to="/employee/dashboard"
+              class="px-3 py-2 text-xs font-semibold transition"
+              :class="navLinkClass"
+            >
+              Overview
+            </NuxtLink>
+            <NuxtLink
+              to="/employee/profile"
+              class="px-3 py-2 text-xs font-semibold transition"
+              :class="navLinkClass"
+            >
+              Edit Profile
+            </NuxtLink>
+            <NuxtLink
+              to="/employee/resume-builder"
+              class="px-3 py-2 text-xs font-semibold transition"
+              :class="navLinkClass"
+            >
+              Resume Builder
+            </NuxtLink>
+            <NuxtLink
+              to="/jobs"
+              class="px-3 py-2 text-xs font-semibold transition"
+              :class="navLinkClass"
+            >
+              Find Jobs
+            </NuxtLink>
+          </nav>
+          <div
+            v-if="employee?.mobile_number || company?.website"
+            class="pt-3 border-t border-slate-100 text-xs space-y-2"
+          >
+            <p v-if="employee?.mobile_number" class="text-slate-600">
+              Mobile: <strong class="text-slate-900">{{ employee.mobile_number }}</strong>
+            </p>
+            <p v-if="company?.website" class="text-slate-600 truncate">
+              Portal: <strong class="text-slate-900">{{ company.website }}</strong>
+            </p>
           </div>
         </aside>
 
-        <div class="space-y-6">
+        <div class="space-y-6 min-w-0">
           <slot />
         </div>
       </div>
@@ -62,35 +101,42 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed } from 'vue';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  sidebarPosition,
+  cardStyle,
+  navStyle,
 } = useComponentSettings('employee-dashboard', {
-  heading_text: 'Candidate Dashboard',
-  subheading_text: 'Manage your applications, saved jobs, and profile',
-  button_text: 'Update Profile',
-  bg_color: '#f9fafb',
-  heading_color: '#111827',
-  subheading_color: '#4b5563',
+  heading_text: 'Candidate Workspace',
+  subheading_text: 'Manage your applications, saved jobs, interviews, and resume profile.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-    website?: string | null;
-  } | null;
+  company?: { name?: string | null; website?: string | null } | null;
   employee?: {
     fullname?: string | null;
     email?: string | null;
     mobile_number?: string | null;
   } | null;
 }>();
+
+const navLinkClass = computed(() => {
+  if (navStyle.value === 'tabs') {
+    return 'border-b-2 border-slate-200 hover:border-primary-600 text-slate-700 hover:text-primary-600';
+  }
+  if (navStyle.value === 'list') {
+    return 'rounded-md text-slate-700 hover:bg-slate-50 hover:text-primary-600';
+  }
+  return 'rounded-full bg-slate-100 text-slate-700 hover:bg-primary-50 hover:text-primary-700';
+});
 </script>

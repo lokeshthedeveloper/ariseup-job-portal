@@ -1,38 +1,62 @@
 <template>
-  <section class="bg-[#eef2f7]" v-if="isVisible" :style="containerStyle">
+  <section
+    v-if="isVisible"
+    class="bg-slate-100 text-slate-900 py-14"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
     <div
-      class="mx-auto grid min-h-[calc(100vh-8rem)] max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[1fr_0.95fr] lg:px-10"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="flex items-center">
-        <div>
-          <p
-            class="text-xs font-semibold uppercase tracking-[0.3em] text-[#0f4c81]"
-            :style="subheadingStyle"
-          >
-            Portal Login
-          </p>
-          <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-lg mx-auto space-y-6"
+      >
+        <div class="border-b border-slate-300 pb-4">
+          <h1 class="text-3xl font-bold text-slate-950" :style="headingStyle">
             {{ headingText || title }}
           </h1>
-          <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600" :style="subheadingStyle">
+          <p class="text-sm text-slate-600 mt-1" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
-          <div
-            class="mt-8 rounded-[1.5rem] bg-[#0f4c81] px-6 py-5 text-white shadow-xl shadow-[#0f4c81]/20"
-          >
-            <p class="text-sm text-secondary-100" :style="subheadingStyle">Company portal</p>
-            <p class="mt-2 text-xl font-semibold" :style="subheadingStyle">
-              {{ company?.name || 'Your company' }}
-            </p>
-          </div>
+        </div>
+        <div
+          class="bg-white border border-slate-300 border-t-4 border-t-primary-700 rounded-xs p-6 md:p-8"
+        >
+          <slot />
         </div>
       </div>
 
-      <div class="flex items-center justify-center">
+      <div v-else class="grid gap-8 lg:grid-cols-12 items-start">
         <div
-          class="w-full max-w-lg rounded-[2rem] bg-white p-6 shadow-2xl shadow-slate-300/40 md:p-8"
+          class="lg:col-span-5 bg-slate-900 text-white border border-slate-800 p-8 space-y-5"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
         >
-          <slot />
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-400">
+            Enterprise Candidate Access
+          </p>
+          <h1 class="text-3xl font-bold text-white" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div class="pt-4 border-t border-slate-800">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Authorized Portal</p>
+            <p class="mt-1 text-base font-bold text-white">{{ company?.name || 'Your Portal' }}</p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full bg-white border border-slate-300 border-t-4 border-t-primary-700 rounded-xs p-6 md:p-8"
+            :class="formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg'"
+          >
+            <slot />
+          </div>
         </div>
       </div>
     </div>
@@ -40,32 +64,25 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
-
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  mediaPosition,
 } = useComponentSettings('employee-login', {
   heading_text: 'Candidate Sign In',
-  subheading_text: 'Enter your credentials to access your account',
-  button_text: 'Sign In',
-  bg_color: '#eef2f7',
-  heading_color: '#1e3a8a',
-  subheading_color: '#475569',
-  button_bg_color: '#1d4ed8',
-  button_text_color: '#ffffff',
+  subheading_text: 'Verified credentials required for tenant workspace access.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null } | null;
   title: string;
   subtitle: string;
 }>();

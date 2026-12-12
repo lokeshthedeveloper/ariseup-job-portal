@@ -1,52 +1,91 @@
 <template>
-  <footer class="bg-white border-t border-slate-200 py-14" v-if="isVisible" :style="containerStyle">
-    <div class="container mx-auto px-4">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-        <div class="col-span-1 md:col-span-2 space-y-4">
-          <PortalLogo :heading-text="headingText" title-class="text-xl font-bold text-slate-900" />
-          <p class="text-slate-600 max-w-md text-sm" :style="subheadingStyle">
+  <footer
+    v-if="isVisible"
+    class="bg-white border-t border-zinc-200/80 py-14 text-zinc-600"
+    :style="containerStyle"
+  >
+    <div :class="containerClass">
+      <div class="grid gap-10 mb-12" :class="getFooterGridClass(columnLayout)">
+        <div class="space-y-4" :class="columnLayout === '2_col' ? '' : 'md:col-span-2'">
+          <PortalLogo
+            v-if="showFooterLogo"
+            :heading-text="headingText"
+            :logo-size="logoSize"
+            badge-class="bg-zinc-950 text-white flex items-center justify-center shrink-0"
+            title-class="tracking-tight text-zinc-950"
+          />
+          <p class="text-zinc-500 max-w-sm text-sm leading-relaxed" :style="subheadingStyle">
             {{ footerTagline || subheadingText }}
           </p>
-          <PortalSocialIcons />
+          <PortalSocialIcons
+            v-if="showSocialLinks"
+            link-class="w-9 h-9 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-zinc-900 hover:text-white flex items-center justify-center transition"
+          />
         </div>
 
         <div>
-          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">Explore</h4>
-          <ul class="space-y-2 text-sm">
+          <h4
+            class="text-xs font-bold uppercase tracking-wider text-zinc-950 mb-4"
+            :style="headingStyle"
+          >
+            Product & Portal
+          </h4>
+          <ul class="space-y-2.5 text-sm">
             <li v-for="link in footerQuickLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="text-slate-600 hover:text-primary-600 transition">{{
-                link.label
-              }}</NuxtLink>
+              <NuxtLink :to="link.to" class="hover:text-zinc-950 transition" :style="linkStyle">
+                {{ link.label }}
+              </NuxtLink>
             </li>
           </ul>
         </div>
 
-        <div>
-          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">Recruiting</h4>
-          <ul class="space-y-2 text-sm">
+        <div v-if="columnLayout !== '2_col'">
+          <h4
+            class="text-xs font-bold uppercase tracking-wider text-zinc-950 mb-4"
+            :style="headingStyle"
+          >
+            Recruiting
+          </h4>
+          <ul class="space-y-2.5 text-sm">
             <li v-for="link in footerEmployerLinks" :key="link.to">
-              <NuxtLink :to="link.to" class="text-slate-600 hover:text-primary-600 transition">{{
-                link.label
-              }}</NuxtLink>
+              <NuxtLink :to="link.to" class="hover:text-zinc-950 transition" :style="linkStyle">
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="columnLayout === '4_col'">
+          <h4
+            class="text-xs font-bold uppercase tracking-wider text-zinc-950 mb-4"
+            :style="headingStyle"
+          >
+            Filters
+          </h4>
+          <ul class="space-y-2.5 text-sm">
+            <li v-for="link in categoryNavLinks.slice(0, 4)" :key="link.to">
+              <NuxtLink :to="link.to" class="hover:text-zinc-950 transition" :style="linkStyle">
+                {{ link.label }}
+              </NuxtLink>
             </li>
           </ul>
         </div>
       </div>
 
       <div
-        class="pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4"
+        class="pt-6 border-t border-zinc-200/80 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-500"
       >
-        <p class="text-slate-500 text-sm" :style="subheadingStyle">
+        <p :style="subheadingStyle">
           &copy; {{ new Date().getFullYear() }} {{ companyName }}.
           {{ copyrightText || 'All rights reserved.' }}
         </p>
-        <div class="flex space-x-6 text-sm">
-          <NuxtLink to="/pages/privacy" class="text-slate-500 hover:text-primary-600 transition"
-            >Privacy Policy</NuxtLink
-          >
-          <NuxtLink to="/pages/terms" class="text-slate-500 hover:text-primary-600 transition"
-            >Terms of Service</NuxtLink
-          >
+        <div class="flex items-center gap-6">
+          <NuxtLink to="/pages/privacy" class="hover:text-zinc-900 transition" :style="linkStyle">
+            Privacy Policy
+          </NuxtLink>
+          <NuxtLink to="/pages/terms" class="hover:text-zinc-900 transition" :style="linkStyle">
+            Terms of Service
+          </NuxtLink>
         </div>
       </div>
     </div>
@@ -54,17 +93,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getFooterGridClass } from '~/utils/themeTokens';
 
-const { isVisible, headingText, subheadingText, containerStyle, subheadingStyle, copyrightText } =
-  useComponentSettings('footer', {
-    heading_text: 'Footer Title',
-    subheading_text: 'Your trusted partner in finding the perfect career opportunity.',
-    copyright_text: 'All rights reserved.',
-    bg_color: '#ffffff',
-    heading_color: '#0f172a',
-    subheading_color: '#475569',
-  });
+const {
+  isVisible,
+  headingText,
+  subheadingText,
+  copyrightText,
+  containerStyle,
+  containerClass,
+  headingStyle,
+  subheadingStyle,
+  linkStyle,
+  columnLayout,
+  showFooterLogo,
+  showSocialLinks,
+  logoSize,
+} = useComponentSettings('footer', {
+  heading_text: 'Modern Talent',
+  subheading_text: 'Streamlined hiring workflows for modern companies and candidates.',
+  copyright_text: 'All rights reserved.',
+});
 
-const { companyName, footerTagline, footerQuickLinks, footerEmployerLinks } = usePortalNavigation();
+const { companyName, footerTagline, footerQuickLinks, footerEmployerLinks, categoryNavLinks } =
+  usePortalNavigation();
 </script>

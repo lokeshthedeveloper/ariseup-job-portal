@@ -15,3 +15,110 @@ body {
   color: #1f2937;
   background-color: #ffffff;
 }
+
+@layer components {
+  .section-width-full,
+  .section-width-fluid,
+  .section-width-wide,
+  .section-width-boxed,
+  .section-width-standard,
+  .section-width-contained,
+  .section-width-narrow,
+  .section-width-compact {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .section-width-full {
+    max-width: none;
+  }
+
+  .section-width-fluid {
+    max-width: 1600px;
+  }
+
+  .section-width-wide {
+    max-width: 1440px;
+  }
+
+  .section-width-boxed,
+  .section-width-standard {
+    max-width: 80rem;
+  }
+
+  .section-width-contained {
+    max-width: 72rem;
+  }
+
+  .section-width-narrow {
+    max-width: 56rem;
+  }
+
+  .section-width-compact {
+    max-width: 48rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-width-full,
+    .section-width-fluid,
+    .section-width-wide,
+    .section-width-boxed,
+    .section-width-standard,
+    .section-width-contained,
+    .section-width-narrow,
+    .section-width-compact {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .section-width-wide,
+    .section-width-boxed,
+    .section-width-standard {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+
+    .section-width-full,
+    .section-width-fluid {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .section-width-full {
+      padding-left: 3.5rem;
+      padding-right: 3.5rem;
+    }
+
+    .section-width-fluid {
+      padding-left: 3rem;
+      padding-right: 3rem;
+    }
+  }
+
+  .section-boxed-frame {
+    width: 100%;
+    max-width: 80rem;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+  }
+
+  @media (min-width: 640px) {
+    .section-boxed-frame {
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 1rem;
+    }
+  }
+}

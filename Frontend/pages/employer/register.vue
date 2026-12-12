@@ -1,21 +1,12 @@
 <template>
   <NuxtLayout name="theme">
-    <section
-      class="min-h-[calc(100vh-10rem)] flex items-center justify-center bg-slate-50 py-14 px-4"
+    <EmployerAuthShell
+      component-slug="employer-registration"
+      title="Employer Registration"
+      subtitle="Create your hiring account to post jobs, screen candidates, and manage your team."
+      badge="Employer Onboarding"
     >
-      <div
-        class="w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
-      >
-        <div class="text-center space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-primary-600">
-            {{ company?.name || 'Employer Portal' }}
-          </p>
-          <h1 class="text-3xl font-extrabold text-slate-900">Employer Registration</h1>
-          <p class="text-sm text-slate-600">
-            Create your hiring account to post jobs, screen candidates, and manage your team.
-          </p>
-        </div>
-
+      <div class="space-y-6">
         <div
           v-if="errorMsg"
           class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
@@ -292,12 +283,13 @@
           >
         </p>
       </div>
-    </section>
+    </EmployerAuthShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import EmployerAuthShell from '~/components/website/EmployerAuthShell.vue';
 import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

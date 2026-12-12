@@ -1,41 +1,50 @@
 <template>
   <header
-    class="bg-white shadow-md z-50"
-    :class="{ 'sticky top-0': isStickyHeader }"
     v-if="isVisible"
+    class="bg-white text-slate-900 z-50 transition-all"
+    :class="[stickyClass, frameClass]"
     :style="containerStyle"
   >
-    <nav class="container mx-auto px-4 py-4">
+    <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
       <div class="flex items-center justify-between gap-4">
-        <PortalLogo
-          :heading-text="headingText"
-          title-class="text-xl sm:text-2xl font-bold text-gray-800 hover:text-primary-600 transition"
-        />
+        <div :class="logoAlignment === 'center' ? 'md:order-2' : ''">
+          <PortalLogo
+            :heading-text="headingText"
+            :logo-size="logoSize"
+            title-class="tracking-tight text-slate-900 hover:text-primary-600 transition"
+          />
+        </div>
 
-        <div class="hidden md:flex items-center space-x-6">
+        <nav
+          class="hidden md:flex items-center flex-wrap gap-6 flex-1"
+          :class="[logoAlignment === 'center' ? 'md:order-1 md:flex-none' : '', navAlignClass]"
+        >
           <NuxtLink
             v-for="item in primaryNavLinks"
             :key="item.to"
             :to="item.to"
-            class="text-gray-700 hover:text-primary-600 font-medium transition text-sm"
+            class="text-sm font-medium text-slate-600 hover:text-primary-600 transition"
+            :style="linkStyle"
           >
             {{ item.label }}
           </NuxtLink>
-        </div>
+        </nav>
 
-        <div class="hidden md:flex items-center">
+        <div class="hidden md:flex items-center md:order-3">
           <PortalAuthControls
             variant="light"
             :button-text="buttonText"
             :secondary-button-text="secondaryButtonText"
+            :button-variant="buttonStyleVariant"
             :button-style="buttonStyle"
           />
         </div>
 
         <button
-          @click="toggleMenu"
-          class="md:hidden text-gray-700 hover:text-primary-600"
+          type="button"
+          class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
           aria-label="Toggle Menu"
+          @click="isMenuOpen = !isMenuOpen"
         >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -62,30 +71,56 @@
         variant="light"
         :button-text="buttonText"
         :secondary-button-text="secondaryButtonText"
+        :mobile-menu-style="mobileMenuStyle"
         @close="isMenuOpen = false"
       />
-    </nav>
+    </div>
   </header>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed, ref } from 'vue';
+import { getHeaderPaddingClass } from '~/utils/themeTokens';
 
-const { isVisible, headingText, buttonText, containerStyle, buttonStyle, secondaryButtonText } =
-  useComponentSettings('header', {
-    heading_text: 'Company Portal',
-    button_text: 'Sign Up',
-    secondary_button_text: 'Login',
-    bg_color: '#ffffff',
-    heading_color: '#111827',
-    button_bg_color: '#2563eb',
-    button_text_color: '#ffffff',
-  });
+const {
+  settings,
+  isVisible,
+  headingText,
+  buttonText,
+  secondaryButtonText,
+  containerStyle,
+  containerClass,
+  linkStyle,
+  buttonStyle,
+  logoAlignment,
+  headerHeight,
+  navPosition,
+  buttonStyleVariant,
+  borderShadow,
+  mobileMenuStyle,
+  logoSize,
+} = useComponentSettings('header', {
+  heading_text: 'Company Portal',
+  button_text: 'Sign Up',
+  secondary_button_text: 'Login',
+});
 
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);
-const toggleMenu = () => {
-  isMenuOpen.value = !isMenuOpen.value;
-};
+
+const stickyClass = computed(() =>
+  (settings.value?.sticky_header ?? isStickyHeader.value) ? 'sticky top-0' : 'relative',
+);
+
+const frameClass = computed(() => {
+  if (borderShadow.value === 'none') return '';
+  if (borderShadow.value === 'border') return 'border-b border-slate-200';
+  return 'border-b border-slate-100 shadow-md';
+});
+
+const navAlignClass = computed(() => {
+  if (navPosition.value === 'left') return 'justify-start';
+  if (navPosition.value === 'right') return 'justify-end';
+  return 'justify-center';
+});
 </script>

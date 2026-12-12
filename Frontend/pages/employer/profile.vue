@@ -1,22 +1,10 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-4xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Employer Company Profile</h1>
-            <p class="text-sm text-slate-600">
-              Customize your organization logo, hiring description, website, and location.
-            </p>
-          </div>
-          <NuxtLink
-            to="/employer/dashboard"
-            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            ← Back to Dashboard
-          </NuxtLink>
-        </div>
-
+    <EmployerDashboardShell
+      page-title="Employer Company Profile"
+      page-subtitle="Customize your organization logo, hiring description, website, and location."
+    >
+      <div class="space-y-6">
         <div
           v-if="successMsg"
           class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
@@ -228,12 +216,13 @@
           </div>
         </form>
       </div>
-    </div>
+    </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

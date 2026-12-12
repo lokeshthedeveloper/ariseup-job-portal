@@ -1,42 +1,69 @@
 <template>
-  <section class="bg-slate-950 text-white" v-if="isVisible" :style="containerStyle">
+  <section
+    v-if="isVisible"
+    class="bg-slate-950 text-slate-100 py-14 relative overflow-hidden"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
     <div
-      class="mx-auto grid min-h-[calc(100vh-8rem)] max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[0.92fr_1.08fr] lg:px-10"
+      class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary-600/20 blur-3xl"
+    />
+    <div
+      class="relative z-10"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
       <div
-        class="rounded-[2rem] border border-white/10 bg-white/5 p-8 shadow-2xl shadow-cyan-950/40 backdrop-blur"
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-xl mx-auto space-y-6"
       >
-        <p class="text-xs uppercase tracking-[0.34em] text-cyan-300" :style="subheadingStyle">
-          Employee Access
-        </p>
-        <h1 class="mt-6 text-4xl font-semibold leading-tight text-white">
-          {{ headingText || title }}
-        </h1>
-        <p class="mt-5 text-lg leading-8 text-slate-300" :style="subheadingStyle">
-          {{ subheadingText || subtitle }}
-        </p>
-
-        <div class="mt-10 space-y-4">
-          <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-5">
-            <p class="text-sm text-slate-400" :style="subheadingStyle">Portal</p>
-            <p class="mt-2 text-xl font-semibold text-white" :style="subheadingStyle">
-              {{ company?.name || 'Your company' }}
-            </p>
-          </div>
-          <div class="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-5 text-cyan-50">
-            <p class="text-sm text-cyan-200" :style="subheadingStyle">Layout style</p>
-            <p class="mt-2 text-xl font-semibold" :style="subheadingStyle">
-              Bold, focused and domain-first
-            </p>
-          </div>
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl font-bold text-white" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-sm text-slate-400" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+        </div>
+        <div class="p-6 md:p-8" :class="getCardVariantClass(cardStyle, 'dark-theme')">
+          <slot />
         </div>
       </div>
 
-      <div class="flex items-center justify-center">
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-start">
         <div
-          class="w-full max-w-2xl rounded-[2rem] border border-white/10 bg-white p-6 shadow-[0_24px_80px_rgba(34,211,238,0.18)] backdrop-blur md:p-8"
+          class="lg:col-span-5 space-y-5 lg:sticky lg:top-24"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
         >
-          <slot />
+          <span
+            class="inline-flex px-3.5 py-1 rounded-full bg-primary-500/15 border border-primary-500/30 text-xs font-bold uppercase tracking-widest text-primary-300"
+          >
+            Join Network
+          </span>
+          <h1 class="text-4xl font-bold tracking-tight text-white" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-base text-slate-300 leading-relaxed" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div class="p-5" :class="getCardVariantClass(cardStyle, 'dark-theme')">
+            <p class="text-xs uppercase tracking-widest text-slate-400">Tenant</p>
+            <p class="mt-1.5 text-lg font-bold text-white">{{ company?.name || 'Your Portal' }}</p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full p-6 md:p-8"
+            :class="[
+              getCardVariantClass(cardStyle, 'dark-theme'),
+              formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl',
+            ]"
+          >
+            <slot />
+          </div>
         </div>
       </div>
     </div>
@@ -44,32 +71,28 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  cardStyle,
+  mediaPosition,
 } = useComponentSettings('employee-registration', {
-  heading_text: 'Candidate Registration',
-  subheading_text: 'Join our platform and unlock top job opportunities',
-  button_text: 'Create Account',
-  bg_color: '#0f172a',
-  heading_color: '#ffffff',
-  subheading_color: '#94a3b8',
-  button_bg_color: '#4f46e5',
-  button_text_color: '#ffffff',
+  heading_text: 'Create Candidate Account',
+  subheading_text: 'Join directly on this portal and build your reusable resume.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-  } | null;
+  company?: { name?: string | null } | null;
   title: string;
   subtitle: string;
 }>();

@@ -1,15 +1,28 @@
 <template>
-  <div
-    class="mt-4 pb-4 border-t pt-4 space-y-4"
-    :class="isDark ? 'border-slate-700 text-slate-200' : 'border-slate-200 text-slate-700'"
-  >
+  <div :class="wrapperClass">
+    <div
+      v-if="mobileMenuStyle === 'drawer' || mobileMenuStyle === 'fullscreen'"
+      class="flex items-center justify-between mb-4 pb-3 border-b"
+      :class="dividerClass"
+    >
+      <span class="text-xs font-bold uppercase tracking-wider opacity-70">Navigation Menu</span>
+      <button
+        type="button"
+        class="px-2.5 py-1 text-xs font-semibold border rounded-md cursor-pointer"
+        :class="dividerClass"
+        @click="$emit('close')"
+      >
+        Close
+      </button>
+    </div>
+
     <div class="flex flex-col space-y-2">
       <NuxtLink
         v-for="item in primaryNavLinks"
         :key="item.to"
         :to="item.to"
-        @click="$emit('close')"
         class="py-1.5 font-medium hover:text-primary-600 transition"
+        @click="$emit('close')"
       >
         {{ item.label }}
       </NuxtLink>
@@ -18,67 +31,71 @@
     <div
       v-if="!activeSession.isLoggedIn && showEmployerMenu"
       class="flex flex-col space-y-2 pt-3 border-t"
-      :class="isDark ? 'border-slate-700' : 'border-slate-100'"
+      :class="dividerClass"
     >
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">For Employers</span>
+      <span class="text-xs font-bold uppercase tracking-wider opacity-60">For Employers</span>
       <NuxtLink
         to="/employer/login"
-        @click="$emit('close')"
         class="py-1 font-medium hover:text-primary-600"
-        >Employer Login</NuxtLink
+        @click="$emit('close')"
       >
+        Employer Login
+      </NuxtLink>
       <NuxtLink
         to="/employer/register"
-        @click="$emit('close')"
         class="py-1 font-medium hover:text-primary-600"
-        >Employer Register</NuxtLink
+        @click="$emit('close')"
       >
+        Employer Register
+      </NuxtLink>
       <NuxtLink
         to="/employer/jobs/create"
-        @click="$emit('close')"
         class="py-1 font-medium hover:text-primary-600"
-        >Post a Job</NuxtLink
+        @click="$emit('close')"
       >
+        Post a Job
+      </NuxtLink>
     </div>
 
     <div
       v-if="!activeSession.isLoggedIn && showReferralMenu"
       class="flex flex-col space-y-2 pt-3 border-t"
-      :class="isDark ? 'border-slate-700' : 'border-slate-100'"
+      :class="dividerClass"
     >
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-400"
-        >Referral Partners</span
-      >
+      <span class="text-xs font-bold uppercase tracking-wider opacity-60">Referral Partners</span>
       <NuxtLink
         to="/referral/login"
-        @click="$emit('close')"
         class="py-1 font-medium hover:text-primary-600"
-        >Partner Login</NuxtLink
+        @click="$emit('close')"
       >
+        Partner Login
+      </NuxtLink>
       <NuxtLink
         to="/referral/register"
-        @click="$emit('close')"
         class="py-1 font-medium hover:text-primary-600"
-        >Partner Register</NuxtLink
+        @click="$emit('close')"
       >
+        Partner Register
+      </NuxtLink>
     </div>
 
-    <div
-      class="flex flex-col space-y-2 pt-3 border-t"
-      :class="isDark ? 'border-slate-700' : 'border-slate-200'"
-    >
+    <div class="flex flex-col space-y-2 pt-3 border-t" :class="dividerClass">
       <template v-if="activeSession.isLoggedIn">
         <NuxtLink
           :to="activeSession.dashboardPath"
+          class="px-4 py-2 text-center bg-primary-600 text-white font-medium"
+          :class="
+            isBold ? 'rounded-none border-2 border-slate-950 font-black uppercase' : 'rounded-lg'
+          "
           @click="$emit('close')"
-          class="px-4 py-2 text-center bg-primary-600 text-white rounded-lg font-medium"
         >
           Dashboard ({{ activeSession.name }})
         </NuxtLink>
         <button
           type="button"
+          class="px-4 py-2 text-center border border-red-300 text-red-600 font-medium cursor-pointer"
+          :class="isBold ? 'rounded-none font-black uppercase' : 'rounded-lg'"
           @click="onLogout"
-          class="px-4 py-2 text-center border border-red-300 text-red-600 rounded-lg font-medium"
         >
           Log Out
         </button>
@@ -86,15 +103,19 @@
       <template v-else>
         <NuxtLink
           to="/employee/login"
+          class="px-4 py-2 text-center border border-primary-600 text-primary-600 font-medium"
+          :class="isBold ? 'rounded-none border-4 font-black uppercase' : 'rounded-lg'"
           @click="$emit('close')"
-          class="px-4 py-2 text-center border border-primary-600 text-primary-600 rounded-lg font-medium"
         >
           {{ secondaryButtonText || 'Login' }}
         </NuxtLink>
         <NuxtLink
           to="/employee/register"
+          class="px-4 py-2 text-center bg-primary-600 text-white font-medium"
+          :class="
+            isBold ? 'rounded-none border-4 border-slate-950 font-black uppercase' : 'rounded-lg'
+          "
           @click="$emit('close')"
-          class="px-4 py-2 text-center bg-primary-600 text-white rounded-lg font-medium"
         >
           {{ buttonText || 'Sign Up' }}
         </NuxtLink>
@@ -119,6 +140,10 @@ const props = defineProps({
     type: String,
     default: 'Login',
   },
+  mobileMenuStyle: {
+    type: String,
+    default: 'dropdown',
+  },
 });
 
 const emit = defineEmits(['close']);
@@ -126,6 +151,25 @@ const { primaryNavLinks, showEmployerMenu, showReferralMenu, activeSession, hand
   usePortalNavigation();
 
 const isDark = computed(() => props.variant === 'dark');
+const isBold = computed(() => props.variant === 'bold');
+
+const dividerClass = computed(() =>
+  isDark.value ? 'border-slate-700' : isBold.value ? 'border-slate-950' : 'border-slate-200',
+);
+
+const wrapperClass = computed(() => {
+  const palette = isDark.value
+    ? 'bg-slate-900 border-slate-700 text-slate-200'
+    : 'bg-white border-slate-200 text-slate-700';
+
+  if (props.mobileMenuStyle === 'fullscreen') {
+    return `fixed inset-0 z-50 p-6 overflow-y-auto space-y-5 ${palette}`;
+  }
+  if (props.mobileMenuStyle === 'drawer') {
+    return `fixed inset-y-0 left-0 w-72 max-w-[85vw] z-50 p-6 overflow-y-auto shadow-2xl border-r space-y-5 ${palette}`;
+  }
+  return `mt-4 pb-4 border-t pt-4 space-y-4 ${dividerClass.value} ${isDark.value ? 'text-slate-200' : 'text-slate-700'}`;
+});
 
 const onLogout = async () => {
   emit('close');

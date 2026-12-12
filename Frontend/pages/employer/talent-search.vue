@@ -1,35 +1,10 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-6xl space-y-6">
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
-        >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">
-              Resume Search, Unlock &amp; Recruiter Wallet
-            </h1>
-            <p class="text-sm text-slate-600">
-              Search internal tenant candidates or cross-company Talent Network profiles with
-              privacy and credit governance.
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <NuxtLink
-              to="/employer/candidates"
-              class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Applicants (ATS)
-            </NuxtLink>
-            <NuxtLink
-              to="/employer/dashboard"
-              class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              ← Dashboard
-            </NuxtLink>
-          </div>
-        </div>
-
+    <EmployerDashboardShell
+      page-title="Resume Search, Unlock & Recruiter Wallet"
+      page-subtitle="Search internal tenant candidates or cross-company Talent Network profiles with privacy and credit governance."
+    >
+      <div class="space-y-6">
         <div
           v-if="statusMsg"
           class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
@@ -270,12 +245,13 @@
           </div>
         </div>
       </div>
-    </div>
+    </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

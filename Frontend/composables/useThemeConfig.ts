@@ -2,15 +2,18 @@ import { computed, defineAsyncComponent } from 'vue';
 import type { ThemeConfig, ThemeConfigResponse } from '~/types/theme';
 import { useThemeStore } from '~/stores/theme';
 import { getApiBaseUrl, getCurrentHostname } from '~/utils/api';
+import { normalizeThemeSlug, type ThemeSlug } from '~/utils/themeTokens';
 
 const themeComponents = import.meta.glob('~/components/themes/**/*.vue');
 
 const componentFileNames: Record<string, string> = {
   header: 'header.vue',
   footer: 'footer.vue',
-  navigation: 'navigation.vue',
   sidebar: 'sidebar.vue',
+  navigation: 'navigation.vue',
   'hero-section': 'hero.vue',
+  hero: 'hero.vue',
+  slider: 'hero.vue',
   'employee-login': 'employee-login.vue',
   'employee-registration': 'employee-registration.vue',
   'employee-dashboard': 'employee-dashboard.vue',
@@ -19,6 +22,21 @@ const componentFileNames: Record<string, string> = {
   testimonial: 'testimonial.vue',
   'ready-to-get-started': 'ready-to-get-started.vue',
   'featured-companies': 'featured-companies.vue',
+};
+
+const componentAliases: Record<string, string[]> = {
+  'hero-section': ['hero-section', 'hero', 'slider'],
+  hero: ['hero-section', 'hero', 'slider'],
+  'employee-login': ['employee-login', 'employeelogin', 'employee_login'],
+  'employee-registration': [
+    'employee-registration',
+    'employeeregistration',
+    'employee_registration',
+  ],
+  'employee-dashboard': ['employee-dashboard', 'employeedashboard', 'employee_dashboard'],
+  'jobs-listing': ['jobs-listing', 'jobs_listing'],
+  'job-details': ['job-details', 'job_details'],
+  'company-listings': ['company-listings', 'company_listings'],
 };
 
 export const getThemeComponent = (componentPath: string) => {
@@ -51,29 +69,61 @@ export const useThemeConfig = () => {
   const loading = useState<boolean>('themeLoading', () => false);
   const error = useState<string | null>('themeError', () => null);
   const errorCode = useState<string | null>('themeErrorCode', () => null);
+  const previewCompanyHost = useState<string | null>('previewCompanyHost', () => null);
+  const isPreviewMode = useState<boolean>('isThemePreviewMode', () => false);
 
-  const componentSlugAliases: Record<string, string[]> = {
-    'employee-login': ['employee-login', 'employeelogin', 'employee_login'],
-    'employee-registration': [
-      'employee-registration',
-      'employeeregistration',
-      'employee_registration',
-    ],
-    'employee-dashboard': ['employee-dashboard', 'employeedashboard', 'employee_dashboard'],
-  };
-
-  /**
-   * Fetch theme configuration from API
-   */
-  const fetchThemeConfig = async (hostname?: string): Promise<ThemeConfig | null> => {
+  const fetchThemeConfig = async (
+    hostname?: string,
+    previewToken?: string,
+  ): Promise<ThemeConfig | null> => {
     loading.value = true;
     error.value = null;
     errorCode.value = null;
 
     try {
-      const currentHostname = hostname || getCurrentHostname();
       const apiBaseUrl = getApiBaseUrl();
+      let token = previewToken;
+      let explicitHost: string | undefined;
 
+      try {
+        const route = useRoute();
+        if (!token && typeof route.query.preview_token === 'string') {
+          token = route.query.preview_token;
+        }
+        if (typeof route.query.preview_host === 'string' && route.query.preview_host.trim()) {
+          explicitHost = route.query.preview_host.trim();
+        }
+      } catch {
+        // ignore outside route setup
+      }
+
+      if (token) {
+        isPreviewMode.value = true;
+        if (explicitHost) {
+          previewCompanyHost.value = explicitHost;
+        }
+        const previewRes = await $fetch<ThemeConfigResponse>(
+          `${apiBaseUrl}/api/company/config/preview/${encodeURIComponent(token)}`,
+        );
+
+        if (previewRes.success && previewRes.data) {
+          if (!previewCompanyHost.value && previewRes.data.company?.subdomain) {
+            previewCompanyHost.value = previewRes.data.company.subdomain;
+          }
+          themeConfig.value = previewRes.data;
+          try {
+            useThemeStore().setConfig(previewRes.data);
+          } catch {
+            // ignore
+          }
+          return previewRes.data;
+        }
+      }
+
+      isPreviewMode.value = false;
+      previewCompanyHost.value = null;
+
+      const currentHostname = hostname || getCurrentHostname();
       const response = await $fetch<ThemeConfigResponse>(`${apiBaseUrl}/api/company/config`, {
         method: 'POST',
         body: {
@@ -83,18 +133,16 @@ export const useThemeConfig = () => {
 
       if (response.success && response.data) {
         themeConfig.value = response.data;
-
         try {
           useThemeStore().setConfig(response.data);
         } catch {
-          // Ignore hydration sync edge cases
+          // ignore
         }
-
         return response.data;
-      } else {
-        error.value = response.message || 'Failed to load theme configuration';
-        return null;
       }
+
+      error.value = response.message || 'Failed to load theme configuration';
+      return null;
     } catch (err: any) {
       const errorMessage = err.data?.message || err.message || 'Error fetching theme configuration';
       errorCode.value = err.data?.error_code || null;
@@ -105,49 +153,162 @@ export const useThemeConfig = () => {
     }
   };
 
-  /**
-   * Get component path by slug
-   */
-  const getComponentPath = (componentSlug: string): string | null => {
-    if (!themeConfig.value) return null;
+  const applyLivePreviewDraft = (draft: ThemeConfig) => {
+    themeConfig.value = { ...draft, is_preview: true };
+    isPreviewMode.value = true;
+    try {
+      useThemeStore().setConfig(themeConfig.value);
+    } catch {
+      // ignore
+    }
+  };
 
-    const aliases = componentSlugAliases[componentSlug] || [componentSlug];
-
+  const getComponentEntry = (componentSlug: string) => {
+    if (!themeConfig.value?.components) return null;
+    const aliases = componentAliases[componentSlug] || [componentSlug];
     for (const alias of aliases) {
-      if (themeConfig.value.components[alias]?.component_path) {
-        return themeConfig.value.components[alias].component_path;
+      if (themeConfig.value.components[alias]) {
+        return themeConfig.value.components[alias];
       }
     }
-
     return null;
   };
 
-  /**
-   * Check if a component is enabled for the current theme
-   */
-  const hasComponent = (componentSlug: string): boolean => {
-    return getComponentPath(componentSlug) !== null;
+  const getComponentPath = (componentSlug: string): string | null => {
+    return getComponentEntry(componentSlug)?.component_path || null;
   };
 
   /**
-   * Get theme slug
+   * Resolve effective theme slug for any component using strict precedence:
+   *  1. Explicit component override (`theme_slug` / `component_path` theme)
+   *  2. Explicit "None" (`theme_id === null` -> 'default-theme')
+   *  3. Inherited portal base theme (`theme.slug`)
    */
-  const themeSlug = computed(() => themeConfig.value?.theme?.slug || null);
+  const getComponentThemeSlug = (componentSlug: string): ThemeSlug => {
+    const entry = getComponentEntry(componentSlug);
+    if (entry) {
+      if (entry.theme_slug) {
+        return normalizeThemeSlug(entry.theme_slug);
+      }
+      if (entry.theme_id === null) {
+        return 'default-theme';
+      }
+      if (entry.component_path) {
+        const prefix = entry.component_path.split('.')[0];
+        if (prefix) return normalizeThemeSlug(prefix);
+      }
+    }
+    return normalizeThemeSlug(themeConfig.value?.theme?.slug);
+  };
 
-  /**
-   * Get company info
-   */
-  const company = computed(() => themeConfig.value?.company || null);
+  const hasComponent = (componentSlug: string): boolean => {
+    const entry = getComponentEntry(componentSlug);
+    if (!entry) return false;
+    if (entry.settings && entry.settings.is_visible === false) return false;
+    return true;
+  };
+
+  const isComponentVisible = (componentSlug: string, defaultVisible = true): boolean => {
+    const entry = getComponentEntry(componentSlug);
+    if (!entry) return defaultVisible;
+    if (entry.settings && typeof entry.settings.is_visible === 'boolean') {
+      return entry.settings.is_visible;
+    }
+    return defaultVisible;
+  };
+
+  const resolveThemeComponent = (componentSlug: string) => {
+    const mappedPath = getComponentPath(componentSlug);
+    if (mappedPath) {
+      const comp = getThemeComponent(mappedPath);
+      if (comp) return comp;
+    }
+    const baseSlug = themeConfig.value?.theme?.slug || 'default-theme';
+    return (
+      getThemeComponent(`${baseSlug}.components.${componentSlug}`) ||
+      getThemeComponent(`default-theme.components.${componentSlug}`)
+    );
+  };
+
+  const getPageMappingStyle = (
+    mappingKey:
+      | 'job_list'
+      | 'job_details'
+      | 'blog_list'
+      | 'blog_details'
+      | 'pages_details'
+      | 'pricing_list'
+      | 'resume_writing_service',
+  ): string => {
+    return themeConfig.value?.tenant_settings?.theme_page_mappings?.[mappingKey] || 'standard';
+  };
+
+  const layoutStructure = computed<string>(() => {
+    return themeConfig.value?.tenant_settings?.layout_structure || 'default';
+  });
+
+  const registrationFormConfig = computed(() => {
+    return themeConfig.value?.tenant_settings?.registration_form_config || {};
+  });
+
+  const primaryColor = computed(() => {
+    return themeConfig.value?.company?.primary_color || '#2563eb';
+  });
+
+  const secondaryColor = computed(() => {
+    return themeConfig.value?.company?.secondary_color || '#4f46e5';
+  });
+
+  const themeSlug = computed(() => {
+    return themeConfig.value?.theme?.slug || 'default-theme';
+  });
+
+  const companyName = computed(() => {
+    return themeConfig.value?.company?.name || 'Job Portal';
+  });
+
+  const company = computed(() => {
+    return themeConfig.value?.company || null;
+  });
+
+  const logoSize = computed<'small' | 'medium' | 'large'>(() => {
+    const val = themeConfig.value?.tenant_settings?.logo_size;
+    return val === 'small' || val === 'large' ? val : 'medium';
+  });
+
+  const homeBannerImage = computed<string | null>(() => {
+    return themeConfig.value?.tenant_settings?.home_banner_image || null;
+  });
+
+  const homeBannerPattern = computed<string>(() => {
+    return themeConfig.value?.tenant_settings?.home_banner_pattern || 'auto';
+  });
 
   return {
-    themeConfig,
-    loading,
-    error,
-    fetchThemeConfig,
-    hasComponent,
-    getComponentPath,
-    getThemeComponent,
+    themeConfig: computed(() => themeConfig.value),
+    loading: computed(() => loading.value),
+    error: computed(() => error.value),
+    errorCode: computed(() => errorCode.value),
+    isPreviewMode: computed(() => isPreviewMode.value),
+    primaryColor,
+    secondaryColor,
     themeSlug,
+    layoutStructure,
+    registrationFormConfig,
+    companyName,
     company,
+    logoSize,
+    homeBannerImage,
+    homeBannerPattern,
+    fetchThemeConfig,
+    applyLivePreviewDraft,
+    getComponentEntry,
+    getComponentPath,
+    getComponentThemeSlug,
+    hasComponent,
+    isComponentVisible,
+    resolveThemeComponent,
+    getThemeComponent,
+    getPageMappingStyle,
   };
 };

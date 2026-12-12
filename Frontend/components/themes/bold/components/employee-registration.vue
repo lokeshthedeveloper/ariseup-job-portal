@@ -1,81 +1,98 @@
 <template>
   <section
-    class="relative min-h-[calc(100vh-10rem)] flex items-center justify-center bg-gradient-to-br from-primary-50 to-secondary-50 py-16 px-4"
     v-if="isVisible"
+    class="bg-amber-50/40 text-slate-950 border-b-4 border-slate-950 py-14"
+    :class="sectionFrameClass"
     :style="containerStyle"
   >
-    <!-- Neon brand grids in the background -->
     <div
-      class="absolute inset-0 opacity-[0.04] pointer-events-none"
-      style="
-        background-image: radial-gradient(
-          circle,
-          rgb(var(--color-primary-500)) 2px,
-          transparent 2px
-        );
-        background-size: 20px 20px;
-      "
-    ></div>
-
-    <div
-      class="relative w-full max-w-2xl bg-white border-4 border-primary-500 p-8 shadow-[12px_12px_0px_0px_rgba(var(--color-secondary-500),1)] transition duration-300"
+      :class="[containerClass, formLayout === 'wide' && !contentWidth ? 'section-width-wide' : '']"
     >
-      <div class="text-center mb-8 border-b-4 border-primary-500 pb-6">
-        <span
-          class="inline-block bg-secondary-500 text-white border-2 border-primary-500 font-black uppercase text-xs px-3 py-1 shadow-[3px_3px_0px_0px_rgba(var(--color-primary-600),1)]"
+      <div
+        v-if="formLayout === 'centered' || mediaPosition === 'none'"
+        class="max-w-xl mx-auto space-y-6"
+      >
+        <div class="space-y-2">
+          <h1 class="text-3xl font-black uppercase text-slate-950" :style="headingStyle">
+            {{ headingText || title }}
+          </h1>
+          <p class="text-sm font-medium text-slate-700" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+        </div>
+        <div
+          class="bg-white border-4 border-slate-950 p-6 md:p-8 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)]"
         >
-          {{ company?.name || 'Portal' }}
-        </span>
-        <h2
-          class="text-3xl font-black uppercase tracking-wider mt-4 text-primary-700"
-          :style="headingStyle"
-        >
-          {{ headingText || title }}
-        </h2>
-        <p class="text-secondary-600 font-bold mt-2 text-sm" :style="subheadingStyle">
-          {{ subheadingText || subtitle }}
-        </p>
+          <slot />
+        </div>
       </div>
-      <slot />
+
+      <div v-else class="grid gap-10 lg:grid-cols-12 items-start">
+        <div
+          class="lg:col-span-5 space-y-5 lg:sticky lg:top-24"
+          :class="mediaPosition === 'left' ? 'lg:order-2' : ''"
+        >
+          <span
+            class="inline-block bg-slate-950 text-white px-3 py-1 text-xs font-black uppercase tracking-widest"
+          >
+            SIGN UP
+          </span>
+          <h1
+            class="text-4xl font-black uppercase tracking-tight text-slate-950"
+            :style="headingStyle"
+          >
+            {{ headingText || title }}
+          </h1>
+          <p class="text-base font-medium text-slate-800" :style="subheadingStyle">
+            {{ subheadingText || subtitle }}
+          </p>
+          <div
+            class="bg-amber-300 border-4 border-slate-950 p-5 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)]"
+          >
+            <p class="text-xs font-black uppercase">PORTAL</p>
+            <p class="mt-1 text-xl font-black uppercase text-slate-950">
+              {{ company?.name || 'Your Portal' }}
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-7 flex justify-center"
+          :class="mediaPosition === 'left' ? 'lg:order-1' : ''"
+        >
+          <div
+            class="w-full bg-white border-4 border-slate-950 p-6 md:p-8 shadow-[8px_8px_0px_0px_rgb(var(--color-primary-600))]"
+            :class="formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl'"
+          >
+            <slot />
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
-
-defineProps({
-  company: {
-    type: Object,
-    default: null,
-  },
-  title: {
-    type: String,
-    default: 'Candidate Registration',
-  },
-  subtitle: {
-    type: String,
-    default: 'Join our platform and unlock top job opportunities',
-  },
-});
-
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  contentWidth,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  formLayout,
+  mediaPosition,
 } = useComponentSettings('employee-registration', {
-  heading_text: 'Candidate Registration',
-  subheading_text: 'Join our platform and unlock top job opportunities',
-  button_text: 'Create Account',
-  bg_color: '#ffffff',
-  heading_color: '#0f172a',
-  subheading_color: '#334155',
-  button_bg_color: '#f59e0b',
-  button_text_color: '#ffffff',
+  heading_text: 'Build Your Profile',
+  subheading_text: 'Apply straight to verified employers.',
 });
+
+defineProps<{
+  company?: { name?: string | null } | null;
+  title: string;
+  subtitle: string;
+}>();
 </script>

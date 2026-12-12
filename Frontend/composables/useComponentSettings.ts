@@ -1,6 +1,8 @@
 import { computed } from 'vue';
 import { useThemeConfig } from './useThemeConfig';
-import type { ComponentSettings } from '~/types/theme';
+import type { ComponentSettings, SectionWidthPreset } from '~/types/theme';
+import { buildHomeBannerAppearance, getLogoSizeTokens, type LogoSize } from '~/utils/themePatterns';
+import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
 
 export interface ComponentDefaults {
   heading_text?: string;
@@ -17,14 +19,49 @@ export interface ComponentDefaults {
   subheading_color?: string;
   button_bg_color?: string;
   button_text_color?: string;
+  link_color?: string;
 }
 
+const SLUG_ALIASES: Record<string, string[]> = {
+  'hero-section': ['hero-section', 'hero', 'slider'],
+  hero: ['hero-section', 'hero', 'slider'],
+  'employee-login': ['employee-login', 'employeelogin', 'employee_login'],
+  'employee-registration': [
+    'employee-registration',
+    'employeeregistration',
+    'employee_registration',
+  ],
+  'employee-dashboard': ['employee-dashboard', 'employeedashboard', 'employee_dashboard'],
+};
+
+const nonEmpty = (val?: string | null): string => {
+  if (typeof val !== 'string') return '';
+  return val.trim();
+};
+
 export function useComponentSettings(slug: string, defaults: ComponentDefaults = {}) {
-  const { themeConfig } = useThemeConfig();
+  const {
+    themeConfig,
+    getComponentThemeSlug,
+    primaryColor,
+    secondaryColor,
+    logoSize: globalLogoSize,
+    layoutStructure,
+    homeBannerImage,
+    homeBannerPattern,
+  } = useThemeConfig();
 
   const componentObj = computed(() => {
-    return themeConfig.value?.components?.[slug] || null;
+    const components = themeConfig.value?.components;
+    if (!components) return null;
+    const aliases = SLUG_ALIASES[slug] || [slug];
+    for (const alias of aliases) {
+      if (components[alias]) return components[alias];
+    }
+    return null;
   });
+
+  const resolvedThemeSlug = computed(() => getComponentThemeSlug(slug));
 
   const rawSettings = computed<ComponentSettings | null>(() => {
     return componentObj.value?.settings || null;
@@ -38,24 +75,26 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   });
 
   const headingText = computed<string>(() => {
-    return rawSettings.value?.heading_text || defaults.heading_text || '';
+    return nonEmpty(rawSettings.value?.heading_text) || defaults.heading_text || '';
   });
 
   const subheadingText = computed<string>(() => {
-    return rawSettings.value?.subheading_text || defaults.subheading_text || '';
+    return nonEmpty(rawSettings.value?.subheading_text) || defaults.subheading_text || '';
   });
 
   const buttonText = computed<string>(() => {
-    return rawSettings.value?.button_text || defaults.button_text || '';
+    return nonEmpty(rawSettings.value?.button_text) || defaults.button_text || '';
   });
 
   const secondaryButtonText = computed<string>(() => {
-    return rawSettings.value?.secondary_button_text || defaults.secondary_button_text || '';
+    return (
+      nonEmpty(rawSettings.value?.secondary_button_text) || defaults.secondary_button_text || ''
+    );
   });
 
   const searchPlaceholder = computed<string>(() => {
     return (
-      rawSettings.value?.search_placeholder ||
+      nonEmpty(rawSettings.value?.search_placeholder) ||
       defaults.search_placeholder ||
       'Job title, keywords, or company'
     );
@@ -63,39 +102,24 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
 
   const locationPlaceholder = computed<string>(() => {
     return (
-      rawSettings.value?.location_placeholder ||
+      nonEmpty(rawSettings.value?.location_placeholder) ||
       defaults.location_placeholder ||
       'City, state, or remote'
     );
   });
 
   const copyrightText = computed<string>(() => {
-    return rawSettings.value?.copyright_text || defaults.copyright_text || '';
+    return nonEmpty(rawSettings.value?.copyright_text) || defaults.copyright_text || '';
   });
 
-  const bgColor = computed<string>(() => {
-    return rawSettings.value?.bg_color || defaults.bg_color || '';
-  });
-
-  const textColor = computed<string>(() => {
-    return rawSettings.value?.text_color || defaults.text_color || '';
-  });
-
-  const headingColor = computed<string>(() => {
-    return rawSettings.value?.heading_color || defaults.heading_color || '';
-  });
-
-  const subheadingColor = computed<string>(() => {
-    return rawSettings.value?.subheading_color || defaults.subheading_color || '';
-  });
-
-  const buttonBgColor = computed<string>(() => {
-    return rawSettings.value?.button_bg_color || defaults.button_bg_color || '';
-  });
-
-  const buttonTextColor = computed<string>(() => {
-    return rawSettings.value?.button_text_color || defaults.button_text_color || '';
-  });
+  // Only emit inline colors when explicitly configured in rawSettings so we never clobber theme gradients/dark mode
+  const bgColor = computed<string>(() => nonEmpty(rawSettings.value?.bg_color));
+  const textColor = computed<string>(() => nonEmpty(rawSettings.value?.text_color));
+  const headingColor = computed<string>(() => nonEmpty(rawSettings.value?.heading_color));
+  const subheadingColor = computed<string>(() => nonEmpty(rawSettings.value?.subheading_color));
+  const buttonBgColor = computed<string>(() => nonEmpty(rawSettings.value?.button_bg_color));
+  const buttonTextColor = computed<string>(() => nonEmpty(rawSettings.value?.button_text_color));
+  const linkColor = computed<string>(() => nonEmpty(rawSettings.value?.link_color));
 
   const containerStyle = computed(() => {
     const style: Record<string, string> = {};
@@ -105,7 +129,9 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
         style.backgroundImage = 'none';
       }
     }
-    if (textColor.value) style.color = textColor.value;
+    if (textColor.value) {
+      style.color = textColor.value;
+    }
     return style;
   });
 
@@ -117,7 +143,17 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
 
   const subheadingStyle = computed(() => {
     const style: Record<string, string> = {};
-    if (subheadingColor.value) style.color = subheadingColor.value;
+    if (subheadingColor.value) {
+      style.color = subheadingColor.value;
+    } else if (textColor.value) {
+      style.color = textColor.value;
+    }
+    return style;
+  });
+
+  const linkStyle = computed(() => {
+    const style: Record<string, string> = {};
+    if (linkColor.value) style.color = linkColor.value;
     return style;
   });
 
@@ -128,13 +164,144 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
       if (!buttonBgColor.value.includes('gradient')) {
         style.backgroundImage = 'none';
       }
+      style.borderColor = buttonBgColor.value;
     }
     if (buttonTextColor.value) style.color = buttonTextColor.value;
     return style;
   });
 
+  // Structural & layout customization getters
+  const logoAlignment = computed<'left' | 'center'>(() =>
+    rawSettings.value?.logo_alignment === 'center' ? 'center' : 'left',
+  );
+  const headerHeight = computed<'compact' | 'standard' | 'tall'>(
+    () => (rawSettings.value?.header_height as any) || 'standard',
+  );
+  const navPosition = computed<'left' | 'center' | 'right'>(
+    () => (rawSettings.value?.nav_position as any) || 'center',
+  );
+  const buttonStyleVariant = computed(() => rawSettings.value?.button_style || undefined);
+  const borderShadow = computed<'none' | 'border' | 'shadow'>(
+    () => (rawSettings.value?.border_shadow as any) || 'border',
+  );
+  const columnLayout = computed<'2_col' | '3_col' | '4_col'>(
+    () => (rawSettings.value?.column_layout as any) || '3_col',
+  );
+  const showFooterLogo = computed<boolean>(() => rawSettings.value?.show_footer_logo !== false);
+  const showSocialLinks = computed<boolean>(() => rawSettings.value?.show_social_links !== false);
+  const orientation = computed<'horizontal' | 'vertical'>(() =>
+    rawSettings.value?.orientation === 'vertical' ? 'vertical' : 'horizontal',
+  );
+  const activeLinkStyle = computed<'underline' | 'pill' | 'bar'>(
+    () => (rawSettings.value?.active_link_style as any) || 'underline',
+  );
+  const hoverStyle = computed<'color' | 'bg' | 'lift'>(
+    () => (rawSettings.value?.hover_style as any) || 'color',
+  );
+  const fontSize = computed<'sm' | 'md' | 'lg'>(
+    () => (rawSettings.value?.font_size as any) || 'md',
+  );
+  const itemSpacing = computed<'tight' | 'normal' | 'relaxed'>(
+    () => (rawSettings.value?.item_spacing as any) || 'normal',
+  );
+  const mobileMenuStyle = computed<'drawer' | 'dropdown' | 'fullscreen'>(
+    () => (rawSettings.value?.mobile_menu_style as any) || 'dropdown',
+  );
+  const textAlignment = computed<'left' | 'center'>(
+    () => (rawSettings.value?.text_alignment as any) || 'left',
+  );
+  const contentWidth = computed<SectionWidthPreset>(
+    () => (rawSettings.value?.content_width as SectionWidthPreset) || '',
+  );
+  const containerClass = computed<string>(() =>
+    getLayoutContainerClass(layoutStructure.value, contentWidth.value),
+  );
+  const sectionFrameClass = computed<string>(() =>
+    getSectionFrameClass(layoutStructure.value, contentWidth.value),
+  );
+  const mediaPosition = computed<'left' | 'right' | 'background' | 'none'>(
+    () => (rawSettings.value?.media_position as any) || 'right',
+  );
+  const sectionHeight = computed<'compact' | 'standard' | 'tall'>(
+    () => (rawSettings.value?.section_height as any) || 'standard',
+  );
+  const searchPosition = computed<'bottom' | 'inline' | 'right'>(
+    () => (rawSettings.value?.search_position as any) || 'bottom',
+  );
+  const inputStyle = computed(() => rawSettings.value?.input_style || undefined);
+  const searchLayout = computed<'row' | 'stacked'>(() =>
+    rawSettings.value?.search_layout === 'stacked' ? 'stacked' : 'row',
+  );
+  const formLayout = computed<'split' | 'centered' | 'wide'>(
+    () => (rawSettings.value?.form_layout as any) || 'split',
+  );
+  const cardStyle = computed(() => rawSettings.value?.card_style || undefined);
+  const sidebarPosition = computed<'left' | 'right' | 'top'>(
+    () => (rawSettings.value?.sidebar_position as any) || 'left',
+  );
+  const statsLayout = computed<'grid_4' | 'grid_2' | 'compact_strip'>(
+    () => (rawSettings.value?.stats_layout as any) || 'grid_4',
+  );
+  const navStyle = computed<'pills' | 'tabs' | 'list'>(
+    () => (rawSettings.value?.nav_style as any) || 'pills',
+  );
+  const columns = computed<string>(() => String(rawSettings.value?.columns || '3'));
+  const iconLayout = computed<'top' | 'left' | 'numbered'>(
+    () => (rawSettings.value?.icon_layout as any) || 'top',
+  );
+  const layoutMode = computed<'grid' | 'list' | 'compact' | 'featured_slider'>(
+    () => (rawSettings.value?.layout_mode as any) || 'grid',
+  );
+  const authorLayout = computed<'bottom' | 'top_badge' | 'side'>(
+    () => (rawSettings.value?.author_layout as any) || 'bottom',
+  );
+  const alignment = computed<'left' | 'center' | 'split'>(
+    () => (rawSettings.value?.alignment as any) || 'center',
+  );
+  const spacing = computed<'compact' | 'standard' | 'spacious'>(
+    () => (rawSettings.value?.spacing as any) || 'standard',
+  );
+  const filterPosition = computed<'top' | 'left'>(() =>
+    rawSettings.value?.filter_position === 'left' ? 'left' : 'top',
+  );
+  const showBadges = computed<boolean>(() => rawSettings.value?.show_badges !== false);
+  const showIndustryPills = computed<boolean>(
+    () => rawSettings.value?.show_industry_pills !== false,
+  );
+  const sidebarWidth = computed<'compact' | 'standard' | 'wide'>(
+    () => (rawSettings.value?.sidebar_width as any) || 'standard',
+  );
+  const showRoleLinks = computed<boolean>(() => rawSettings.value?.show_role_links !== false);
+  const collapsible = computed<boolean>(() => rawSettings.value?.collapsible !== false);
+  const logoSize = computed<LogoSize>(() => {
+    const raw = rawSettings.value?.logo_size;
+    if (raw === 'small' || raw === 'medium' || raw === 'large') return raw;
+    return globalLogoSize.value;
+  });
+  const logoSizeTokens = computed(() => getLogoSizeTokens(logoSize.value));
+  const bannerPattern = computed<string>(() => {
+    const raw = nonEmpty(rawSettings.value?.banner_pattern);
+    if (raw && raw !== 'auto') return raw;
+    return homeBannerPattern.value || 'auto';
+  });
+  const bannerAppearance = computed(() =>
+    buildHomeBannerAppearance({
+      bannerImageUrl: homeBannerImage.value,
+      pattern: bannerPattern.value,
+      themeSlug: resolvedThemeSlug.value,
+      primaryColor: primaryColor.value,
+      secondaryColor: secondaryColor.value,
+      customBgColor: bgColor.value,
+    }),
+  );
+  const showCategoriesGrid = computed<boolean>(
+    () => rawSettings.value?.show_categories_grid !== false,
+  );
+  const showTrustStrip = computed<boolean>(() => rawSettings.value?.show_trust_strip !== false);
+
   return {
     settings: rawSettings,
+    resolvedThemeSlug,
     isVisible,
     headingText,
     subheadingText,
@@ -149,9 +316,58 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     subheadingColor,
     buttonBgColor,
     buttonTextColor,
+    linkColor,
     containerStyle,
     headingStyle,
     subheadingStyle,
+    linkStyle,
     buttonStyle,
+    logoAlignment,
+    headerHeight,
+    navPosition,
+    buttonStyleVariant,
+    borderShadow,
+    columnLayout,
+    showFooterLogo,
+    showSocialLinks,
+    orientation,
+    activeLinkStyle,
+    hoverStyle,
+    fontSize,
+    itemSpacing,
+    mobileMenuStyle,
+    textAlignment,
+    contentWidth,
+    containerClass,
+    sectionFrameClass,
+    mediaPosition,
+    sectionHeight,
+    searchPosition,
+    inputStyle,
+    searchLayout,
+    formLayout,
+    cardStyle,
+    sidebarPosition,
+    statsLayout,
+    navStyle,
+    columns,
+    iconLayout,
+    layoutMode,
+    authorLayout,
+    alignment,
+    spacing,
+    filterPosition,
+    showBadges,
+    showIndustryPills,
+    sidebarWidth,
+    showRoleLinks,
+    collapsible,
+    logoSize,
+    logoSizeTokens,
+    bannerPattern,
+    homeBannerImage,
+    bannerAppearance,
+    showCategoriesGrid,
+    showTrustStrip,
   };
 }

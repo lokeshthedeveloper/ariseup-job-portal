@@ -1,59 +1,83 @@
 <template>
-  <section class="bg-slate-50" v-if="isVisible" :style="containerStyle">
-    <div class="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+  <section
+    v-if="isVisible"
+    class="bg-zinc-50 text-zinc-900 py-10"
+    :class="sectionFrameClass"
+    :style="containerStyle"
+  >
+    <div :class="[containerClass, 'space-y-6']">
       <div
-        class="rounded-[2rem] bg-gradient-to-r from-slate-900 via-sky-900 to-cyan-700 p-8 text-white shadow-2xl shadow-sky-200/50"
+        class="rounded-2xl bg-zinc-950 text-white p-7 shadow-xl flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
       >
-        <p class="text-sm uppercase tracking-[0.3em] text-cyan-100" :style="subheadingStyle">
-          Welcome back
-        </p>
-        <div class="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 class="text-4xl font-semibold">{{ employee?.fullname }}</h1>
-            <p class="mt-2 text-base text-sky-100" :style="subheadingStyle">
-              {{ company?.name }} employee workspace on your branded portal.
-            </p>
-          </div>
-          <div class="rounded-2xl bg-white/12 px-5 py-4 backdrop-blur">
-            <p class="text-xs uppercase tracking-[0.24em] text-sky-100" :style="subheadingStyle">
-              Account email
-            </p>
-            <p class="mt-2 text-lg font-medium" :style="subheadingStyle">{{ employee?.email }}</p>
-          </div>
+        <div>
+          <span
+            class="inline-flex px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-semibold text-zinc-200"
+          >
+            {{ headingText || 'Workspace' }}
+          </span>
+          <h1 class="mt-2 text-3xl font-extrabold tracking-tight" :style="headingStyle">
+            {{ employee?.fullname || 'Candidate Workspace' }}
+          </h1>
+          <p class="mt-1 text-sm text-zinc-400" :style="subheadingStyle">
+            {{ subheadingText || `${company?.name || 'Portal'} dashboard` }}
+          </p>
+        </div>
+        <div class="rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-xs">
+          <span class="text-zinc-400 block">Signed in</span>
+          <span class="font-semibold text-white">{{ employee?.email }}</span>
         </div>
       </div>
 
-      <div class="mt-8 grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div
+        class="grid gap-6"
+        :class="
+          sidebarPosition === 'top'
+            ? 'grid-cols-1'
+            : sidebarPosition === 'right'
+              ? 'lg:grid-cols-[1fr_260px]'
+              : 'lg:grid-cols-[260px_1fr]'
+        "
+      >
         <aside
-          class="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/70"
+          class="p-4 space-y-3"
+          :class="[
+            getCardVariantClass(cardStyle, 'modern'),
+            sidebarPosition === 'right' ? 'lg:order-2' : '',
+          ]"
         >
-          <p
-            class="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500"
-            :style="subheadingStyle"
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 px-2">Menu</p>
+          <nav
+            class="flex gap-1"
+            :class="navStyle === 'tabs' || sidebarPosition === 'top' ? 'flex-wrap' : 'flex-col'"
           >
-            Profile
-          </p>
-          <div class="mt-6 space-y-4">
-            <div class="rounded-2xl bg-slate-100 p-4">
-              <p class="text-xs uppercase tracking-[0.2em] text-slate-500" :style="subheadingStyle">
-                Mobile
-              </p>
-              <p class="mt-2 text-sm font-medium text-slate-900" :style="subheadingStyle">
-                {{ employee?.mobile_number }}
-              </p>
-            </div>
-            <div class="rounded-2xl bg-sky-50 p-4">
-              <p class="text-xs uppercase tracking-[0.2em] text-sky-700" :style="subheadingStyle">
-                Website
-              </p>
-              <p class="mt-2 break-all text-sm font-medium text-slate-900" :style="subheadingStyle">
-                {{ company?.website || 'Not available' }}
-              </p>
-            </div>
-          </div>
+            <NuxtLink
+              to="/employee/dashboard"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition"
+            >
+              Overview
+            </NuxtLink>
+            <NuxtLink
+              to="/employee/profile"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition"
+            >
+              Profile
+            </NuxtLink>
+            <NuxtLink
+              to="/employee/resume-builder"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition"
+            >
+              Resume Builder
+            </NuxtLink>
+            <NuxtLink
+              to="/jobs"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition"
+            >
+              Explore Jobs
+            </NuxtLink>
+          </nav>
         </aside>
 
-        <div class="space-y-6">
+        <div class="space-y-6 min-w-0">
           <slot />
         </div>
       </div>
@@ -62,31 +86,27 @@
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { getCardVariantClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
-  textColor,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
-  buttonStyle,
+  sidebarPosition,
+  cardStyle,
+  navStyle,
 } = useComponentSettings('employee-dashboard', {
-  heading_text: 'Candidate Dashboard',
-  subheading_text: 'Manage your applications, saved jobs, and profile',
-  button_text: 'Update Profile',
-  bg_color: '#f8fafc',
-  heading_color: '#0f172a',
-  subheading_color: '#64748b',
+  heading_text: 'Candidate App',
+  subheading_text: 'Applications, interviews, and saved roles in one clean view.',
 });
 
 defineProps<{
-  company?: {
-    name?: string | null;
-    website?: string | null;
-  } | null;
+  company?: { name?: string | null; website?: string | null } | null;
   employee?: {
     fullname?: string | null;
     email?: string | null;

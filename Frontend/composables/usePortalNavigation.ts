@@ -17,6 +17,7 @@ export const usePortalNavigation = () => {
   const { hasFeature } = usePermissions();
   const { token: employeeToken, employee, logout: logoutEmployee } = useEmployeeAuth();
   const { token: employerToken, employer, logout: logoutEmployer } = useEmployerAuth();
+  const { token: referralToken, partner, logout: logoutReferral } = useReferralAuth();
 
   const tenantSettings = computed(() => themeConfig.value?.tenant_settings || {});
   const headerConfig = computed(() => tenantSettings.value.header_config || {});
@@ -24,6 +25,10 @@ export const usePortalNavigation = () => {
 
   const companyName = computed(() => company.value?.name || 'Job Portal');
   const companyLogoUrl = computed(() => company.value?.logo_url || null);
+  const companyLogoSize = computed<'small' | 'medium' | 'large'>(() => {
+    const size = tenantSettings.value.logo_size;
+    return size === 'small' || size === 'large' ? size : 'medium';
+  });
   const companyEmail = computed(() => company.value?.company_email || '');
   const companyWebsite = computed(() => company.value?.website || '');
 
@@ -52,6 +57,7 @@ export const usePortalNavigation = () => {
     const links: NavLinkItem[] = [
       { label: 'Home', to: '/' },
       { label: 'Jobs', to: '/jobs' },
+      { label: 'Companies', to: '/companies' },
     ];
 
     if (isHyperlocalEnabled.value && hasFeature('hyperlocal_services')) {
@@ -79,9 +85,24 @@ export const usePortalNavigation = () => {
     return links;
   });
 
+  const categoryNavLinks = computed<NavLinkItem[]>(() => {
+    const links: NavLinkItem[] = [
+      { label: 'Browse All Jobs', to: '/jobs' },
+      { label: 'Remote Jobs', to: '/jobs?work_mode=remote' },
+      { label: 'Full Time', to: '/jobs?employment_type=full_time' },
+      { label: 'Part Time', to: '/jobs?employment_type=part_time' },
+      { label: 'Companies', to: '/companies' },
+    ];
+    if (hasFeature('blogs')) {
+      links.push({ label: 'Career Guides', to: '/blog' });
+    }
+    return links;
+  });
+
   const footerQuickLinks = computed<NavLinkItem[]>(() => {
     const links: NavLinkItem[] = [
       { label: 'Browse Jobs', to: '/jobs' },
+      { label: 'Companies', to: '/companies' },
       { label: 'About Us', to: '/about' },
       { label: 'Contact Support', to: '/contact' },
     ];
@@ -100,11 +121,14 @@ export const usePortalNavigation = () => {
   });
 
   const footerEmployerLinks = computed<NavLinkItem[]>(() => {
-    const links: NavLinkItem[] = [
-      { label: 'Employer Login', to: '/employer/login' },
-      { label: 'Employer Register', to: '/employer/register' },
-      { label: 'Post a Job', to: '/employer/jobs/create' },
-    ];
+    const links: NavLinkItem[] = [];
+    if (showEmployerMenu.value) {
+      links.push(
+        { label: 'Employer Login', to: '/employer/login' },
+        { label: 'Employer Register', to: '/employer/register' },
+        { label: 'Post a Job', to: '/employer/jobs/create' },
+      );
+    }
     if (hasFeature('pricing_list')) {
       links.push({ label: 'Pricing Plans', to: '/pricing' });
     }
@@ -157,6 +181,17 @@ export const usePortalNavigation = () => {
       };
     }
 
+    if (referralToken.value) {
+      return {
+        isLoggedIn: true,
+        persona: 'referral' as const,
+        name: partner.value?.name || partner.value?.fullname || 'Referral Partner',
+        email: partner.value?.email || '',
+        dashboardPath: '/referral/dashboard',
+        profilePath: '/referral/links',
+      };
+    }
+
     return {
       isLoggedIn: false,
       persona: null,
@@ -177,12 +212,19 @@ export const usePortalNavigation = () => {
     if (employeeToken.value) {
       await logoutEmployee();
       await navigateTo('/employee/login');
+      return;
+    }
+
+    if (referralToken.value) {
+      await logoutReferral();
+      await navigateTo('/referral/login');
     }
   };
 
   return {
     companyName,
     companyLogoUrl,
+    companyLogoSize,
     companyEmail,
     companyWebsite,
     showEmployerMenu,
@@ -190,6 +232,7 @@ export const usePortalNavigation = () => {
     isStickyHeader,
     footerTagline,
     primaryNavLinks,
+    categoryNavLinks,
     footerQuickLinks,
     footerEmployerLinks,
     socialLinks,

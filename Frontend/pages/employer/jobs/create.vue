@@ -1,22 +1,10 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-5xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Create Job Posting</h1>
-            <p class="text-sm text-slate-600">
-              Publish a new opening on {{ company?.name || 'the portal' }}.
-            </p>
-          </div>
-          <NuxtLink
-            to="/employer/jobs"
-            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            ← Back to Jobs
-          </NuxtLink>
-        </div>
-
+    <EmployerDashboardShell
+      page-title="Create Job Posting"
+      :page-subtitle="`Publish a new opening on ${company?.name || 'the portal'}.`"
+    >
+      <div class="space-y-6">
         <div
           v-if="loadingMeta"
           class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500"
@@ -33,12 +21,13 @@
           @submit="handleCreate"
         />
       </div>
-    </div>
+    </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

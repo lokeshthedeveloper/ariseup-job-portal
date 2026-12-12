@@ -1,7 +1,7 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]">
-      <div class="container mx-auto px-4 max-w-5xl space-y-6">
+    <PortalWorkspaceShell>
+      <div class="space-y-6">
         <div
           class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
         >
@@ -989,12 +989,13 @@
           </div>
         </div>
       </div>
-    </div>
+    </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
 import { portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

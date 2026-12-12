@@ -1,73 +1,87 @@
 <template>
   <section
-    class="bg-primary-500 text-slate-900 py-24 border-b-4 border-secondary-500 text-center relative overflow-hidden"
     v-if="isVisible"
+    class="bg-amber-300 text-slate-950 border-y-4 border-slate-950"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <!-- Grid pattern for texture -->
-    <div
-      class="absolute inset-0 opacity-[0.08] pointer-events-none"
-      style="
-        background-image: radial-gradient(circle, #000 2px, transparent 2px);
-        background-size: 20px 20px;
-      "
-    ></div>
+    <div :class="containerClass">
+      <div :class="layoutClass">
+        <div :class="alignment === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-2xl'">
+          <h2
+            class="text-3xl md:text-5xl font-black uppercase tracking-tight text-slate-950 mb-4"
+            :style="headingStyle"
+          >
+            {{ headingText }}
+          </h2>
+          <p class="text-base font-bold text-slate-900" :style="subheadingStyle">
+            {{ subheadingText }}
+          </p>
+        </div>
 
-    <div class="container mx-auto px-4 relative z-10 max-w-4xl">
-      <h2
-        class="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-8 leading-none text-slate-900"
-        :style="headingStyle"
-      >
-        {{ headingText }}
-      </h2>
-      <p
-        class="text-lg text-slate-800 font-bold uppercase tracking-wider mb-12 max-w-xl mx-auto leading-relaxed"
-        :style="subheadingStyle"
-      >
-        {{ subheadingText }}
-      </p>
-      <div class="flex flex-col sm:flex-row justify-center items-center gap-6">
-        <NuxtLink
-          to="/employee/register"
-          class="w-full sm:w-auto bg-secondary-500 text-white border-4 border-slate-900 font-black uppercase py-4 px-10 rounded-none hover:bg-slate-900 hover:text-white transition shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]"
-          :style="buttonStyle"
+        <div
+          class="flex flex-wrap gap-4 shrink-0"
+          :class="alignment === 'center' ? 'justify-center mt-8' : ''"
         >
-          {{ buttonText }}
-        </NuxtLink>
-        <NuxtLink
-          to="/jobs"
-          class="w-full sm:w-auto bg-white border-4 border-slate-900 text-slate-900 font-black uppercase py-4 px-10 rounded-none hover:bg-slate-900 hover:text-white transition shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]"
-        >
-          BROWSE JOBS
-        </NuxtLink>
+          <NuxtLink
+            :to="primaryCtaTo"
+            class="px-7 py-3.5 text-sm"
+            :class="getButtonVariantClass(buttonStyleVariant, 'bold')"
+            :style="buttonStyle"
+          >
+            {{ primaryCtaLabel }}
+          </NuxtLink>
+          <NuxtLink
+            to="/jobs"
+            class="px-7 py-3.5 bg-white border-4 border-slate-950 text-slate-950 font-black uppercase text-sm hover:bg-slate-950 hover:text-white transition"
+          >
+            {{ secondaryButtonText }}
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { useComponentSettings } from '~/composables/useComponentSettings';
+import { computed } from 'vue';
+import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
   headingText,
   subheadingText,
   buttonText,
-  textColor,
+  secondaryButtonText,
   containerStyle,
+  containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  alignment,
+  spacing,
+  buttonStyleVariant,
 } = useComponentSettings('ready-to-get-started', {
-  heading_text: 'Ready to Get Started?',
-  subheading_text: 'Join thousands of professionals and top employers.',
-  button_text: 'Create Free Account',
-  bg_color: '#f59e0b',
-  heading_color: '#0f172a',
-  subheading_color: '#1e293b',
-  button_bg_color: '#0f172a',
-  button_text_color: '#ffffff',
+  heading_text: 'Stop Scrolling. Start Applying.',
+  subheading_text: 'Build your profile in under three minutes or publish a job today.',
+  button_text: 'Join Free Now',
+  secondary_button_text: 'View All Jobs',
 });
 
-// Bold theme CTA
+const { activeSession } = usePortalNavigation();
+const primaryCtaTo = computed(() =>
+  activeSession.value.isLoggedIn ? activeSession.value.dashboardPath : '/employee/register',
+);
+const primaryCtaLabel = computed(() =>
+  activeSession.value.isLoggedIn ? 'Dashboard' : buttonText.value,
+);
+
+const layoutClass = computed(() =>
+  alignment.value === 'split'
+    ? 'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8'
+    : alignment.value === 'left'
+      ? 'flex flex-col items-start gap-8'
+      : 'flex flex-col items-center',
+);
 </script>
