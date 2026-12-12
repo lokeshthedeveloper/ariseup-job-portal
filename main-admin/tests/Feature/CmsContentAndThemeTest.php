@@ -666,7 +666,7 @@ class CmsContentAndThemeTest extends TestCase
             ->assertJsonPath('data.components.header.theme_slug', 'default-theme');
     }
 
-    public function test_hero_and_banner_show_trending_tags_boolean_setting_persists(): void
+    public function test_hero_and_banner_show_trending_tags_and_secondary_cta_booleans_persist(): void
     {
         $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
         $themes = Theme::all()->keyBy('slug');
@@ -677,7 +677,10 @@ class CmsContentAndThemeTest extends TestCase
             ->putJson(route('company.theme.update'), [
                 'theme_id' => $themes['default-theme']->id,
                 'component_settings' => [
-                    $components['hero-section']->id => ['show_trending_tags' => false],
+                    $components['hero-section']->id => [
+                        'show_trending_tags' => false,
+                        'show_secondary_cta' => false,
+                    ],
                     $components['banner-with-search-job-form']->id => ['show_trending_tags' => false],
                 ],
             ])
@@ -687,13 +690,17 @@ class CmsContentAndThemeTest extends TestCase
         $this->postJson('/api/company/config', ['hostname' => 'trending-toggle.local'])
             ->assertOk()
             ->assertJsonPath('data.components.hero-section.settings.show_trending_tags', false)
+            ->assertJsonPath('data.components.hero-section.settings.show_secondary_cta', false)
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_trending_tags', false);
 
         $this->actingAs($tenant, 'company')
             ->putJson(route('company.theme.update'), [
                 'theme_id' => $themes['default-theme']->id,
                 'component_settings' => [
-                    $components['hero-section']->id => ['show_trending_tags' => true],
+                    $components['hero-section']->id => [
+                        'show_trending_tags' => true,
+                        'show_secondary_cta' => true,
+                    ],
                     $components['banner-with-search-job-form']->id => ['show_trending_tags' => true],
                 ],
             ])
@@ -702,6 +709,31 @@ class CmsContentAndThemeTest extends TestCase
         $this->postJson('/api/company/config', ['hostname' => 'trending-toggle.local'])
             ->assertOk()
             ->assertJsonPath('data.components.hero-section.settings.show_trending_tags', true)
+            ->assertJsonPath('data.components.hero-section.settings.show_secondary_cta', true)
             ->assertJsonPath('data.components.banner-with-search-job-form.settings.show_trending_tags', true);
+    }
+
+    public function test_header_transparent_bg_color_persists_and_normalizes(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $themes = Theme::all()->keyBy('slug');
+        $components = Component::all()->keyBy('slug');
+        $tenant = $this->createVerifiedTenant('Transparent Header Corp', 'transparent-header.local');
+
+        $this->actingAs($tenant, 'company')
+            ->putJson(route('company.theme.update'), [
+                'theme_id' => $themes['classic']->id,
+                'component_settings' => [
+                    $components['header']->id => ['bg_color' => 'Transparent'],
+                    $components['hero-section']->id => ['bg_color' => '#3b0764'],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->postJson('/api/company/config', ['hostname' => 'transparent-header.local'])
+            ->assertOk()
+            ->assertJsonPath('data.components.header.settings.bg_color', 'transparent')
+            ->assertJsonPath('data.components.hero-section.settings.bg_color', '#3b0764');
     }
 }

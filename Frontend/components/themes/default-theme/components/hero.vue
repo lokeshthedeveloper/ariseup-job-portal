@@ -4,10 +4,10 @@
     class="relative overflow-hidden border-b border-slate-200 transition-all"
     :class="[
       getHeroPaddingClass(sectionHeight),
-      sectionFrameClass,
+      isHeroMergedHeader ? '' : sectionFrameClass,
       bannerAppearance.isDarkSurface ? 'text-white' : 'text-slate-900',
     ]"
-    :style="bannerAppearance.style"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10', containerClass]">
       <div
@@ -58,6 +58,7 @@
         />
 
         <div
+          v-if="showSecondaryCta"
           class="flex flex-wrap gap-3 pt-1"
           :class="textAlignment === 'center' ? 'justify-center' : ''"
         >
@@ -100,6 +101,8 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  showSecondaryCta,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Find The Job That Fits Your Life',
   subheading_text:

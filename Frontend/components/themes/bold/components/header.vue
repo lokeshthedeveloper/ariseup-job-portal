@@ -1,8 +1,8 @@
 <template>
   <header
     v-if="isVisible"
-    class="bg-white text-slate-950 z-50 transition-all"
-    :class="[stickyClass, frameClass]"
+    class="z-50 transition-all"
+    :class="[surfaceClass, stickyClass, frameClass]"
     :style="containerStyle"
   >
     <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
@@ -11,8 +11,17 @@
           <PortalLogo
             :heading-text="headingText"
             :logo-size="logoSize"
-            badge-class="bg-primary-600 border-4 border-slate-950 rounded-none flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] shrink-0"
-            title-class="uppercase tracking-tight text-slate-950 hover:text-primary-600 transition"
+            :title-style="headingStyle"
+            :badge-class="
+              headerSurfaceDark
+                ? 'bg-primary-600 border-4 border-white rounded-none flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(255,255,255,0.28)] shrink-0'
+                : 'bg-primary-600 border-4 border-slate-950 rounded-none flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] shrink-0'
+            "
+            :title-class="
+              headerSurfaceDark
+                ? 'uppercase tracking-tight text-white hover:text-amber-300 transition'
+                : 'uppercase tracking-tight text-slate-950 hover:text-primary-600 transition'
+            "
           />
         </div>
 
@@ -24,7 +33,12 @@
             v-for="item in primaryNavLinks"
             :key="item.to"
             :to="item.to"
-            class="px-2 py-1 text-xs font-black uppercase tracking-widest text-slate-900 hover:bg-slate-950 hover:text-white transition"
+            class="px-2 py-1 text-xs font-black uppercase tracking-widest transition"
+            :class="
+              headerSurfaceDark
+                ? 'text-white hover:bg-white hover:text-slate-950'
+                : 'text-slate-900 hover:bg-slate-950 hover:text-white'
+            "
             :style="linkStyle"
           >
             {{ item.label }}
@@ -34,6 +48,7 @@
         <div class="hidden lg:flex items-center lg:order-3">
           <PortalAuthControls
             variant="bold"
+            :dark-surface="headerSurfaceDark"
             :button-text="buttonText"
             :secondary-button-text="secondaryButtonText"
             :button-variant="buttonStyleVariant"
@@ -91,6 +106,7 @@ const {
   secondaryButtonText,
   containerStyle,
   containerClass,
+  headingStyle,
   linkStyle,
   buttonStyle,
   logoAlignment,
@@ -100,6 +116,9 @@ const {
   borderShadow,
   mobileMenuStyle,
   logoSize,
+  isTransparentHeader,
+  isHeroMergedHeader,
+  headerSurfaceDark,
 } = useComponentSettings('header', {
   heading_text: 'Bold Careers',
   button_text: 'Start Now',
@@ -109,12 +128,34 @@ const {
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);
 
+const surfaceClass = computed(() => {
+  if (isTransparentHeader.value) {
+    return headerSurfaceDark.value ? 'text-white' : 'text-slate-950';
+  }
+  return headerSurfaceDark.value ? 'bg-slate-950 text-white' : 'bg-white text-slate-950';
+});
+
 const stickyClass = computed(() =>
-  (settings.value?.sticky_header ?? isStickyHeader.value) ? 'sticky top-0' : 'relative',
+  !isHeroMergedHeader.value && (settings.value?.sticky_header ?? isStickyHeader.value)
+    ? 'sticky top-0'
+    : 'relative',
 );
 
 const frameClass = computed(() => {
   if (borderShadow.value === 'none') return '';
+  if (isHeroMergedHeader.value) {
+    return headerSurfaceDark.value ? 'border-b border-white/15' : 'border-b border-slate-900/15';
+  }
+  if (isHeroMergedHeader.value) {
+    return headerSurfaceDark.value
+      ? 'border-b border-white/15'
+      : 'border-b border-slate-900/15';
+  }
+  if (isTransparentHeader.value && headerSurfaceDark.value) {
+    return borderShadow.value === 'shadow'
+      ? 'border-b-4 border-white/25 shadow-xl'
+      : 'border-b-4 border-white/25';
+  }
   if (borderShadow.value === 'shadow') return 'border-b-4 border-slate-950 shadow-xl';
   return 'border-b-4 border-slate-950';
 });

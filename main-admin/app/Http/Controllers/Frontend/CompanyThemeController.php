@@ -569,6 +569,7 @@ class CompanyThemeController extends Controller
             'show_categories_grid',
             'show_trust_strip',
             'show_trending_tags',
+            'show_secondary_cta',
         ];
 
         $booleanKeys = [
@@ -583,6 +584,7 @@ class CompanyThemeController extends Controller
             'show_categories_grid',
             'show_trust_strip',
             'show_trending_tags',
+            'show_secondary_cta',
         ];
 
         $clean = [];
@@ -594,7 +596,12 @@ class CompanyThemeController extends Controller
             if (in_array($key, $booleanKeys, true)) {
                 $clean[$key] = filter_var($val, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $val;
             } elseif (is_string($val)) {
-                $clean[$key] = mb_substr(trim($val), 0, 500);
+                $trimmed = mb_substr(trim($val), 0, 500);
+                if ($key === 'bg_color' && strtolower($trimmed) === 'transparent') {
+                    $clean[$key] = 'transparent';
+                } else {
+                    $clean[$key] = $trimmed;
+                }
             } elseif (is_int($val) || is_float($val)) {
                 $clean[$key] = $val;
             }

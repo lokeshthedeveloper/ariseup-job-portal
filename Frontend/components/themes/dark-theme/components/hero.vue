@@ -2,8 +2,8 @@
   <section
     v-if="isVisible"
     class="relative overflow-hidden border-b border-slate-800 text-slate-100"
-    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
-    :style="bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10 space-y-10', containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -26,7 +26,7 @@
           <p class="text-base text-slate-300 leading-relaxed" :style="subheadingStyle">
             {{ subheadingText }}
           </p>
-          <div class="flex flex-wrap gap-3">
+          <div v-if="showSecondaryCta" class="flex flex-wrap gap-3">
             <NuxtLink
               to="/employer/register"
               class="px-5 py-2.5 text-xs bg-slate-900/90 border border-slate-700 hover:border-primary-400 text-slate-100 rounded-xl font-semibold transition"
@@ -77,6 +77,8 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  showSecondaryCta,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Build What Matters Next',
   subheading_text:

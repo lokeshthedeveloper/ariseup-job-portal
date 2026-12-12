@@ -2,8 +2,8 @@
   <section
     v-if="isVisible"
     class="border-b-4 border-slate-950 text-white relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
-    :style="bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10 space-y-8', containerClass]">
       <div class="space-y-4">
@@ -25,7 +25,8 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div
-          class="lg:col-span-9 bg-white border-4 border-slate-950 p-3 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)]"
+          class="bg-white border-4 border-slate-950 p-3 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)]"
+          :class="showSecondaryCta ? 'lg:col-span-9' : 'lg:col-span-12'"
         >
           <HeroSearchForm
             theme-slug="bold"
@@ -41,6 +42,7 @@
         </div>
 
         <NuxtLink
+          v-if="showSecondaryCta"
           to="/jobs"
           class="lg:col-span-3 bg-amber-300 hover:bg-white text-slate-950 border-4 border-slate-950 p-6 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)] flex flex-col justify-between transition group"
         >
@@ -75,6 +77,8 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  showSecondaryCta,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Real Roles. Zero Fluff.',
   subheading_text: 'High-impact career opportunities straight from verified hiring teams.',

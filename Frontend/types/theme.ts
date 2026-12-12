@@ -71,6 +71,7 @@ export interface ComponentSettings {
   show_categories_grid?: boolean;
   show_trust_strip?: boolean;
   show_trending_tags?: boolean;
+  show_secondary_cta?: boolean;
   [key: string]: any;
 }
 

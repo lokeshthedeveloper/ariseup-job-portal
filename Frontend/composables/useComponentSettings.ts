@@ -1,7 +1,13 @@
 import { computed } from 'vue';
 import { useThemeConfig } from './useThemeConfig';
 import type { ComponentSettings, SectionWidthPreset } from '~/types/theme';
-import { buildHomeBannerAppearance, getLogoSizeTokens, type LogoSize } from '~/utils/themePatterns';
+import {
+  buildHomeBannerAppearance,
+  buildTransparentHeaderAppearance,
+  getLogoSizeTokens,
+  isColorDark,
+  type LogoSize,
+} from '~/utils/themePatterns';
 import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
 
 export interface ComponentDefaults {
@@ -43,6 +49,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const {
     themeConfig,
     getComponentThemeSlug,
+    isComponentVisible,
     primaryColor,
     secondaryColor,
     logoSize: globalLogoSize,
@@ -51,15 +58,19 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     homeBannerPattern,
   } = useThemeConfig();
 
-  const componentObj = computed(() => {
+  const route = useRoute();
+
+  const findComponentBySlug = (targetSlug: string) => {
     const components = themeConfig.value?.components;
     if (!components) return null;
-    const aliases = SLUG_ALIASES[slug] || [slug];
+    const aliases = SLUG_ALIASES[targetSlug] || [targetSlug];
     for (const alias of aliases) {
       if (components[alias]) return components[alias];
     }
     return null;
-  });
+  };
+
+  const componentObj = computed(() => findComponentBySlug(slug));
 
   const resolvedThemeSlug = computed(() => getComponentThemeSlug(slug));
 
@@ -121,9 +132,65 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const buttonTextColor = computed<string>(() => nonEmpty(rawSettings.value?.button_text_color));
   const linkColor = computed<string>(() => nonEmpty(rawSettings.value?.link_color));
 
+  const isTransparentHeader = computed<boolean>(
+    () => slug === 'header' && bgColor.value.toLowerCase() === 'transparent',
+  );
+
+  const isHeroMergedHeader = computed<boolean>(() => {
+    if ((route?.path || '/') !== '/') return false;
+    const headerRaw = findComponentBySlug('header')?.settings || null;
+    const headerVis =
+      headerRaw && typeof headerRaw.is_visible === 'boolean' ? headerRaw.is_visible : true;
+    if (!headerVis || nonEmpty(headerRaw?.bg_color).toLowerCase() !== 'transparent') {
+      return false;
+    }
+    return (
+      isComponentVisible('hero-section', true) &&
+      isComponentVisible('hero', true) &&
+      isComponentVisible('slider', true)
+    );
+  });
+
+  const heroHeaderAppearance = computed(() => {
+    if (!isTransparentHeader.value) return null;
+    const heroObj = findComponentBySlug('hero-section');
+    const heroSettings = heroObj?.settings || null;
+    const heroThemeSlug = getComponentThemeSlug('hero-section');
+    const heroPattern = nonEmpty(heroSettings?.banner_pattern);
+    const effectivePattern =
+      heroPattern && heroPattern !== 'auto' ? heroPattern : homeBannerPattern.value || 'auto';
+
+    return buildTransparentHeaderAppearance({
+      bannerImageUrl: homeBannerImage.value,
+      pattern: effectivePattern,
+      themeSlug: heroThemeSlug,
+      primaryColor: primaryColor.value,
+      secondaryColor: secondaryColor.value,
+      customBgColor: nonEmpty(heroSettings?.bg_color),
+    });
+  });
+
+  const headerSurfaceDark = computed<boolean>(() => {
+    if (slug !== 'header') return false;
+    if (isTransparentHeader.value && heroHeaderAppearance.value) {
+      return heroHeaderAppearance.value.isDarkSurface;
+    }
+    if (bgColor.value) {
+      const detected = isColorDark(bgColor.value);
+      if (detected !== null) return detected;
+    }
+    return resolvedThemeSlug.value === 'dark-theme';
+  });
+
   const containerStyle = computed(() => {
     const style: Record<string, string> = {};
-    if (bgColor.value) {
+    if (slug === 'header' && isHeroMergedHeader.value) {
+      style.background = 'transparent';
+      style.backgroundColor = 'transparent';
+      style.backgroundImage = 'none';
+    } else if (isTransparentHeader.value && heroHeaderAppearance.value) {
+      Object.assign(style, heroHeaderAppearance.value.style);
+    } else if (bgColor.value) {
       style.background = bgColor.value;
       if (!bgColor.value.includes('gradient')) {
         style.backgroundImage = 'none';
@@ -299,6 +366,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   );
   const showTrustStrip = computed<boolean>(() => rawSettings.value?.show_trust_strip !== false);
   const showTrendingTags = computed<boolean>(() => rawSettings.value?.show_trending_tags !== false);
+  const showSecondaryCta = computed<boolean>(() => rawSettings.value?.show_secondary_cta !== false);
 
   return {
     settings: rawSettings,
@@ -371,5 +439,9 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     showCategoriesGrid,
     showTrustStrip,
     showTrendingTags,
+    showSecondaryCta,
+    isTransparentHeader,
+    isHeroMergedHeader,
+    headerSurfaceDark,
   };
 }

@@ -2,8 +2,8 @@
   <section
     v-if="isVisible"
     class="border-b-2 border-stone-300 font-serif text-white relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
-    :style="bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10', containerClass]">
       <div class="text-center max-w-4xl mx-auto space-y-6">
@@ -38,10 +38,12 @@
           class="pt-4 border-t border-white/15 flex flex-wrap items-center justify-center gap-6 text-xs font-sans uppercase tracking-widest text-stone-300"
         >
           <NuxtLink to="/jobs" class="hover:text-white transition">Browse Positions</NuxtLink>
-          <span>&bull;</span>
-          <NuxtLink to="/companies" class="hover:text-white transition">
-            Hiring Organizations
-          </NuxtLink>
+          <template v-if="showSecondaryCta">
+            <span>&bull;</span>
+            <NuxtLink to="/companies" class="hover:text-white transition">
+              {{ secondaryButtonText || 'Hiring Organizations' }}
+            </NuxtLink>
+          </template>
           <span>&bull;</span>
           <NuxtLink to="/blog" class="hover:text-white transition">Career Folio</NuxtLink>
         </div>
@@ -59,6 +61,7 @@ const {
   headingText,
   subheadingText,
   buttonText,
+  secondaryButtonText,
   searchPlaceholder,
   locationPlaceholder,
   headingStyle,
@@ -70,6 +73,8 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  showSecondaryCta,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Enduring Careers Built on Craft',
   subheading_text:

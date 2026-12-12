@@ -2,8 +2,8 @@
   <section
     v-if="isVisible"
     class="relative overflow-hidden transition-all"
-    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
-    :style="bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10', containerClass]">
       <div
@@ -89,6 +89,7 @@
               Full Time
             </NuxtLink>
             <NuxtLink
+              v-if="showSecondaryCta"
               to="/companies"
               class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
               :class="
@@ -97,7 +98,7 @@
                   : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
               "
             >
-              Verified Companies
+              {{ secondaryButtonText || 'Verified Companies' }}
             </NuxtLink>
           </div>
         </div>
@@ -115,6 +116,7 @@ const {
   headingText,
   subheadingText,
   buttonText,
+  secondaryButtonText,
   searchPlaceholder,
   locationPlaceholder,
   headingStyle,
@@ -126,6 +128,8 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  showSecondaryCta,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Search Your Dream Career',
   subheading_text: 'Explore verified opportunities from respected teams hiring across industries.',

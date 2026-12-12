@@ -4,7 +4,19 @@
     :class="[`theme-${themeSlug}`, profile.pageBgClass, profile.fontClass]"
   >
     <div class="flex flex-col min-h-screen">
-      <component :is="headerComponent" v-if="headerComponent" />
+      <div
+        v-if="$slots.hero && isHeroMergedHeader"
+        class="relative overflow-x-clip transition-all"
+        :class="heroSectionFrameClass"
+        :style="heroBannerAppearance.style"
+      >
+        <component :is="headerComponent" v-if="headerComponent" />
+        <slot name="hero" />
+      </div>
+      <template v-else>
+        <component :is="headerComponent" v-if="headerComponent" />
+        <slot v-if="$slots.hero" name="hero" />
+      </template>
 
       <component :is="navComponent" v-if="navComponent" />
 
@@ -34,6 +46,12 @@ const profile = computed(() => getThemeProfile(themeSlug.value));
 
 const { sidebarPosition: sidebarPosSetting } = useComponentSettings('sidebar');
 const sidebarPosition = computed(() => (sidebarPosSetting.value === 'right' ? 'right' : 'left'));
+
+const {
+  bannerAppearance: heroBannerAppearance,
+  sectionFrameClass: heroSectionFrameClass,
+  isHeroMergedHeader,
+} = useComponentSettings('hero-section');
 
 const headerComponent = computed(() => {
   if (!isComponentVisible('header', true)) return null;

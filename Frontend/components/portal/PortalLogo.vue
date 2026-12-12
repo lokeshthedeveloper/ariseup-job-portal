@@ -16,7 +16,7 @@
         />
       </svg>
     </div>
-    <span :class="[titleClass, sizeTokens.titleClass]">{{ brandLabel }}</span>
+    <span :class="[titleClass, sizeTokens.titleClass]" :style="titleStyle">{{ brandLabel }}</span>
   </NuxtLink>
 </template>
 
@@ -44,6 +44,10 @@ const props = defineProps({
   titleClass: {
     type: String,
     default: 'font-bold text-gray-900',
+  },
+  titleStyle: {
+    type: Object as () => Record<string, string>,
+    default: () => ({}),
   },
 });
 

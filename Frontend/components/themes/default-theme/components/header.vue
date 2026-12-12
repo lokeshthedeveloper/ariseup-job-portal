@@ -1,8 +1,8 @@
 <template>
   <header
     v-if="isVisible"
-    class="bg-white text-slate-900 z-50 transition-all"
-    :class="[stickyClass, frameClass]"
+    class="z-50 transition-all"
+    :class="[surfaceClass, stickyClass, frameClass]"
     :style="containerStyle"
   >
     <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
@@ -11,7 +11,12 @@
           <PortalLogo
             :heading-text="headingText"
             :logo-size="logoSize"
-            title-class="tracking-tight text-slate-900 hover:text-primary-600 transition"
+            :title-style="headingStyle"
+            :title-class="
+              headerSurfaceDark
+                ? 'tracking-tight text-white hover:text-primary-300 transition'
+                : 'tracking-tight text-slate-900 hover:text-primary-600 transition'
+            "
           />
         </div>
 
@@ -23,7 +28,12 @@
             v-for="item in primaryNavLinks"
             :key="item.to"
             :to="item.to"
-            class="text-sm font-medium text-slate-600 hover:text-primary-600 transition"
+            class="text-sm font-medium transition"
+            :class="
+              headerSurfaceDark
+                ? 'text-white/85 hover:text-white'
+                : 'text-slate-600 hover:text-primary-600'
+            "
             :style="linkStyle"
           >
             {{ item.label }}
@@ -32,7 +42,8 @@
 
         <div class="hidden md:flex items-center md:order-3">
           <PortalAuthControls
-            variant="light"
+            :variant="headerSurfaceDark ? 'dark' : 'light'"
+            :dark-surface="headerSurfaceDark"
             :button-text="buttonText"
             :secondary-button-text="secondaryButtonText"
             :button-variant="buttonStyleVariant"
@@ -42,7 +53,12 @@
 
         <button
           type="button"
-          class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
+          class="md:hidden p-2 rounded-lg cursor-pointer"
+          :class="
+            headerSurfaceDark
+              ? 'text-white/90 hover:bg-white/10'
+              : 'text-slate-700 hover:bg-slate-100'
+          "
           aria-label="Toggle Menu"
           @click="isMenuOpen = !isMenuOpen"
         >
@@ -68,7 +84,7 @@
       <PortalMobileMenu
         v-if="isMenuOpen"
         class="md:hidden"
-        variant="light"
+        :variant="headerSurfaceDark ? 'dark' : 'light'"
         :button-text="buttonText"
         :secondary-button-text="secondaryButtonText"
         :mobile-menu-style="mobileMenuStyle"
@@ -90,6 +106,7 @@ const {
   secondaryButtonText,
   containerStyle,
   containerClass,
+  headingStyle,
   linkStyle,
   buttonStyle,
   logoAlignment,
@@ -99,6 +116,9 @@ const {
   borderShadow,
   mobileMenuStyle,
   logoSize,
+  isTransparentHeader,
+  isHeroMergedHeader,
+  headerSurfaceDark,
 } = useComponentSettings('header', {
   heading_text: 'Company Portal',
   button_text: 'Sign Up',
@@ -108,12 +128,32 @@ const {
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);
 
+const surfaceClass = computed(() => {
+  if (isTransparentHeader.value) {
+    return headerSurfaceDark.value ? 'text-white' : 'text-slate-900';
+  }
+  return headerSurfaceDark.value ? 'bg-slate-950 text-white' : 'bg-white text-slate-900';
+});
+
 const stickyClass = computed(() =>
-  (settings.value?.sticky_header ?? isStickyHeader.value) ? 'sticky top-0' : 'relative',
+  !isHeroMergedHeader.value && (settings.value?.sticky_header ?? isStickyHeader.value)
+    ? 'sticky top-0'
+    : 'relative',
 );
 
 const frameClass = computed(() => {
   if (borderShadow.value === 'none') return '';
+  if (isHeroMergedHeader.value) {
+    return headerSurfaceDark.value
+      ? 'border-b border-white/10'
+      : 'border-b border-slate-900/5';
+  }
+  if (isTransparentHeader.value) {
+    const borderTone = headerSurfaceDark.value
+      ? 'border-b border-white/15'
+      : 'border-b border-slate-900/10';
+    return borderShadow.value === 'shadow' ? `${borderTone} shadow-sm` : borderTone;
+  }
   if (borderShadow.value === 'border') return 'border-b border-slate-200';
   return 'border-b border-slate-100 shadow-md';
 });

@@ -93,6 +93,32 @@ export const getDefaultPatternForTheme = (themeSlug?: string): HomePatternKey =>
   }
 };
 
+export const isColorDark = (color?: string | null): boolean | null => {
+  if (!color || typeof color !== 'string') return null;
+  const trimmed = color.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'transparent') return null;
+
+  const hexMatch = trimmed.match(/#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})\b/);
+  if (hexMatch) {
+    const raw = hexMatch[1];
+    const full = raw.length === 3 ? raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2] : raw;
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.55;
+  }
+
+  const rgbMatch = trimmed.match(/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+  if (rgbMatch) {
+    const r = Number(rgbMatch[1]);
+    const g = Number(rgbMatch[2]);
+    const b = Number(rgbMatch[3]);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.55;
+  }
+
+  return null;
+};
+
 export const isThemeBannerDark = (themeSlug?: string, hasBannerImage = false): boolean => {
   if (hasBannerImage) return true;
   return (
@@ -133,10 +159,15 @@ export const buildHomeBannerAppearance = ({
       : (pattern as HomePatternKey);
 
   if (customBgColor && customBgColor.trim()) {
+    const trimmed = customBgColor.trim();
+    const detectedDark = isColorDark(trimmed);
     return {
-      style: { background: customBgColor.trim() },
+      style: {
+        background: trimmed,
+        ...(!trimmed.includes('gradient') ? { backgroundImage: 'none' } : {}),
+      },
       hasBannerImage: false,
-      isDarkSurface: isThemeBannerDark(themeSlug, false),
+      isDarkSurface: detectedDark !== null ? detectedDark : isThemeBannerDark(themeSlug, false),
       resolvedPattern,
     };
   }
@@ -318,4 +349,77 @@ export const buildHomeBannerAppearance = ({
         resolvedPattern,
       };
   }
+};
+
+const getDarkHeroBaseHex = (themeSlug?: string): string => {
+  switch (themeSlug) {
+    case 'bold':
+      return '#09090b';
+    case 'classic':
+      return '#1e1b4b';
+    case 'professional':
+      return '#0c192c';
+    default:
+      return '#020617';
+  }
+};
+
+export const buildTransparentHeaderAppearance = ({
+  bannerImageUrl,
+  pattern,
+  themeSlug = 'default-theme',
+  primaryColor,
+  secondaryColor,
+  customBgColor,
+}: HomeBannerStyleInput): {
+  style: Record<string, string>;
+  isDarkSurface: boolean;
+} => {
+  const heroAppearance = buildHomeBannerAppearance({
+    bannerImageUrl,
+    pattern,
+    themeSlug,
+    primaryColor,
+    secondaryColor,
+    customBgColor,
+  });
+  const primary = primaryColor || '#2563eb';
+  const secondary = secondaryColor || '#4f46e5';
+
+  if (customBgColor && customBgColor.trim()) {
+    return {
+      style: heroAppearance.style,
+      isDarkSurface: heroAppearance.isDarkSurface,
+    };
+  }
+
+  if (heroAppearance.hasBannerImage) {
+    return {
+      style: {
+        backgroundColor: '#0f172a',
+        backgroundImage: `linear-gradient(105deg, rgba(15, 23, 42, 0.92) 0%, ${hexToRgba(primary, 0.62)} 55%, rgba(15, 23, 42, 0.88) 100%)`,
+      },
+      isDarkSurface: true,
+    };
+  }
+
+  if (heroAppearance.isDarkSurface) {
+    const baseBg = getDarkHeroBaseHex(themeSlug);
+    return {
+      style: {
+        backgroundColor: baseBg,
+        backgroundImage: `linear-gradient(105deg, ${hexToRgba(primary, 0.24)} 0%, ${baseBg} 52%, ${hexToRgba(secondary, 0.3)} 100%)`,
+      },
+      isDarkSurface: true,
+    };
+  }
+
+  const lightCanvas = themeSlug === 'corporate-theme' ? '#f1f5f9' : '#ffffff';
+  return {
+    style: {
+      backgroundColor: lightCanvas,
+      backgroundImage: `linear-gradient(120deg, ${hexToRgba(primary, 0.12)} 0%, ${lightCanvas} 50%, ${hexToRgba(secondary, 0.14)} 100%)`,
+    },
+    isDarkSurface: false,
+  };
 };

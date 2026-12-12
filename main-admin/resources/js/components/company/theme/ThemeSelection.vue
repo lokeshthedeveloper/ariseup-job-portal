@@ -962,16 +962,42 @@
                     :key="colorField.key"
                     class="bg-slate-50 p-3 rounded-xl border border-slate-200"
                   >
-                    <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center justify-between mb-1 gap-1.5">
                       <label class="text-xs font-bold text-slate-700">{{ colorField.label }}</label>
-                      <button
-                        v-if="internalComponentSettings[component.id][colorField.key] && canEdit"
-                        type="button"
-                        class="text-[11px] text-rose-600 hover:underline cursor-pointer"
-                        @click="internalComponentSettings[component.id][colorField.key] = ''"
-                      >
-                        Clear
-                      </button>
+                      <div class="flex items-center gap-1.5">
+                        <button
+                          v-if="
+                            component.slug === 'header' && colorField.key === 'bg_color' && canEdit
+                          "
+                          type="button"
+                          class="text-[11px] font-semibold px-1.5 py-0.5 rounded border transition cursor-pointer"
+                          :class="
+                            String(internalComponentSettings[component.id][colorField.key] || '')
+                              .trim()
+                              .toLowerCase() === 'transparent'
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'
+                          "
+                          @click="
+                            internalComponentSettings[component.id][colorField.key] =
+                              String(internalComponentSettings[component.id][colorField.key] || '')
+                                .trim()
+                                .toLowerCase() === 'transparent'
+                                ? ''
+                                : 'transparent'
+                          "
+                        >
+                          Transparent
+                        </button>
+                        <button
+                          v-if="internalComponentSettings[component.id][colorField.key] && canEdit"
+                          type="button"
+                          class="text-[11px] text-rose-600 hover:underline cursor-pointer"
+                          @click="internalComponentSettings[component.id][colorField.key] = ''"
+                        >
+                          Clear
+                        </button>
+                      </div>
                     </div>
                     <div class="flex items-center gap-2">
                       <input
@@ -1001,6 +1027,18 @@
                         />
                       </div>
                     </div>
+                    <p
+                      v-if="
+                        component.slug === 'header' &&
+                        colorField.key === 'bg_color' &&
+                        String(internalComponentSettings[component.id][colorField.key] || '')
+                          .trim()
+                          .toLowerCase() === 'transparent'
+                      "
+                      class="mt-1 text-[10px] font-medium text-indigo-700"
+                    >
+                      Uses Hero Section background color
+                    </p>
                   </div>
                 </div>
               </div>

@@ -44,6 +44,7 @@ export const STRUCTURAL_FIELD_KEYS = [
   'show_categories_grid',
   'show_trust_strip',
   'show_trending_tags',
+  'show_secondary_cta',
 ];
 
 export const LOGO_SIZE_OPTIONS = [
@@ -608,6 +609,12 @@ export const componentStructuralControls = {
     {
       key: 'show_trending_tags',
       label: 'Show Trending Search Tags',
+      type: 'checkbox',
+      default: true,
+    },
+    {
+      key: 'show_secondary_cta',
+      label: 'Show Browse Companies CTA',
       type: 'checkbox',
       default: true,
     },

@@ -4,10 +4,10 @@
     class="relative overflow-hidden transition-all"
     :class="[
       getHeroPaddingClass(sectionHeight),
-      sectionFrameClass,
+      isHeroMergedHeader ? '' : sectionFrameClass,
       bannerAppearance.isDarkSurface ? 'text-white' : 'text-slate-900',
     ]"
-    :style="bannerAppearance.style"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10', containerClass]">
       <div
@@ -105,6 +105,7 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Work Where Your Ambition Thrives',
   subheading_text:

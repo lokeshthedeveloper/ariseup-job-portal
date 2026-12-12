@@ -101,9 +101,7 @@
         v-if="showReferralMenu"
         to="/referral/login"
         class="hidden xl:inline-block text-sm font-medium px-2 py-2 transition"
-        :class="
-          isDark ? 'text-slate-300 hover:text-white' : 'text-slate-700 hover:text-primary-600'
-        "
+        :class="isDark ? 'text-white/85 hover:text-white' : 'text-slate-700 hover:text-primary-600'"
       >
         Partners
       </NuxtLink>
@@ -152,6 +150,10 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
+  darkSurface: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const { themeSlug } = useThemeConfig();
@@ -170,26 +172,34 @@ const onLogout = async () => {
   }
 };
 
-const isDark = computed(() => props.variant === 'dark');
+const isDark = computed(() => props.darkSurface || props.variant === 'dark');
 const isBold = computed(() => props.variant === 'bold');
 const isClassic = computed(() => props.variant === 'classic');
 
 const userButtonClass = computed(() => {
-  if (isDark.value) {
-    return 'rounded-lg border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700';
-  }
   if (isBold.value) {
-    return 'border-4 border-primary-600 bg-white text-slate-950 rounded-none uppercase font-black';
+    return isDark.value
+      ? 'border-4 border-white/40 bg-white/10 text-white rounded-none uppercase font-black hover:bg-white/20'
+      : 'border-4 border-primary-600 bg-white text-slate-950 rounded-none uppercase font-black';
   }
   if (isClassic.value) {
-    return 'rounded-md border-stone-300 bg-stone-50 text-stone-800 font-serif hover:bg-stone-100';
+    return isDark.value
+      ? 'rounded-md border-white/25 bg-white/10 text-stone-100 font-serif hover:bg-white/20'
+      : 'rounded-md border-stone-300 bg-stone-50 text-stone-800 font-serif hover:bg-stone-100';
+  }
+  if (isDark.value) {
+    return 'rounded-lg border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700';
   }
   return 'rounded-lg border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100';
 });
 
 const dropdownSurfaceClass = computed(() => {
-  if (isDark.value) return 'rounded-xl bg-slate-800 border-slate-700 text-slate-200';
-  if (isBold.value) return 'rounded-none border-4 border-slate-950 bg-white text-slate-950';
+  if (isBold.value) {
+    return isDark.value
+      ? 'rounded-none border-4 border-white/30 bg-slate-950 text-white'
+      : 'rounded-none border-4 border-slate-950 bg-white text-slate-950';
+  }
+  if (isDark.value) return 'rounded-xl bg-slate-900 border-slate-700 text-slate-200';
   return 'rounded-xl bg-white border-slate-100 text-slate-700';
 });
 
@@ -198,16 +208,32 @@ const dropdownDividerClass = computed(() =>
 );
 
 const employerToggleClass = computed(() => {
-  if (isDark.value) return 'text-slate-300 hover:text-white';
-  if (isBold.value) return 'text-slate-900 font-black uppercase hover:text-primary-600';
-  if (isClassic.value) return 'font-serif text-stone-700 hover:text-primary-700';
+  if (isBold.value) {
+    return isDark.value
+      ? 'text-white font-black uppercase hover:text-amber-300'
+      : 'text-slate-900 font-black uppercase hover:text-primary-600';
+  }
+  if (isClassic.value) {
+    return isDark.value
+      ? 'font-serif text-stone-100 hover:text-white'
+      : 'font-serif text-stone-700 hover:text-primary-700';
+  }
+  if (isDark.value) return 'text-white/90 hover:text-white';
   return 'text-slate-700 hover:text-primary-600';
 });
 
 const secondaryClass = computed(() => {
-  if (isDark.value) return 'text-primary-400 hover:text-primary-300';
-  if (isBold.value) return 'uppercase font-black text-slate-900 hover:text-primary-600';
-  if (isClassic.value) return 'font-serif text-primary-700 hover:text-primary-800';
+  if (isBold.value) {
+    return isDark.value
+      ? 'uppercase font-black text-amber-300 hover:text-white'
+      : 'uppercase font-black text-slate-900 hover:text-primary-600';
+  }
+  if (isClassic.value) {
+    return isDark.value
+      ? 'font-serif text-stone-100 hover:text-white'
+      : 'font-serif text-primary-700 hover:text-primary-800';
+  }
+  if (isDark.value) return 'text-primary-300 hover:text-white';
   return 'text-primary-600 hover:text-primary-700';
 });
 

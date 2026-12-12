@@ -2,8 +2,8 @@
   <section
     v-if="isVisible"
     class="border-b-2 border-slate-300 relative overflow-hidden"
-    :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
-    :style="bannerAppearance.style"
+    :class="[getHeroPaddingClass(sectionHeight), isHeroMergedHeader ? '' : sectionFrameClass]"
+    :style="isHeroMergedHeader ? {} : bannerAppearance.style"
   >
     <div :class="['relative z-10', containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -71,6 +71,7 @@
           </div>
 
           <NuxtLink
+            v-if="showSecondaryCta"
             to="/employer/register"
             class="block w-full py-3 bg-primary-700 hover:bg-primary-600 text-center text-xs font-bold uppercase tracking-widest transition"
           >
@@ -104,6 +105,8 @@ const {
   buttonStyleVariant,
   bannerAppearance,
   showTrendingTags,
+  showSecondaryCta,
+  isHeroMergedHeader,
 } = useComponentSettings('hero-section', {
   heading_text: 'Enterprise Talent Acquisition Without Friction',
   subheading_text:

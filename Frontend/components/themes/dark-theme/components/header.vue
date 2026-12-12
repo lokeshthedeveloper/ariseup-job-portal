@@ -1,8 +1,8 @@
 <template>
   <header
     v-if="isVisible"
-    class="bg-slate-950/95 backdrop-blur-md text-slate-100 z-50 transition-all"
-    :class="[stickyClass, frameClass]"
+    class="z-50 transition-all"
+    :class="[surfaceClass, stickyClass, frameClass]"
     :style="containerStyle"
   >
     <div :class="[containerClass, getHeaderPaddingClass(headerHeight)]">
@@ -11,8 +11,13 @@
           <PortalLogo
             :heading-text="headingText"
             :logo-size="logoSize"
+            :title-style="headingStyle"
             badge-class="bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center shadow-lg shadow-primary-900/40 shrink-0"
-            title-class="tracking-tight text-white hover:text-primary-400 transition"
+            :title-class="
+              headerSurfaceDark
+                ? 'tracking-tight text-white hover:text-primary-400 transition'
+                : 'tracking-tight text-slate-900 hover:text-primary-600 transition'
+            "
           />
         </div>
 
@@ -24,7 +29,12 @@
             v-for="item in primaryNavLinks"
             :key="item.to"
             :to="item.to"
-            class="relative text-sm font-medium text-slate-300 hover:text-white transition py-1 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-primary-400 after:transition-all"
+            class="relative text-sm font-medium transition py-1 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-primary-400 after:transition-all"
+            :class="
+              headerSurfaceDark
+                ? 'text-slate-300 hover:text-white'
+                : 'text-slate-700 hover:text-primary-600'
+            "
             :style="linkStyle"
           >
             {{ item.label }}
@@ -33,7 +43,8 @@
 
         <div class="hidden lg:flex items-center lg:order-3">
           <PortalAuthControls
-            variant="dark"
+            :variant="headerSurfaceDark ? 'dark' : 'light'"
+            :dark-surface="headerSurfaceDark"
             :button-text="buttonText"
             :secondary-button-text="secondaryButtonText"
             :button-variant="buttonStyleVariant"
@@ -43,7 +54,12 @@
 
         <button
           type="button"
-          class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer"
+          class="lg:hidden p-2 rounded-lg cursor-pointer"
+          :class="
+            headerSurfaceDark
+              ? 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              : 'text-slate-700 hover:bg-slate-100'
+          "
           aria-label="Toggle Menu"
           @click="isMenuOpen = !isMenuOpen"
         >
@@ -69,7 +85,7 @@
       <PortalMobileMenu
         v-if="isMenuOpen"
         class="lg:hidden"
-        variant="dark"
+        :variant="headerSurfaceDark ? 'dark' : 'light'"
         :button-text="buttonText"
         :secondary-button-text="secondaryButtonText"
         :mobile-menu-style="mobileMenuStyle"
@@ -91,6 +107,7 @@ const {
   secondaryButtonText,
   containerStyle,
   containerClass,
+  headingStyle,
   linkStyle,
   buttonStyle,
   logoAlignment,
@@ -100,6 +117,9 @@ const {
   borderShadow,
   mobileMenuStyle,
   logoSize,
+  isTransparentHeader,
+  isHeroMergedHeader,
+  headerSurfaceDark,
 } = useComponentSettings('header', {
   heading_text: 'Company Portal',
   button_text: 'Get Started',
@@ -109,15 +129,34 @@ const {
 const { primaryNavLinks, isStickyHeader } = usePortalNavigation();
 const isMenuOpen = ref(false);
 
+const surfaceClass = computed(() => {
+  if (isTransparentHeader.value) {
+    return headerSurfaceDark.value ? 'text-slate-100' : 'text-slate-900';
+  }
+  return headerSurfaceDark.value
+    ? 'bg-slate-950/95 backdrop-blur-md text-slate-100'
+    : 'bg-white text-slate-900';
+});
+
 const stickyClass = computed(() =>
-  (settings.value?.sticky_header ?? isStickyHeader.value) ? 'sticky top-0' : 'relative',
+  !isHeroMergedHeader.value && (settings.value?.sticky_header ?? isStickyHeader.value)
+    ? 'sticky top-0'
+    : 'relative',
 );
 
 const frameClass = computed(() => {
   if (borderShadow.value === 'none') return '';
+  if (isHeroMergedHeader.value) {
+    return headerSurfaceDark.value ? 'border-b border-white/10' : 'border-b border-slate-900/5';
+  }
+  if (!headerSurfaceDark.value) {
+    return borderShadow.value === 'shadow'
+      ? 'border-b border-slate-200 shadow-sm'
+      : 'border-b border-slate-200';
+  }
   if (borderShadow.value === 'shadow')
     return 'border-b border-slate-800 shadow-2xl shadow-black/50';
-  return 'border-b border-slate-800';
+  return 'border-b border-white/15';
 });
 
 const navAlignClass = computed(() => {
