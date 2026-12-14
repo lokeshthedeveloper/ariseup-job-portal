@@ -6,28 +6,21 @@
 
 @section('content')
 
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="container">
-            <nav class="breadcrumbs">
-                <ol>
-                    <li><a href="{{ route('home') }}">Home</a></li>
-                    <li class="current">Company Registration</li>
-                </ol>
-            </nav>
-            <h1>Register Your Company</h1>
-        </div>
-    </div><!-- End Page Title -->
+    @include('includes.page-banner', [
+        'title' => 'Register Your Company',
+        'subtitle' => 'Launch your white-label recruitment portal in minutes with automated domain & team setup.',
+        'breadcrumbs' => [
+            ['label' => 'Home', 'url' => route('home')],
+            ['label' => 'Company Registration'],
+        ],
+    ])
 
     <!-- Registration Form Start -->
-    <section class="registration-section section">
+    <section class="saas-inner-section">
         <div class="container">
-            <!-- row Start -->
             <div class="row justify-content-center">
-
-                <!-- Single Registration Card -->
                 <div class="col-xl-8 col-lg-9 col-md-12">
-                    <div class="registration-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="saas-auth-card" data-aos="fade-up" data-aos-delay="100">
 
                         <!-- Header -->
                         <div class="form-heads text-center mb-4">
@@ -269,249 +262,23 @@
 
 @push('styles')
     <style>
-        /* Page Title Styles */
-        .page-title {
-            background: linear-gradient(rgba(13, 110, 253, 0.85), rgba(10, 88, 202, 0.85)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center center;
-            background-size: cover;
-            padding: 26px 0;
-            margin-bottom: 60px;
-        }
-
-        .page-title h1 {
-            color: #fff;
-            font-size: 32px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .breadcrumbs {
-            margin-bottom: 20px;
-        }
-
-        .breadcrumbs ol {
-            display: flex;
-            flex-wrap: wrap;
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            font-size: 14px;
-        }
-
-        .breadcrumbs ol li+li {
-            padding-left: 10px;
-        }
-
-        .breadcrumbs ol li+li::before {
-            display: inline-block;
-            padding-right: 10px;
-            color: rgba(255, 255, 255, 0.7);
-            content: "/";
-        }
-
-        .breadcrumbs ol a {
-            color: rgba(255, 255, 255, 0.7);
-            text-decoration: none;
-        }
-
-        .breadcrumbs ol a:hover,
-        .breadcrumbs ol .current {
-            color: #fff;
-        }
-
-        /* Registration Card */
-        .registration-card {
-            background: #fff;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-            border-radius: 8px;
-        }
-
-        .registration-form {
-            margin-top: 20px;
-        }
-
-        /* Form Steps */
-        .form-step {
-            display: none;
-        }
-
-        .form-step.active {
-            display: block;
-        }
-
-        /* Progress Steps */
-        .steps-progress {
-            position: relative;
-            padding: 20px 0;
-        }
-
+        .form-step { display: none; }
+        .form-step.active { display: block; }
+        .steps-progress { position: relative; padding: 16px 0; }
         .steps-progress::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: #e0e0e0;
-            z-index: 0;
+            content: ''; position: absolute; top: 50%; left: 12%; right: 12%;
+            height: 2px; background: #e2e8f0; z-index: 0;
         }
-
-        .step-item {
-            text-align: center;
-            position: relative;
-            z-index: 1;
-            flex: 1;
-        }
-
+        .step-item { text-align: center; position: relative; z-index: 1; flex: 1; }
         .step-circle {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #fff;
-            border: 2px solid #e0e0e0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 8px;
-            font-weight: 600;
-            color: #999;
-            transition: all 0.3s;
+            width: 38px; height: 38px; border-radius: 50%; background: #fff;
+            border: 2px solid #cbd5e1; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 6px; font-weight: 700; color: #64748b;
         }
-
-        .step-item.active .step-circle {
-            background: #4f46e5;
-            border-color: #4f46e5;
-            color: #fff;
-        }
-
-        .step-item.completed .step-circle {
-            background: #10b981;
-            border-color: #10b981;
-            color: #fff;
-        }
-
-        .step-label {
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .step-item.active .step-label {
-            color: #4f46e5;
-            font-weight: 600;
-        }
-
-        /* Form Elements */
-        .form-label {
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 6px;
-        }
-
-        .form-control {
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px 14px;
-        }
-
-        .form-control:focus {
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.2);
-        }
-
-        /* Verification Options */
-        .verification-option {
-            display: block;
-            padding: 20px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .verification-option:hover {
-            border-color: #3fbbc0;
-            background: rgba(63, 187, 192, 0.05);
-        }
-
-        .btn-check:checked+.verification-option {
-            border-color: #3fbbc0;
-            background: rgba(63, 187, 192, 0.1);
-        }
-
-        .verification-option .icon-wrapper {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(63, 187, 192, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: #3fbbc0;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            background: #4f46e5;
-            border-color: #4f46e5;
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background: #4338ca;
-            border-color: #4338ca;
-        }
-
-        .btn.loading::after {
-            content: '';
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid #fff;
-            border-top-color: transparent;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-            margin-left: 8px;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Divider */
-        .divider-or {
-            position: relative;
-            text-align: center;
-            margin: 30px 0;
-        }
-
-        .divider-or::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: #dee2e6;
-        }
-
-        .divider-or span {
-            position: relative;
-            background: #fff;
-            padding: 0 15px;
-            color: #999;
-            font-size: 14px;
-        }
-
-        /* Social Buttons */
-        .social-signup .btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-        }
+        .step-item.active .step-circle { background: var(--saas-blue); border-color: var(--saas-blue); color: #fff; }
+        .step-item.completed .step-circle { background: #10b981; border-color: #10b981; color: #fff; }
+        .step-label { font-size: 13px; color: #64748b; }
+        .step-item.active .step-label { color: var(--saas-blue); font-weight: 600; }
     </style>
 @endpush
 

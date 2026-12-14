@@ -31,6 +31,7 @@
 
     <!-- Main CSS File -->
     <link href="{{ asset('frontend-assets/css/main.css') }}" rel="stylesheet">
+    <link href="{{ asset('frontend-assets/css/saas-home.css') }}" rel="stylesheet">
 
     @stack('styles')
 </head>

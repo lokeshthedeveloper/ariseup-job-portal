@@ -1,1021 +1,615 @@
-@extends('layouts.frontend')
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
-@section('title', 'Home - ' . config('app.name'))
-@section('meta_description', 'Find your dream job or hire top talent. Browse thousands of jobs from leading companies.')
-@section('body-class', 'index-page')
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-@section('content')
+    <title>{{ config('app.name', 'Ariseup') }} — White-Label Multi-Tenant Job Portal SaaS</title>
+    <meta name="description" content="Launch your fully branded recruitment platform in minutes with custom domains, resume builder, ATS pipeline, and referral network.">
 
-    <!-- Hero Section with Banner -->
-    <section id="hero" class="hero-section">
-        <div class="hero-background">
-            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
-                alt="Team collaboration">
-            <div class="hero-overlay"></div>
+    <link href="{{ asset('frontend-assets/img/favicon.png') }}" rel="icon">
+    <link href="{{ asset('frontend-assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="{{ asset('frontend-assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('frontend-assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ asset('frontend-assets/css/homepage.css') }}" rel="stylesheet">
+</head>
+
+<body id="top" class="lp-body">
+
+    <!-- 1. Compact Top Contact Bar -->
+    <div class="lp-topbar">
+        <div class="lp-container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-3 gap-md-4">
+                <a href="mailto:{{ config('app.contact_email', 'support@ariseup.in') }}" class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-envelope"></i>
+                    <span>{{ config('app.contact_email', 'support@ariseup.in') }}</span>
+                </a>
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', (string) config('app.contact_phone', '+91 98765 43210')) }}" class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-telephone"></i>
+                    <span>{{ config('app.contact_phone', '+91 98765 43210') }}</span>
+                </a>
+            </div>
+            <div class="d-none d-md-block">Multi-Tenant White-Label Recruitment Platform</div>
         </div>
-        <div class="container position-relative">
-            <div class="row align-items-center min-vh-100">
-                <div class="col-lg-7" data-aos="fade-right">
-                    <div class="hero-content">
-                        <span class="hero-badge">
-                            <i class="bi bi-stars"></i> #1 White-Label Job Portal Solution
+    </div>
+
+    <!-- 2. Clean White Sticky Header -->
+    <header class="lp-header">
+        <nav class="navbar navbar-expand-lg lp-navbar p-0" aria-label="Primary navigation">
+            <div class="lp-container w-100 d-flex flex-wrap align-items-center justify-content-between">
+                <a href="{{ route('home') }}" class="lp-brand py-2">
+                    <span class="lp-brand-mark"><i class="bi bi-briefcase-fill"></i></span>
+                    <span>{{ config('app.name', 'Ariseup') }}</span>
+                </a>
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#lpMainNav" aria-controls="lpMainNav" aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="lpMainNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1 py-3 py-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link lp-nav-link active" href="{{ route('home') }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lp-nav-link" href="#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lp-nav-link" href="#pricing">Pricing</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lp-nav-link" href="{{ route('blog.index') }}">Blog</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link lp-nav-link" href="{{ route('contact') }}">Contact</a>
+                        </li>
+
+                        @if (Auth::guard('company')->check())
+                            @php $navCompany = Auth::guard('company')->user(); @endphp
+                            <li class="nav-item dropdown ms-lg-3 mt-2 mt-lg-0">
+                                <button class="lp-btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span>{{ $navCompany->name ?? $navCompany->contact_name }}</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
+                                    <li>
+                                        <a class="dropdown-item small" href="{{ route('company.dashboard') }}">
+                                            <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('company.logout') }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item small text-danger">
+                                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        @else
+                            <li class="nav-item dropdown ms-lg-3 mt-2 mt-lg-0">
+                                <button class="lp-btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span>For Companies</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
+                                    <li>
+                                        <a class="dropdown-item small" href="{{ route('company.login') }}">
+                                            <i class="bi bi-box-arrow-in-right me-2 text-primary"></i>Company Login
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item small" href="{{ route('company.register') }}">
+                                            <i class="bi bi-person-plus me-2 text-primary"></i>Register Company
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 3. Modern Two-Column Hero -->
+        <section class="lp-hero">
+            <div class="lp-container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6 text-center text-lg-start">
+                        <span class="lp-eyebrow">
+                            <i class="bi bi-layers-fill"></i>
+                            <span>White-Label Job Portal Infrastructure</span>
                         </span>
-                        <h1 class="display-2 fw-bold mb-4">
-                            Build Your<br>
-                            <span class="text-gradient">Dream Job Portal</span><br>
-                            In Minutes
+
+                        <h1 class="lp-hero-title">
+                            Build Your <span>Dream Job Portal</span> In Minutes
                         </h1>
-                        <p class="lead mb-5">
-                            Launch your fully-branded recruitment platform with zero technical hassle.
-                            Join 250+ agencies already transforming their recruitment business.
+
+                        <p class="lp-hero-desc">
+                            Launch your own branded recruitment platform without engineering overhead. Manage employers, candidates, structured ATS pipelines, and custom domains in one workspace.
                         </p>
-                        <div class="hero-cta d-flex gap-3 flex-wrap">
-                            <a href="{{ route('company.register') }}" class="btn btn-primary btn-lg">
-                                <i class="bi bi-rocket-takeoff me-2"></i>Start Free Trial
+
+                        <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                            <a href="{{ route('company.register') }}" class="lp-btn-primary lp-btn-lg">
+                                Start Free Trial <i class="bi bi-arrow-right"></i>
                             </a>
-                            <a href="#features" class="btn btn-outline-light btn-lg">
-                                <i class="bi bi-play-circle me-2"></i>See How It Works
+                            <a href="#how-it-works" class="lp-btn-secondary lp-btn-lg">
+                                See How It Works
                             </a>
                         </div>
-                        <div class="hero-stats mt-5">
-                            <div class="row">
-                                <div class="col-4">
-                                    <div class="stat-box">
-                                        <h3>250+</h3>
-                                        <p>Portals</p>
-                                    </div>
+
+                        <div class="lp-hero-stats justify-content-center justify-content-lg-start">
+                            <div>
+                                <div class="lp-hero-stat-num">{{ number_format($stats['portals'] ?? 0) }}</div>
+                                <div class="lp-hero-stat-label">Active Portals</div>
+                            </div>
+                            <div>
+                                <div class="lp-hero-stat-num">{{ number_format($stats['jobs'] ?? 0) }}</div>
+                                <div class="lp-hero-stat-label">Jobs Published</div>
+                            </div>
+                            <div>
+                                <div class="lp-hero-stat-num">{{ number_format($stats['candidates'] ?? 0) }}</div>
+                                <div class="lp-hero-stat-label">Registered Candidates</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="lp-hero-frame">
+                            <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                                 class="lp-hero-img"
+                                 alt="Recruitment workspace and analytics">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. How It Works (White Background) -->
+        <section id="how-it-works" class="lp-section lp-section-white">
+            <div class="lp-container">
+                <div class="text-center mb-5">
+                    <div class="lp-section-kicker">Workflow</div>
+                    <h2 class="lp-section-title">How It Works</h2>
+                    <p class="lp-section-sub mx-auto">Get your multi-tenant job portal configured and live in three simple steps.</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="lp-card">
+                            <span class="lp-step-tag">Step 01</span>
+                            <div class="lp-icon-wrap"><i class="bi bi-person-plus"></i></div>
+                            <h3 class="lp-card-title">Sign Up</h3>
+                            <p class="lp-card-text">Create your company administrator account, verify contact OTPs, and select your operational mode in seconds.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="lp-card">
+                            <span class="lp-step-tag">Step 02</span>
+                            <div class="lp-icon-wrap"><i class="bi bi-palette"></i></div>
+                            <h3 class="lp-card-title">Customize</h3>
+                            <p class="lp-card-text">Upload your logo, pick component themes and brand colors, configure role permissions, and bind your domain.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="lp-card">
+                            <span class="lp-step-tag">Step 03</span>
+                            <div class="lp-icon-wrap"><i class="bi bi-rocket-takeoff"></i></div>
+                            <h3 class="lp-card-title">Launch</h3>
+                            <p class="lp-card-text">Go live immediately on your custom domain and begin onboarding employers, candidates, and hiring pipelines.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Powerful Features (Clean White Cards on Light Slate Background) -->
+        <section id="features" class="lp-section lp-section-light">
+            <div class="lp-container">
+                <div class="text-center mb-5">
+                    <div class="lp-section-kicker">Capabilities</div>
+                    <h2 class="lp-section-title">Powerful Features</h2>
+                    <p class="lp-section-sub mx-auto">Everything your consultancy or staffing team needs to run an isolated job marketplace.</p>
+                </div>
+
+                @php
+                    $fallbackFeatures = collect([
+                        ['name' => 'Custom Domain', 'description' => 'Connect your own domain or subdomain with automated DNS verification and SSL.', 'icon' => 'bi-globe2'],
+                        ['name' => 'Resume Builder', 'description' => 'Structured candidate profiles, resume parsing, and clean PDF or DOCX exports.', 'icon' => 'bi-file-earmark-richtext'],
+                        ['name' => 'Employer Dashboard', 'description' => 'Dedicated recruiter portal with job posting quotas and applicant stage tracking.', 'icon' => 'bi-building'],
+                        ['name' => 'Candidate Profiles', 'description' => 'SEO-friendly @username portfolios, saved openings, and tailored job alerts.', 'icon' => 'bi-person-badge'],
+                        ['name' => 'Referral Network', 'description' => 'Funded partner campaigns, duplicate attribution protection, and payout ledgers.', 'icon' => 'bi-diagram-3'],
+                        ['name' => 'Analytics', 'description' => 'Real-time pipeline conversion metrics, recruiter leaderboards, and revenue reports.', 'icon' => 'bi-graph-up'],
+                    ]);
+                    $displayFeatures = ($features ?? collect())->isNotEmpty() ? $features : $fallbackFeatures;
+                @endphp
+
+                <div class="row g-4">
+                    @foreach($displayFeatures as $feat)
+                        <div class="col-lg-4 col-md-6">
+                            <div class="lp-card">
+                                <div class="lp-icon-wrap"><i class="bi {{ $feat['icon'] }}"></i></div>
+                                <h3 class="lp-card-title">{{ $feat['name'] }}</h3>
+                                <p class="lp-card-text">{{ $feat['description'] }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Why Choose Us (White Background, Two-Column Split) -->
+        <section id="why-choose-us" class="lp-section lp-section-white">
+            <div class="lp-container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6">
+                        <div class="lp-section-kicker">Why {{ config('app.name', 'Ariseup') }}</div>
+                        <h2 class="lp-section-title mb-4">Why Choose Us?</h2>
+
+                        <div class="d-flex flex-column gap-4">
+                            <div class="lp-check-item">
+                                <span class="lp-check-icon"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1 text-dark">100% White Label</h3>
+                                    <p class="lp-card-text">Full brand ownership across custom domains, component layouts, navigation, and portal communications.</p>
                                 </div>
-                                <div class="col-4">
-                                    <div class="stat-box">
-                                        <h3>10K+</h3>
-                                        <p>Jobs</p>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="stat-box">
-                                        <h3>50K+</h3>
-                                        <p>Candidates</p>
-                                    </div>
+                            </div>
+                            <div class="lp-check-item">
+                                <span class="lp-check-icon"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1 text-dark">No Technical Skills Required</h3>
+                                    <p class="lp-card-text">Manage pages, blog articles, pricing cards, and granular staff permissions directly from your admin console.</p>
                                 </div>
                             </div>
+                            <div class="lp-check-item">
+                                <span class="lp-check-icon"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1 text-dark">Scalable Infrastructure</h3>
+                                    <p class="lp-card-text">PostgreSQL multi-tenant isolation, Redis domain caching, and queue-backed bulk resume imports built for growth.</p>
+                                </div>
+                            </div>
+                            <div class="lp-check-item">
+                                <span class="lp-check-icon"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <h3 class="h6 fw-bold mb-1 text-dark">24/7 Support &amp; Governance</h3>
+                                    <p class="lp-card-text">Structured onboarding, Stripe webhook billing automation, and double-entry credit wallet auditing.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <div class="col-lg-6">
+                        <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                             class="lp-split-img"
+                             alt="Recruitment team collaborating">
+                    </div>
                 </div>
-                <div class="col-lg-5 d-none d-lg-block" data-aos="fade-left">
-                    <div class="hero-image-wrapper">
-                        <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                            class="img-fluid rounded-4 shadow-lg" alt="Dashboard Preview">
-                        <div class="floating-badge badge-1">
-                            <i class="bi bi-check-circle-fill text-success"></i>
-                            <span>99.9% Uptime</span>
+            </div>
+        </section>
+
+        <!-- 7. Platform Statistics (Clean Dark Navy Emphasis Band) -->
+        <section class="lp-stats-band">
+            <div class="lp-container">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-lg-3 lp-stats-col">
+                        <div class="lp-stats-item">
+                            <div class="lp-stats-num">{{ number_format($stats['jobs'] ?? 0) }}</div>
+                            <div class="lp-stats-label">Job Postings</div>
                         </div>
-                        <div class="floating-badge badge-2">
-                            <i class="bi bi-shield-check text-primary"></i>
-                            <span>SSL Secured</span>
+                    </div>
+                    <div class="col-6 col-lg-3 lp-stats-col">
+                        <div class="lp-stats-item">
+                            <div class="lp-stats-num">{{ number_format($stats['portals'] ?? 0) }}</div>
+                            <div class="lp-stats-label">Hosted Portals</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 lp-stats-col">
+                        <div class="lp-stats-item">
+                            <div class="lp-stats-num">{{ number_format(($stats['employers'] ?? 0) + ($stats['candidates'] ?? 0)) }}</div>
+                            <div class="lp-stats-label">Active Users</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3 lp-stats-col">
+                        <div class="lp-stats-item">
+                            <div class="lp-stats-num">{{ number_format($stats['countries'] ?? 0) }}</div>
+                            <div class="lp-stats-label">Supported Countries</div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- How It Works Section -->
-    <section id="how-it-works" class="section bg-light">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <h2 class="display-4 fw-bold mb-3">How It Works</h2>
-                <p class="lead text-muted">Get your job portal live in 3 simple steps</p>
-            </div>
-            <div class="row g-4">
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
-                    <div class="process-card text-center">
-                        <div class="process-number">1</div>
-                        <div class="process-icon">
-                            <i class="bi bi-person-plus-fill"></i>
-                        </div>
-                        <h3 class="h4 mt-4 mb-3">Sign Up</h3>
-                        <p class="text-muted">Create your account in seconds. No credit card required for trial.</p>
-                    </div>
+        <!-- 8. Simple Pricing (White Background, Dynamic Plans) -->
+        <section id="pricing" class="lp-section lp-section-white">
+            <div class="lp-container">
+                <div class="text-center mb-5">
+                    <div class="lp-section-kicker">Pricing</div>
+                    <h2 class="lp-section-title">Simple Pricing</h2>
+                    <p class="lp-section-sub mx-auto">Transparent subscription plans scaled for boutique agencies and enterprise networks.</p>
                 </div>
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
-                    <div class="process-card text-center">
-                        <div class="process-number">2</div>
-                        <div class="process-icon">
-                            <i class="bi bi-palette-fill"></i>
-                        </div>
-                        <h3 class="h4 mt-4 mb-3">Customize</h3>
-                        <p class="text-muted">Add your branding, logo, colors, and connect your domain.</p>
-                    </div>
-                </div>
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
-                    <div class="process-card text-center">
-                        <div class="process-number">3</div>
-                        <div class="process-icon">
-                            <i class="bi bi-rocket-takeoff-fill"></i>
-                        </div>
-                        <h3 class="h4 mt-4 mb-3">Launch</h3>
-                        <p class="text-muted">Go live and start posting jobs, managing candidates instantly.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Features Section with Background -->
-    <section id="features" class="features-section section">
-        <div class="features-background">
-            <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
-                alt="Office workspace">
-            <div class="features-overlay"></div>
-        </div>
-        <div class="container position-relative">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <h2 class="display-4 fw-bold text-white mb-3">Powerful Features</h2>
-                <p class="lead text-white-50">Everything you need to run a successful job portal</p>
-            </div>
+                @if(($plans ?? collect())->isNotEmpty())
+                    <div class="row g-4 justify-content-center">
+                        @foreach($plans as $idx => $plan)
+                            @php
+                                $isPopular = ($plans->count() >= 2 && $idx === 1) || $plan->tier === 'professional';
+                                $isCustom = (float) $plan->price_monthly <= 0 && $plan->tier === 'enterprise';
+                            @endphp
+                            <div class="col-lg-4 col-md-6">
+                                <div class="lp-pricing-card {{ $isPopular ? 'is-popular' : '' }}">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <h3 class="h5 fw-bold text-dark mb-0">{{ $plan->name }}</h3>
+                                        @if($isPopular)
+                                            <span class="lp-popular-pill">Most Popular</span>
+                                        @endif
+                                    </div>
+                                    @if($plan->description)
+                                        <p class="small text-muted mb-4">{{ $plan->description }}</p>
+                                    @endif
 
-            <div class="row g-4">
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-box">
-                        <div class="feature-icon-wrapper">
-                            <i class="bi bi-globe2"></i>
-                        </div>
-                        <h4 class="mt-3 mb-2">Custom Domain</h4>
-                        <p class="text-muted mb-0">Use your own domain with SSL included</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-box">
-                        <div class="feature-icon-wrapper">
-                            <i class="bi bi-file-earmark-richtext"></i>
-                        </div>
-                        <h4 class="mt-3 mb-2">Resume Builder</h4>
-                        <p class="text-muted mb-0">AI-powered resume creation tools</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                    <div class="feature-box">
-                        <div class="feature-icon-wrapper">
-                            <i class="bi bi-building"></i>
-                        </div>
-                        <h4 class="mt-3 mb-2">Employer Dashboard</h4>
-                        <p class="text-muted mb-0">Complete job posting & tracking system</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-box">
-                        <div class="feature-icon-wrapper">
-                            <i class="bi bi-person-badge"></i>
-                        </div>
-                        <h4 class="mt-3 mb-2">Candidate Profiles</h4>
-                        <p class="text-muted mb-0">SEO-optimized public profiles</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-box">
-                        <div class="feature-icon-wrapper">
-                            <i class="bi bi-diagram-3"></i>
-                        </div>
-                        <h4 class="mt-3 mb-2">Referral Network</h4>
-                        <p class="text-muted mb-0">Built-in partner commission system</p>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                    <div class="feature-box">
-                        <div class="feature-icon-wrapper">
-                            <i class="bi bi-graph-up"></i>
-                        </div>
-                        <h4 class="mt-3 mb-2">Analytics</h4>
-                        <p class="text-muted mb-0">Comprehensive reports & insights</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+                                    <div class="pb-4 mb-4 border-bottom">
+                                        @if($isCustom)
+                                            <div class="lp-price-amount text-primary">Custom</div>
+                                            <div class="small text-muted mt-1">Tailored volume limits</div>
+                                        @else
+                                            <div class="d-flex align-items-baseline gap-1">
+                                                <span class="small fw-semibold text-muted">{{ $plan->currency ?? 'INR' }}</span>
+                                                <span class="lp-price-amount">{{ number_format((float) $plan->price_monthly, 0) }}</span>
+                                                <span class="small text-muted">/ month</span>
+                                            </div>
+                                            @if((float) $plan->price_yearly > 0)
+                                                <div class="small text-muted mt-1">{{ $plan->currency ?? 'INR' }} {{ number_format((float) $plan->price_yearly, 0) }} billed yearly</div>
+                                            @endif
+                                        @endif
+                                    </div>
 
-    <!-- Benefits Section -->
-    <section id="benefits" class="section">
-        <div class="container">
-            <div class="row align-items-center mb-5">
-                <div class="col-lg-6 order-2 order-lg-1" data-aos="fade-right">
-                    <h2 class="display-5 fw-bold mb-4">Why Choose Us?</h2>
-                    <div class="benefit-list">
-                        <div class="benefit-item">
-                            <div class="benefit-icon">
-                                <i class="bi bi-check-circle-fill text-primary"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-2">100% White Label</h5>
-                                <p class="text-muted mb-0">Complete brand ownership with zero traces of our platform</p>
-                            </div>
-                        </div>
-                        <div class="benefit-item">
-                            <div class="benefit-icon">
-                                <i class="bi bi-check-circle-fill text-primary"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-2">No Technical Skills Required</h5>
-                                <p class="text-muted mb-0">Launch your portal without any coding or technical knowledge</p>
-                            </div>
-                        </div>
-                        <div class="benefit-item">
-                            <div class="benefit-icon">
-                                <i class="bi bi-check-circle-fill text-primary"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-2">Scalable Infrastructure</h5>
-                                <p class="text-muted mb-0">Handle unlimited jobs and candidates as you grow</p>
-                            </div>
-                        </div>
-                        <div class="benefit-item">
-                            <div class="benefit-icon">
-                                <i class="bi bi-check-circle-fill text-primary"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-2">24/7 Support</h5>
-                                <p class="text-muted mb-0">Get help whenever you need it from our expert team</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 order-1 order-lg-2 mb-4 mb-lg-0" data-aos="fade-left">
-                    <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                        class="img-fluid rounded-4 shadow" alt="Business meeting">
-                </div>
-            </div>
-        </div>
-    </section>
+                                    <ul class="list-unstyled d-flex flex-column gap-2 small text-secondary mb-4 flex-grow-1">
+                                        <li class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-check-circle-fill text-primary"></i>
+                                            <span>{{ $plan->allow_custom_domain ? 'Custom Domain + SSL' : ($plan->allow_company_subdomain ? 'Branded Subdomain' : 'Standard Portal Access') }}</span>
+                                        </li>
+                                        <li class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-check-circle-fill text-primary"></i>
+                                            <span>{{ $plan->max_job_posts ? 'Up to ' . number_format($plan->max_job_posts) . ' Active Jobs' : 'Unlimited Job Listings' }}</span>
+                                        </li>
+                                        <li class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-check-circle-fill text-primary"></i>
+                                            <span>{{ $plan->max_approved_candidates ? number_format($plan->max_approved_candidates) . ' Approved Candidates' : 'Unlimited Candidates' }}</span>
+                                        </li>
+                                        <li class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-check-circle-fill text-primary"></i>
+                                            <span>{{ number_format((int) ($plan->resume_unlock_credits ?? 0)) }} Resume Unlock Credits</span>
+                                        </li>
+                                        <li class="d-flex align-items-center gap-2">
+                                            <i class="bi {{ ($plan->referral_job_limit === null || $plan->referral_job_limit > 0) ? 'bi-check-circle-fill text-primary' : 'bi-dash-circle text-muted' }}"></i>
+                                            <span>{{ ($plan->referral_job_limit === null || $plan->referral_job_limit > 0) ? 'Referral Partner System' : 'Standard Recruitment Only' }}</span>
+                                        </li>
+                                    </ul>
 
-    <!-- Stats Counter Section -->
-    <section class="stats-section section">
-        <div class="stats-background">
-            <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
-                alt="Statistics">
-            <div class="stats-overlay"></div>
-        </div>
-        <div class="container position-relative">
-            <div class="row text-center text-white">
-                <div class="col-lg-3 col-6 mb-4 mb-lg-0" data-aos="zoom-in" data-aos-delay="100">
-                    <div class="counter-box">
-                        <i class="bi bi-briefcase-fill mb-3"></i>
-                        <h2 class="counter-number mb-2">10,000+</h2>
-                        <p class="mb-0">Jobs Posted</p>
+                                    @if($isCustom)
+                                        <a href="{{ route('contact') }}" class="lp-btn-secondary w-100">Contact Sales</a>
+                                    @else
+                                        <a href="{{ route('company.register', ['plan' => $plan->slug]) }}"
+                                           class="{{ $isPopular ? 'lp-btn-primary' : 'lp-btn-secondary' }} w-100">
+                                            Get Started
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
+                @else
+                    <div class="row justify-content-center">
+                        <div class="col-md-6">
+                            <div class="lp-pricing-card text-center">
+                                <h3 class="h5 fw-bold mb-2">Flexible SaaS Subscriptions</h3>
+                                <p class="small text-muted mb-4">Contact our sales team or register your company to preview available platform tiers.</p>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="{{ route('company.register') }}" class="lp-btn-primary">Start Free Trial</a>
+                                    <a href="{{ route('contact') }}" class="lp-btn-secondary">Contact Sales</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <!-- 9. Verified Portals / Platform Highlights (Light Background, Authentic DB Data) -->
+        <section id="clients" class="lp-section lp-section-light">
+            <div class="lp-container">
+                <div class="text-center mb-5">
+                    <div class="lp-section-kicker">Ecosystem</div>
+                    <h2 class="lp-section-title">
+                        {{ ($partnerHighlights ?? collect())->isNotEmpty() ? 'Featured Agency Portals' : 'Trusted Platform Architecture' }}
+                    </h2>
+                    <p class="lp-section-sub mx-auto">
+                        {{ ($partnerHighlights ?? collect())->isNotEmpty()
+                            ? 'Explore verified recruitment portals powered by ' . config('app.name', 'Ariseup') . '.'
+                            : 'Built for agency speed, tenant privacy, and reliable recruitment fulfillment.' }}
+                    </p>
                 </div>
-                <div class="col-lg-3 col-6 mb-4 mb-lg-0" data-aos="zoom-in" data-aos-delay="200">
-                    <div class="counter-box">
-                        <i class="bi bi-building mb-3"></i>
-                        <h2 class="counter-number mb-2">250+</h2>
-                        <p class="mb-0">Portals Hosted</p>
+
+                @if(($partnerHighlights ?? collect())->isNotEmpty())
+                    <div class="row g-4">
+                        @foreach($partnerHighlights as $partner)
+                            <div class="col-lg-4 col-md-6">
+                                <div class="lp-card d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-3 mb-3">
+                                            @if($partner->logo_url)
+                                                <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="rounded-3 border" style="width: 44px; height: 44px; object-fit: cover;">
+                                            @else
+                                                <span class="lp-icon-wrap mb-0" style="width: 44px; height: 44px; font-size: 18px;"><i class="bi bi-building"></i></span>
+                                            @endif
+                                            <div>
+                                                <h3 class="h6 fw-bold text-dark mb-0">{{ $partner->name }}</h3>
+                                                <span class="small text-muted">{{ $partner->industry ?: 'Recruitment Agency' }}</span>
+                                            </div>
+                                        </div>
+                                        <p class="lp-card-text">{{ \Illuminate\Support\Str::limit($partner->about_us, 145) }}</p>
+                                    </div>
+                                    @if($partner->city || $partner->country)
+                                        <div class="mt-3 pt-3 border-top small text-muted">
+                                            <i class="bi bi-geo-alt me-1"></i>{{ collect([$partner->city, $partner->country])->filter()->implode(', ') }}
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
-                </div>
-                <div class="col-lg-3 col-6" data-aos="zoom-in" data-aos-delay="300">
-                    <div class="counter-box">
-                        <i class="bi bi-people-fill mb-3"></i>
-                        <h2 class="counter-number mb-2">50,000+</h2>
-                        <p class="mb-0">Active Users</p>
+                @else
+                    <div class="row g-4">
+                        <div class="col-lg-4 col-md-6">
+                            <div class="lp-card">
+                                <div class="lp-icon-wrap"><i class="bi bi-shield-lock"></i></div>
+                                <h3 class="lp-card-title">Strict Tenant Isolation</h3>
+                                <p class="lp-card-text">Every agency portal keeps employers, candidates, applications, wallets, and custom domains strictly isolated.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                            <div class="lp-card">
+                                <div class="lp-icon-wrap"><i class="bi bi-kanban"></i></div>
+                                <h3 class="lp-card-title">Unified ATS &amp; Interviews</h3>
+                                <p class="lp-card-text">Review applicants cleanly, schedule interviews with .ics calendar attachments, and issue offer letters seamlessly.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-12">
+                            <div class="lp-card">
+                                <div class="lp-icon-wrap"><i class="bi bi-credit-card-2-front"></i></div>
+                                <h3 class="lp-card-title">Stripe &amp; Credit Ledger</h3>
+                                <p class="lp-card-text">Automated subscription renewals, double-entry credit wallets, and cross-company resume reward tracking.</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-lg-3 col-6" data-aos="zoom-in" data-aos-delay="400">
-                    <div class="counter-box">
-                        <i class="bi bi-globe mb-3"></i>
-                        <h2 class="counter-number mb-2">25+</h2>
-                        <p class="mb-0">Countries</p>
-                    </div>
+                @endif
+            </div>
+        </section>
+
+        <!-- 10. Clean Blue Call-to-Action -->
+        <section class="lp-cta-section text-center">
+            <div class="lp-container">
+                <h2 class="lp-cta-title">Ready to Launch Your Own Job Portal?</h2>
+                <p class="mx-auto mb-4 text-white-50" style="max-width: 560px; font-size: 1.05rem;">
+                    Start your company onboarding today with instant subdomain provisioning, SSL certificates, and role-based portal controls.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ route('company.register') }}" class="lp-cta-btn-white">
+                        Start Free Trial <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a href="{{ route('contact') }}" class="lp-cta-btn-ghost">
+                        Contact Sales
+                    </a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Pricing Section -->
-    <section id="pricing" class="section">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <h2 class="display-4 fw-bold mb-3">Simple Pricing</h2>
-                <p class="lead text-muted">Choose the plan that fits your needs</p>
-            </div>
-
-            <div class="row g-4 justify-content-center">
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
-                    <div class="pricing-box">
-                        <div class="pricing-header">
-                            <h4 class="mb-3">Starter</h4>
-                            <div class="price-tag">
-                                <span class="currency">$</span>
-                                <span class="amount">199</span>
-                                <span class="period">/month</span>
-                            </div>
-                        </div>
-                        <ul class="pricing-features">
-                            <li><i class="bi bi-check-circle-fill"></i> 1 Custom Domain</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Up to 50 Jobs</li>
-                            <li><i class="bi bi-check-circle-fill"></i> 500 Candidates</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Basic Support</li>
-                            <li class="text-muted"><i class="bi bi-x-circle"></i> Referral System</li>
-                        </ul>
-                        <a href="{{ route('company.register') }}" class="btn btn-outline-primary w-100">Get Started</a>
-                    </div>
-                </div>
-
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
-                    <div class="pricing-box featured">
-                        <div class="popular-tag">Most Popular</div>
-                        <div class="pricing-header">
-                            <h4 class="mb-3">Growth</h4>
-                            <div class="price-tag">
-                                <span class="currency">$</span>
-                                <span class="amount">499</span>
-                                <span class="period">/month</span>
-                            </div>
-                        </div>
-                        <ul class="pricing-features">
-                            <li><i class="bi bi-check-circle-fill"></i> 1 Custom Domain</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Unlimited Jobs</li>
-                            <li><i class="bi bi-check-circle-fill"></i> 5,000 Candidates</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Priority Support</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Referral System</li>
-                        </ul>
-                        <a href="{{ route('company.register') }}" class="btn btn-primary w-100">Get Started</a>
-                    </div>
-                </div>
-
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
-                    <div class="pricing-box">
-                        <div class="pricing-header">
-                            <h4 class="mb-3">Enterprise</h4>
-                            <div class="price-tag">
-                                <span class="amount">Custom</span>
-                            </div>
-                        </div>
-                        <ul class="pricing-features">
-                            <li><i class="bi bi-check-circle-fill"></i> Multiple Domains</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Unlimited Everything</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Unlimited Candidates</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Dedicated Support</li>
-                            <li><i class="bi bi-check-circle-fill"></i> Custom Features</li>
-                        </ul>
-                        <a href="{{ route('contact') }}" class="btn btn-outline-primary w-100">Contact Sales</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Testimonials -->
-    <section class="testimonials-section section bg-light">
-        <div class="container">
-            <div class="text-center mb-5" data-aos="fade-up">
-                <h2 class="display-4 fw-bold mb-3">What Our Clients Say</h2>
-                <p class="lead text-muted">Trusted by 250+ recruitment agencies worldwide</p>
-            </div>
-            <div class="row g-4">
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
-                    <div class="testimonial-card">
-                        <div class="quote-icon">
-                            <i class="bi bi-quote"></i>
-                        </div>
-                        <div class="stars mb-3">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-                        <p class="mb-4">"The best decision we made was switching to this platform. Our portal was live in
-                            days, not months!"</p>
-                        <div class="d-flex align-items-center">
-                            <img src="https://randomuser.me/api/portraits/men/32.jpg" class="rounded-circle me-3"
-                                width="50" alt="User">
-                            <div>
-                                <h6 class="mb-0">James Wilson</h6>
-                                <small class="text-muted">CEO, Wilson Recruitment</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
-                    <div class="testimonial-card">
-                        <div class="quote-icon">
-                            <i class="bi bi-quote"></i>
-                        </div>
-                        <div class="stars mb-3">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-                        <p class="mb-4">"Outstanding platform with excellent support. Highly recommend for any
-                            recruitment agency."</p>
-                        <div class="d-flex align-items-center">
-                            <img src="https://randomuser.me/api/portraits/women/44.jpg" class="rounded-circle me-3"
-                                width="50" alt="User">
-                            <div>
-                                <h6 class="mb-0">Sarah Jenkins</h6>
-                                <small class="text-muted">Director, HR Solutions</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
-                    <div class="testimonial-card">
-                        <div class="quote-icon">
-                            <i class="bi bi-quote"></i>
-                        </div>
-                        <div class="stars mb-3">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-                        <p class="mb-4">"Game-changer for our agency. The referral network feature alone paid for
-                            itself!"</p>
-                        <div class="d-flex align-items-center">
-                            <img src="https://randomuser.me/api/portraits/men/67.jpg" class="rounded-circle me-3"
-                                width="50" alt="User">
-                            <div>
-                                <h6 class="mb-0">Michael Ross</h6>
-                                <small class="text-muted">Founder, TechTalent</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="cta-final-section section">
-        <div class="container">
-            <div class="cta-card-modern" data-aos="zoom-in">
-                <div class="cta-content text-center">
-                    <h2 class="display-4 fw-bold mb-4">Ready to Launch Your Portal?</h2>
-                    <p class="lead mb-5 opacity-90">Join 250+ recruitment agencies already scaling their business with our
-                        platform. Start your free trial today.</p>
-
-                    <div class="d-flex gap-3 justify-content-center flex-wrap">
-                        <a href="{{ route('company.register') }}"
-                            class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-bold shadow-lg">
-                            <i class="bi bi-rocket-takeoff me-2 text-primary"></i>Start Free Trial
+    <!-- 11. Four-Column Dark Navy Footer -->
+    <footer class="lp-footer">
+        <div class="lp-footer-main">
+            <div class="lp-container">
+                <div class="row g-4">
+                    <div class="col-lg-4 col-md-6">
+                        <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5">
+                            <span class="lp-brand-mark"><i class="bi bi-briefcase-fill"></i></span>
+                            <span>{{ config('app.name', 'Ariseup') }}</span>
                         </a>
-                        <a href="{{ route('contact') }}"
-                            class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill fw-bold">
-                            <i class="bi bi-headset me-2"></i>Contact Sales
-                        </a>
+                        <p class="mt-3 small" style="max-width: 320px; line-height: 1.65;">
+                            Multi-tenant white-label job portal SaaS built for staffing agencies, consultancies, and talent marketplaces.
+                        </p>
+                        @php
+                            $socials = array_filter([
+                                'twitter-x' => config('app.social_twitter'),
+                                'facebook' => config('app.social_facebook'),
+                                'instagram' => config('app.social_instagram'),
+                                'linkedin' => config('app.social_linkedin'),
+                            ], fn ($url) => !empty($url) && $url !== '#');
+                        @endphp
+                        @if(!empty($socials))
+                            <div class="d-flex gap-2 mt-3">
+                                @foreach($socials as $icon => $url)
+                                    <a href="{{ $url }}" target="_blank" rel="noopener"
+                                       class="btn btn-sm rounded-3 text-white-50 border border-secondary border-opacity-25">
+                                        <i class="bi bi-{{ $icon }}"></i>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="mt-4 text-white-50 small">
-                        <i class="bi bi-check-circle-fill me-1"></i> No credit card required &nbsp;•&nbsp;
-                        <i class="bi bi-check-circle-fill me-1"></i> 14-day free trial &nbsp;•&nbsp;
-                        <i class="bi bi-check-circle-fill me-1"></i> Cancel anytime
+                    <div class="col-lg-2 col-md-6 col-6">
+                        <h4 class="lp-footer-heading">Company</h4>
+                        <ul class="lp-footer-list">
+                            <li><a href="{{ route('home') }}">Home</a></li>
+                            <li><a href="#features">Features</a></li>
+                            <li><a href="#pricing">Pricing</a></li>
+                            <li><a href="{{ route('blog.index') }}">Blog</a></li>
+                            <li><a href="{{ route('contact') }}">Contact</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 col-6">
+                        <h4 class="lp-footer-heading">Solutions</h4>
+                        <ul class="lp-footer-list">
+                            <li><a href="#how-it-works">White-Label Portal</a></li>
+                            <li><a href="#features">Resume Builder</a></li>
+                            <li><a href="#features">Job Posting &amp; ATS</a></li>
+                            <li><a href="#features">Referral Network</a></li>
+                            <li><a href="{{ route('company.register') }}">Start Free Trial</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <h4 class="lp-footer-heading">Get In Touch</h4>
+                        <ul class="lp-footer-list">
+                            <li class="d-flex align-items-start gap-2">
+                                <i class="bi bi-geo-alt text-white mt-1"></i>
+                                <span>{{ config('app.address_line1', 'Remote-First SaaS Platform') }}</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2">
+                                <i class="bi bi-telephone text-white"></i>
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', (string) config('app.contact_phone', '+91 98765 43210')) }}">
+                                    {{ config('app.contact_phone', '+91 98765 43210') }}
+                                </a>
+                            </li>
+                            <li class="d-flex align-items-center gap-2">
+                                <i class="bi bi-envelope text-white"></i>
+                                <a href="mailto:{{ config('app.contact_email', 'support@ariseup.in') }}">
+                                    {{ config('app.contact_email', 'support@ariseup.in') }}
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                 </div>
-
-                <!-- Decorative Shapes -->
-                <div class="shape shape-1"></div>
-                <div class="shape shape-2"></div>
-                <div class="shape shape-3"></div>
             </div>
         </div>
-    </section>
 
-    <style>
-        .cta-card-modern {
-            background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
-            border-radius: 30px;
-            padding: 80px 40px;
-            position: relative;
-            overflow: hidden;
-            color: #fff !important;
-            box-shadow: 0 20px 60px rgba(33, 150, 243, 0.3);
-        }
-
-        .cta-card-modern h2,
-        .cta-card-modern p {
-            color: #fff !important;
-        }
-
-        .cta-content {
-            position: relative;
-            z-index: 2;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .cta-card-modern .btn-light {
-            color: #1565C0;
-            transition: all 0.3s ease;
-        }
-
-        .cta-card-modern .btn-light:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-
-        .cta-card-modern .btn-outline-light:hover {
-            background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-3px);
-        }
-
-        .shape {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            z-index: 1;
-        }
-
-        .shape-1 {
-            width: 300px;
-            height: 300px;
-            top: -100px;
-            right: -50px;
-        }
-
-        .shape-2 {
-            width: 200px;
-            height: 200px;
-            bottom: -50px;
-            left: -50px;
-        }
-
-        .shape-3 {
-            width: 100px;
-            height: 100px;
-            bottom: 50px;
-            right: 20%;
-            opacity: 0.5;
-        }
-    </style>
-
-@endsection
-
-@push('styles')
-    <style>
-        /* Hero Section */
-        .hero-section {
-            position: relative;
-            min-height: 100vh;
-            color: #fff !important;
-            overflow: hidden;
-        }
-
-        .hero-section * {
-            color: #fff !important;
-        }
-
-        .hero-section h1,
-        .hero-section .display-2 {
-            color: #fff !important;
-        }
-
-        .hero-section p,
-        .hero-section .lead {
-            color: #fff !important;
-        }
-
-        .hero-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .hero-background img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(33, 150, 243, 0.95) 0%, rgba(21, 101, 192, 0.9) 100%);
-        }
-
-        .container {
-            position: relative;
-            z-index: 2;
-        }
-
-        .hero-badge {
-            display: inline-block;
-            padding: 10px 25px;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            font-size: 0.95rem;
-            margin-bottom: 2rem;
-        }
-
-        .text-gradient {
-            background: linear-gradient(135deg, #fff 0%, #81D4FA 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #42A5F5 0%, #2196F3 100%);
-            border: none;
-            padding: 15px 35px;
-            font-weight: 600;
-            box-shadow: 0 4px 20px rgba(66, 165, 245, 0.4);
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 30px rgba(66, 165, 245, 0.6);
-        }
-
-        .btn-outline-light {
-            border: 2px solid #fff;
-            padding: 15px 35px;
-            font-weight: 600;
-        }
-
-        .btn-outline-light:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .hero-stats .stat-box {
-            text-align: center;
-        }
-
-        .hero-stats h3 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .hero-stats p {
-            margin: 0;
-            opacity: 0.9;
-        }
-
-        .hero-image-wrapper {
-            position: relative;
-        }
-
-        .floating-badge {
-            position: absolute;
-            background: #fff;
-            padding: 12px 20px;
-            border-radius: 50px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        .badge-1 {
-            top: 10%;
-            right: -10%;
-        }
-
-        .badge-2 {
-            bottom: 20%;
-            left: -10%;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-20px);
-            }
-        }
-
-        /* Process Cards */
-        .process-card {
-            background: #fff;
-            padding: 3rem 2rem;
-            border-radius: 20px;
-            height: 100%;
-            position: relative;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
-        }
-
-        .process-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(33, 150, 243, 0.15);
-        }
-
-        .process-number {
-            position: absolute;
-            top: -20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(135deg, #42A5F5 0%, #2196F3 100%);
-            color: #fff;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 700;
-            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
-        }
-
-        .process-icon {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto;
-            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-            color: #2196F3;
-        }
-
-        /* Features Section */
-        .features-section {
-            position: relative;
-            padding: 100px 0;
-        }
-
-        .features-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .features-background img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .features-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(13, 71, 161, 0.93);
-        }
-
-        .feature-box {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 2.5rem;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            height: 100%;
-        }
-
-        .feature-box:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
-        }
-
-        .feature-icon-wrapper {
-            width: 70px;
-            height: 70px;
-            background: linear-gradient(135deg, #42A5F5 0%, #2196F3 100%);
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            color: #fff;
-        }
-
-        /* Benefits */
-        .benefit-list {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
-
-        .benefit-item {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .benefit-icon {
-            font-size: 2rem;
-            flex-shrink: 0;
-        }
-
-        /* Stats Counter */
-        .stats-section {
-            position: relative;
-            padding: 100px 0;
-        }
-
-        .stats-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .stats-background img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .stats-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(21, 101, 192, 0.9) 0%, rgba(25, 118, 210, 0.9) 100%);
-        }
-
-        .counter-box i {
-            font-size: 3rem;
-            opacity: 0.9;
-        }
-
-        .counter-number {
-            font-size: 3rem;
-            font-weight: 700;
-        }
-
-        /* Pricing */
-        .pricing-box {
-            background: #fff;
-            border-radius: 20px;
-            padding: 3rem 2rem;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
-            height: 100%;
-            position: relative;
-        }
-
-        .pricing-box:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(33, 150, 243, 0.2);
-        }
-
-        .pricing-box.featured {
-            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
-            color: #fff;
-            transform: scale(1.05);
-        }
-
-        .popular-tag {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #42A5F5 0%, #2196F3 100%);
-            color: #fff;
-            padding: 5px 20px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        .price-tag .currency {
-            font-size: 1.5rem;
-        }
-
-        .price-tag .amount {
-            font-size: 3.5rem;
-            font-weight: 700;
-        }
-
-        .price-tag .period {
-            font-size: 1rem;
-            opacity: 0.7;
-        }
-
-        .pricing-features {
-            list-style: none;
-            padding: 0;
-            margin: 2rem 0;
-        }
-
-        .pricing-features li {
-            padding: 0.75rem 0;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .pricing-features i {
-            font-size: 1.2rem;
-        }
-
-        /* Testimonials */
-        .testimonial-card {
-            background: #fff;
-            padding: 2.5rem;
-            border-radius: 20px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            height: 100%;
-            transition: all 0.3s ease;
-        }
-
-        .testimonial-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(33, 150, 243, 0.15);
-        }
-
-        .quote-icon {
-            font-size: 3rem;
-            color: #2196F3;
-            opacity: 0.2;
-            line-height: 1;
-        }
-
-        .stars i {
-            color: #FFC107;
-        }
-
-        /* Final CTA */
-        .cta-final-section {
-            position: relative;
-            padding: 120px 0;
-        }
-
-        .cta-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .cta-background img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .cta-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(21, 101, 192, 0.92) 0%, rgba(33, 150, 243, 0.9) 100%);
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .hero-section {
-                min-height: auto;
-                padding: 4rem 0;
-            }
-
-            .display-2 {
-                font-size: 2.5rem;
-            }
-
-            .display-3 {
-                font-size: 2rem;
-            }
-
-            .hero-stats h3 {
-                font-size: 1.8rem;
-            }
-        }
-    </style>
-@endpush
-
-@push('scripts')
-    <script>
-        // Smooth scroll
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-    </script>
-@endpush
+        <div class="lp-footer-bottom">
+            <div class="lp-container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>&copy; {{ date('Y') }} {{ config('app.name', 'Ariseup') }}. All Rights Reserved.</div>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ route('contact') }}">Support</a>
+                    <a href="{{ route('company.register') }}">Company Onboarding</a>
+                    <a href="{{ route('company.login') }}">Company Sign In</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ asset('frontend-assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+</body>
+
+</html>
