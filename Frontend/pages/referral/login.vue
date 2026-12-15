@@ -1,61 +1,63 @@
 <template>
   <NuxtLayout name="theme">
     <PortalWorkspaceShell narrow>
-      <div
-        class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg p-8 space-y-6"
-      >
-        <div class="text-center space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-primary-600">
-            {{ company?.name || 'Referral Portal' }}
-          </p>
-          <h1 class="text-3xl font-extrabold text-slate-900">Partner Sign In</h1>
-          <p class="text-sm text-slate-600">
-            Access referral links, candidate progress, and commission payouts.
+      <template #default="{ profile, cardClass, inputClass, primaryBtnClass }">
+        <div class="max-w-md mx-auto p-6 md:p-8 space-y-6" :class="cardClass">
+          <div class="text-center space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider" :class="profile.badgeClass">
+              {{ company?.name || 'Referral Portal' }}
+            </p>
+            <h1 class="text-2xl sm:text-3xl" :class="profile.headingClass">Partner Sign In</h1>
+            <p class="text-sm" :class="profile.mutedTextClass">
+              Access referral links, candidate progress, and commission payouts.
+            </p>
+          </div>
+
+          <ThemeAlertBanner variant="error" :message="errorMsg" />
+
+          <form class="space-y-4" @submit.prevent="handleLogin">
+            <div>
+              <label class="block text-sm font-semibold mb-1.5" :class="profile.bodyTextClass">
+                Email
+              </label>
+              <input
+                v-model="email"
+                type="email"
+                required
+                class="w-full px-4 py-3 text-sm"
+                :class="inputClass"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1.5" :class="profile.bodyTextClass">
+                Password
+              </label>
+              <input
+                v-model="password"
+                type="password"
+                required
+                class="w-full px-4 py-3 text-sm"
+                :class="inputClass"
+              />
+            </div>
+            <button
+              type="submit"
+              :disabled="loading"
+              class="w-full py-3 text-sm cursor-pointer disabled:opacity-60"
+              :class="primaryBtnClass"
+            >
+              {{ loading ? 'Signing In...' : 'Sign In' }}
+            </button>
+          </form>
+
+          <p class="text-center text-sm" :class="profile.mutedTextClass">
+            New partner?
+            <NuxtLink to="/referral/register" :class="profile.linkClass">
+              Join Referral Program
+            </NuxtLink>
           </p>
         </div>
-
-        <div
-          v-if="errorMsg"
-          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-        >
-          {{ errorMsg }}
-        </div>
-
-        <form @submit.prevent="handleLogin" class="space-y-4">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
-            <input
-              v-model="email"
-              type="email"
-              required
-              class="w-full px-4 py-3 border border-slate-300 rounded-xl"
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-            <input
-              v-model="password"
-              type="password"
-              required
-              class="w-full px-4 py-3 border border-slate-300 rounded-xl"
-            />
-          </div>
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl cursor-pointer"
-          >
-            {{ loading ? 'Signing In...' : 'Sign In' }}
-          </button>
-        </form>
-
-        <p class="text-center text-sm text-slate-600">
-          New partner?
-          <NuxtLink to="/referral/register" class="text-primary-600 hover:underline font-semibold"
-            >Join Referral Program</NuxtLink
-          >
-        </p>
-      </div>
+      </template>
     </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
@@ -63,6 +65,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 
 const { company } = useThemeConfig();
 const { login, loading } = useReferralAuth();

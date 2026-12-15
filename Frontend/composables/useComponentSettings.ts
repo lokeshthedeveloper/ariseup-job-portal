@@ -353,8 +353,11 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     () => (rawSettings.value?.form_layout as any) || 'split',
   );
   const cardStyle = computed(() => rawSettings.value?.card_style || undefined);
+  const rawSidebarPosition = computed<'left' | 'right' | 'top' | null>(
+    () => (rawSettings.value?.sidebar_position as any) || null,
+  );
   const sidebarPosition = computed<'left' | 'right' | 'top'>(
-    () => (rawSettings.value?.sidebar_position as any) || 'left',
+    () => rawSidebarPosition.value || 'left',
   );
   const statsLayout = computed<'grid_4' | 'grid_2' | 'compact_strip'>(
     () => (rawSettings.value?.stats_layout as any) || 'grid_4',
@@ -433,8 +436,16 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
       rawSettings.value?.layout_mode === 'featured_slider',
   );
 
+  const isSectionShown = (key: string, autoDefault = true): boolean => {
+    const val = rawSettings.value?.[key];
+    if (val === 'show' || val === true) return true;
+    if (val === 'hide' || val === false) return false;
+    return autoDefault;
+  };
+
   return {
     settings: rawSettings,
+    isSectionShown,
     resolvedThemeSlug,
     isVisible,
     headingText,
@@ -488,6 +499,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     searchLayout,
     formLayout,
     cardStyle,
+    rawSidebarPosition,
     sidebarPosition,
     statsLayout,
     navStyle,

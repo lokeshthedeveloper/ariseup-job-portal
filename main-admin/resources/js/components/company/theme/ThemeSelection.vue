@@ -346,7 +346,7 @@
                 :key="pat.value"
                 type="button"
                 :disabled="!canEdit"
-                class="text-left rounded-lg border p-2 transition cursor-pointer bg-white"
+                class="group text-left rounded-lg border p-2 transition cursor-pointer bg-white"
                 :class="
                   internalHomeBannerPattern === pat.value
                     ? 'border-indigo-600 ring-2 ring-indigo-600/20'
@@ -355,10 +355,83 @@
                 @click="internalHomeBannerPattern = pat.value"
               >
                 <div
-                  class="h-10 rounded-md mb-1.5 border border-slate-900/10"
+                  class="relative h-12 rounded-md mb-1.5 border border-slate-900/10 overflow-hidden"
                   :style="getPatternPreviewStyle(pat.value)"
-                />
-                <span class="block text-xs font-bold text-slate-800 truncate">{{ pat.label }}</span>
+                >
+                  <!-- Auto Floating Bubbles Preview -->
+                  <template v-if="pat.value === 'floating-bubbles' || pat.value === 'fluid-blobs'">
+                    <span
+                      class="swatch-bubble absolute bottom-0 left-[18%] w-3 h-3 rounded-full bg-white/75 border border-white"
+                      style="--sb-dur: 4.2s; --sb-delay: 0s"
+                    />
+                    <span
+                      class="swatch-bubble absolute bottom-0 left-[48%] w-2 h-2 rounded-full bg-white/80"
+                      style="--sb-dur: 3.6s; --sb-delay: 1.1s"
+                    />
+                    <span
+                      class="swatch-bubble absolute bottom-0 left-[74%] w-3.5 h-3.5 rounded-full bg-white/60 border border-white/70"
+                      style="--sb-dur: 4.8s; --sb-delay: 0.5s"
+                    />
+                  </template>
+                  <!-- Orbiting Bokeh Preview -->
+                  <template v-else-if="pat.value === 'orbital-bokeh'">
+                    <span
+                      class="swatch-orbit absolute top-1.5 left-4 w-5 h-5 rounded-full blur-[1px] opacity-75"
+                      :style="{ backgroundColor: internalPrimaryColor || '#2563eb' }"
+                      style="--so-dur: 4.5s; --so-delay: 0s"
+                    />
+                    <span
+                      class="swatch-orbit absolute bottom-1 right-6 w-6 h-6 rounded-full blur-[2px] opacity-75"
+                      :style="{ backgroundColor: internalSecondaryColor || '#4f46e5' }"
+                      style="--so-dur: 5.5s; --so-delay: 1.2s"
+                    />
+                  </template>
+                  <!-- Interactive Mouse Hover Spotlight Swatch Preview -->
+                  <template v-else-if="pat.value === 'hover-spotlight'">
+                    <span
+                      class="absolute -top-3 left-2 w-14 h-14 rounded-full blur-md opacity-70 transition-all duration-500 group-hover:translate-x-16 group-hover:scale-125"
+                      :style="{ backgroundColor: internalPrimaryColor || '#2563eb' }"
+                    />
+                  </template>
+                  <!-- Hover Parallax Swatch Preview -->
+                  <template v-else-if="pat.value === 'parallax-waves'">
+                    <span
+                      class="absolute inset-x-0 bottom-0 h-3 rounded-t-[100%] opacity-60 transition-transform duration-500 group-hover:-translate-x-3"
+                      :style="{ backgroundColor: internalPrimaryColor || '#2563eb' }"
+                    />
+                    <span
+                      class="absolute inset-x-0 bottom-0 h-2 rounded-t-[100%] opacity-80 transition-transform duration-500 group-hover:translate-x-4"
+                      :style="{ backgroundColor: internalSecondaryColor || '#4f46e5' }"
+                    />
+                  </template>
+                  <!-- Rotating Spiral Swatch Highlight -->
+                  <template v-else-if="pat.value === 'spiral-vortex'">
+                    <span
+                      class="swatch-spin absolute -right-4 -top-4 w-16 h-16 rounded-full border border-dashed opacity-70"
+                      :style="{ borderColor: internalPrimaryColor || '#2563eb' }"
+                    />
+                  </template>
+                  <!-- Interactive Spider Web Hover Glow -->
+                  <template v-else-if="pat.value === 'spider-web'">
+                    <span
+                      class="absolute inset-0 opacity-0 group-hover:opacity-65 transition-opacity duration-300"
+                      :style="{
+                        backgroundImage: `radial-gradient(circle at 75% 40%, ${internalPrimaryColor || '#2563eb'}55 0%, transparent 65%)`,
+                      }"
+                    />
+                  </template>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="block text-xs font-bold text-slate-800 truncate">{{
+                    pat.label
+                  }}</span>
+                  <span
+                    v-if="pat.badge"
+                    class="px-1.5 py-0.5 rounded bg-indigo-50 text-[9px] font-bold text-indigo-700 shrink-0"
+                  >
+                    {{ pat.badge }}
+                  </span>
+                </div>
                 <span class="block text-[10px] text-slate-500 truncate">{{ pat.desc }}</span>
               </button>
             </div>
@@ -425,135 +498,6 @@
                 />
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Responsive Preview Panel -->
-      <div
-        v-if="previewTokenUrl"
-        class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6 space-y-4"
-      >
-        <div
-          class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100"
-        >
-          <div>
-            <h3 class="text-base font-bold text-slate-800 m-0 flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-              Live Responsive Website Preview
-            </h3>
-            <p class="text-xs text-slate-500 m-0 mt-1">
-              Renders your actual Nuxt 3 tenant website in real time as you adjust themes, colors,
-              or component options.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Page Switcher -->
-            <select
-              v-model="previewRoute"
-              class="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              @change="navigatePreviewRoute"
-            >
-              <option v-for="rt in previewRouteOptions" :key="rt.path" :value="rt.path">
-                {{ rt.label }}
-              </option>
-            </select>
-
-            <!-- Viewport Toggle -->
-            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-              <button
-                type="button"
-                class="px-3 py-1 text-xs font-semibold rounded-md transition cursor-pointer"
-                :class="
-                  previewViewport === 'desktop'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                "
-                @click="previewViewport = 'desktop'"
-              >
-                Desktop
-              </button>
-              <button
-                type="button"
-                class="px-3 py-1 text-xs font-semibold rounded-md transition cursor-pointer"
-                :class="
-                  previewViewport === 'tablet'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                "
-                @click="previewViewport = 'tablet'"
-              >
-                Tablet
-              </button>
-              <button
-                type="button"
-                class="px-3 py-1 text-xs font-semibold rounded-md transition cursor-pointer"
-                :class="
-                  previewViewport === 'mobile'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                "
-                @click="previewViewport = 'mobile'"
-              >
-                Mobile
-              </button>
-            </div>
-
-            <button
-              type="button"
-              :disabled="isGeneratingPreview"
-              class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 cursor-pointer"
-              @click="refreshLivePreview()"
-            >
-              {{ isGeneratingPreview ? 'Syncing...' : 'Refresh Preview' }}
-            </button>
-
-            <a
-              v-if="previewIframeSrc"
-              :href="previewIframeSrc"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50"
-            >
-              Open Tab &nearr;
-            </a>
-
-            <button
-              type="button"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              @click="showLivePreview = !showLivePreview"
-            >
-              {{ showLivePreview ? 'Hide' : 'Show' }}
-            </button>
-          </div>
-        </div>
-
-        <div
-          v-if="showLivePreview"
-          class="bg-slate-100 border border-slate-200 rounded-xl p-4 overflow-x-auto"
-        >
-          <div
-            v-if="previewError"
-            class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3"
-          >
-            {{ previewError }}
-          </div>
-          <div
-            v-if="previewIframeSrc"
-            class="mx-auto bg-white rounded-xl border border-slate-300 shadow-md overflow-hidden transition-all duration-300"
-            :class="previewFrameWidthClass"
-          >
-            <iframe
-              ref="previewIframeRef"
-              :src="previewIframeSrc"
-              title="Live Website Theme Preview"
-              class="w-full h-[540px] border-0 bg-white"
-              @load="pushPreviewDraft"
-            />
-          </div>
-          <div v-else class="py-16 text-center text-sm text-slate-500">
-            Click <strong>Refresh Preview</strong> to render your live website draft.
           </div>
         </div>
       </div>
@@ -901,8 +845,37 @@
                     :key="ctrl.key"
                     class="bg-slate-50/90 p-3 rounded-xl border border-slate-200/80"
                   >
+                    <div v-if="ctrl.type === 'visibility_toggle'" class="space-y-2">
+                      <span class="block text-xs font-bold text-slate-700">{{ ctrl.label }}</span>
+                      <div class="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-lg">
+                        <button
+                          v-for="modeOpt in [
+                            { value: 'auto', label: 'Auto' },
+                            { value: 'show', label: 'Show' },
+                            { value: 'hide', label: 'Hide' },
+                          ]"
+                          :key="modeOpt.value"
+                          type="button"
+                          :disabled="!canEdit"
+                          class="py-1 text-[11px] font-bold rounded-md transition cursor-pointer disabled:opacity-50"
+                          :class="
+                            (internalComponentSettings[component.id][ctrl.key] || 'auto') ===
+                            modeOpt.value
+                              ? modeOpt.value === 'hide'
+                                ? 'bg-rose-600 text-white shadow-xs'
+                                : modeOpt.value === 'show'
+                                  ? 'bg-emerald-600 text-white shadow-xs'
+                                  : 'bg-white text-slate-900 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          "
+                          @click="internalComponentSettings[component.id][ctrl.key] = modeOpt.value"
+                        >
+                          {{ modeOpt.label }}
+                        </button>
+                      </div>
+                    </div>
                     <label
-                      v-if="ctrl.type === 'checkbox'"
+                      v-else-if="ctrl.type === 'checkbox'"
                       class="flex items-center justify-between gap-2 text-xs font-bold text-slate-700 cursor-pointer h-full"
                     >
                       <span>{{ ctrl.label }}</span>
@@ -1181,7 +1154,7 @@
       </div>
 
       <!-- Submit Bar -->
-      <div class="flex justify-end mb-8">
+      <div class="flex justify-end mb-6">
         <button
           v-if="canEdit"
           type="submit"
@@ -1190,6 +1163,135 @@
         >
           {{ isPending ? 'Saving Configuration...' : 'Save Configuration' }}
         </button>
+      </div>
+
+      <!-- Live Responsive Preview Panel (Moved Down on Page) -->
+      <div
+        v-if="previewTokenUrl"
+        class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8 space-y-4"
+      >
+        <div
+          class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100"
+        >
+          <div>
+            <h3 class="text-base font-bold text-slate-800 m-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+              Live Responsive Website Preview
+            </h3>
+            <p class="text-xs text-slate-500 m-0 mt-1">
+              Renders your actual Nuxt 3 tenant website in real time as you adjust themes, colors,
+              or component options.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Page Switcher -->
+            <select
+              v-model="previewRoute"
+              class="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              @change="navigatePreviewRoute"
+            >
+              <option v-for="rt in previewRouteOptions" :key="rt.path" :value="rt.path">
+                {{ rt.label }}
+              </option>
+            </select>
+
+            <!-- Viewport Toggle -->
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              <button
+                type="button"
+                class="px-3 py-1 text-xs font-semibold rounded-md transition cursor-pointer"
+                :class="
+                  previewViewport === 'desktop'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                "
+                @click="previewViewport = 'desktop'"
+              >
+                Desktop
+              </button>
+              <button
+                type="button"
+                class="px-3 py-1 text-xs font-semibold rounded-md transition cursor-pointer"
+                :class="
+                  previewViewport === 'tablet'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                "
+                @click="previewViewport = 'tablet'"
+              >
+                Tablet
+              </button>
+              <button
+                type="button"
+                class="px-3 py-1 text-xs font-semibold rounded-md transition cursor-pointer"
+                :class="
+                  previewViewport === 'mobile'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                "
+                @click="previewViewport = 'mobile'"
+              >
+                Mobile
+              </button>
+            </div>
+
+            <button
+              type="button"
+              :disabled="isGeneratingPreview"
+              class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 cursor-pointer"
+              @click="refreshLivePreview()"
+            >
+              {{ isGeneratingPreview ? 'Syncing...' : 'Refresh Preview' }}
+            </button>
+
+            <a
+              v-if="previewIframeSrc"
+              :href="previewIframeSrc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50"
+            >
+              Open Tab &nearr;
+            </a>
+
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+              @click="showLivePreview = !showLivePreview"
+            >
+              {{ showLivePreview ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        <div
+          v-if="showLivePreview"
+          class="bg-slate-100 border border-slate-200 rounded-xl p-4 overflow-x-auto"
+        >
+          <div
+            v-if="previewError"
+            class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3"
+          >
+            {{ previewError }}
+          </div>
+          <div
+            v-if="previewIframeSrc"
+            class="mx-auto bg-white rounded-xl border border-slate-300 shadow-md overflow-hidden transition-all duration-300"
+            :class="previewFrameWidthClass"
+          >
+            <iframe
+              ref="previewIframeRef"
+              :src="previewIframeSrc"
+              title="Live Website Theme Preview"
+              class="w-full h-[540px] border-0 bg-white"
+              @load="pushPreviewDraft"
+            />
+          </div>
+          <div v-else class="py-16 text-center text-sm text-slate-500">
+            Click <strong>Refresh Preview</strong> to render your live website draft.
+          </div>
+        </div>
       </div>
 
       <!-- Apply Defaults Modal -->
@@ -1326,31 +1428,145 @@ const internalHomeBannerUrl = ref('');
 const internalHomeBannerPattern = ref('auto');
 const faviconNotice = ref('');
 
+const buildSvgWaveUrl = (svg) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+
 const getPatternPreviewStyle = (patternKey) => {
   const p = internalPrimaryColor.value || '#2563eb';
   const s = internalSecondaryColor.value || '#4f46e5';
+
   switch (patternKey) {
+    case 'silk-sweep':
     case 'geometric-grid':
       return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: `linear-gradient(${p}22 1px, transparent 1px), linear-gradient(90deg, ${s}22 1px, transparent 1px), radial-gradient(circle at 85% 20%, ${p}35, transparent 60%)`,
-        backgroundSize: '14px 14px, 14px 14px, 100% 100%',
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M230 0 C252 38 220 70 165 96 L192 96 C246 70 274 38 254 0 Z" fill="${p}" opacity="0.22"/><path d="M256 0 C276 38 248 70 202 96 L224 96 C268 70 294 38 274 0 Z" fill="${s}" opacity="0.58"/><path d="M278 0 C296 38 274 70 238 96" fill="none" stroke="${p}" stroke-width="1.4" opacity="0.85"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
       };
+    case 'layered-ocean':
     case 'diagonal-stripes':
       return {
-        backgroundColor: p,
-        backgroundImage: `repeating-linear-gradient(135deg, ${s}55 0px, ${s}55 6px, transparent 6px, transparent 16px), linear-gradient(120deg, ${p}, ${s})`,
+        backgroundColor: '#eff6ff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 58 C60 44 114 70 176 56 C236 42 282 64 320 52 L320 96 L0 96 Z" fill="${p}" opacity="0.16"/><path d="M0 70 C65 82 122 56 188 68 C246 80 286 58 320 66 L320 96 L0 96 Z" fill="${s}" opacity="0.34"/><path d="M0 82 C72 68 134 90 202 78 C256 68 292 84 320 76 L320 96 L0 96 Z" fill="${p}" opacity="0.65"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
       };
+    case 'dual-crest':
     case 'dot-matrix':
       return {
         backgroundColor: '#ffffff',
-        backgroundImage: `radial-gradient(${p}45 1.3px, transparent 1.3px), radial-gradient(circle at 90% 15%, ${s}35, transparent 55%)`,
-        backgroundSize: '10px 10px, 100% 100%',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 0 L150 0 C104 20 54 14 0 28 Z" fill="${p}" opacity="0.72"/><path d="M0 0 L108 0 C72 14 38 10 0 18 Z" fill="${s}" opacity="0.55"/><path d="M168 96 L320 96 L320 66 C268 82 218 78 168 96 Z" fill="${s}" opacity="0.72"/><path d="M214 96 L320 96 L320 78 C280 86 246 88 214 96 Z" fill="${p}" opacity="0.82"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
       };
+    case 'auroral-ribbons':
+    case 'tidal-lines':
     case 'topographic-waves':
       return {
         backgroundColor: '#f8fafc',
-        backgroundImage: `radial-gradient(ellipse at 10% 90%, ${p}40 0%, transparent 55%), radial-gradient(ellipse at 90% 10%, ${s}45 0%, transparent 55%), repeating-radial-gradient(circle at 30% 120%, transparent 0, transparent 10px, ${p}25 11px, transparent 12px)`,
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 82 C100 32 215 72 320 18 L320 28 C215 82 100 42 0 92 Z" fill="${p}" opacity="0.55"/><path d="M0 24 C108 68 212 28 320 78 L320 86 C212 36 108 76 0 32 Z" fill="${s}" opacity="0.45"/><path d="M0 58 C110 38 210 66 320 44" fill="none" stroke="${p}" stroke-width="1.2" opacity="0.6"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'pearl-crest':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 0 L84 0 C60 32 60 64 84 96 L0 96 Z" fill="${p}" opacity="0.78"/><path d="M0 0 L56 0 C38 32 38 64 56 96 L0 96 Z" fill="${s}" opacity="0.72"/><path d="M98 0 C74 32 74 64 98 96" fill="none" stroke="${p}" stroke-width="1.2" opacity="0.4"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'floating-bubbles':
+      return {
+        backgroundImage: `linear-gradient(135deg, ${p} 0%, ${s} 100%)`,
+      };
+    case 'fluid-blobs':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 70 C54 46 108 82 166 56 C220 32 270 68 320 48 L320 96 L0 96 Z" fill="${p}" opacity="0.6"/><path d="M0 82 C70 60 142 90 218 70 C266 58 294 74 320 66 L320 96 L0 96 Z" fill="${s}" opacity="0.72"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'spiral-vortex':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g fill="none" transform="translate(220 48)"><path d="M0 0 C8 -8 18 0 14 12 C9 25 -12 24 -22 10 C-34 -8 -18 -34 6 -34 C34 -34 48 -4 38 24 C26 52 -16 56 -44 36 C-72 15 -68 -36 -30 -54" stroke="${p}" stroke-width="1.4" opacity="0.78"/><path d="M-4 2 C2 -4 10 2 6 9 C2 16 -8 15 -14 5 C-22 -8 -8 -24 8 -22 C24 -20 34 2 24 18" stroke="${s}" stroke-width="1.2" opacity="0.65"/></g></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'thin-flow':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g fill="none"><path d="M0 68 C78 44 152 84 236 52 C272 38 298 44 320 34" stroke="${p}" stroke-width="1.4" opacity="0.82"/><path d="M0 75 C82 54 156 88 240 58 C275 46 300 50 320 42" stroke="${s}" stroke-width="1.2" opacity="0.65"/><path d="M0 82 C88 62 162 92 244 65 C278 54 302 58 320 50" stroke="${p}" stroke-width="0.9" opacity="0.45"/><path d="M0 89 C95 72 170 96 250 72 C282 62 304 66 320 59" stroke="${s}" stroke-width="0.8" opacity="0.3"/></g></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'spider-web':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g stroke="${p}" fill="none" stroke-width="0.85" opacity="0.48"><line x1="242" y1="42" x2="110" y2="0"/><line x1="242" y1="42" x2="180" y2="0"/><line x1="242" y1="42" x2="260" y2="0"/><line x1="242" y1="42" x2="320" y2="12"/><line x1="242" y1="42" x2="320" y2="68"/><line x1="242" y1="42" x2="275" y2="96"/><line x1="242" y1="42" x2="175" y2="96"/><line x1="242" y1="42" x2="95" y2="82"/><polygon points="220,26 248,22 268,36 264,56 236,64 214,50" stroke="${s}" opacity="0.65"/><polygon points="194,10 256,4 294,28 286,70 230,84 182,58" opacity="0.45"/></g><circle cx="242" cy="42" r="2.2" fill="${p}" opacity="0.85"/><circle cx="220" cy="26" r="1.6" fill="${s}" opacity="0.75"/><circle cx="268" cy="36" r="1.6" fill="${s}" opacity="0.75"/><circle cx="214" cy="50" r="1.6" fill="${p}" opacity="0.75"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'leaf-waves':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M18 96 C26 54 68 24 128 22 C108 58 68 82 18 96 Z" fill="${p}" opacity="0.24"/><path d="M18 96 C54 68 86 44 128 22" fill="none" stroke="${p}" stroke-width="1" opacity="0.6"/><path d="M225 96 C236 50 274 22 316 14 C306 54 274 82 225 96 Z" fill="${s}" opacity="0.34"/><path d="M225 96 C258 68 286 42 316 14" fill="none" stroke="${s}" stroke-width="1.1" opacity="0.65"/><path d="M254 96 C266 70 292 52 320 44 C312 72 288 88 254 96 Z" fill="${p}" opacity="0.52"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'hover-spotlight':
+      return {
+        backgroundColor: '#0f172a',
+        backgroundImage: `radial-gradient(circle at 30% 45%, ${p}cc 0%, ${s}44 45%, transparent 72%)`,
+      };
+    case 'parallax-waves':
+    case 'prisma-fold':
+      return {
+        backgroundColor: '#f1f5f9',
+        backgroundImage: `linear-gradient(125deg, ${p}25 0%, #ffffff 55%, ${s}25 100%)`,
+      };
+    case 'orbital-bokeh':
+      return {
+        backgroundColor: '#0b1120',
+        backgroundImage: `radial-gradient(circle at 75% 35%, ${s}44 0%, transparent 55%)`,
+      };
+    case 'prism-beams':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><polygon points="0,96 72,0 104,0 32,96" fill="${p}" opacity="0.24"/><polygon points="108,96 184,0 220,0 144,96" fill="${s}" opacity="0.38"/><polygon points="218,96 292,0 320,0 264,96" fill="${p}" opacity="0.58"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'nordic-chevrons':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><polygon points="0,72 80,44 160,72 240,44 320,72 320,82 240,54 160,82 80,54 0,82" fill="${p}" opacity="0.45"/><polygon points="0,84 80,58 160,84 240,58 320,84 320,96 0,96" fill="${s}" opacity="0.65"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
       };
     case 'duotone-rings':
       return {

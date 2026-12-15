@@ -4,92 +4,95 @@
       page-title="Sub-Recruiter Team Management"
       page-subtitle="Invite recruiters and hiring managers with granular feature permissions."
     >
-      <div class="space-y-6">
-        <div
-          v-if="statusMsg"
-          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
-        >
-          {{ statusMsg }}
-        </div>
-        <div
-          v-if="errorMsg"
-          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-        >
-          {{ errorMsg }}
-        </div>
+      <template #default="{ profile, cardClass, inputClass, selectClass, buttonClass }">
+        <ThemeAlertBanner variant="success" :message="statusMsg" />
+        <ThemeAlertBanner variant="error" :message="errorMsg" />
 
         <!-- Add Sub-Recruiter Card -->
-        <form
-          @submit.prevent="addMember"
-          class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4"
-        >
-          <h2 class="text-lg font-bold text-slate-900">Add Sub-Recruiter</h2>
+        <form class="p-6 space-y-4" :class="cardClass" @submit.prevent="addMember">
+          <h2 class="text-lg" :class="profile.headingClass">Add Sub-Recruiter</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Full Name *</label>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                Full Name *
+              </label>
               <input
                 v-model="newForm.fullname"
                 type="text"
                 required
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Work Email *</label>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                Work Email *
+              </label>
               <input
                 v-model="newForm.email"
                 type="email"
                 required
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Mobile *</label>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                Mobile *
+              </label>
               <input
                 v-model="newForm.mobile_number"
                 type="tel"
                 required
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Password *</label>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                Password *
+              </label>
               <input
                 v-model="newForm.password"
                 type="password"
                 required
                 minlength="8"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Role Label *</label>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                Role Label *
+              </label>
               <select
                 v-model="newForm.role_label"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
               >
                 <option value="recruiter">Recruiter</option>
                 <option value="hiring_manager">Hiring Manager</option>
               </select>
             </div>
             <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-slate-600 mb-1.5"
-                >Allowed Permissions (bounded by portal plan)</label
-              >
+              <label class="block text-xs font-bold mb-1.5" :class="profile.bodyTextClass">
+                Allowed Permissions (bounded by portal plan)
+              </label>
               <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                 <label
                   v-for="perm in availablePermissions"
                   :key="perm.key"
-                  class="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer"
+                  class="flex items-center gap-2 text-xs px-3 py-2 cursor-pointer"
+                  :class="profile.subPanelClass"
                 >
                   <input
                     v-model="newForm.permissions"
                     :value="perm.key"
                     type="checkbox"
-                    class="rounded border-slate-300 text-primary-600"
+                    :class="profile.checkboxClass"
                   />
                   <span>{{ perm.label || perm.key }}</span>
                 </label>
@@ -100,84 +103,79 @@
           <button
             type="submit"
             :disabled="saving"
-            class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-semibold rounded-xl text-sm cursor-pointer"
+            class="px-5 py-2.5 text-sm disabled:opacity-60"
+            :class="buttonClass"
           >
             {{ saving ? 'Adding Member...' : '+ Add Team Member' }}
           </button>
         </form>
 
-        <!-- Team Members Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="px-6 py-4 border-b border-slate-100">
-            <h2 class="text-lg font-bold text-slate-900">Recruiter Team Members</h2>
-          </div>
-          <div v-if="loadingTeam" class="p-8 text-sm text-slate-500">Loading team...</div>
-          <div v-else-if="members.length === 0" class="p-10 text-center text-sm text-slate-500">
-            No sub-recruiters added yet.
-          </div>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-sm text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
-                  <th class="py-3 px-6">Name & Email</th>
-                  <th class="py-3 px-4">Role</th>
-                  <th class="py-3 px-4">Permissions</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-6 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="m in members" :key="m.id" class="border-b border-slate-100">
-                  <td class="py-3.5 px-6">
-                    <div class="font-semibold text-slate-900">{{ m.fullname }}</div>
-                    <div class="text-xs text-slate-500">{{ m.email }} • {{ m.mobile_number }}</div>
-                  </td>
-                  <td class="py-3.5 px-4 capitalize text-slate-700">
-                    {{ (m.role_label || 'recruiter').replace(/_/g, ' ') }}
-                  </td>
-                  <td class="py-3.5 px-4">
-                    <span class="text-xs text-slate-600"
-                      >{{ (m.permissions || []).length }} permissions enabled</span
-                    >
-                  </td>
-                  <td class="py-3.5 px-4">
-                    <span
-                      class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                      :class="
-                        m.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
-                      "
-                    >
-                      {{ m.is_active ? 'Active' : 'Suspended' }}
-                    </span>
-                  </td>
-                  <td class="py-3.5 px-6 text-right space-x-2">
-                    <button
-                      type="button"
-                      @click="toggleMember(m.id)"
-                      class="text-xs font-semibold text-primary-600 hover:underline cursor-pointer"
-                    >
-                      {{ m.is_active ? 'Deactivate' : 'Activate' }}
-                    </button>
-                    <button
-                      type="button"
-                      @click="removeMember(m.id)"
-                      class="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        <ThemeDataTable
+          title="Recruiter Team Members"
+          :loading="loadingTeam"
+          :is-empty="members.length === 0"
+          :skeleton-rows="3"
+          empty-title="No sub-recruiters added yet"
+          empty-description="Invite recruiters above to collaborate on jobs and candidate screening."
+        >
+          <template #head>
+            <th class="py-3 px-6">Name &amp; Email</th>
+            <th class="py-3 px-4">Role</th>
+            <th class="py-3 px-4">Permissions</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-6 text-right">Actions</th>
+          </template>
+
+          <tr v-for="m in members" :key="m.id" :class="profile.tableRowClass">
+            <td class="py-3.5 px-6">
+              <div class="font-semibold" :class="profile.headingClass">{{ m.fullname }}</div>
+              <div class="text-xs" :class="profile.mutedTextClass">
+                {{ m.email }} &bull; {{ m.mobile_number }}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 capitalize" :class="profile.bodyTextClass">
+              {{ (m.role_label || 'recruiter').replace(/_/g, ' ') }}
+            </td>
+            <td class="py-3.5 px-4 text-xs" :class="profile.mutedTextClass">
+              {{ (m.permissions || []).length }} permissions enabled
+            </td>
+            <td class="py-3.5 px-4">
+              <ThemeStatusBadge
+                :label="m.is_active ? 'Active' : 'Suspended'"
+                :tone="m.is_active ? 'success' : 'danger'"
+                dot
+              />
+            </td>
+            <td class="py-3.5 px-6 text-right space-x-3 text-xs font-semibold">
+              <button
+                type="button"
+                class="hover:underline cursor-pointer"
+                :class="profile.isDark ? 'text-primary-400' : 'text-primary-600'"
+                @click="toggleMember(m.id)"
+              >
+                {{ m.is_active ? 'Deactivate' : 'Activate' }}
+              </button>
+              <button
+                type="button"
+                class="hover:underline cursor-pointer"
+                :class="profile.isDark ? 'text-rose-400' : 'text-rose-600'"
+                @click="removeMember(m.id)"
+              >
+                Remove
+              </button>
+            </td>
+          </tr>
+        </ThemeDataTable>
+      </template>
     </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
+import ThemeDataTable from '~/components/ui/ThemeDataTable.vue';
+import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 

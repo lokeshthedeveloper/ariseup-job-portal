@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\Employee;
 use App\Http\Controllers\Controller;
 use App\Models\CompanyEmployee;
 use App\Models\Employee;
+use App\Models\Interview;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
 use App\Models\Resume;
 use App\Models\SavedJob;
 use App\Support\TenantContext;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -80,10 +82,106 @@ class DashboardController extends Controller
             ->where('employee_id', $employee->id)
             ->count();
 
-        $applicationsCount = JobApplication::where('company_id', $company->id)
+        $applicationsBase = JobApplication::where('company_id', $company->id)
             ->where('employee_id', $employee->id)
-            ->when($profile?->id, fn ($q) => $q->where('employee_profile_id', $profile->id))
-            ->count();
+            ->when($profile?->id, fn ($q) => $q->where('employee_profile_id', $profile->id));
+
+        $applicationsCount = (clone $applicationsBase)->count();
+
+        // Real analytics slices for candidate dashboard charts & schedule views
+        $windowStart = Carbon::now()->subDays(6)->startOfDay();
+        $recentApps = (clone $applicationsBase)
+            ->with('currentStage:id,name,color')
+            ->get(['id', 'current_stage_id', 'status', 'applied_at', 'created_at']);
+
+        $recentSaved = SavedJob::where('company_id', $company->id)
+            ->where('employee_id', $employee->id)
+            ->when($profile?->id, fn ($q) => $q->where(fn ($s) => $s->where('employee_profile_id', $profile->id)->orWhereNull('employee_profile_id')))
+            ->where('created_at', '>=', $windowStart)
+            ->get(['id', 'created_at']);
+
+        $appsByDay = [];
+        foreach ($recentApps as $appItem) {
+            $dt = $appItem->applied_at ?? $appItem->created_at;
+            if ($dt && $dt->gte($windowStart)) {
+                $k = $dt->format('Y-m-d');
+                $appsByDay[$k] = ($appsByDay[$k] ?? 0) + 1;
+            }
+        }
+        $savedByDay = [];
+        foreach ($recentSaved as $sv) {
+            if ($sv->created_at) {
+                $k = $sv->created_at->format('Y-m-d');
+                $savedByDay[$k] = ($savedByDay[$k] ?? 0) + 1;
+            }
+        }
+
+        $activityTrend = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d = Carbon::now()->subDays($i);
+            $k = $d->format('Y-m-d');
+            $activityTrend[] = [
+                'date' => $k,
+                'label' => $d->format('D'),
+                'applications' => $appsByDay[$k] ?? 0,
+                'saved' => $savedByDay[$k] ?? 0,
+            ];
+        }
+
+        $appDenom = max(1, $applicationsCount);
+        $stageBreakdown = $recentApps
+            ->groupBy(fn ($a) => $a->currentStage?->name ?? ucfirst((string) ($a->status ?: 'Applied')))
+            ->map(function ($group, string $label) use ($applicationsCount, $appDenom) {
+                $first = $group->first();
+                $cnt = $group->count();
+
+                return [
+                    'label' => $label,
+                    'color' => $first?->currentStage?->color ?: '#4f46e5',
+                    'count' => $cnt,
+                    'percentage' => $applicationsCount > 0 ? (int) round(($cnt / $appDenom) * 100) : 0,
+                ];
+            })
+            ->values();
+
+        $activePortalJobs = JobPosting::query()
+            ->active()
+            ->where('company_id', $company->id)
+            ->get(['id', 'work_mode']);
+        $portalJobCount = max(1, $activePortalJobs->count());
+        $workModeDemand = collect(['office' => 'On-Site', 'hybrid' => 'Hybrid', 'remote' => 'Remote'])
+            ->map(function (string $label, string $key) use ($activePortalJobs, $portalJobCount) {
+                $cnt = $activePortalJobs->where('work_mode', $key)->count();
+
+                return [
+                    'key' => $key,
+                    'label' => $label,
+                    'count' => $cnt,
+                    'percentage' => $activePortalJobs->count() > 0 ? (int) round(($cnt / $portalJobCount) * 100) : 0,
+                ];
+            })
+            ->values();
+
+        $upcomingInterviews = Interview::query()
+            ->where('company_id', $company->id)
+            ->where('employee_id', $employee->id)
+            ->whereIn('status', ['scheduled', 'rescheduled', 'accepted'])
+            ->where('scheduled_at', '>=', Carbon::now()->subHours(12))
+            ->with(['jobApplication.jobPosting:id,title,display_company_name'])
+            ->orderBy('scheduled_at')
+            ->limit(5)
+            ->get()
+            ->map(fn (Interview $iv) => [
+                'id' => $iv->id,
+                'interview_type' => $iv->interview_type,
+                'scheduled_at' => $iv->scheduled_at?->toIso8601String(),
+                'duration_minutes' => $iv->duration_minutes,
+                'status' => $iv->status,
+                'job_title' => $iv->jobApplication?->jobPosting?->title ?? 'Role',
+                'company_name' => $iv->jobApplication?->jobPosting?->display_company_name ?? $company->name,
+                'meeting_url' => $iv->meeting_url,
+            ])
+            ->values();
 
         return response()->json([
             'success' => true,
@@ -121,6 +219,12 @@ class DashboardController extends Controller
                     'resumesCount' => $resumesCount,
                     'applications' => $applicationsCount,
                     'activeProfilesOnPortal' => $profilesList->count(),
+                ],
+                'analytics' => [
+                    'activityTrend' => $activityTrend,
+                    'stageBreakdown' => $stageBreakdown,
+                    'upcomingInterviews' => $upcomingInterviews,
+                    'workModeDemand' => $workModeDemand,
                 ],
                 'recommendedJobsList' => $recommendedJobs,
                 'availableProfiles' => $profilesList,

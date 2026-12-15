@@ -159,18 +159,20 @@
           </div>
 
           <form v-else class="space-y-4" @submit.prevent="submitOrder">
-            <div>
-              <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
-                Current Resume (PDF, DOC, DOCX - optional)
-              </label>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                class="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700"
-                :class="profile.mutedTextClass"
-                @change="handleFileChange"
-              />
-            </div>
+            <ThemeFileDropzone
+              label="Current Resume (Optional)"
+              subtitle="PDF, DOC, or DOCX up to 5 MB"
+              max-size-hint="Optional"
+              accept=".pdf,.doc,.docx"
+              action-label="Click to upload or drag & drop"
+              browse-label="Select Resume"
+              :uploading="ordering"
+              :current-file-name="resumeFile?.name || null"
+              :file-meta-text="
+                resumeFile ? `${Math.max(1, Math.round(resumeFile.size / 1024))} KB` : null
+              "
+              @select="handleSelectedFile"
+            />
             <div>
               <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
                 Target Role &amp; Notes
@@ -180,7 +182,7 @@
                 rows="3"
                 placeholder="Share target job titles, industry, or specific sections you want highlighted..."
                 class="w-full px-4 py-3 text-sm outline-none"
-                :class="inputClass"
+                :class="textareaClass"
               />
             </div>
             <div class="flex items-center gap-3">
@@ -216,10 +218,7 @@
           <div v-else class="overflow-x-auto">
             <table class="min-w-full text-sm text-left border-collapse">
               <thead>
-                <tr
-                  class="border-b text-xs uppercase"
-                  :class="[profile.dividerClass, profile.mutedTextClass]"
-                >
+                <tr :class="profile.tableHeaderClass">
                   <th class="py-3 pr-4">Package</th>
                   <th class="py-3 pr-4">Amount</th>
                   <th class="py-3 pr-4">Status</th>
@@ -228,12 +227,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="ord in orders"
-                  :key="ord.id"
-                  class="border-b"
-                  :class="profile.dividerClass"
-                >
+                <tr v-for="ord in orders" :key="ord.id" :class="profile.tableRowClass">
                   <td class="py-3 pr-4 font-semibold" :class="profile.headingClass">
                     {{ ord.service?.title || `Package #${ord.service_id}` }}
                   </td>
@@ -241,12 +235,7 @@
                     {{ ord.service?.currency || '' }} {{ ord.amount }}
                   </td>
                   <td class="py-3 pr-4">
-                    <span
-                      class="px-2.5 py-0.5 text-xs font-semibold capitalize"
-                      :class="profile.badgeClass"
-                    >
-                      {{ ord.status.replace(/_/g, ' ') }}
-                    </span>
+                    <ThemeStatusBadge :label="ord.status.replace(/_/g, ' ')" tone="info" />
                   </td>
                   <td class="py-3 pr-4" :class="profile.mutedTextClass">
                     {{ new Date(ord.created_at).toLocaleDateString() }}
@@ -257,7 +246,7 @@
                       :href="storageUrl(ord.delivered_resume_path)"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="text-primary-600 hover:underline font-semibold"
+                      :class="profile.linkClass"
                     >
                       Download Completed Resume
                     </a>
@@ -275,10 +264,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import ThemeFileDropzone from '~/components/ui/ThemeFileDropzone.vue';
 import { useEmployeeAuth } from '~/composables/useEmployeeAuth';
 import { usePermissions } from '~/composables/usePermissions';
 import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
 import { getGridColumnsClass } from '~/utils/themeTokens';
+import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import ThemeEmptyState from './shared/ThemeEmptyState.vue';
 
 const { company } = useThemeConfig();
@@ -297,7 +288,7 @@ const {
   themeSlug,
   profile,
   cardClass,
-  inputClass,
+  textareaClass,
   buttonClass,
   containerClass,
   sectionFrameClass,
@@ -390,9 +381,8 @@ const selectServiceForOrder = (service: ResumeService) => {
   orderError.value = null;
 };
 
-const handleFileChange = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  resumeFile.value = input.files?.[0] || null;
+const handleSelectedFile = (file: File) => {
+  resumeFile.value = file || null;
 };
 
 const submitOrder = async () => {

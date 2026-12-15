@@ -5,12 +5,7 @@
       :page-subtitle="initialJob?.title || 'Update job details and screening criteria'"
     >
       <div class="space-y-6">
-        <div
-          v-if="loadingData"
-          class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500"
-        >
-          Loading job posting...
-        </div>
+        <ThemeSkeleton v-if="loadingData" variant="form" :count="6" />
 
         <EmployerJobForm
           v-else-if="initialJob"
@@ -22,12 +17,13 @@
           @submit="handleUpdate"
         />
 
-        <div
+        <ThemeEmptyState
           v-else
-          class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600"
-        >
-          Job posting not found or you do not have permission to view it.
-        </div>
+          title="Job posting not found"
+          description="This job posting was not found or you do not have permission to view it."
+          action-label="Back to My Jobs"
+          action-to="/employer/jobs"
+        />
       </div>
     </EmployerDashboardShell>
   </NuxtLayout>
@@ -35,7 +31,9 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import ThemeSkeleton from '~/components/ui/ThemeSkeleton.vue';
 import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
+import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
 import { portalFetch } from '~/utils/api';
 
 const route = useRoute();

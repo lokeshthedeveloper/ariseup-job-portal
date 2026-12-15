@@ -4,224 +4,327 @@
       page-title="Employer Company Profile"
       page-subtitle="Customize your organization logo, hiring description, website, and location."
     >
-      <div class="space-y-6">
-        <div
-          v-if="successMsg"
-          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
-        >
-          {{ successMsg }}
-        </div>
-        <div
-          v-if="errorMsg"
-          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-        >
-          {{ errorMsg }}
-        </div>
+      <template
+        #default="{ profile, cardClass, inputClass, selectClass, textareaClass, buttonClass }"
+      >
+        <ThemeAlertBanner variant="success" :message="successMsg" />
+        <ThemeAlertBanner variant="error" :message="errorMsg" />
 
-        <div
-          class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs"
-        >
-          <div class="flex items-center gap-4">
-            <img
-              v-if="logoPreview"
-              :src="logoPreview"
-              alt="Employer Logo"
-              class="w-16 h-16 rounded-xl object-cover border border-slate-200"
-            />
-            <div
-              v-else
-              class="w-16 h-16 rounded-xl bg-primary-50 text-primary-700 font-bold flex items-center justify-center text-lg"
-            >
-              {{ (form.company_name || form.fullname || 'EM').slice(0, 2).toUpperCase() }}
-            </div>
+        <form class="space-y-6" @submit.prevent="saveProfile">
+          <!-- Top Flotta Action Bar -->
+          <div
+            class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+            :class="cardClass"
+          >
             <div>
-              <h2 class="font-bold text-slate-900">Company Logo</h2>
-              <p class="text-xs text-slate-500">
-                PNG or JPG up to 3 MB displayed on public job cards and /companies.
+              <h2 class="text-base sm:text-lg" :class="profile.headingClass">
+                {{ form.company_name || form.fullname || 'New Organization Profile' }}
+              </h2>
+              <p class="text-xs" :class="profile.mutedTextClass">
+                Manage company branding, location hierarchy, and public social links.
               </p>
             </div>
-          </div>
-          <label
-            class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl cursor-pointer transition"
-          >
-            {{ uploadingLogo ? 'Uploading...' : 'Upload Logo' }}
-            <input type="file" accept="image/*" class="hidden" @change="handleLogoUpload" />
-          </label>
-        </div>
-
-        <form
-          @submit.prevent="saveProfile"
-          class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs space-y-5"
-        >
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">Contact Name *</label>
-              <input
-                v-model="form.fullname"
-                type="text"
-                required
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1"
-                >Employer / Company Name</label
+            <div class="flex items-center gap-2.5">
+              <NuxtLink
+                to="/employer/dashboard"
+                class="px-4 py-2 text-xs sm:text-sm"
+                :class="profile.outlineBtnClass"
               >
-              <input
-                v-model="form.company_name"
-                type="text"
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">Employer Type *</label>
-              <select
-                v-model="form.company_type"
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl bg-white"
+                Cancel
+              </NuxtLink>
+              <button
+                type="submit"
+                :disabled="saving"
+                class="px-5 py-2 text-xs sm:text-sm disabled:opacity-60"
+                :class="buttonClass"
               >
-                <option value="company">Company</option>
-                <option value="consultancy">Consultancy</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number *</label>
-              <input
-                v-model="form.mobile_number"
-                type="tel"
-                required
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">Industry</label>
-              <select
-                v-model="form.industry_id"
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl bg-white"
-              >
-                <option :value="null">Select Industry</option>
-                <option v-for="ind in industries" :key="ind.id" :value="ind.id">
-                  {{ ind.name }}
-                </option>
-              </select>
+                {{ saving ? 'Saving Changes...' : 'Save Changes' }}
+              </button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Website</label>
-            <input
-              v-model="form.website"
-              type="url"
-              placeholder="https://company.com"
-              class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-            />
-          </div>
+          <!-- Two-Zone Flotta Form Grid (Sidebar Left on Classic/Bold/Professional/Corporate, Right Elsewhere) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div class="xl:col-span-8 p-6 md:p-8 space-y-6" :class="cardClass">
+              <div class="space-y-4">
+                <h3
+                  class="text-sm font-bold uppercase tracking-wider border-b pb-2.5"
+                  :class="[profile.headingClass, profile.dividerClass]"
+                >
+                  Basic Organization Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                      Contact Name *
+                    </label>
+                    <input
+                      v-model="form.fullname"
+                      type="text"
+                      required
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="inputClass"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                      Employer / Company Name
+                    </label>
+                    <input
+                      v-model="form.company_name"
+                      type="text"
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="inputClass"
+                    />
+                  </div>
+                </div>
 
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">About Employer</label>
-            <textarea
-              v-model="form.description"
-              rows="4"
-              placeholder="Tell candidates about your team, culture, and work..."
-              class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-            ></textarea>
-          </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                      Employer Type *
+                    </label>
+                    <select
+                      v-model="form.company_type"
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="selectClass"
+                    >
+                      <option value="company">Company</option>
+                      <option value="consultancy">Consultancy</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                      Mobile Number *
+                    </label>
+                    <input
+                      v-model="form.mobile_number"
+                      type="tel"
+                      required
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="inputClass"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                      Industry
+                    </label>
+                    <select
+                      v-model="form.industry_id"
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="selectClass"
+                    >
+                      <option :value="null">Select Industry</option>
+                      <option v-for="ind in industries" :key="ind.id" :value="ind.id">
+                        {{ ind.name }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Country</label>
-              <select
-                v-model="form.country_id"
-                @change="onCountryChange"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white"
-              >
-                <option :value="null">Country</option>
-                <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">State</label>
-              <select
-                v-model="form.state_id"
-                @change="onStateChange"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white"
-              >
-                <option :value="null">State</option>
-                <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">District</label>
-              <select
-                v-model="form.district_id"
-                @change="onDistrictChange"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white"
-              >
-                <option :value="null">District</option>
-                <option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">City</label>
-              <select
-                v-model="form.city_id"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white"
-              >
-                <option :value="null">City</option>
-                <option v-for="ct in cities" :key="ct.id" :value="ct.id">{{ ct.name }}</option>
-              </select>
-            </div>
-          </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                    Website
+                  </label>
+                  <input
+                    v-model="form.website"
+                    type="url"
+                    placeholder="https://company.com"
+                    class="w-full px-4 py-2.5 text-sm"
+                    :class="inputClass"
+                  />
+                </div>
 
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Address</label>
-            <input
-              v-model="form.address"
-              type="text"
-              class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-            />
-          </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                    About Employer
+                  </label>
+                  <textarea
+                    v-model="form.description"
+                    rows="4"
+                    placeholder="Tell candidates about your team, culture, and work..."
+                    class="w-full px-4 py-2.5 text-sm"
+                    :class="textareaClass"
+                  />
+                </div>
+              </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">LinkedIn URL</label>
-              <input
-                v-model="form.social_media_links.linkedin"
-                type="url"
-                placeholder="https://linkedin.com/company/..."
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">X / Twitter URL</label>
-              <input
-                v-model="form.social_media_links.twitter"
-                type="url"
-                placeholder="https://x.com/..."
-                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-              />
-            </div>
-          </div>
+              <div class="space-y-4 pt-2 border-t" :class="profile.dividerClass">
+                <h3
+                  class="text-sm font-bold uppercase tracking-wider pb-1"
+                  :class="profile.headingClass"
+                >
+                  Location &amp; Address
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1" :class="profile.bodyTextClass"
+                      >Country</label
+                    >
+                    <select
+                      v-model="form.country_id"
+                      class="w-full px-3 py-2.5 text-sm"
+                      :class="selectClass"
+                      @change="onCountryChange"
+                    >
+                      <option :value="null">Country</option>
+                      <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1" :class="profile.bodyTextClass"
+                      >State</label
+                    >
+                    <select
+                      v-model="form.state_id"
+                      class="w-full px-3 py-2.5 text-sm"
+                      :class="selectClass"
+                      @change="onStateChange"
+                    >
+                      <option :value="null">State</option>
+                      <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1" :class="profile.bodyTextClass"
+                      >District</label
+                    >
+                    <select
+                      v-model="form.district_id"
+                      class="w-full px-3 py-2.5 text-sm"
+                      :class="selectClass"
+                      @change="onDistrictChange"
+                    >
+                      <option :value="null">District</option>
+                      <option v-for="d in districts" :key="d.id" :value="d.id">
+                        {{ d.name }}
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1" :class="profile.bodyTextClass"
+                      >City</label
+                    >
+                    <select
+                      v-model="form.city_id"
+                      class="w-full px-3 py-2.5 text-sm"
+                      :class="selectClass"
+                    >
+                      <option :value="null">City</option>
+                      <option v-for="ct in cities" :key="ct.id" :value="ct.id">
+                        {{ ct.name }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
 
-          <div class="pt-3">
-            <button
-              type="submit"
-              :disabled="saving"
-              class="px-6 py-3 bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-semibold rounded-xl transition cursor-pointer"
+                <div>
+                  <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass"
+                    >Address</label
+                  >
+                  <input
+                    v-model="form.address"
+                    type="text"
+                    class="w-full px-4 py-2.5 text-sm"
+                    :class="inputClass"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-2 border-t" :class="profile.dividerClass">
+                <h3
+                  class="text-sm font-bold uppercase tracking-wider pb-1"
+                  :class="profile.headingClass"
+                >
+                  Social Channels
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass"
+                      >LinkedIn URL</label
+                    >
+                    <input
+                      v-model="form.social_media_links.linkedin"
+                      type="url"
+                      placeholder="https://linkedin.com/company/..."
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="inputClass"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass"
+                      >X / Twitter URL</label
+                    >
+                    <input
+                      v-model="form.social_media_links.twitter"
+                      type="url"
+                      placeholder="https://x.com/..."
+                      class="w-full px-4 py-2.5 text-sm"
+                      :class="inputClass"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button
+                  type="submit"
+                  :disabled="saving"
+                  class="px-6 py-3 text-sm disabled:opacity-60"
+                  :class="buttonClass"
+                >
+                  {{ saving ? 'Saving Changes...' : 'Save Employer Profile' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Upload & Media Panel -->
+            <div
+              class="xl:col-span-4 space-y-5"
+              :class="
+                ['classic', 'bold', 'professional', 'corporate-theme'].includes(profile.slug)
+                  ? 'xl:order-first'
+                  : ''
+              "
             >
-              {{ saving ? 'Saving Changes...' : 'Save Employer Profile' }}
-            </button>
+              <div class="p-6 space-y-4" :class="cardClass">
+                <ThemeFileDropzone
+                  label="Company Brand Logo"
+                  subtitle="PNG, JPG, or SVG (max. 3 MB)"
+                  max-size-hint="Max 3 MB"
+                  accept="image/*"
+                  action-label="Click to upload or drag & drop"
+                  browse-label="Attach Logo"
+                  :uploading="uploadingLogo"
+                  :preview-image-url="logoPreview"
+                  :current-file-name="logoPreview ? 'company-brand-logo' : null"
+                  :current-file-url="logoPreview"
+                  file-meta-text="Displayed on jobs & /companies"
+                  @select="handleLogoFile"
+                />
+              </div>
+
+              <div class="p-6 space-y-3" :class="cardClass">
+                <p :class="profile.kickerClass">Public Preview Summary</p>
+                <p class="text-base font-bold" :class="profile.headingClass">
+                  {{ form.company_name || form.fullname || 'Your Company' }}
+                </p>
+                <p class="text-xs capitalize" :class="profile.mutedTextClass">
+                  {{ form.company_type }} &bull; {{ form.website || 'No website linked' }}
+                </p>
+              </div>
+            </div>
           </div>
         </form>
-      </div>
+      </template>
     </EmployerDashboardShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
+import ThemeFileDropzone from '~/components/ui/ThemeFileDropzone.vue';
 import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 
@@ -309,9 +412,7 @@ const onDistrictChange = async () => {
     : [];
 };
 
-const handleLogoUpload = async (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
+const handleLogoFile = async (file: File) => {
   if (!file) return;
   uploadingLogo.value = true;
   errorMsg.value = null;

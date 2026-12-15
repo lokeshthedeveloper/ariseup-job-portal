@@ -33,7 +33,6 @@ docker-compose ps
 echo ""
 echo "🌐 Application URLs:"
 echo "   - Frontend: http://localhost:8001"
-echo "   - MySQL: localhost:3308"
 echo "   - Redis: localhost:6380"
 echo ""
 echo "📝 Useful commands:"

@@ -444,7 +444,7 @@
             <select
               v-model="filters.employment_type"
               class="md:col-span-2 px-3 py-2.5 text-sm outline-none"
-              :class="inputClass"
+              :class="selectClass"
             >
               <option value="">All Types</option>
               <option v-for="et in facets.employment_types" :key="et" :value="et">
@@ -454,7 +454,7 @@
             <select
               v-model="filters.work_mode"
               class="md:col-span-2 px-3 py-2.5 text-sm outline-none"
-              :class="inputClass"
+              :class="selectClass"
             >
               <option value="">Any Mode</option>
               <option v-for="wm in facets.work_modes" :key="wm" :value="wm">
@@ -478,7 +478,7 @@
             <select
               v-model="filters.industry_id"
               class="px-3 py-1.5 text-xs outline-none"
-              :class="inputClass"
+              :class="selectClass"
               @change="applyFilters(1)"
             >
               <option value="">All Industries</option>
@@ -489,7 +489,7 @@
             <select
               v-model="filters.exp_max"
               class="px-3 py-1.5 text-xs outline-none"
-              :class="inputClass"
+              :class="selectClass"
               @change="applyFilters(1)"
             >
               <option value="">Any Experience</option>
@@ -502,7 +502,7 @@
             <select
               v-model="filters.salary_min"
               class="px-3 py-1.5 text-xs outline-none"
-              :class="inputClass"
+              :class="selectClass"
               @change="applyFilters(1)"
             >
               <option value="">Any Salary</option>
@@ -514,7 +514,7 @@
             <select
               v-model="filters.sort"
               class="px-3 py-1.5 text-xs outline-none"
-              :class="inputClass"
+              :class="selectClass"
               @change="applyFilters(1)"
             >
               <option value="featured">Recommended / Featured</option>
@@ -556,7 +556,7 @@
               <select
                 v-model="filters.industry_id"
                 class="w-full px-3 py-2 text-xs outline-none"
-                :class="inputClass"
+                :class="selectClass"
                 @change="applyFilters(1)"
               >
                 <option value="">All Industries</option>
@@ -572,7 +572,7 @@
               <select
                 v-model="filters.sort"
                 class="w-full px-3 py-2 text-xs outline-none"
-                :class="inputClass"
+                :class="selectClass"
                 @change="applyFilters(1)"
               >
                 <option value="featured">Recommended / Featured</option>
@@ -740,6 +740,7 @@ const {
   cardClass,
   cardStyle,
   inputClass,
+  selectClass,
   buttonClass,
   containerClass,
   sectionFrameClass,

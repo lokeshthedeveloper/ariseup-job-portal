@@ -5,6 +5,11 @@
     :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
     :style="bannerAppearance.style"
   >
+    <PortalHeroPatternLayer
+      :pattern="bannerAppearance.resolvedPattern"
+      :is-dark="bannerAppearance.isDarkSurface"
+      :disabled="bannerAppearance.hasBannerImage"
+    />
     <div
       v-if="isDirectHeroOverlay"
       aria-hidden="true"
@@ -16,9 +21,16 @@
         :class="[
           bannerAppearance.hasBannerImage
             ? 'bg-slate-950/70 backdrop-blur-md border-white/15 text-white'
-            : 'bg-white/95 backdrop-blur-md border-sky-100 text-slate-800',
+            : bannerAppearance.isDarkSurface
+              ? 'bg-slate-950/55 backdrop-blur-md border-white/15 text-white'
+              : 'bg-white/75 backdrop-blur-md border-sky-100 text-slate-800',
         ]"
       >
+        <PortalHeroPatternLayer
+          :pattern="bannerAppearance.resolvedPattern"
+          :is-dark="bannerAppearance.isDarkSurface"
+          :disabled="bannerAppearance.hasBannerImage"
+        />
         <div
           class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full border-[28px] border-primary-100/60"
         />
@@ -33,7 +45,7 @@
           <span
             class="inline-block px-4 py-1 rounded-full text-xs font-semibold"
             :class="
-              bannerAppearance.hasBannerImage
+              bannerAppearance.isDarkSurface
                 ? 'bg-white/15 text-white'
                 : 'bg-sky-50 text-primary-600 border border-sky-100'
             "
@@ -43,7 +55,7 @@
 
           <h1
             class="text-4xl md:text-5xl font-semibold tracking-tight leading-tight"
-            :class="bannerAppearance.hasBannerImage ? 'text-white' : 'text-slate-900'"
+            :class="bannerAppearance.isDarkSurface ? 'text-white' : 'text-slate-900'"
             :style="headingStyle"
           >
             {{ headingText }}
@@ -52,7 +64,7 @@
           <p
             class="text-base md:text-lg leading-relaxed max-w-2xl"
             :class="[
-              bannerAppearance.hasBannerImage ? 'text-slate-200' : 'text-slate-500',
+              bannerAppearance.isDarkSurface ? 'text-slate-200' : 'text-slate-500',
               isHeaderCentered(true) ? 'mx-auto' : '',
             ]"
             :style="subheadingStyle"
@@ -63,7 +75,7 @@
           <HeroSearchForm
             theme-slug="light-theme"
             variant="pill"
-            :dark-surface="bannerAppearance.hasBannerImage"
+            :dark-surface="bannerAppearance.isDarkSurface"
             :show-trending-tags="showTrendingTags"
             :centered="isHeaderCentered(true)"
             :search-placeholder="searchPlaceholder"
@@ -76,7 +88,7 @@
           <div
             class="pt-4 border-t flex flex-wrap items-center gap-2.5"
             :class="[
-              bannerAppearance.hasBannerImage ? 'border-white/15' : 'border-slate-100',
+              bannerAppearance.isDarkSurface ? 'border-white/15' : 'border-slate-100',
               isHeaderCentered(true) ? 'justify-center' : 'justify-start',
             ]"
           >
@@ -84,7 +96,7 @@
               to="/jobs?work_mode=remote"
               class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
               :class="
-                bannerAppearance.hasBannerImage
+                bannerAppearance.isDarkSurface
                   ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
                   : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
               "
@@ -95,7 +107,7 @@
               to="/jobs?employment_type=full_time"
               class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
               :class="
-                bannerAppearance.hasBannerImage
+                bannerAppearance.isDarkSurface
                   ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
                   : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
               "
@@ -107,7 +119,7 @@
               to="/companies"
               class="px-4 py-1.5 rounded-full text-xs font-medium transition border"
               :class="
-                bannerAppearance.hasBannerImage
+                bannerAppearance.isDarkSurface
                   ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
                   : 'bg-sky-50/70 border-sky-100 text-slate-700 hover:border-primary-300'
               "
@@ -123,6 +135,7 @@
 
 <script setup lang="ts">
 import HeroSearchForm from '~/components/website/shared/HeroSearchForm.vue';
+import PortalHeroPatternLayer from '~/components/website/shared/PortalHeroPatternLayer.vue';
 import { getHeroPaddingClass } from '~/utils/themeTokens';
 
 const {

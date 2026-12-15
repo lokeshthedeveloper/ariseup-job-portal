@@ -23,6 +23,14 @@ export function useResolvedSectionTheme(slug: string, defaults: ComponentDefault
     getInputVariantClass(componentSettings.inputStyle.value, profile.value.inputClass),
   );
 
+  const selectClass = computed(() =>
+    getInputVariantClass(componentSettings.inputStyle.value, profile.value.selectClass),
+  );
+
+  const textareaClass = computed(() =>
+    getInputVariantClass(componentSettings.inputStyle.value, profile.value.textareaClass),
+  );
+
   const buttonClass = computed(() =>
     getButtonVariantClass(componentSettings.buttonStyleVariant.value, themeSlug.value),
   );
@@ -38,23 +46,10 @@ export function useResolvedSectionTheme(slug: string, defaults: ComponentDefault
   const isBold = computed(() => themeSlug.value === 'bold');
   const isClassic = computed(() => themeSlug.value === 'classic');
 
-  const errorBannerClass = computed(() =>
-    isDark.value
-      ? 'rounded-xl border border-rose-500/40 bg-rose-950/60 text-rose-200 px-4 py-3 text-sm'
-      : 'rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-3 text-sm',
-  );
-
-  const successBannerClass = computed(() =>
-    isDark.value
-      ? 'rounded-xl border border-emerald-500/40 bg-emerald-950/60 text-emerald-200 px-4 py-3 text-sm'
-      : 'rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-4 py-3 text-sm',
-  );
-
-  const noticeBannerClass = computed(() =>
-    isDark.value
-      ? 'rounded-xl border border-amber-500/40 bg-amber-950/60 text-amber-200 px-4 py-3 text-sm'
-      : 'rounded-xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm',
-  );
+  const errorBannerClass = computed(() => profile.value.bannerErrorClass);
+  const successBannerClass = computed(() => profile.value.bannerSuccessClass);
+  const noticeBannerClass = computed(() => profile.value.bannerWarningClass);
+  const infoBannerClass = computed(() => profile.value.bannerInfoClass);
 
   return {
     ...componentSettings,
@@ -62,6 +57,8 @@ export function useResolvedSectionTheme(slug: string, defaults: ComponentDefault
     profile,
     cardClass,
     inputClass,
+    selectClass,
+    textareaClass,
     buttonClass,
     containerClass,
     sectionFrameClass,
@@ -73,5 +70,6 @@ export function useResolvedSectionTheme(slug: string, defaults: ComponentDefault
     errorBannerClass,
     successBannerClass,
     noticeBannerClass,
+    infoBannerClass,
   };
 }

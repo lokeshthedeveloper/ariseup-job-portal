@@ -1,7 +1,7 @@
 <template>
   <aside
     v-if="isVisible"
-    class="bg-gradient-to-b from-primary-50/70 via-white to-secondary-50/70 border-b lg:border-b-0 lg:border-r border-primary-100 shrink-0 transition-all duration-200"
+    class="hidden lg:block bg-gradient-to-b from-primary-50/70 via-white to-secondary-50/70 border-r border-primary-100 shrink-0 transition-all duration-200"
     :class="widthClass"
     :style="containerStyle"
   >

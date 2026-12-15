@@ -1,87 +1,95 @@
 <template>
   <NuxtLayout name="theme">
-    <PortalWorkspaceShell>
-      <div class="space-y-6">
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
+    <PortalWorkspaceShell
+      kicker="Direct Messaging"
+      title="Messages"
+      :subtitle="`1-to-1 communication on ${company?.name || 'this portal'}.`"
+    >
+      <template #header-actions>
+        <NuxtLink
+          :to="isEmployer ? '/employer/candidates' : '/employee/dashboard'"
+          class="px-4 py-2 text-sm"
+          :class="uiProfile.outlineBtnClass"
         >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Messages</h1>
-            <p class="text-sm text-slate-600">
-              1-to-1 communication on {{ company?.name || 'this portal' }}.
-            </p>
-          </div>
-          <NuxtLink
-            :to="isEmployer ? '/employer/candidates' : '/employee/dashboard'"
-            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            ← Back
-          </NuxtLink>
-        </div>
+          &larr; Back
+        </NuxtLink>
+      </template>
 
-        <div
-          v-if="!activeToken"
-          class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3"
-        >
-          <p class="text-base font-bold text-slate-900">Sign in to view conversations</p>
+      <template
+        #default="{
+          profile,
+          cardClass,
+          inputClass,
+          primaryBtnClass,
+          outlineBtnClass,
+          subPanelClass,
+        }"
+      >
+        <div v-if="!activeToken" class="p-10 text-center space-y-4" :class="cardClass">
+          <p class="text-base font-bold" :class="profile.headingClass">
+            Sign in to view conversations
+          </p>
           <div class="flex justify-center gap-3">
-            <NuxtLink
-              to="/employee/login"
-              class="px-5 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold"
-              >Candidate Login</NuxtLink
-            >
-            <NuxtLink
-              to="/employer/login"
-              class="px-5 py-2 border border-slate-300 text-slate-700 rounded-xl text-sm font-semibold"
-              >Employer Login</NuxtLink
-            >
+            <NuxtLink to="/employee/login" class="px-5 py-2 text-sm" :class="primaryBtnClass">
+              Candidate Login
+            </NuxtLink>
+            <NuxtLink to="/employer/login" class="px-5 py-2 text-sm" :class="outlineBtnClass">
+              Employer Login
+            </NuxtLink>
           </div>
         </div>
 
         <div v-else class="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <div
-            class="md:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden"
-          >
-            <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-900">
+          <div class="md:col-span-4 overflow-hidden" :class="cardClass">
+            <div
+              class="p-4 border-b font-bold text-sm"
+              :class="[profile.dividerClass, profile.headingClass]"
+            >
               Conversations
             </div>
-            <div v-if="conversations.length === 0" class="p-6 text-xs text-slate-500">
+            <div
+              v-if="conversations.length === 0"
+              class="p-6 text-xs"
+              :class="profile.mutedTextClass"
+            >
               No messages yet.
             </div>
-            <div v-else class="divide-y divide-slate-100">
+            <div v-else class="divide-y" :class="profile.dividerClass">
               <button
                 v-for="conv in conversations"
                 :key="conv.id"
                 type="button"
+                class="w-full text-left p-4 transition cursor-pointer"
+                :class="activeConvId === conv.id ? subPanelClass : ''"
                 @click="selectConversation(conv.id)"
-                class="w-full text-left p-4 hover:bg-slate-50 transition cursor-pointer"
-                :class="activeConvId === conv.id ? 'bg-primary-50/60' : ''"
               >
-                <p class="font-bold text-sm text-slate-900 truncate">
+                <p class="font-bold text-sm truncate" :class="profile.headingClass">
                   {{
                     isEmployer
                       ? conv.employee?.fullname
                       : conv.employer?.company_name || conv.employer?.fullname
                   }}
                 </p>
-                <p class="text-xs text-slate-500 truncate">
+                <p class="text-xs truncate" :class="profile.mutedTextClass">
                   {{ conv.subject || conv.job_posting?.title || 'Direct Chat' }}
                 </p>
               </button>
             </div>
           </div>
 
-          <div
-            class="md:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col min-h-[420px]"
-          >
+          <div class="md:col-span-8 flex flex-col min-h-[420px] overflow-hidden" :class="cardClass">
             <div
               v-if="!activeConvId"
-              class="flex-1 flex items-center justify-center p-8 text-sm text-slate-500"
+              class="flex-1 flex items-center justify-center p-8 text-sm"
+              :class="profile.mutedTextClass"
             >
               Select a conversation to read and send messages.
             </div>
             <template v-else>
-              <div class="p-4 border-b border-slate-100 font-bold text-sm text-slate-900">
+              <div
+                class="p-4 border-b font-bold text-sm"
+                :class="[profile.dividerClass, profile.headingClass]"
+              >
                 {{ activeConvSubject }}
               </div>
               <div class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[420px]">
@@ -102,7 +110,7 @@
                       (isEmployer && m.sender_type === 'Employer') ||
                       (!isEmployer && m.sender_type === 'Employee')
                         ? 'bg-primary-600 text-white'
-                        : 'bg-slate-100 text-slate-900'
+                        : subPanelClass
                     "
                   >
                     <p class="text-[11px] opacity-75 mb-0.5">{{ m.sender_name }}</p>
@@ -110,18 +118,24 @@
                   </div>
                 </div>
               </div>
-              <form @submit.prevent="sendMessage" class="p-4 border-t border-slate-100 flex gap-2">
+              <form
+                class="p-4 border-t flex gap-2"
+                :class="profile.dividerClass"
+                @submit.prevent="sendMessage"
+              >
                 <input
                   v-model="draftBody"
                   type="text"
                   required
                   placeholder="Write a message..."
-                  class="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-sm"
+                  class="flex-1 px-4 py-2.5 text-sm"
+                  :class="inputClass"
                 />
                 <button
                   type="submit"
                   :disabled="sending"
-                  class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm cursor-pointer"
+                  class="px-5 py-2.5 text-sm"
+                  :class="primaryBtnClass"
                 >
                   Send
                 </button>
@@ -129,7 +143,7 @@
             </template>
           </div>
         </div>
-      </div>
+      </template>
     </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
@@ -138,11 +152,13 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
 import { portalFetch } from '~/utils/api';
+import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
 const route = useRoute();
-const { company } = useThemeConfig();
+const { company, themeSlug } = useThemeConfig();
 const { token: empToken } = useEmployeeAuth();
 const { token: employerToken } = useEmployerAuth();
+const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 
 definePageMeta({
   layout: false,

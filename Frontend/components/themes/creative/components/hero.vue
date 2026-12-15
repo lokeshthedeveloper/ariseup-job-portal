@@ -9,6 +9,11 @@
     ]"
     :style="bannerAppearance.style"
   >
+    <PortalHeroPatternLayer
+      :pattern="bannerAppearance.resolvedPattern"
+      :is-dark="bannerAppearance.isDarkSurface"
+      :disabled="bannerAppearance.hasBannerImage"
+    />
     <div
       v-if="isDirectHeroOverlay"
       aria-hidden="true"
@@ -20,9 +25,14 @@
         :class="[
           bannerAppearance.isDarkSurface
             ? 'bg-slate-950/60 border-white/20 backdrop-blur-md text-white'
-            : 'bg-gradient-to-br from-primary-700 via-secondary-700 to-slate-900 border-primary-500/20 text-white',
+            : 'bg-gradient-to-br from-primary-700/90 via-secondary-700/90 to-slate-900/95 border-primary-500/20 text-white',
         ]"
       >
+        <PortalHeroPatternLayer
+          :pattern="bannerAppearance.resolvedPattern"
+          :is-dark="true"
+          :disabled="bannerAppearance.hasBannerImage"
+        />
         <div
           class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-2xl"
         />
@@ -99,6 +109,7 @@
 
 <script setup lang="ts">
 import HeroSearchForm from '~/components/website/shared/HeroSearchForm.vue';
+import PortalHeroPatternLayer from '~/components/website/shared/PortalHeroPatternLayer.vue';
 import { getHeroPaddingClass } from '~/utils/themeTokens';
 
 const {

@@ -500,7 +500,7 @@ class CompanyThemeController extends Controller
             'component_settings' => 'nullable|array',
             'component_settings.*' => 'nullable|array',
             'logo_size' => 'nullable|in:small,medium,large',
-            'home_banner_pattern' => 'nullable|in:auto,mesh-glow,geometric-grid,diagonal-stripes,dot-matrix,topographic-waves,duotone-rings,solid-minimal',
+            'home_banner_pattern' => 'nullable|in:auto,mesh-glow,silk-sweep,layered-ocean,dual-crest,auroral-ribbons,fluid-blobs,pearl-crest,duotone-rings,solid-minimal,floating-bubbles,hover-spotlight,parallax-waves,orbital-bokeh,prism-beams,nordic-chevrons,spiral-vortex,thin-flow,spider-web,leaf-waves,tidal-lines,prisma-fold,geometric-grid,diagonal-stripes,dot-matrix,topographic-waves',
             'font_family' => 'nullable|string|max:80',
             'layout_structure' => 'nullable|in:default,corporate,modern,startup,full,fluid,wide,boxed,standard,contained,narrow,compact',
             'header_config' => 'nullable|array',
@@ -581,6 +581,21 @@ class CompanyThemeController extends Controller
             'jobs_limit',
             'companies_limit',
             'enable_slider',
+            'show_header_card',
+            'show_sidebar',
+            'show_stats',
+            'show_trend_chart',
+            'show_work_mode_chart',
+            'show_pipeline_funnel',
+            'show_interviews',
+            'show_applications',
+            'show_recommended_jobs',
+            'show_identity_card',
+            'show_toolkit_card',
+            'show_recent_jobs',
+            'show_pulse',
+            'show_team',
+            'show_shortcuts',
         ];
 
         $booleanKeys = [
@@ -599,13 +614,40 @@ class CompanyThemeController extends Controller
             'enable_slider',
         ];
 
+        $visibilityToggleKeys = [
+            'show_header_card',
+            'show_sidebar',
+            'show_stats',
+            'show_trend_chart',
+            'show_work_mode_chart',
+            'show_pipeline_funnel',
+            'show_interviews',
+            'show_applications',
+            'show_recommended_jobs',
+            'show_identity_card',
+            'show_toolkit_card',
+            'show_recent_jobs',
+            'show_pulse',
+            'show_team',
+            'show_shortcuts',
+        ];
+
         $clean = [];
         foreach ($allowedKeys as $key) {
             if (! array_key_exists($key, $raw)) {
                 continue;
             }
             $val = $raw[$key];
-            if (in_array($key, $booleanKeys, true)) {
+            if (in_array($key, $visibilityToggleKeys, true)) {
+                if (is_bool($val)) {
+                    $clean[$key] = $val ? 'show' : 'hide';
+                } elseif (is_string($val)) {
+                    $norm = strtolower(trim($val));
+                    $clean[$key] = in_array($norm, ['auto', 'show', 'hide'], true) ? $norm : 'auto';
+                } else {
+                    $clean[$key] = 'auto';
+                }
+            } elseif (in_array($key, $booleanKeys, true)) {
                 $clean[$key] = filter_var($val, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $val;
             } elseif (is_string($val)) {
                 $trimmed = mb_substr(trim($val), 0, 500);

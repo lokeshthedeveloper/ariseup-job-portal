@@ -602,8 +602,8 @@
                 {{ job.vacancies }} opening(s) &bull; {{ job.views_count }} views
               </p>
 
-              <div v-if="applySuccess" :class="successBannerClass">{{ applySuccess }}</div>
-              <div v-if="applyError" :class="errorBannerClass">{{ applyError }}</div>
+              <ThemeAlertBanner variant="success" :message="applySuccess" />
+              <ThemeAlertBanner variant="error" :message="applyError" />
 
               <template v-if="employeeToken">
                 <button
@@ -630,7 +630,7 @@
                     <select
                       v-model="applyForm.resume_id"
                       class="w-full px-3 py-2 text-xs outline-none"
-                      :class="inputClass"
+                      :class="selectClass"
                     >
                       <option :value="null">Use Default Profile Resume</option>
                       <option v-for="r in candidateResumes" :key="r.id" :value="r.id">
@@ -649,7 +649,7 @@
                       v-model="applyForm.screening_answers[sq.question_key]"
                       :required="sq.is_required"
                       class="w-full px-3 py-2 text-xs outline-none"
-                      :class="inputClass"
+                      :class="selectClass"
                     >
                       <option value="">Select option</option>
                       <option v-for="opt in sq.options" :key="opt" :value="opt">{{ opt }}</option>
@@ -673,7 +673,7 @@
                       rows="3"
                       placeholder="Brief note for the hiring team..."
                       class="w-full px-3 py-2 text-xs outline-none"
-                      :class="inputClass"
+                      :class="textareaClass"
                     />
                   </div>
 
@@ -780,6 +780,7 @@ import { computed, reactive, ref } from 'vue';
 import { useEmployeeAuth } from '~/composables/useEmployeeAuth';
 import { portalFetch } from '~/utils/api';
 import { normalizeThemeSlug } from '~/utils/themeTokens';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import ThemeBreadcrumb from './shared/ThemeBreadcrumb.vue';
 import ThemeEmptyState from './shared/ThemeEmptyState.vue';
 
@@ -801,12 +802,12 @@ const {
   profile,
   cardClass,
   inputClass,
+  selectClass,
+  textareaClass,
   buttonClass,
   containerClass,
   sectionFrameClass,
   spacingClass,
-  errorBannerClass,
-  successBannerClass,
 } = useResolvedSectionTheme('job-details', {
   button_text: 'Apply with Your Profile',
 });

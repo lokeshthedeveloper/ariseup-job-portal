@@ -150,17 +150,29 @@ const emit = defineEmits(['close']);
 const { primaryNavLinks, showEmployerMenu, showReferralMenu, activeSession, handleLogout } =
   usePortalNavigation();
 
-const isDark = computed(() => props.variant === 'dark');
-const isBold = computed(() => props.variant === 'bold');
+const { themeSlug } = useThemeConfig();
+const isDark = computed(() => props.variant === 'dark' || themeSlug.value === 'dark-theme');
+const isBold = computed(() => props.variant === 'bold' || themeSlug.value === 'bold');
+const isClassic = computed(() => props.variant === 'classic' || themeSlug.value === 'classic');
 
 const dividerClass = computed(() =>
-  isDark.value ? 'border-slate-700' : isBold.value ? 'border-slate-950' : 'border-slate-200',
+  isDark.value
+    ? 'border-slate-700'
+    : isBold.value
+      ? 'border-slate-950'
+      : isClassic.value
+        ? 'border-stone-300'
+        : 'border-slate-200',
 );
 
 const wrapperClass = computed(() => {
   const palette = isDark.value
     ? 'bg-slate-900 border-slate-700 text-slate-200'
-    : 'bg-white border-slate-200 text-slate-700';
+    : isBold.value
+      ? 'bg-amber-50 border-slate-950 text-slate-950'
+      : isClassic.value
+        ? 'bg-stone-50 border-stone-300 text-stone-800 font-serif'
+        : 'bg-white border-slate-200 text-slate-700';
 
   if (props.mobileMenuStyle === 'fullscreen') {
     return `fixed inset-0 z-50 p-6 overflow-y-auto space-y-5 ${palette}`;
@@ -168,7 +180,7 @@ const wrapperClass = computed(() => {
   if (props.mobileMenuStyle === 'drawer') {
     return `fixed inset-y-0 left-0 w-72 max-w-[85vw] z-50 p-6 overflow-y-auto shadow-2xl border-r space-y-5 ${palette}`;
   }
-  return `mt-4 pb-4 border-t pt-4 space-y-4 ${dividerClass.value} ${isDark.value ? 'text-slate-200' : 'text-slate-700'}`;
+  return `mt-4 pb-4 border-t pt-4 space-y-4 ${dividerClass.value} ${isDark.value ? 'text-slate-200' : isBold.value ? 'text-slate-950' : 'text-slate-700'}`;
 });
 
 const onLogout = async () => {

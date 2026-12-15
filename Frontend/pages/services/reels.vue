@@ -1,79 +1,82 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]" :class="getSectionFrameClass(layoutStructure)">
-      <div :class="[getLayoutContainerClass(layoutStructure), 'space-y-6']">
-        <div
-          class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3"
-        >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">{{ t('reelsHeading') }}</h1>
-            <p class="text-xs text-slate-600">{{ t('hubSubtitle') }}</p>
-          </div>
-          <div class="flex gap-2">
-            <button
-              type="button"
-              @click="toggleLocale"
-              class="px-3 py-1.5 bg-amber-100 text-amber-900 rounded-xl text-xs font-bold cursor-pointer"
-            >
-              {{ locale === 'en' ? 'हिंदी (HI)' : 'English (EN)' }}
-            </button>
-            <NuxtLink
-              to="/services"
-              class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700"
-            >
-              ← Services Hub
-            </NuxtLink>
-          </div>
+    <PortalWorkspaceShell
+      kicker="Helper Work Reels"
+      :title="t('reelsHeading')"
+      :subtitle="t('hubSubtitle')"
+    >
+      <template #header-actions>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="px-3.5 py-2 text-xs cursor-pointer"
+            :class="uiProfile.outlineBtnClass"
+            @click="toggleLocale"
+          >
+            {{ locale === 'en' ? 'हिंदी (HI)' : 'English (EN)' }}
+          </button>
+          <NuxtLink to="/services" class="px-3.5 py-2 text-xs" :class="uiProfile.outlineBtnClass">
+            ← Services Hub
+          </NuxtLink>
         </div>
+      </template>
 
+      <template #default="{ profile, cardClass, inputClass, primaryBtnClass, outlineBtnClass }">
         <form
           v-if="employeeToken"
+          class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-3"
+          :class="cardClass"
           @submit.prevent="publishReel"
-          class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-3"
         >
           <input
             v-model="reelForm.caption_en"
             type="text"
             required
             placeholder="Work showcase caption (EN)"
-            class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+            class="px-3 py-2 text-sm"
+            :class="inputClass"
           />
           <input
             v-model="reelForm.caption_hi"
             type="text"
             placeholder="कार्य विवरण (हिंदी)"
-            class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+            class="px-3 py-2 text-sm"
+            :class="inputClass"
           />
           <div class="flex gap-2">
             <input
               v-model="reelForm.video_url"
               type="url"
               placeholder="Video / Portfolio URL"
-              class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="flex-1 px-3 py-2 text-sm"
+              :class="inputClass"
             />
-            <button
-              type="submit"
-              class="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold cursor-pointer"
-            >
+            <button type="submit" class="px-4 py-2 text-xs cursor-pointer" :class="primaryBtnClass">
               {{ t('postReel') }}
             </button>
           </div>
         </form>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <ThemeEmptyState
+          v-if="reels.length === 0"
+          title="No showcase reels yet"
+          description="Published service showcase clips will appear here."
+        />
+        <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div
             v-for="reel in reels"
             :key="reel.id"
-            class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"
+            class="p-5 space-y-3"
+            :class="[cardClass, profile.motionClass]"
           >
-            <p class="text-xs font-semibold text-primary-600">
+            <p class="text-xs font-bold uppercase tracking-wider" :class="profile.badgeClass">
               {{
                 locale === 'hi'
                   ? reel.service_category?.name_hi || 'कार्य रील'
                   : reel.service_category?.name_en || 'Work Showcase'
               }}
             </p>
-            <p class="text-sm font-medium text-slate-900">
+            <p class="text-sm font-medium" :class="profile.headingClass">
               {{ locale === 'hi' && reel.caption_hi ? reel.caption_hi : reel.caption_en }}
             </p>
             <a
@@ -81,35 +84,43 @@
               :href="reel.video_url"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-xs text-indigo-600 hover:underline break-all"
+              class="text-xs break-all block"
+              :class="profile.linkClass"
             >
               {{ reel.video_url }}
             </a>
-            <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
-              <span class="text-slate-500">❤ {{ reel.likes_count }}</span>
+            <div
+              class="pt-2 border-t flex justify-between items-center text-xs"
+              :class="profile.dividerClass"
+            >
+              <span :class="profile.mutedTextClass">❤ {{ reel.likes_count }}</span>
               <button
                 type="button"
+                class="px-3 py-1 text-xs cursor-pointer"
+                :class="outlineBtnClass"
                 @click="like(reel.id)"
-                class="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-lg cursor-pointer"
               >
                 {{ t('likeReel') }}
               </button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
 import { portalFetch } from '~/utils/api';
-import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
+import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
 definePageMeta({ layout: false });
 
-const { company, layoutStructure } = useThemeConfig();
+const { company, themeSlug } = useThemeConfig();
+const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 const { locale, toggleLocale, t } = useHyperlocalLocale();
 const { token: employeeToken } = useEmployeeAuth();
 

@@ -1,7 +1,7 @@
 <template>
   <aside
     v-if="isVisible"
-    class="bg-slate-100 border-b lg:border-b-0 lg:border-r-2 border-slate-300 shrink-0 transition-all duration-200"
+    class="hidden lg:block bg-slate-100 border-r-2 border-slate-300 shrink-0 transition-all duration-200"
     :class="widthClass"
     :style="containerStyle"
   >

@@ -1,639 +1,795 @@
 <template>
-  <form @submit.prevent="submitForm" class="space-y-8">
-    <div
-      v-if="errorMessage"
-      class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-    >
-      {{ errorMessage }}
+  <form class="space-y-6" @submit.prevent="submitForm">
+    <ThemeAlertBanner variant="error" :message="errorMessage" />
+
+    <!-- Top Flotta Action Header -->
+    <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3" :class="cardClass">
+      <div class="min-w-0">
+        <h2 class="text-base sm:text-lg truncate" :class="profile.headingClass">
+          {{ form.title || 'New Job Requisition' }}
+        </h2>
+        <p class="text-xs truncate" :class="profile.mutedTextClass">
+          {{ form.display_company_name || 'Your Organization' }} &bull;
+          {{ formatLabel(form.engagement_model) }}
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <NuxtLink
+          to="/employer/jobs"
+          class="px-4 py-2 text-xs sm:text-sm"
+          :class="profile.outlineBtnClass"
+        >
+          Cancel
+        </NuxtLink>
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="px-5 py-2 text-xs sm:text-sm disabled:opacity-60"
+          :class="buttonClass"
+        >
+          {{ submitting ? 'Saving Job...' : submitLabel || 'Publish Job Posting' }}
+        </button>
+      </div>
     </div>
 
-    <!-- Section 1: Core Info -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-        1. Core Job Details
-      </h2>
+    <!-- Two-Zone Flotta Layout -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div class="xl:col-span-8 space-y-6">
+        <!-- Section 1: Core Info -->
+        <div class="p-6 space-y-4" :class="cardClass">
+          <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
+            1. Core Role &amp; Engagement Model
+          </h3>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1">Job Title *</label>
-          <input
-            v-model="form.title"
-            type="text"
-            required
-            placeholder="e.g. Senior Laravel & Vue Developer"
-            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1"
-            >Display Company Name *</label
-          >
-          <input
-            v-model="form.display_company_name"
-            type="text"
-            required
-            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-          />
-        </div>
-      </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass"
+                >Job Title *</label
+              >
+              <input
+                v-model="form.title"
+                type="text"
+                required
+                placeholder="e.g. Senior Laravel & Vue Developer"
+                class="w-full px-4 py-2.5 text-sm"
+                :class="inputClass"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                Display Company Name *
+              </label>
+              <input
+                v-model="form.display_company_name"
+                type="text"
+                required
+                class="w-full px-4 py-2.5 text-sm"
+                :class="inputClass"
+              />
+            </div>
+          </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Master Job Title</label>
-          <select
-            v-model="form.job_title_id"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">Custom / Other</option>
-            <option v-for="jt in meta.job_titles || []" :key="jt.id" :value="jt.id">
-              {{ jt.name }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Employment Type *</label>
-          <select
-            v-model="form.employment_type"
-            required
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option v-for="et in meta.employment_types || []" :key="et" :value="et">
-              {{ formatLabel(et) }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Work Mode *</label>
-          <select
-            v-model="form.work_mode"
-            required
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option v-for="wm in meta.work_modes || []" :key="wm" :value="wm">
-              {{ formatLabel(wm) }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Posting Tier</label>
-          <select
-            v-model="form.posting_tier"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option v-for="pt in meta.posting_tiers || []" :key="pt" :value="pt">
-              {{ formatLabel(pt) }}
-            </option>
-          </select>
-        </div>
-      </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Master Job Title</label
+              >
+              <select
+                v-model="form.job_title_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+              >
+                <option :value="null">Custom / Other</option>
+                <option v-for="jt in meta.job_titles || []" :key="jt.id" :value="jt.id">
+                  {{ jt.name }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Employment Type *</label
+              >
+              <select
+                v-model="form.employment_type"
+                required
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+              >
+                <option v-for="et in meta.employment_types || []" :key="et" :value="et">
+                  {{ formatLabel(et) }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Work Mode *</label
+              >
+              <select
+                v-model="form.work_mode"
+                required
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+              >
+                <option v-for="wm in meta.work_modes || []" :key="wm" :value="wm">
+                  {{ formatLabel(wm) }}
+                </option>
+              </select>
+            </div>
+          </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Vacancies *</label>
-          <input
-            v-model.number="form.vacancies"
-            type="number"
-            min="1"
-            required
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
-          />
+          <div class="pt-3 border-t space-y-3" :class="profile.dividerClass">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                  Recruitment Engagement Model
+                </label>
+                <select
+                  v-model="form.engagement_model"
+                  class="w-full px-3 py-2.5 text-sm"
+                  :class="selectClass"
+                >
+                  <option value="self_managed">Model 1: Self-Managed Job</option>
+                  <option value="company_assisted">Model 2: Company-Assisted Recruitment</option>
+                  <option value="fixed_interview_package">
+                    Model 3: Fixed-Payment Interview Package
+                  </option>
+                  <option value="fixed_hiring_package">
+                    Model 4: Fixed-Payment Hiring Package
+                  </option>
+                  <option value="success_fee">Model 5: Success-Fee Recruitment</option>
+                  <option value="referral_campaign">Model 6: Referral Campaign</option>
+                </select>
+              </div>
+              <div
+                v-if="
+                  form.engagement_model === 'fixed_interview_package' ||
+                  form.engagement_model === 'fixed_hiring_package'
+                "
+              >
+                <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                  Included Interviews Cap
+                </label>
+                <input
+                  v-model.number="form.max_interviews"
+                  type="number"
+                  min="1"
+                  placeholder="10 or 20"
+                  class="w-full px-3 py-2.5 text-sm"
+                  :class="inputClass"
+                />
+              </div>
+              <div v-if="form.engagement_model === 'success_fee'">
+                <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                  Success Fee % (Annual CTC)
+                </label>
+                <input
+                  v-model.number="form.success_fee_percentage"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  placeholder="8.33"
+                  class="w-full px-3 py-2.5 text-sm"
+                  :class="inputClass"
+                />
+              </div>
+              <div v-if="form.engagement_model === 'referral_campaign'">
+                <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                  Campaign Budget &amp; Reward/Hire
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    v-model.number="form.campaign_budget"
+                    type="number"
+                    min="0"
+                    placeholder="Budget"
+                    class="w-full px-3 py-2 text-sm"
+                    :class="inputClass"
+                  />
+                  <input
+                    v-model.number="form.reward_per_hire"
+                    type="number"
+                    min="0"
+                    placeholder="Reward/Hire"
+                    class="w-full px-3 py-2 text-sm"
+                    :class="inputClass"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
-          <select
-            v-model="form.status"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option value="active">Active</option>
-            <option value="draft">Draft</option>
-            <option value="inactive">Paused / Inactive</option>
-            <option value="closed">Closed</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Visibility</label>
-          <select
-            v-model="form.visibility"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option value="tenant_only">This Portal Only</option>
-            <option value="shared_network">Shared Partner Network</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="pt-3 border-t border-slate-100 space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Section 2: Location -->
+        <div class="p-6 space-y-4" :class="cardClass">
+          <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
+            2. Work Location
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                Country
+              </label>
+              <select
+                v-model="form.country_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+                @change="onCountryChange"
+              >
+                <option :value="null">Country</option>
+                <option v-for="c in meta.countries || []" :key="c.id" :value="c.id">
+                  {{ c.name }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >State</label
+              >
+              <select
+                v-model="form.state_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+                @change="onStateChange"
+              >
+                <option :value="null">State</option>
+                <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >District</label
+              >
+              <select
+                v-model="form.district_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+                @change="onDistrictChange"
+              >
+                <option :value="null">District</option>
+                <option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >City</label
+              >
+              <select
+                v-model="form.city_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+              >
+                <option :value="null">City</option>
+                <option v-for="ct in cities" :key="ct.id" :value="ct.id">{{ ct.name }}</option>
+              </select>
+            </div>
+          </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1"
-              >Recruitment Engagement Model</label
-            >
-            <select
-              v-model="form.engagement_model"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-            >
-              <option value="self_managed">Model 1: Self-Managed Job</option>
-              <option value="company_assisted">Model 2: Company-Assisted Recruitment</option>
-              <option value="fixed_interview_package">
-                Model 3: Fixed-Payment Interview Package
-              </option>
-              <option value="fixed_hiring_package">Model 4: Fixed-Payment Hiring Package</option>
-              <option value="success_fee">Model 5: Success-Fee Recruitment</option>
-              <option value="referral_campaign">Model 6: Referral Campaign</option>
-            </select>
+            <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+              Locality / City Text
+            </label>
+            <input
+              v-model="form.location_text"
+              type="text"
+              placeholder="e.g. Koramangala, Bengaluru (or Remote)"
+              class="w-full px-4 py-2.5 text-sm"
+              :class="inputClass"
+            />
           </div>
-          <div
-            v-if="
-              form.engagement_model === 'fixed_interview_package' ||
-              form.engagement_model === 'fixed_hiring_package'
-            "
+        </div>
+
+        <!-- Section 3: Experience, Salary & Benefits -->
+        <div class="p-6 space-y-4" :class="cardClass">
+          <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
+            3. Experience, Compensation &amp; Perks
+          </h3>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Min Exp (Yrs)</label
+              >
+              <input
+                v-model.number="form.exp_min_years"
+                type="number"
+                min="0"
+                max="40"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Max Exp (Yrs)</label
+              >
+              <input
+                v-model.number="form.exp_max_years"
+                type="number"
+                min="0"
+                max="40"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Salary Basis</label
+              >
+              <select
+                v-model="form.salary_type"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
+              >
+                <option v-for="st in meta.salary_types || []" :key="st" :value="st">
+                  {{ formatLabel(st) }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Currency</label
+              >
+              <input
+                v-model="form.currency"
+                type="text"
+                maxlength="3"
+                class="w-full px-3 py-2 text-sm uppercase"
+                :class="inputClass"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Salary Min</label
+              >
+              <input
+                v-model.number="form.salary_min"
+                type="number"
+                min="0"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Salary Max</label
+              >
+              <input
+                v-model.number="form.salary_max"
+                type="number"
+                min="0"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
+              />
+            </div>
+          </div>
+
+          <label
+            class="inline-flex items-center gap-2 text-sm cursor-pointer"
+            :class="profile.bodyTextClass"
           >
-            <label class="block text-xs font-bold text-slate-600 mb-1"
-              >Included Interviews Cap</label
+            <input v-model="form.hide_salary" type="checkbox" :class="profile.checkboxClass" />
+            <span>Hide salary range from candidates</span>
+          </label>
+
+          <div>
+            <label class="block text-xs font-bold mb-2" :class="profile.bodyTextClass"
+              >Additional Benefits</label
             >
-            <input
-              v-model.number="form.max_interviews"
-              type="number"
-              min="1"
-              placeholder="10 or 20"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
+            <div class="flex flex-wrap gap-2">
+              <label
+                v-for="(label, key) in meta.benefits_options || {}"
+                :key="key"
+                class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium cursor-pointer border"
+                :class="
+                  form.benefits.includes(String(key))
+                    ? profile.tabActiveClass
+                    : profile.subPanelClass
+                "
+              >
+                <input
+                  v-model="form.benefits"
+                  :value="String(key)"
+                  type="checkbox"
+                  :class="profile.checkboxClass"
+                />
+                <span>{{ label }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Qualifications, Role & Skills -->
+        <div class="p-6 space-y-4" :class="cardClass">
+          <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
+            4. Category, Qualifications &amp; Skills
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Industry</label
+              >
+              <select
+                v-model="form.industry_id"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
+              >
+                <option :value="null">Any Industry</option>
+                <option v-for="ind in meta.industries || []" :key="ind.id" :value="ind.id">
+                  {{ ind.name }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Department</label
+              >
+              <select
+                v-model="form.department_id"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
+              >
+                <option :value="null">Any Department</option>
+                <option v-for="d in meta.departments || []" :key="d.id" :value="d.id">
+                  {{ d.name }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Job Role</label
+              >
+              <select
+                v-model="form.job_role_id"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
+              >
+                <option :value="null">Select Role</option>
+                <option v-for="jr in meta.job_roles || []" :key="jr.id" :value="jr.id">
+                  {{ jr.name }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Min Qualification</label
+              >
+              <select
+                v-model="form.qualification_id"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
+              >
+                <option :value="null">Any Qualification</option>
+                <option v-for="ed in meta.educations || []" :key="ed.id" :value="ed.id">
+                  {{ ed.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1.5" :class="profile.bodyTextClass"
+                >Required Skills</label
+              >
+              <div
+                class="max-h-40 overflow-y-auto p-3 flex flex-wrap gap-2"
+                :class="profile.subPanelClass"
+              >
+                <label
+                  v-for="sk in meta.skills || []"
+                  :key="sk.id"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer border"
+                  :class="
+                    form.skill_ids.includes(sk.id)
+                      ? profile.tabActiveClass
+                      : profile.tabInactiveClass
+                  "
+                >
+                  <input
+                    v-model="form.skill_ids"
+                    :value="sk.id"
+                    type="checkbox"
+                    :class="profile.checkboxClass"
+                  />
+                  <span>{{ sk.name }}</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold mb-1.5" :class="profile.bodyTextClass">
+                Spoken Languages (Optional)
+              </label>
+              <div
+                class="max-h-40 overflow-y-auto p-3 flex flex-wrap gap-2"
+                :class="profile.subPanelClass"
+              >
+                <label
+                  v-for="lg in meta.languages || []"
+                  :key="lg.id"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs cursor-pointer border"
+                  :class="
+                    form.language_ids.includes(lg.id)
+                      ? profile.tabActiveClass
+                      : profile.tabInactiveClass
+                  "
+                >
+                  <input
+                    v-model="form.language_ids"
+                    :value="lg.id"
+                    type="checkbox"
+                    :class="profile.checkboxClass"
+                  />
+                  <span>{{ lg.name }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Description, Direct Call & Screening Questions -->
+        <div class="p-6 space-y-5" :class="cardClass">
+          <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
+            5. Job Description, Direct Call &amp; Screening
+          </h3>
+
+          <div>
+            <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass"
+              >Job Description *</label
+            >
+            <textarea
+              v-model="form.description"
+              rows="5"
+              required
+              placeholder="Describe the role, impact, and tech stack..."
+              class="w-full px-4 py-3 text-sm"
+              :class="textareaClass"
             />
           </div>
-          <div v-if="form.engagement_model === 'success_fee'">
-            <label class="block text-xs font-bold text-slate-600 mb-1"
-              >Success Fee % (Annual CTC)</label
-            >
-            <input
-              v-model.number="form.success_fee_percentage"
-              type="number"
-              step="0.01"
-              min="0"
-              max="100"
-              placeholder="8.33"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
-            />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                Key Responsibilities
+              </label>
+              <textarea
+                v-model="form.responsibilities"
+                rows="4"
+                class="w-full px-4 py-3 text-sm"
+                :class="textareaClass"
+              />
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                  Eligibility Criteria
+                </label>
+                <textarea
+                  v-model="form.eligibility"
+                  rows="2"
+                  class="w-full px-4 py-2 text-sm"
+                  :class="textareaClass"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
+                  Tags (comma separated)
+                </label>
+                <input
+                  v-model="form.tags_input"
+                  type="text"
+                  placeholder="Urgent, Immediate Joiner, Backend"
+                  class="w-full px-4 py-2 text-sm"
+                  :class="inputClass"
+                />
+              </div>
+            </div>
           </div>
-          <div v-if="form.engagement_model === 'referral_campaign'">
-            <label class="block text-xs font-bold text-slate-600 mb-1"
-              >Campaign Budget &amp; Reward/Hire</label
+
+          <!-- Direct Call Timings -->
+          <div class="p-4 space-y-3" :class="profile.subPanelClass">
+            <label
+              class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer"
+              :class="profile.headingClass"
             >
-            <div class="grid grid-cols-2 gap-2">
               <input
-                v-model.number="form.campaign_budget"
-                type="number"
-                min="0"
-                placeholder="Budget"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                v-model="form.allow_direct_call"
+                type="checkbox"
+                :class="profile.checkboxClass"
+              />
+              <span>Allow candidates to call recruiter directly?</span>
+            </label>
+            <div v-if="form.allow_direct_call" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input
+                v-model="form.recruiter_name"
+                type="text"
+                required
+                placeholder="Recruiter Name *"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
               <input
-                v-model.number="form.reward_per_hire"
-                type="number"
-                min="0"
-                placeholder="Reward/Hire"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                v-model="form.recruiter_phone"
+                type="tel"
+                required
+                placeholder="Recruiter Phone *"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
+              <input
+                v-model="form.call_timing"
+                type="text"
+                required
+                placeholder="10:00 AM - 6:00 PM (Mon-Sat) *"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
+              />
+            </div>
+          </div>
+
+          <!-- Screening Questions -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm uppercase tracking-wider" :class="profile.headingClass">
+                Candidate Screening Questions
+              </h4>
+              <button
+                type="button"
+                class="text-xs font-semibold hover:underline cursor-pointer"
+                :class="profile.isDark ? 'text-primary-400' : 'text-primary-600'"
+                @click="addCustomQuestion"
+              >
+                + Add Custom Question
+              </button>
+            </div>
+            <div
+              v-for="(q, idx) in form.screening_questions"
+              :key="idx"
+              class="p-3 flex flex-wrap items-center gap-3"
+              :class="profile.subPanelClass"
+            >
+              <input
+                v-model="q.question_text"
+                type="text"
+                required
+                class="flex-1 min-w-[220px] px-3 py-1.5 text-sm"
+                :class="inputClass"
+              />
+              <label
+                class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+                :class="profile.bodyTextClass"
+              >
+                <input v-model="q.is_enabled" type="checkbox" :class="profile.checkboxClass" />
+                <span>Enabled</span>
+              </label>
+              <label
+                class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+                :class="profile.bodyTextClass"
+              >
+                <input v-model="q.is_required" type="checkbox" :class="profile.checkboxClass" />
+                <span>Required</span>
+              </label>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Section 2: Location -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-        2. Work Location
-      </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Country</label>
-          <select
-            v-model="form.country_id"
-            @change="onCountryChange"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">Country</option>
-            <option v-for="c in meta.countries || []" :key="c.id" :value="c.id">
-              {{ c.name }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">State</label>
-          <select
-            v-model="form.state_id"
-            @change="onStateChange"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">State</option>
-            <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">District</label>
-          <select
-            v-model="form.district_id"
-            @change="onDistrictChange"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">District</option>
-            <option v-for="d in districts" :key="d.id" :value="d.id">{{ d.name }}</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">City</label>
-          <select
-            v-model="form.city_id"
-            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">City</option>
-            <option v-for="ct in cities" :key="ct.id" :value="ct.id">{{ ct.name }}</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1">Locality / City Text</label>
-        <input
-          v-model="form.location_text"
-          type="text"
-          placeholder="e.g. Koramangala, Bengaluru (or Remote)"
-          class="w-full px-4 py-2.5 border border-slate-300 rounded-xl"
-        />
-      </div>
-    </div>
-
-    <!-- Section 3: Experience, Salary & Benefits -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-        3. Experience, Compensation & Perks
-      </h2>
-      <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Min Exp (Yrs)</label>
-          <input
-            v-model.number="form.exp_min_years"
-            type="number"
-            min="0"
-            max="40"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Max Exp (Yrs)</label>
-          <input
-            v-model.number="form.exp_max_years"
-            type="number"
-            min="0"
-            max="40"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Salary Basis</label>
-          <select
-            v-model="form.salary_type"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option v-for="st in meta.salary_types || []" :key="st" :value="st">
-              {{ formatLabel(st) }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Currency</label>
-          <input
-            v-model="form.currency"
-            type="text"
-            maxlength="3"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm uppercase"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Salary Min</label>
-          <input
-            v-model.number="form.salary_min"
-            type="number"
-            min="0"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Salary Max</label>
-          <input
-            v-model.number="form.salary_max"
-            type="number"
-            min="0"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-          />
-        </div>
-      </div>
-
-      <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-        <input
-          v-model="form.hide_salary"
-          type="checkbox"
-          class="rounded border-slate-300 text-primary-600"
-        />
-        <span>Hide salary range from candidates</span>
-      </label>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-2">Additional Benefits</label>
-        <div class="flex flex-wrap gap-2">
-          <label
-            v-for="(label, key) in meta.benefits_options || {}"
-            :key="key"
-            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer"
-            :class="
-              form.benefits.includes(String(key))
-                ? 'bg-primary-50 border-primary-300 text-primary-700'
-                : 'bg-slate-50 border-slate-200 text-slate-700'
-            "
-          >
-            <input
-              v-model="form.benefits"
-              :value="String(key)"
-              type="checkbox"
-              class="rounded border-slate-300 text-primary-600"
-            />
-            <span>{{ label }}</span>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Section 4: Qualifications, Role & Skills -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-        4. Category, Qualifications & Skills
-      </h2>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Industry</label>
-          <select
-            v-model="form.industry_id"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">Any Industry</option>
-            <option v-for="ind in meta.industries || []" :key="ind.id" :value="ind.id">
-              {{ ind.name }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Department</label>
-          <select
-            v-model="form.department_id"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">Any Department</option>
-            <option v-for="d in meta.departments || []" :key="d.id" :value="d.id">
-              {{ d.name }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Job Role</label>
-          <select
-            v-model="form.job_role_id"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">Select Role</option>
-            <option v-for="jr in meta.job_roles || []" :key="jr.id" :value="jr.id">
-              {{ jr.name }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Min Qualification</label>
-          <select
-            v-model="form.qualification_id"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          >
-            <option :value="null">Any Qualification</option>
-            <option v-for="ed in meta.educations || []" :key="ed.id" :value="ed.id">
-              {{ ed.name }}
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Required Skills</label>
-          <div
-            class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-3 flex flex-wrap gap-2"
-          >
-            <label
-              v-for="sk in meta.skills || []"
-              :key="sk.id"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs cursor-pointer"
-              :class="
-                form.skill_ids.includes(sk.id)
-                  ? 'bg-primary-50 border-primary-300 text-primary-700'
-                  : 'bg-slate-50 border-slate-200 text-slate-700'
-              "
-            >
-              <input
-                v-model="form.skill_ids"
-                :value="sk.id"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>{{ sk.name }}</span>
-            </label>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5"
-            >Spoken Languages (Optional)</label
-          >
-          <div
-            class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-3 flex flex-wrap gap-2"
-          >
-            <label
-              v-for="lg in meta.languages || []"
-              :key="lg.id"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs cursor-pointer"
-              :class="
-                form.language_ids.includes(lg.id)
-                  ? 'bg-primary-50 border-primary-300 text-primary-700'
-                  : 'bg-slate-50 border-slate-200 text-slate-700'
-              "
-            >
-              <input
-                v-model="form.language_ids"
-                :value="lg.id"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>{{ lg.name }}</span>
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Section 5: Description, Direct Call & Screening Questions -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-xs">
-      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-        5. Job Description, Direct Call & Screening
-      </h2>
-
-      <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-1">Job Description *</label>
-        <textarea
-          v-model="form.description"
-          rows="5"
-          required
-          placeholder="Describe the role, impact, and tech stack..."
-          class="w-full px-4 py-3 border border-slate-300 rounded-xl"
-        ></textarea>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1"
-            >Key Responsibilities</label
-          >
-          <textarea
-            v-model="form.responsibilities"
-            rows="4"
-            class="w-full px-4 py-3 border border-slate-300 rounded-xl"
-          ></textarea>
-        </div>
-        <div class="space-y-3">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1"
-              >Eligibility Criteria</label
-            >
-            <textarea
-              v-model="form.eligibility"
-              rows="2"
-              class="w-full px-4 py-2 border border-slate-300 rounded-xl"
-            ></textarea>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1"
-              >Tags (comma separated)</label
-            >
-            <input
-              v-model="form.tags_input"
-              type="text"
-              placeholder="Urgent, Immediate Joiner, Backend"
-              class="w-full px-4 py-2 border border-slate-300 rounded-xl"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Direct Call Timings -->
-      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-        <label
-          class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer"
-        >
-          <input
-            v-model="form.allow_direct_call"
-            type="checkbox"
-            class="rounded border-slate-300 text-primary-600"
-          />
-          <span>Allow candidates to call recruiter directly?</span>
-        </label>
-        <div v-if="form.allow_direct_call" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <input
-            v-model="form.recruiter_name"
-            type="text"
-            required
-            placeholder="Recruiter Name *"
-            class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          />
-          <input
-            v-model="form.recruiter_phone"
-            type="tel"
-            required
-            placeholder="Recruiter Phone *"
-            class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          />
-          <input
-            v-model="form.call_timing"
-            type="text"
-            required
-            placeholder="10:00 AM - 6:00 PM (Mon-Sat) *"
-            class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-          />
-        </div>
-      </div>
-
-      <!-- Screening Questions -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">
-            Candidate Screening Questions
+      <!-- Publishing Sidebar (Left on Classic/Bold/Professional/Corporate, Right Elsewhere) -->
+      <aside
+        class="xl:col-span-4 space-y-5 xl:sticky xl:top-24"
+        :class="
+          ['classic', 'bold', 'professional', 'corporate-theme'].includes(profile.slug)
+            ? 'xl:order-first'
+            : ''
+        "
+      >
+        <div class="p-6 space-y-4" :class="cardClass">
+          <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
+            Publishing Settings
           </h3>
-          <button
-            type="button"
-            @click="addCustomQuestion"
-            class="text-xs font-semibold text-primary-600 hover:underline cursor-pointer"
-          >
-            + Add Custom Question
-          </button>
-        </div>
-        <div
-          v-for="(q, idx) in form.screening_questions"
-          :key="idx"
-          class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center gap-3 bg-slate-50/70"
-        >
-          <input
-            v-model="q.question_text"
-            type="text"
-            required
-            class="flex-1 min-w-[220px] px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm"
-          />
-          <label
-            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"
-          >
-            <input
-              v-model="q.is_enabled"
-              type="checkbox"
-              class="rounded border-slate-300 text-primary-600"
-            />
-            <span>Enabled</span>
-          </label>
-          <label
-            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"
-          >
-            <input
-              v-model="q.is_required"
-              type="checkbox"
-              class="rounded border-slate-300 text-primary-600"
-            />
-            <span>Required</span>
-          </label>
-        </div>
-      </div>
-    </div>
 
-    <div class="flex items-center gap-3">
-      <button
-        type="submit"
-        :disabled="submitting"
-        class="px-8 py-3 bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white font-semibold rounded-xl transition cursor-pointer"
-      >
-        {{ submitting ? 'Saving Job...' : submitLabel || 'Publish Job Posting' }}
-      </button>
-      <NuxtLink
-        to="/employer/jobs"
-        class="px-6 py-3 bg-white border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50"
-      >
-        Cancel
-      </NuxtLink>
+          <div>
+            <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+              >Status</label
+            >
+            <select v-model="form.status" class="w-full px-3 py-2.5 text-sm" :class="selectClass">
+              <option value="active">Active</option>
+              <option value="draft">Draft</option>
+              <option value="inactive">Paused / Inactive</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+              >Visibility</label
+            >
+            <select
+              v-model="form.visibility"
+              class="w-full px-3 py-2.5 text-sm"
+              :class="selectClass"
+            >
+              <option value="tenant_only">This Portal Only</option>
+              <option value="shared_network">Shared Partner Network</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Posting Tier</label
+              >
+              <select
+                v-model="form.posting_tier"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
+              >
+                <option v-for="pt in meta.posting_tiers || []" :key="pt" :value="pt">
+                  {{ formatLabel(pt) }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
+                >Vacancies *</label
+              >
+              <input
+                v-model.number="form.vacancies"
+                type="number"
+                min="1"
+                required
+                class="w-full px-3 py-2.5 text-sm"
+                :class="inputClass"
+              />
+            </div>
+          </div>
+
+          <div class="p-4 space-y-2 text-xs" :class="profile.subPanelClass">
+            <p class="font-bold uppercase tracking-wider" :class="profile.mutedTextClass">
+              Requisition Summary
+            </p>
+            <p :class="profile.bodyTextClass">
+              <strong>Mode:</strong> {{ formatLabel(form.employment_type) }} &bull;
+              {{ formatLabel(form.work_mode) }}
+            </p>
+            <p :class="profile.bodyTextClass">
+              <strong>Skills Selected:</strong> {{ form.skill_ids.length }}
+            </p>
+            <p :class="profile.bodyTextClass">
+              <strong>Screening Prompts:</strong>
+              {{ form.screening_questions.filter((q) => q.is_enabled).length }}
+            </p>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <button
+              type="submit"
+              :disabled="submitting"
+              class="w-full py-3 text-sm disabled:opacity-60"
+              :class="buttonClass"
+            >
+              {{ submitting ? 'Saving Job...' : submitLabel || 'Publish Job Posting' }}
+            </button>
+            <NuxtLink
+              to="/employer/jobs"
+              class="block w-full py-2.5 text-center text-sm"
+              :class="profile.outlineBtnClass"
+            >
+              Cancel
+            </NuxtLink>
+          </div>
+        </div>
+      </aside>
     </div>
   </form>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import { portalFetch } from '~/utils/api';
+
+const { profile, cardClass, inputClass, selectClass, textareaClass, buttonClass } =
+  useResolvedSectionTheme('employer-dashboard');
 
 const props = defineProps({
   meta: {

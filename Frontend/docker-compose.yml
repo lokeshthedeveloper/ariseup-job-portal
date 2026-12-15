@@ -11,48 +11,28 @@ services:
       - /app/node_modules
       - /app/.nuxt
     ports:
-      - "80:4000"
+      - '80:4000'
     environment:
       - NODE_ENV=development
       - HOST=0.0.0.0
       - PORT=4000
       - API_URL=http://host-mac:8000
-      - DB_HOST=db
-      - DB_PORT=3306
-      - DB_DATABASE=job-portal
-      - DB_USERNAME=root
-      - DB_PASSWORD=root
     extra_hosts:
-      - "abc.local:host-gateway"
-      - "xyz.local:host-gateway"
-      - "host-mac:host-gateway"
+      - 'abc.local:host-gateway'
+      - 'xyz.local:host-gateway'
+      - 'host-mac:host-gateway'
     depends_on:
-      - db
       - redis
     networks:
       - job-portal-network
     command: npm run dev
-
-  db:
-    image: mysql:8.0
-    container_name: job-portal-frontend-db
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: job-portal
-      MYSQL_ROOT_PASSWORD: root
-    volumes:
-      - db_data:/var/lib/mysql
-    ports:
-      - "3308:3306"
-    networks:
-      - job-portal-network
 
   redis:
     image: redis:7-alpine
     container_name: job-portal-frontend-redis
     restart: unless-stopped
     ports:
-      - "6380:6379"
+      - '6380:6379'
     volumes:
       - redis_data:/data
     networks:
@@ -64,5 +44,4 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
   redis_data:

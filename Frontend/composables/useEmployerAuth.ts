@@ -11,6 +11,10 @@ export const useEmployerAuth = () => {
     'employer-dashboard-stats',
     () => null,
   );
+  const dashboardAnalytics = useState<Record<string, any> | null>(
+    'employer-dashboard-analytics',
+    () => null,
+  );
   const recentJobs = useState<Array<Record<string, any>>>('employer-recent-jobs', () => []);
   const loading = useState<boolean>('employer-auth-loading', () => false);
   const authError = useState<string | null>('employer-auth-error', () => null);
@@ -41,6 +45,7 @@ export const useEmployerAuth = () => {
     token.value = null;
     employer.value = null;
     dashboardStats.value = null;
+    dashboardAnalytics.value = null;
     recentJobs.value = [];
     syncAuthStore(null);
   };
@@ -117,6 +122,7 @@ export const useEmployerAuth = () => {
     if (res?.data) {
       employer.value = res.data.employer || employer.value;
       dashboardStats.value = res.data.stats || null;
+      dashboardAnalytics.value = res.data.analytics || null;
       recentJobs.value = res.data.recentJobs || [];
     }
     return res?.data || null;
@@ -167,6 +173,7 @@ export const useEmployerAuth = () => {
     token,
     employer: computed(() => employer.value),
     dashboardStats: computed(() => dashboardStats.value),
+    dashboardAnalytics: computed(() => dashboardAnalytics.value),
     recentJobs: computed(() => recentJobs.value),
     loading: computed(() => loading.value),
     authError: computed(() => authError.value),

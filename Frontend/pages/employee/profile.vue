@@ -1,213 +1,218 @@
 <template>
   <NuxtLayout name="theme">
-    <PortalWorkspaceShell>
-      <div class="space-y-6">
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
-        >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Candidate Profile</h1>
-            <p class="text-sm text-slate-600">
-              Profile Completeness:
-              <span class="font-bold text-primary-600"
-                >{{ profile?.profile_completion_score ?? 0 }}%</span
-              >
-              <span v-if="profile?.public_slug && profile?.is_public_profile" class="ml-3">
-                • Public URL:
-                <NuxtLink
-                  :to="`/@${profile.public_slug}`"
-                  class="text-primary-600 hover:underline font-mono text-xs"
-                >
-                  /@{{ profile.public_slug }}
-                </NuxtLink>
-              </span>
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <NuxtLink
-              to="/employee/resume-builder"
-              class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm"
-            >
-              Resume Builder
-            </NuxtLink>
-            <NuxtLink
-              to="/employee/dashboard"
-              class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              ← Dashboard
-            </NuxtLink>
-          </div>
+    <PortalWorkspaceShell
+      persona="employee"
+      kicker="Candidate Identity"
+      title="Candidate Profile"
+      :subtitle="`Profile Completeness: ${profile?.profile_completion_score ?? 0}%`"
+    >
+      <template #header-actions>
+        <div class="flex flex-wrap gap-2">
+          <NuxtLink
+            v-if="profile?.public_slug && profile?.is_public_profile"
+            :to="`/@${profile.public_slug}`"
+            class="px-4 py-2 text-xs font-mono"
+            :class="uiProfile.outlineBtnClass"
+          >
+            /@{{ profile.public_slug }}
+          </NuxtLink>
+          <NuxtLink
+            to="/employee/resume-builder"
+            class="px-4 py-2 text-sm"
+            :class="uiProfile.primaryBtnClass"
+          >
+            Resume Builder
+          </NuxtLink>
         </div>
+      </template>
 
-        <div
-          v-if="statusMsg"
-          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
-        >
-          {{ statusMsg }}
-        </div>
-        <div
-          v-if="errorMsg"
-          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-        >
-          {{ errorMsg }}
-        </div>
+      <template
+        #default="{
+          profile: themeProfile,
+          cardClass,
+          inputClass,
+          selectClass,
+          textareaClass,
+          primaryBtnClass,
+          outlineBtnClass,
+          subPanelClass,
+        }"
+      >
+        <ThemeAlertBanner variant="success" :message="statusMsg" />
+        <ThemeAlertBanner variant="error" :message="errorMsg" />
 
         <!-- Multi-Profile Switcher & Secondary Profile Creator -->
         <div
           v-if="allowMultipleProfiles"
-          class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4"
+          class="p-5 flex flex-wrap items-center justify-between gap-4"
+          :class="cardClass"
         >
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold uppercase text-slate-500">Active Profile:</span>
+            <span class="text-xs font-bold uppercase" :class="themeProfile.mutedTextClass">
+              Active Profile:
+            </span>
             <button
               v-for="ap in availableProfiles"
               :key="ap.employee_profile_id"
               type="button"
-              @click="handleSwitchProfile(ap.employee_profile_id)"
-              class="px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer"
+              class="px-3 py-1.5 text-xs border cursor-pointer"
               :class="
                 ap.employee_profile_id === profile?.id
-                  ? 'bg-primary-600 text-white border-primary-600'
-                  : 'bg-slate-50 text-slate-700 border-slate-200'
+                  ? themeProfile.tabActiveClass
+                  : themeProfile.tabInactiveClass
               "
+              @click="handleSwitchProfile(ap.employee_profile_id)"
             >
               {{ ap.headline }} ({{ ap.employee_code }})
             </button>
           </div>
-          <form @submit.prevent="createSecondary" class="flex gap-2">
+          <form class="flex gap-2" @submit.prevent="createSecondary">
             <input
               v-model="newProfileHeadline"
               type="text"
               required
               placeholder="New profile headline..."
-              class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs"
+              class="px-3 py-1.5 text-xs"
+              :class="inputClass"
             />
-            <button
-              type="submit"
-              class="px-3 py-1.5 bg-slate-900 text-white rounded-xl text-xs font-semibold cursor-pointer"
-            >
+            <button type="submit" class="px-3 py-1.5 text-xs" :class="primaryBtnClass">
               + Add Profile
             </button>
           </form>
         </div>
 
-        <!-- Tabs -->
-        <div class="flex flex-wrap gap-2">
-          <button
-            v-for="t in tabs"
-            :key="t.key"
-            type="button"
-            @click="activeTab = t.key"
-            class="px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer"
-            :class="
-              activeTab === t.key
-                ? 'bg-primary-600 text-white border-primary-600'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-            "
-          >
-            {{ t.label }}
-          </button>
-        </div>
+        <ThemeTabs v-model="activeTab" :items="tabItems" />
 
         <!-- Tab 1: Basic Info -->
         <form
           v-if="activeTab === 'basic'"
+          class="p-6 md:p-8 space-y-5"
+          :class="cardClass"
           @submit.prevent="saveBasicProfile"
-          class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs space-y-5"
         >
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">First Name *</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >First Name *</label
+              >
               <input
                 v-model="basicForm.first_name"
                 type="text"
                 required
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Last Name</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Last Name</label
+              >
               <input
                 v-model="basicForm.last_name"
                 type="text"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Mobile Number *</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Mobile Number *</label
+              >
               <input
                 v-model="basicForm.mobile_number"
                 type="tel"
                 required
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="inputClass"
               />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Professional Headline</label>
+            <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+              >Professional Headline</label
+            >
             <input
               v-model="basicForm.headline"
               type="text"
               placeholder="e.g. Full-Stack Laravel & Vue Engineer (5 yrs)"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
+              class="w-full px-3 py-2.5 text-sm"
+              :class="inputClass"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Career Summary</label>
+            <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+              >Career Summary</label
+            >
             <textarea
               v-model="basicForm.summary"
               rows="4"
               placeholder="Summarize your experience, strengths, and achievements..."
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
-            ></textarea>
+              class="w-full px-3 py-2.5 text-sm"
+              :class="textareaClass"
+            />
           </div>
 
           <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Exp (Years)</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Exp (Years)</label
+              >
               <input
                 v-model.number="basicForm.total_experience_years"
                 type="number"
                 min="0"
                 max="50"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Exp (Months)</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Exp (Months)</label
+              >
               <input
                 v-model.number="basicForm.total_experience_months"
                 type="number"
                 min="0"
                 max="11"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Current CTC</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Current CTC</label
+              >
               <input
                 v-model.number="basicForm.current_ctc"
                 type="number"
                 min="0"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Expected CTC</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Expected CTC</label
+              >
               <input
                 v-model.number="basicForm.expected_ctc"
                 type="number"
                 min="0"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="inputClass"
               />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Notice Period</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Notice Period</label
+              >
               <select
                 v-model="basicForm.notice_period_id"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
+                class="w-full px-3 py-2 text-sm"
+                :class="selectClass"
               >
                 <option :value="null">Select</option>
                 <option v-for="np in meta.notice_periods || []" :key="np.id" :value="np.id">
@@ -219,10 +224,13 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Industry</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Industry</label
+              >
               <select
                 v-model="basicForm.industry_id"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
               >
                 <option :value="null">Select Industry</option>
                 <option v-for="ind in meta.industries || []" :key="ind.id" :value="ind.id">
@@ -231,10 +239,13 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Department</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Department</label
+              >
               <select
                 v-model="basicForm.department_id"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
               >
                 <option :value="null">Select Department</option>
                 <option v-for="dept in meta.departments || []" :key="dept.id" :value="dept.id">
@@ -243,10 +254,13 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Availability</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Availability</label
+              >
               <select
                 v-model="basicForm.availability_status"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
               >
                 <option value="immediately_available">Immediately Available</option>
                 <option value="actively_looking">Actively Looking</option>
@@ -258,11 +272,14 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Country</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >Country</label
+              >
               <select
                 v-model="basicForm.country_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
                 @change="onCountryChange"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
               >
                 <option :value="null">Select Country</option>
                 <option v-for="c in meta.countries || []" :key="c.id" :value="c.id">
@@ -271,21 +288,27 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">State</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >State</label
+              >
               <select
                 v-model="basicForm.state_id"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
                 @change="onStateChange"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
               >
                 <option :value="null">Select State</option>
                 <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">City</label>
+              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                >City</label
+              >
               <select
                 v-model="basicForm.city_id"
-                class="w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white text-sm"
+                class="w-full px-3 py-2.5 text-sm"
+                :class="selectClass"
               >
                 <option :value="null">Select City</option>
                 <option v-for="ct in cities" :key="ct.id" :value="ct.id">{{ ct.name }}</option>
@@ -294,114 +317,130 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Address</label>
+            <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+              >Address</label
+            >
             <input
               v-model="basicForm.address_line"
               type="text"
-              class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm"
+              class="w-full px-3 py-2.5 text-sm"
+              :class="inputClass"
             />
           </div>
 
           <button
             type="submit"
             :disabled="saving"
-            class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm cursor-pointer"
+            class="px-6 py-2.5 text-sm disabled:opacity-60"
+            :class="primaryBtnClass"
           >
             {{ saving ? 'Saving...' : 'Save Profile Details' }}
           </button>
         </form>
 
         <!-- Tab 2: Resume Upload & Auto-Parser -->
-        <div
-          v-if="activeTab === 'resume'"
-          class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs space-y-6"
-        >
+        <div v-if="activeTab === 'resume'" class="p-6 md:p-8 space-y-6" :class="cardClass">
           <div
-            class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4"
+            class="flex flex-wrap items-center justify-between gap-4 border-b pb-4"
+            :class="themeProfile.dividerClass"
           >
             <div>
-              <h2 class="text-lg font-bold text-slate-900">Upload & Auto-Parse Resume</h2>
-              <p class="text-xs text-slate-600">
+              <h2 class="text-lg" :class="themeProfile.headingClass">
+                Upload &amp; Auto-Parse Resume
+              </h2>
+              <p class="text-xs" :class="themeProfile.mutedTextClass">
                 Supports PDF, DOCX, DOC, or TXT up to 5 MB. Extracted skills and contact metadata
                 can auto-fill your profile.
               </p>
             </div>
-            <label
-              class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm cursor-pointer"
+            <div
+              v-if="profile?.resume_strength_score !== undefined"
+              class="min-w-[160px] space-y-1"
             >
-              {{ uploadingResume ? 'Uploading & Parsing...' : 'Upload Resume File' }}
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx,.txt"
-                class="hidden"
-                @change="handleResumeUpload"
-              />
-            </label>
+              <div class="flex items-center justify-between text-xs">
+                <span :class="themeProfile.mutedTextClass">Resume Strength</span>
+                <strong :class="themeProfile.headingClass">
+                  {{ profile?.resume_strength_score || 0 }}/100
+                </strong>
+              </div>
+              <div
+                class="h-2 w-full rounded-full overflow-hidden"
+                :class="themeProfile.isDark ? 'bg-slate-800' : 'bg-slate-100'"
+              >
+                <div
+                  class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  :style="{
+                    width: `${Math.min(100, Number(profile?.resume_strength_score || 0))}%`,
+                  }"
+                />
+              </div>
+            </div>
           </div>
 
-          <div
-            v-if="profile?.resume_file_name"
-            class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-4"
-          >
-            <div class="text-sm">
-              <p class="font-bold text-slate-900">Current File: {{ profile.resume_file_name }}</p>
-              <p class="text-xs text-slate-500">
-                Resume Strength Score: {{ profile.resume_strength_score || 0 }}/100
-              </p>
-            </div>
-            <a
-              v-if="profile.resume_file_url"
-              :href="profile.resume_file_url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-xs font-semibold text-primary-600 hover:underline"
-            >
-              Download Current Resume →
-            </a>
-          </div>
+          <ThemeFileDropzone
+            label="Resume Document"
+            subtitle="Only .pdf, .doc, .docx, and .txt files"
+            max-size-hint="Max 5 MB"
+            accept=".pdf,.doc,.docx,.txt"
+            action-label="Click to upload or drag & drop your resume"
+            browse-label="Choose Resume File"
+            uploading-label="Uploading & auto-parsing resume..."
+            :uploading="uploadingResume"
+            :current-file-name="profile?.resume_file_name || null"
+            :current-file-url="profile?.resume_file_url || null"
+            :file-meta-text="`Strength Score: ${profile?.resume_strength_score || 0}/100`"
+            @select="handleResumeFile"
+          />
 
           <div v-if="profile?.parsed_resume_data" class="space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm uppercase tracking-wider" :class="themeProfile.headingClass">
                 Auto-Extracted Resume Data
               </h3>
               <button
                 type="button"
+                class="px-4 py-2 text-xs"
+                :class="primaryBtnClass"
                 @click="applyParsed"
-                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs cursor-pointer"
               >
-                Apply Extracted Fields & Skills to Profile
+                Apply Extracted Fields &amp; Skills to Profile
               </button>
             </div>
-            <div
-              class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200"
-            >
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs p-4" :class="subPanelClass">
               <div>
-                <span class="text-slate-500 block">Detected Name</span
-                ><strong
-                  >{{ profile.parsed_resume_data.first_name || '—' }}
-                  {{ profile.parsed_resume_data.last_name || '' }}</strong
+                <span class="block" :class="themeProfile.mutedTextClass">Detected Name</span>
+                <strong :class="themeProfile.headingClass">
+                  {{ profile.parsed_resume_data.first_name || '—' }}
+                  {{ profile.parsed_resume_data.last_name || '' }}
+                </strong>
+              </div>
+              <div>
+                <span class="block" :class="themeProfile.mutedTextClass">Detected Email</span>
+                <strong :class="themeProfile.headingClass">{{
+                  profile.parsed_resume_data.email || '—'
+                }}</strong>
+              </div>
+              <div>
+                <span class="block" :class="themeProfile.mutedTextClass">Detected Phone</span>
+                <strong :class="themeProfile.headingClass">{{
+                  profile.parsed_resume_data.mobile_number || '—'
+                }}</strong>
+              </div>
+              <div>
+                <span class="block" :class="themeProfile.mutedTextClass">Detected Experience</span>
+                <strong :class="themeProfile.headingClass"
+                  >{{ profile.parsed_resume_data.experience_years ?? '—' }} years</strong
                 >
               </div>
-              <div>
-                <span class="text-slate-500 block">Detected Email</span
-                ><strong>{{ profile.parsed_resume_data.email || '—' }}</strong>
-              </div>
-              <div>
-                <span class="text-slate-500 block">Detected Phone</span
-                ><strong>{{ profile.parsed_resume_data.mobile_number || '—' }}</strong>
-              </div>
-              <div>
-                <span class="text-slate-500 block">Detected Experience</span
-                ><strong>{{ profile.parsed_resume_data.experience_years ?? '—' }} years</strong>
-              </div>
               <div class="md:col-span-2">
-                <span class="text-slate-500 block">Detected Skills</span>
-                <strong>{{
-                  (profile.parsed_resume_data.skills || [])
-                    .map((s: any) => s.skill_name)
-                    .join(', ') || 'None matched'
-                }}</strong>
+                <span class="block" :class="themeProfile.mutedTextClass">Detected Skills</span>
+                <strong :class="themeProfile.headingClass">
+                  {{
+                    (profile.parsed_resume_data.skills || [])
+                      .map((s: any) => s.skill_name)
+                      .join(', ') || 'None matched'
+                  }}
+                </strong>
               </div>
             </div>
           </div>
@@ -409,16 +448,16 @@
 
         <!-- Tab 3: Skills, Education, Experience, Projects, Languages, Links -->
         <div v-if="activeTab === 'sections'" class="space-y-6">
-          <!-- Skills -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <h2 class="text-base font-bold text-slate-900">Skills</h2>
-            <form @submit.prevent="addSkill" class="flex flex-wrap gap-2">
+          <div class="p-6 space-y-4" :class="cardClass">
+            <h2 class="text-base" :class="themeProfile.headingClass">Skills</h2>
+            <form class="flex flex-wrap gap-2" @submit.prevent="addSkill">
               <input
                 v-model="skillForm.skill_name"
                 type="text"
                 required
                 placeholder="Skill name (e.g. Laravel, React)"
-                class="flex-1 min-w-[180px] px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="flex-1 min-w-[180px] px-3 py-2 text-sm"
+                :class="inputClass"
               />
               <input
                 v-model.number="skillForm.experience_years"
@@ -426,12 +465,10 @@
                 min="0"
                 max="40"
                 placeholder="Years"
-                class="w-24 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="w-24 px-3 py-2 text-sm"
+                :class="inputClass"
               />
-              <button
-                type="submit"
-                class="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold cursor-pointer"
-              >
+              <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
                 + Add Skill
               </button>
             </form>
@@ -439,47 +476,47 @@
               <span
                 v-for="sk in sections.skills"
                 :key="sk.id"
-                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold"
+                class="inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold"
+                :class="themeProfile.badgeClass"
               >
                 {{ sk.skill_name }} ({{ sk.experience_years }}y)
                 <button
                   type="button"
+                  class="text-rose-500 hover:text-rose-600 cursor-pointer"
                   @click="deleteSection('skills', sk.id)"
-                  class="text-red-500 hover:text-red-700 cursor-pointer"
                 >
-                  ×
+                  &times;
                 </button>
               </span>
             </div>
           </div>
 
-          <!-- Employment History -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <h2 class="text-base font-bold text-slate-900">Work Experience</h2>
-            <form @submit.prevent="addEmployment" class="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div class="p-6 space-y-4" :class="cardClass">
+            <h2 class="text-base" :class="themeProfile.headingClass">Work Experience</h2>
+            <form class="grid grid-cols-1 md:grid-cols-4 gap-2" @submit.prevent="addEmployment">
               <input
                 v-model="empForm.organization_name"
                 type="text"
                 required
                 placeholder="Company Name"
-                class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
               <input
                 v-model="empForm.designation_name"
                 type="text"
                 required
                 placeholder="Job Title"
-                class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
               <input
                 v-model="empForm.start_date"
                 type="date"
-                class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
-              <button
-                type="submit"
-                class="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold cursor-pointer"
-              >
+              <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
                 + Add Experience
               </button>
             </form>
@@ -487,16 +524,17 @@
               <div
                 v-for="emp in sections.employments"
                 :key="emp.id"
-                class="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-sm"
+                class="p-3 flex items-center justify-between text-sm"
+                :class="subPanelClass"
               >
                 <div>
-                  <strong class="text-slate-900">{{ emp.designation_name }}</strong> at
+                  <strong :class="themeProfile.headingClass">{{ emp.designation_name }}</strong> at
                   {{ emp.organization_name }}
                 </div>
                 <button
                   type="button"
+                  class="text-xs text-rose-500 hover:underline cursor-pointer"
                   @click="deleteSection('employments', emp.id)"
-                  class="text-xs text-red-600 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
@@ -504,23 +542,24 @@
             </div>
           </div>
 
-          <!-- Education -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <h2 class="text-base font-bold text-slate-900">Education</h2>
-            <form @submit.prevent="addEducation" class="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div class="p-6 space-y-4" :class="cardClass">
+            <h2 class="text-base" :class="themeProfile.headingClass">Education</h2>
+            <form class="grid grid-cols-1 md:grid-cols-4 gap-2" @submit.prevent="addEducation">
               <input
                 v-model="eduForm.course_name"
                 type="text"
                 required
                 placeholder="Degree / Course (e.g. B.Tech)"
-                class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
               <input
                 v-model="eduForm.institute_name"
                 type="text"
                 required
                 placeholder="University / Institute"
-                class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
               <input
                 v-model.number="eduForm.completion_year"
@@ -528,12 +567,10 @@
                 min="1970"
                 max="2035"
                 placeholder="Passing Year"
-                class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                class="px-3 py-2 text-sm"
+                :class="inputClass"
               />
-              <button
-                type="submit"
-                class="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold cursor-pointer"
-              >
+              <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
                 + Add Education
               </button>
             </form>
@@ -541,16 +578,17 @@
               <div
                 v-for="ed in sections.educations"
                 :key="ed.id"
-                class="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-sm"
+                class="p-3 flex items-center justify-between text-sm"
+                :class="subPanelClass"
               >
                 <div>
-                  <strong class="text-slate-900">{{ ed.course_name }}</strong> —
+                  <strong :class="themeProfile.headingClass">{{ ed.course_name }}</strong> &mdash;
                   {{ ed.institute_name }} ({{ ed.completion_year || '—' }})
                 </div>
                 <button
                   type="button"
+                  class="text-xs text-rose-500 hover:underline cursor-pointer"
                   @click="deleteSection('educations', ed.id)"
-                  class="text-xs text-red-600 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
@@ -558,86 +596,87 @@
             </div>
           </div>
 
-          <!-- Projects & Links -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <h2 class="text-base font-bold text-slate-900">Projects</h2>
-              <form @submit.prevent="addProject" class="space-y-2">
+            <div class="p-6 space-y-4" :class="cardClass">
+              <h2 class="text-base" :class="themeProfile.headingClass">Projects</h2>
+              <form class="space-y-2" @submit.prevent="addProject">
                 <input
                   v-model="projForm.project_title"
                   type="text"
                   required
                   placeholder="Project Title"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="inputClass"
                 />
                 <input
                   v-model="projForm.technologies_used"
                   type="text"
                   placeholder="Tech Stack"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="inputClass"
                 />
-                <button
-                  type="submit"
-                  class="px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold cursor-pointer"
-                >
+                <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
                   + Add Project
                 </button>
               </form>
               <div
                 v-for="pr in sections.projects"
                 :key="pr.id"
-                class="p-2.5 rounded-xl border border-slate-200 flex justify-between text-xs"
+                class="p-2.5 flex justify-between text-xs"
+                :class="subPanelClass"
               >
                 <span
-                  ><strong>{{ pr.project_title }}</strong></span
+                  ><strong :class="themeProfile.headingClass">{{ pr.project_title }}</strong></span
                 >
                 <button
                   type="button"
+                  class="text-rose-500 hover:underline cursor-pointer"
                   @click="deleteSection('projects', pr.id)"
-                  class="text-red-600 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <h2 class="text-base font-bold text-slate-900">Online Profiles & Languages</h2>
-              <form @submit.prevent="addOnlineLink" class="flex gap-2">
+            <div class="p-6 space-y-4" :class="cardClass">
+              <h2 class="text-base" :class="themeProfile.headingClass">
+                Online Profiles &amp; Links
+              </h2>
+              <form class="flex gap-2" @submit.prevent="addOnlineLink">
                 <input
                   v-model="linkForm.platform"
                   type="text"
                   required
                   placeholder="GitHub / LinkedIn"
-                  class="w-32 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  class="w-32 px-3 py-2 text-sm"
+                  :class="inputClass"
                 />
                 <input
                   v-model="linkForm.url"
                   type="url"
                   required
                   placeholder="https://..."
-                  class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  class="flex-1 px-3 py-2 text-sm"
+                  :class="inputClass"
                 />
-                <button
-                  type="submit"
-                  class="px-3 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold cursor-pointer"
-                >
+                <button type="submit" class="px-3 py-2 text-xs" :class="primaryBtnClass">
                   + Link
                 </button>
               </form>
               <div
                 v-for="lk in sections.online_profiles"
                 :key="lk.id"
-                class="p-2 rounded-xl border border-slate-200 flex justify-between text-xs"
+                class="p-2 flex justify-between text-xs"
+                :class="subPanelClass"
               >
-                <span
-                  ><strong>{{ lk.platform }}</strong
+                <span class="truncate"
+                  ><strong :class="themeProfile.headingClass">{{ lk.platform }}</strong
                   >: {{ lk.url }}</span
                 >
                 <button
                   type="button"
+                  class="text-rose-500 hover:underline cursor-pointer shrink-0 ml-2"
                   @click="deleteSection('online-profiles', lk.id)"
-                  class="text-red-600 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
@@ -645,22 +684,23 @@
             </div>
           </div>
 
-          <!-- Languages & Location Preferences -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <h2 class="text-base font-bold text-slate-900">Languages Known</h2>
-              <form @submit.prevent="addLanguage" class="space-y-2">
+            <div class="p-6 space-y-4" :class="cardClass">
+              <h2 class="text-base" :class="themeProfile.headingClass">Languages Known</h2>
+              <form class="space-y-2" @submit.prevent="addLanguage">
                 <div class="flex gap-2">
                   <input
                     v-model="langForm.language_name"
                     type="text"
                     required
                     placeholder="Language (e.g. English, Hindi)"
-                    class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                    class="flex-1 px-3 py-2 text-sm"
+                    :class="inputClass"
                   />
                   <select
                     v-model="langForm.proficiency"
-                    class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
+                    class="px-3 py-2 text-sm"
+                    :class="selectClass"
                   >
                     <option value="Fluent">Fluent</option>
                     <option value="Native">Native</option>
@@ -668,19 +708,35 @@
                     <option value="Basic">Basic</option>
                   </select>
                 </div>
-                <div class="flex items-center gap-4 text-xs text-slate-700">
+                <div class="flex items-center gap-4 text-xs" :class="themeProfile.bodyTextClass">
                   <label class="flex items-center gap-1"
-                    ><input v-model="langForm.can_read" type="checkbox" /> Read</label
+                    ><input
+                      v-model="langForm.can_read"
+                      type="checkbox"
+                      :class="themeProfile.checkboxClass"
+                    />
+                    Read</label
                   >
                   <label class="flex items-center gap-1"
-                    ><input v-model="langForm.can_write" type="checkbox" /> Write</label
+                    ><input
+                      v-model="langForm.can_write"
+                      type="checkbox"
+                      :class="themeProfile.checkboxClass"
+                    />
+                    Write</label
                   >
                   <label class="flex items-center gap-1"
-                    ><input v-model="langForm.can_speak" type="checkbox" /> Speak</label
+                    ><input
+                      v-model="langForm.can_speak"
+                      type="checkbox"
+                      :class="themeProfile.checkboxClass"
+                    />
+                    Speak</label
                   >
                   <button
                     type="submit"
-                    class="ml-auto px-3 py-1.5 bg-primary-600 text-white rounded-xl text-xs font-semibold cursor-pointer"
+                    class="ml-auto px-3 py-1.5 text-xs"
+                    :class="primaryBtnClass"
                   >
                     + Add Language
                   </button>
@@ -689,50 +745,52 @@
               <div
                 v-for="lg in sections.languages"
                 :key="lg.id"
-                class="p-2.5 rounded-xl border border-slate-200 flex justify-between text-xs"
+                class="p-2.5 flex justify-between text-xs"
+                :class="subPanelClass"
               >
                 <span
-                  ><strong>{{ lg.language_name }}</strong> ({{ lg.proficiency || 'Fluent' }})</span
+                  ><strong :class="themeProfile.headingClass">{{ lg.language_name }}</strong> ({{
+                    lg.proficiency || 'Fluent'
+                  }})</span
                 >
                 <button
                   type="button"
+                  class="text-rose-500 hover:underline cursor-pointer"
                   @click="deleteSection('languages', lg.id)"
-                  class="text-red-600 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-              <h2 class="text-base font-bold text-slate-900">Preferred Work Locations</h2>
-              <form @submit.prevent="addLocationPref" class="flex gap-2">
+            <div class="p-6 space-y-4" :class="cardClass">
+              <h2 class="text-base" :class="themeProfile.headingClass">Preferred Work Locations</h2>
+              <form class="flex gap-2" @submit.prevent="addLocationPref">
                 <input
                   v-model="locPrefForm.city_name"
                   type="text"
                   required
                   placeholder="Preferred City (e.g. Bengaluru, Remote)"
-                  class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  class="flex-1 px-3 py-2 text-sm"
+                  :class="inputClass"
                 />
-                <button
-                  type="submit"
-                  class="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold cursor-pointer"
-                >
+                <button type="submit" class="px-4 py-2 text-xs" :class="primaryBtnClass">
                   + Add City
                 </button>
               </form>
               <div
                 v-for="lp in sections.location_preferences"
                 :key="lp.id"
-                class="p-2.5 rounded-xl border border-slate-200 flex justify-between text-xs"
+                class="p-2.5 flex justify-between text-xs"
+                :class="subPanelClass"
               >
                 <span
-                  ><strong>{{ lp.city_name }}</strong></span
+                  ><strong :class="themeProfile.headingClass">{{ lp.city_name }}</strong></span
                 >
                 <button
                   type="button"
+                  class="text-rose-500 hover:underline cursor-pointer"
                   @click="deleteSection('location-preferences', lp.id)"
-                  class="text-red-600 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
@@ -742,253 +800,273 @@
         </div>
 
         <!-- Tab 4: Public @Profile & Privacy -->
-        <form
-          v-if="activeTab === 'public'"
-          @submit.prevent="savePublicSettings"
-          class="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-xs space-y-5"
-        >
-          <h2 class="text-lg font-bold text-slate-900">
-            Public Candidate Portfolio (`/@username`)
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1"
-                >Public Handle Slug (lowercase, hyphens)</label
-              >
-              <div class="flex items-center">
-                <span
-                  class="px-3 py-2 bg-slate-100 border border-r-0 border-slate-300 rounded-l-xl text-sm text-slate-500"
-                  >/@</span
-                >
-                <input
-                  v-model="publicForm.public_slug"
-                  type="text"
-                  pattern="[a-z0-9-]+"
-                  required
-                  class="w-full px-3 py-2 border border-slate-300 rounded-r-xl text-sm"
-                />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Visibility Mode</label>
-              <select
-                v-model="publicForm.profile_visibility"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-              >
-                <option value="public">Public (Visible to Visitors & Recruiters)</option>
-                <option value="private">Private (Contact Masked / Request-to-Contact)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Portfolio Layout</label>
-              <select
-                v-model="publicForm.public_layout"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-              >
-                <option value="classic">Classic Editorial</option>
-                <option value="modern">Modern Gradient</option>
-                <option value="minimal">Minimalist Clean</option>
-                <option value="creative">Creative Accent</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm text-slate-700">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="publicForm.is_public_profile"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Enable public URL at /@{{ publicForm.public_slug }}</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="publicForm.public_privacy_settings.show_email"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Show email address publicly</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="publicForm.public_privacy_settings.show_phone"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Show mobile number publicly</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="publicForm.public_privacy_settings.show_resume_download"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Allow direct resume PDF download on public page</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer sm:col-span-2">
-              <input
-                v-model="publicForm.share_profile_consent"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span
-                >Opt in to share anonymized skills/headline with verified partner employers (PII
-                hidden until approved)</span
-              >
-            </label>
-          </div>
-
-          <div v-if="sharedRequests.length > 0" class="pt-4 border-t border-slate-200 space-y-2">
-            <h3 class="text-sm font-bold text-slate-900">
-              Partner Employer Contact Access Requests
-            </h3>
-            <div
-              v-for="sr in sharedRequests"
-              :key="sr.id"
-              class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs"
-            >
+        <div v-if="activeTab === 'public'" class="space-y-6">
+          <form
+            class="p-6 md:p-8 space-y-5"
+            :class="cardClass"
+            @submit.prevent="savePublicSettings"
+          >
+            <h2 class="text-lg" :class="themeProfile.headingClass">
+              Public Candidate Portfolio (`/@username`)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <strong>{{ sr.requesting_company?.name }}</strong>
-                <span v-if="sr.requesting_employer?.company_name">
-                  ({{ sr.requesting_employer.company_name }})</span
-                >
-                <p v-if="sr.message" class="text-slate-600 mt-0.5">{{ sr.message }}</p>
+                <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass">
+                  Public Handle Slug (lowercase, hyphens)
+                </label>
+                <div class="flex items-center">
+                  <span class="px-3 py-2 border border-r-0 text-sm" :class="subPanelClass">/@</span>
+                  <input
+                    v-model="publicForm.public_slug"
+                    type="text"
+                    pattern="[a-z0-9-]+"
+                    required
+                    class="w-full px-3 py-2 text-sm"
+                    :class="inputClass"
+                  />
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span
-                  v-if="sr.status !== 'pending'"
-                  class="px-2 py-0.5 rounded-full font-semibold capitalize"
-                  :class="
-                    sr.status === 'approved'
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-slate-200 text-slate-700'
-                  "
-                  >{{ sr.status }}</span
+              <div>
+                <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                  >Visibility Mode</label
                 >
-                <template v-else>
-                  <button
-                    type="button"
-                    @click="respondShared(sr.id, 'approved')"
-                    class="px-3 py-1 bg-emerald-600 text-white rounded-lg font-semibold cursor-pointer"
-                  >
-                    Approve Contact
-                  </button>
-                  <button
-                    type="button"
-                    @click="respondShared(sr.id, 'declined')"
-                    class="px-3 py-1 bg-slate-200 text-slate-700 rounded-lg font-semibold cursor-pointer"
-                  >
-                    Decline
-                  </button>
-                </template>
+                <select
+                  v-model="publicForm.profile_visibility"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="selectClass"
+                >
+                  <option value="public">Public (Visible to Visitors &amp; Recruiters)</option>
+                  <option value="private">Private (Contact Masked / Request-to-Contact)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
+                  >Portfolio Layout</label
+                >
+                <select
+                  v-model="publicForm.public_layout"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="selectClass"
+                >
+                  <option value="classic">Classic Editorial</option>
+                  <option value="modern">Modern Gradient</option>
+                  <option value="minimal">Minimalist Clean</option>
+                  <option value="creative">Creative Accent</option>
+                </select>
               </div>
             </div>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              type="submit"
-              :disabled="saving"
-              class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm cursor-pointer"
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm"
+              :class="themeProfile.bodyTextClass"
             >
-              Save Public Profile Settings
-            </button>
-            <NuxtLink
-              v-if="publicForm.is_public_profile && publicForm.public_slug"
-              :to="`/@${publicForm.public_slug}`"
-              class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-semibold rounded-xl text-sm"
-            >
-              Open Live /@{{ publicForm.public_slug }} →
-            </NuxtLink>
-          </div>
-        </form>
-
-        <!-- Cross-Company Resume Network Privacy & Consent -->
-        <div class="pt-6 border-t border-slate-200 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">
-              Resume Discovery &amp; Network Consent
-            </h3>
-            <p class="text-xs text-slate-500">
-              Control whether partner companies in the Talent Network can discover your skills and
-              unlock your resume.
-            </p>
-          </div>
-          <div class="grid gap-4 md:grid-cols-2 text-sm text-slate-700">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1"
-                >Network Privacy Mode</label
-              >
-              <select
-                v-model="privacyForm.privacy_mode"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              >
-                <option value="private">Private (Do Not Share Externally)</option>
-                <option value="network_discoverable">
-                  Network Discoverable (Masked Until Unlocked)
-                </option>
-                <option value="contact_restricted">Contact Restricted (Skills Only)</option>
-                <option value="network_allowed">Network Access Allowed</option>
-              </select>
-            </div>
-            <div class="flex items-center pt-5">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input
-                  v-model="privacyForm.sharing_consent"
+                  v-model="publicForm.is_public_profile"
                   type="checkbox"
-                  class="rounded border-slate-300 text-primary-600"
+                  :class="themeProfile.checkboxClass"
                 />
-                <span>Grant Talent Network Sharing Consent</span>
+                <span>Enable public URL at /@{{ publicForm.public_slug }}</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="publicForm.public_privacy_settings.show_email"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Show email address publicly</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="publicForm.public_privacy_settings.show_phone"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Show mobile number publicly</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="publicForm.public_privacy_settings.show_resume_download"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Allow direct resume PDF download on public page</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer sm:col-span-2">
+                <input
+                  v-model="publicForm.share_profile_consent"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>
+                  Opt in to share anonymized skills/headline with verified partner employers (PII
+                  hidden until approved)
+                </span>
               </label>
             </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="privacyForm.allow_email_reveal"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Allow unlocked employers to view email</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="privacyForm.allow_mobile_reveal"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Allow unlocked employers to view mobile number</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="privacyForm.allow_resume_download"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Allow unlocked employers to download resume</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="privacyForm.allow_source_company_visibility"
-                type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
-              />
-              <span>Allow showing my originating consultancy name</span>
-            </label>
-          </div>
-          <div>
-            <button
-              type="button"
-              :disabled="saving"
-              @click="savePrivacySettings"
-              class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm cursor-pointer"
+
+            <div
+              v-if="sharedRequests.length > 0"
+              class="pt-4 border-t space-y-2"
+              :class="themeProfile.dividerClass"
             >
-              Save Privacy Consent
-            </button>
+              <h3 class="text-sm font-bold" :class="themeProfile.headingClass">
+                Partner Employer Contact Access Requests
+              </h3>
+              <div
+                v-for="sr in sharedRequests"
+                :key="sr.id"
+                class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                :class="subPanelClass"
+              >
+                <div>
+                  <strong :class="themeProfile.headingClass">{{
+                    sr.requesting_company?.name
+                  }}</strong>
+                  <span v-if="sr.requesting_employer?.company_name">
+                    ({{ sr.requesting_employer.company_name }})</span
+                  >
+                  <p v-if="sr.message" class="mt-0.5" :class="themeProfile.mutedTextClass">
+                    {{ sr.message }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <ThemeStatusBadge
+                    v-if="sr.status !== 'pending'"
+                    :label="sr.status"
+                    :tone="sr.status === 'approved' ? 'success' : 'neutral'"
+                  />
+                  <template v-else>
+                    <button
+                      type="button"
+                      class="px-3 py-1 text-xs"
+                      :class="primaryBtnClass"
+                      @click="respondShared(sr.id, 'approved')"
+                    >
+                      Approve Contact
+                    </button>
+                    <button
+                      type="button"
+                      class="px-3 py-1 text-xs"
+                      :class="outlineBtnClass"
+                      @click="respondShared(sr.id, 'declined')"
+                    >
+                      Decline
+                    </button>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="submit"
+                :disabled="saving"
+                class="px-6 py-2.5 text-sm"
+                :class="primaryBtnClass"
+              >
+                Save Public Profile Settings
+              </button>
+              <NuxtLink
+                v-if="publicForm.is_public_profile && publicForm.public_slug"
+                :to="`/@${publicForm.public_slug}`"
+                class="px-5 py-2.5 text-sm"
+                :class="outlineBtnClass"
+              >
+                Open Live /@{{ publicForm.public_slug }} &rarr;
+              </NuxtLink>
+            </div>
+          </form>
+
+          <!-- Cross-Company Resume Network Privacy & Consent -->
+          <div class="p-6 md:p-8 space-y-4" :class="cardClass">
+            <div>
+              <h3 class="text-base" :class="themeProfile.headingClass">
+                Resume Discovery &amp; Network Consent
+              </h3>
+              <p class="text-xs" :class="themeProfile.mutedTextClass">
+                Control whether partner companies in the Talent Network can discover your skills and
+                unlock your resume.
+              </p>
+            </div>
+            <div class="grid gap-4 md:grid-cols-2 text-sm" :class="themeProfile.bodyTextClass">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Network Privacy Mode</label>
+                <select
+                  v-model="privacyForm.privacy_mode"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="selectClass"
+                >
+                  <option value="private">Private (Do Not Share Externally)</option>
+                  <option value="network_discoverable">
+                    Network Discoverable (Masked Until Unlocked)
+                  </option>
+                  <option value="contact_restricted">Contact Restricted (Skills Only)</option>
+                  <option value="network_allowed">Network Access Allowed</option>
+                </select>
+              </div>
+              <div class="flex items-center pt-5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    v-model="privacyForm.sharing_consent"
+                    type="checkbox"
+                    :class="themeProfile.checkboxClass"
+                  />
+                  <span>Grant Talent Network Sharing Consent</span>
+                </label>
+              </div>
+            </div>
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"
+              :class="themeProfile.bodyTextClass"
+            >
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="privacyForm.allow_email_reveal"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Allow unlocked employers to view email</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="privacyForm.allow_mobile_reveal"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Allow unlocked employers to view mobile number</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="privacyForm.allow_resume_download"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Allow unlocked employers to download resume</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  v-model="privacyForm.allow_source_company_visibility"
+                  type="checkbox"
+                  :class="themeProfile.checkboxClass"
+                />
+                <span>Allow showing my originating consultancy name</span>
+              </label>
+            </div>
+            <div>
+              <button
+                type="button"
+                :disabled="saving"
+                class="px-5 py-2.5 text-sm"
+                :class="primaryBtnClass"
+                @click="savePrivacySettings"
+              >
+                Save Privacy Consent
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </template>
     </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
@@ -996,23 +1074,29 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
+import ThemeFileDropzone from '~/components/ui/ThemeFileDropzone.vue';
+import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
+import ThemeTabs, { type ThemeTabItem } from '~/components/ui/ThemeTabs.vue';
 import { portalFetch } from '~/utils/api';
+import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
-const { company } = useThemeConfig();
+const { company, themeSlug } = useThemeConfig();
 const { token, switchProfile } = useEmployeeAuth();
+const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 
 definePageMeta({
   layout: false,
   middleware: ['employee-auth'],
 });
 
-const activeTab = ref<'basic' | 'resume' | 'sections' | 'public'>('basic');
-const tabs = [
+const activeTab = ref<string>('basic');
+const tabItems: ThemeTabItem[] = [
   { key: 'basic', label: '1. Basic Details & Summary' },
   { key: 'resume', label: '2. Resume Upload & Auto-Parse' },
   { key: 'sections', label: '3. Skills, Experience & Education' },
   { key: 'public', label: '4. Public @URL & Privacy' },
-] as const;
+];
 
 const profile = ref<Record<string, any> | null>(null);
 const meta = ref<Record<string, any>>({});
@@ -1259,9 +1343,7 @@ const savePrivacySettings = async () => {
   }
 };
 
-const handleResumeUpload = async (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
+const handleResumeFile = async (file: File) => {
   if (!file) return;
   uploadingResume.value = true;
   statusMsg.value = null;

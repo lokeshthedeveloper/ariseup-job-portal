@@ -1,5 +1,5 @@
 <template>
-  <nav aria-label="Breadcrumb" class="mb-6">
+  <nav aria-label="Breadcrumb" class="mb-2">
     <ol class="flex items-center flex-wrap gap-1.5 text-xs font-medium">
       <li v-for="(item, idx) in items" :key="`${item.label}-${idx}`" class="flex items-center">
         <span v-if="idx > 0" class="mx-2 opacity-50" :class="profile.mutedTextClass">/</span>

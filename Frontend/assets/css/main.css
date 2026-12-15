@@ -18,6 +18,15 @@
     color: #1f2937;
     background-color: #ffffff;
   }
+
+  .theme-dark-theme {
+    color-scheme: dark;
+  }
+
+  .theme-dark-theme select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
 }
 
 @layer components {
@@ -125,4 +134,71 @@
       border-radius: 1rem;
     }
   }
+}
+
+@keyframes portalBubbleRise {
+  0% {
+    transform: translate3d(0, 12%, 0) scale(0.88);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(18px, -135%, 0) scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes portalBokehDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(28px, -22px, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(-22px, 18px, 0) scale(0.94);
+  }
+}
+
+@keyframes portalWaveFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-18px, 6px, 0);
+  }
+}
+
+.portal-anim-bubble {
+  animation: portalBubbleRise var(--bubble-dur, 11s) ease-in-out infinite;
+  animation-delay: var(--bubble-delay, 0s);
+}
+
+.portal-anim-bokeh {
+  animation: portalBokehDrift var(--bokeh-dur, 14s) ease-in-out infinite;
+  animation-delay: var(--bokeh-delay, 0s);
+}
+
+.portal-anim-wave {
+  animation: portalWaveFloat 10s ease-in-out infinite;
+}
+
+@keyframes portalSlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.portal-anim-spin {
+  animation: portalSlowSpin 38s linear infinite;
 }

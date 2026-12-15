@@ -5,12 +5,7 @@
       :page-subtitle="`Publish a new opening on ${company?.name || 'the portal'}.`"
     >
       <div class="space-y-6">
-        <div
-          v-if="loadingMeta"
-          class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500"
-        >
-          Loading job form options...
-        </div>
+        <ThemeSkeleton v-if="loadingMeta" variant="form" :count="6" />
 
         <EmployerJobForm
           v-else
@@ -27,6 +22,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import ThemeSkeleton from '~/components/ui/ThemeSkeleton.vue';
 import EmployerDashboardShell from '~/components/website/EmployerDashboardShell.vue';
 import { portalFetch } from '~/utils/api';
 

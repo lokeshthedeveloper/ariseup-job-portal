@@ -8,3 +8,53 @@
     --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@keyframes adminSwatchBubble {
+    0% {
+        transform: translate3d(0, 24px, 0) scale(0.85);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.85;
+    }
+    80% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate3d(8px, -54px, 0) scale(1.1);
+        opacity: 0;
+    }
+}
+
+@keyframes adminSwatchOrbit {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(14px, -10px, 0) scale(1.15);
+    }
+}
+
+.swatch-bubble {
+    animation: adminSwatchBubble var(--sb-dur, 5s) ease-in-out infinite;
+    animation-delay: var(--sb-delay, 0s);
+}
+
+.swatch-orbit {
+    animation: adminSwatchOrbit var(--so-dur, 6s) ease-in-out infinite;
+    animation-delay: var(--so-delay, 0s);
+}
+
+@keyframes adminSwatchSpin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.swatch-spin {
+    animation: adminSwatchSpin 18s linear infinite;
+}

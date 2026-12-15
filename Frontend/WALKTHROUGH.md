@@ -9,8 +9,7 @@ This guide will walk you through setting up the **Job Portal Frontend** with **V
 ### Docker Services
 
 1. **Frontend (Nuxt 3)** - Vue.js SSR application on port 8001
-2. **MySQL 8.0** - Database on port 3308
-3. **Redis 7** - Cache/session storage on port 6380
+2. **Redis 7** - Cache/session storage on port 6380
 
 ### Tech Stack
 
@@ -61,7 +60,6 @@ docker-compose exec frontend npm install
 Once running, access:
 
 - **Frontend**: http://localhost:8001
-- **MySQL**: localhost:3308 (user: root, password: root)
 - **Redis**: localhost:6380
 
 ## 📁 Project Structure
@@ -180,17 +178,12 @@ They can be used without imports:
 
 Key environment variables in `.env`:
 
-| Variable      | Description       | Default       |
-| ------------- | ----------------- | ------------- |
-| `NODE_ENV`    | Environment mode  | development   |
-| `HOST`        | Server host       | 0.0.0.0       |
-| `PORT`        | Server port       | 3000          |
-| `API_URL`     | Backend API URL   | http://app:80 |
-| `DB_HOST`     | Database host     | db            |
-| `DB_PORT`     | Database port     | 3306          |
-| `DB_DATABASE` | Database name     | job-portal    |
-| `DB_USERNAME` | Database user     | root          |
-| `DB_PASSWORD` | Database password | root          |
+| Variable   | Description      | Default       |
+| ---------- | ---------------- | ------------- |
+| `NODE_ENV` | Environment mode | development   |
+| `HOST`     | Server host      | 0.0.0.0       |
+| `PORT`     | Server port      | 3000          |
+| `API_URL`  | Backend API URL  | http://app:80 |
 
 ## 🔄 Integration with main-admin
 
@@ -252,16 +245,6 @@ docker-compose exec frontend rm -rf node_modules
 docker-compose exec frontend npm install
 ```
 
-### Cannot Connect to Database
-
-```bash
-# Check if MySQL is running
-docker-compose ps
-
-# Test connection
-docker-compose exec db mysql -uroot -proot -e "SHOW DATABASES;"
-```
-
 ## 📦 Adding Dependencies
 
 ```bash
@@ -304,7 +287,6 @@ To build for production:
 - [ ] Frontend accessible at http://localhost:8001
 - [ ] Homepage displays correctly
 - [ ] No errors in Docker logs
-- [ ] MySQL is accessible on port 3308
 - [ ] Redis is accessible on port 6380
 
 ## 📝 Next Steps

@@ -1,37 +1,43 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]" :class="getSectionFrameClass(layoutStructure)">
-      <div :class="[getLayoutContainerClass(layoutStructure), 'space-y-6']">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 class="text-2xl font-extrabold text-slate-900">{{ t('findHelpersBtn') }}</h1>
-              <p class="text-xs text-slate-600">{{ t('hubSubtitle') }}</p>
-            </div>
-            <div class="flex gap-2">
-              <button
-                type="button"
-                @click="toggleLocale"
-                class="px-3 py-1.5 bg-amber-100 text-amber-900 rounded-xl text-xs font-bold cursor-pointer"
-              >
-                {{ locale === 'en' ? 'हिंदी (HI)' : 'English (EN)' }}
-              </button>
-              <NuxtLink
-                to="/services"
-                class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700"
-              >
-                ← Services Hub
-              </NuxtLink>
-            </div>
-          </div>
-
-          <form
-            @submit.prevent="searchAll"
-            class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
+    <PortalWorkspaceShell
+      kicker="Hyperlocal Discovery"
+      :title="t('findHelpersBtn')"
+      :subtitle="t('hubSubtitle')"
+    >
+      <template #header-actions>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="px-3.5 py-2 text-xs cursor-pointer"
+            :class="uiProfile.outlineBtnClass"
+            @click="toggleLocale"
           >
+            {{ locale === 'en' ? 'हिंदी (HI)' : 'English (EN)' }}
+          </button>
+          <NuxtLink to="/services" class="px-3.5 py-2 text-xs" :class="uiProfile.outlineBtnClass">
+            ← Services Hub
+          </NuxtLink>
+        </div>
+      </template>
+
+      <template
+        #default="{
+          profile,
+          cardClass,
+          inputClass,
+          selectClass,
+          primaryBtnClass,
+          outlineBtnClass,
+          subPanelClass,
+        }"
+      >
+        <form class="p-5 sm:p-6" :class="cardClass" @submit.prevent="searchAll">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             <select
               v-model="filters.category_id"
-              class="md:col-span-3 px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
+              class="md:col-span-3 px-3 py-2 text-sm"
+              :class="selectClass"
             >
               <option value="">{{ t('allCategories') }}</option>
               <option v-for="cat in flatCategories" :key="cat.id" :value="String(cat.id)">
@@ -44,58 +50,60 @@
               min="1"
               max="100"
               :placeholder="t('radiusLabel')"
-              class="md:col-span-2 px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="md:col-span-2 px-3 py-2 text-sm"
+              :class="inputClass"
             />
             <label
-              class="md:col-span-3 flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
+              class="md:col-span-3 flex items-center gap-2 text-sm cursor-pointer"
+              :class="profile.bodyTextClass"
             >
               <input
                 v-model="filters.available_now"
                 type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
+                :class="profile.checkboxClass"
               />
               <span>{{ t('availableNow') }}</span>
             </label>
             <button
               type="button"
+              class="md:col-span-2 px-3 py-2 text-xs cursor-pointer"
+              :class="outlineBtnClass"
               @click="captureGps"
-              class="md:col-span-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold text-slate-800 cursor-pointer"
             >
               {{ t('useGps') }}
             </button>
             <button
               type="submit"
-              class="md:col-span-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm cursor-pointer"
+              class="md:col-span-2 px-4 py-2 text-sm cursor-pointer"
+              :class="primaryBtnClass"
             >
               {{ t('searchBtn') }}
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
 
-        <div
-          v-if="statusMsg"
-          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
-        >
-          {{ statusMsg }}
-        </div>
-        <div
-          v-if="errorMsg"
-          class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"
-        >
-          {{ errorMsg }}
-        </div>
+        <ThemeAlertBanner variant="success" :message="statusMsg" />
+        <ThemeAlertBanner variant="error" :message="errorMsg" />
 
         <!-- Helpers Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ThemeEmptyState
+          v-if="helpers.length === 0"
+          title="No local helpers matched"
+          description="Try increasing your service radius or clearing category filters."
+        />
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
             v-for="helper in helpers"
             :key="helper.id"
-            class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"
+            class="p-5 space-y-3"
+            :class="[cardClass, profile.motionClass]"
           >
             <div class="flex justify-between items-start gap-2">
               <div>
-                <h2 class="font-bold text-slate-900">{{ helper.display_name }}</h2>
-                <p class="text-xs text-primary-600 font-semibold">
+                <h2 class="font-bold text-base" :class="profile.headingClass">
+                  {{ helper.display_name }}
+                </h2>
+                <p class="text-xs font-semibold mt-0.5" :class="profile.mutedTextClass">
                   {{
                     locale === 'hi'
                       ? helper.category?.name_hi || 'सामान्य सहायक'
@@ -103,24 +111,19 @@
                   }}
                 </p>
               </div>
-              <span
-                class="px-2 py-0.5 rounded-full text-[11px] font-bold"
-                :class="
-                  helper.live_available
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-slate-100 text-slate-600'
-                "
-              >
-                {{ helper.live_available ? 'Available' : 'Off-Shift' }}
-              </span>
+              <ThemeStatusBadge
+                :label="helper.live_available ? 'Available' : 'Off-Shift'"
+                :tone="helper.live_available ? 'success' : 'neutral'"
+                dot
+              />
             </div>
 
-            <div class="text-xs text-slate-600 space-y-1">
+            <div class="text-xs space-y-1" :class="profile.mutedTextClass">
               <p>
                 Rate:
-                <strong
-                  >{{ helper.currency }} {{ helper.rate_amount }} / {{ helper.rate_type }}</strong
-                >
+                <strong :class="profile.headingClass">
+                  {{ helper.currency }} {{ helper.rate_amount }} / {{ helper.rate_type }}
+                </strong>
               </p>
               <p>
                 Hours: {{ helper.work_start_time }} – {{ helper.work_end_time }}
@@ -131,22 +134,29 @@
 
             <p
               v-if="locale === 'hi' ? helper.bio_hi : helper.bio_en"
-              class="text-xs text-slate-700"
+              class="text-xs leading-relaxed"
+              :class="profile.bodyTextClass"
             >
               {{ locale === 'hi' ? helper.bio_hi : helper.bio_en }}
             </p>
 
-            <div class="pt-2 border-t border-slate-100">
-              <p v-if="helper.phone" class="text-xs font-bold text-emerald-700">
+            <div class="pt-2 border-t" :class="profile.dividerClass">
+              <p
+                v-if="helper.phone"
+                class="text-xs font-bold text-emerald-600 dark:text-emerald-400"
+              >
                 Phone: {{ helper.phone }}
               </p>
               <div v-else class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-500">{{ t('contactLocked') }}</span>
+                <span class="text-[11px]" :class="profile.mutedTextClass">{{
+                  t('contactLocked')
+                }}</span>
                 <button
                   type="button"
-                  @click="sendRequest(helper)"
                   :disabled="helper.request_pending"
-                  class="px-3 py-1.5 bg-primary-600 text-white rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  class="px-3 py-1.5 text-xs cursor-pointer disabled:opacity-50"
+                  :class="primaryBtnClass"
+                  @click="sendRequest(helper)"
                 >
                   {{
                     helper.request_pending
@@ -162,46 +172,56 @@
         </div>
 
         <!-- Local Jobs Pick List -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-          <h2 class="text-lg font-bold text-slate-900">{{ t('openLocalJobs') }}</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-6 space-y-4" :class="cardClass">
+          <h2 class="text-lg" :class="profile.headingClass">{{ t('openLocalJobs') }}</h2>
+          <p v-if="localJobs.length === 0" class="text-sm" :class="profile.mutedTextClass">
+            No open local tasks right now.
+          </p>
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div
               v-for="job in localJobs"
               :key="job.id"
-              class="p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3"
+              class="p-4 flex items-center justify-between gap-3"
+              :class="subPanelClass"
             >
               <div>
-                <h3 class="font-bold text-slate-900 text-sm">
+                <h3 class="text-sm font-bold" :class="profile.headingClass">
                   {{ locale === 'hi' && job.title_hi ? job.title_hi : job.title }}
                 </h3>
-                <p class="text-xs text-slate-600">
+                <p class="text-xs mt-0.5" :class="profile.mutedTextClass">
                   {{ job.location_text }} · INR {{ job.salary_min || 0 }} / {{ job.salary_type }}
                 </p>
               </div>
               <button
                 type="button"
+                class="px-3 py-1.5 text-xs cursor-pointer shrink-0"
+                :class="primaryBtnClass"
                 @click="pickLocalJob(job.id)"
-                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer"
               >
                 {{ t('pickJob') }}
               </button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
+import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
+import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import { portalFetch } from '~/utils/api';
-import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
+import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
 definePageMeta({ layout: false });
 
 const route = useRoute();
-const { company, layoutStructure } = useThemeConfig();
+const { company, themeSlug } = useThemeConfig();
+const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 const { locale, toggleLocale, t } = useHyperlocalLocale();
 const { token: employeeToken } = useEmployeeAuth();
 const { token: employerToken } = useEmployerAuth();

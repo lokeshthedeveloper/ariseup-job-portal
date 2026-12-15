@@ -1,49 +1,47 @@
 <template>
   <NuxtLayout name="theme">
-    <div class="py-10 bg-slate-50 min-h-[75vh]" :class="getSectionFrameClass(layoutStructure)">
-      <div :class="[getLayoutContainerClass(layoutStructure), 'space-y-6']">
-        <div
-          class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap justify-between items-center gap-3"
-        >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">{{ t('seekerTitle') }}</h1>
-            <p class="text-xs text-slate-500">
-              QR Token: <code>{{ form.qr_code_token || 'Generating...' }}</code>
-            </p>
-          </div>
-          <div class="flex gap-2">
-            <button
-              type="button"
-              @click="toggleLocale"
-              class="px-3 py-1.5 bg-amber-100 text-amber-900 rounded-xl text-xs font-bold cursor-pointer"
-            >
-              {{ locale === 'en' ? 'हिंदी (HI)' : 'English (EN)' }}
-            </button>
-            <NuxtLink
-              to="/services/find"
-              class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700"
-              >Find Local Jobs</NuxtLink
-            >
-          </div>
+    <PortalWorkspaceShell
+      kicker="Service Worker Console"
+      :title="t('seekerTitle')"
+      :subtitle="`QR Token: ${form.qr_code_token || 'Generating...'}`"
+    >
+      <template #header-actions>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="px-3.5 py-2 text-xs cursor-pointer"
+            :class="uiProfile.outlineBtnClass"
+            @click="toggleLocale"
+          >
+            {{ locale === 'en' ? 'हिंदी (HI)' : 'English (EN)' }}
+          </button>
+          <NuxtLink
+            to="/services/find"
+            class="px-3.5 py-2 text-xs"
+            :class="uiProfile.primaryBtnClass"
+          >
+            Find Local Jobs
+          </NuxtLink>
         </div>
+      </template>
 
-        <div
-          v-if="statusMsg"
-          class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"
-        >
-          {{ statusMsg }}
-        </div>
+      <template
+        #default="{
+          profile,
+          cardClass,
+          inputClass,
+          selectClass,
+          primaryBtnClass,
+          outlineBtnClass,
+          subPanelClass,
+        }"
+      >
+        <ThemeAlertBanner variant="success" :message="statusMsg" />
 
-        <form
-          @submit.prevent="saveProfile"
-          class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4"
-        >
-          <h2 class="text-base font-bold text-slate-900">Availability &amp; Service Rate</h2>
+        <form class="p-6 space-y-4" :class="cardClass" @submit.prevent="saveProfile">
+          <h2 class="text-base" :class="profile.headingClass">Availability &amp; Service Rate</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <select
-              v-model="form.rate_type"
-              class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
-            >
+            <select v-model="form.rate_type" class="px-3 py-2 text-sm" :class="selectClass">
               <option value="hourly">Hourly</option>
               <option value="daily">Daily</option>
               <option value="monthly">Monthly</option>
@@ -53,23 +51,27 @@
               type="number"
               min="0"
               placeholder="Rate (INR)"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
             <input
               v-model="form.work_start_time"
               type="time"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
             <input
               v-model="form.work_end_time"
               type="time"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
           </div>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
             <select
               v-model="form.profile_visibility"
-              class="px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"
+              class="px-3 py-2 text-sm"
+              :class="selectClass"
             >
               <option value="public">Public (Phone shown during hours)</option>
               <option value="private">Private (Require Request to Contact)</option>
@@ -78,7 +80,8 @@
               v-model="form.locality_text"
               type="text"
               placeholder="Locality / Area"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
             <input
               v-model.number="form.service_radius_km"
@@ -86,13 +89,17 @@
               min="1"
               max="100"
               placeholder="Radius (km)"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
-            <label class="flex items-center gap-2 text-sm">
+            <label
+              class="flex items-center gap-2 text-sm cursor-pointer"
+              :class="profile.bodyTextClass"
+            >
               <input
                 v-model="form.is_available_now"
                 type="checkbox"
-                class="rounded border-slate-300 text-primary-600"
+                :class="profile.checkboxClass"
               />
               <span>{{ t('availableNow') }}</span>
             </label>
@@ -102,84 +109,97 @@
               v-model="form.bio_en"
               type="text"
               placeholder="Short Bio (English)"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
             <input
               v-model="form.bio_hi"
               type="text"
               placeholder="संक्षिप्त परिचय (हिंदी)"
-              class="px-3 py-2 border border-slate-300 rounded-xl text-sm"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
             />
           </div>
-          <button
-            type="submit"
-            class="px-5 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold cursor-pointer"
-          >
+          <button type="submit" class="px-5 py-2 text-sm cursor-pointer" :class="primaryBtnClass">
             Save Service Profile
           </button>
         </form>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-            <h2 class="text-base font-bold text-slate-900">
+          <div class="p-6 space-y-3" :class="cardClass">
+            <h2 class="text-base" :class="profile.headingClass">
               Incoming Connect / Contact Requests ({{ requests.length }})
             </h2>
+            <p v-if="requests.length === 0" class="text-sm" :class="profile.mutedTextClass">
+              No incoming requests yet.
+            </p>
             <div
               v-for="req in requests"
               :key="req.id"
-              class="p-3 rounded-xl border border-slate-200 flex justify-between items-center text-xs"
+              class="p-3 flex justify-between items-center gap-2 text-xs"
+              :class="subPanelClass"
             >
               <div>
-                <p class="font-bold">{{ req.request_kind.toUpperCase() }} — {{ req.reason }}</p>
-                <p class="text-slate-600">{{ req.message || 'No message' }}</p>
+                <p class="font-bold" :class="profile.headingClass">
+                  {{ req.request_kind.toUpperCase() }} — {{ req.reason }}
+                </p>
+                <p :class="profile.mutedTextClass">{{ req.message || 'No message' }}</p>
               </div>
               <div class="flex gap-1.5">
                 <button
                   v-if="req.status === 'pending'"
                   type="button"
+                  class="px-2.5 py-1 cursor-pointer"
+                  :class="primaryBtnClass"
                   @click="respondReq(req.id, 'accepted')"
-                  class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg cursor-pointer"
                 >
                   Accept
                 </button>
                 <button
                   v-if="req.status === 'pending'"
                   type="button"
+                  class="px-2.5 py-1 cursor-pointer"
+                  :class="outlineBtnClass"
                   @click="respondReq(req.id, 'rejected')"
-                  class="px-2.5 py-1 bg-slate-200 rounded-lg cursor-pointer"
                 >
                   Reject
                 </button>
-                <span v-else class="font-semibold capitalize">{{ req.status }}</span>
+                <ThemeStatusBadge v-else :label="String(req.status)" tone="info" />
               </div>
             </div>
           </div>
 
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-            <h2 class="text-base font-bold text-slate-900">
+          <div class="p-6 space-y-3" :class="cardClass">
+            <h2 class="text-base" :class="profile.headingClass">
               Active Picked Tasks &amp; Live GPS ({{ picks.length }})
             </h2>
+            <p v-if="picks.length === 0" class="text-sm" :class="profile.mutedTextClass">
+              No picked local tasks yet.
+            </p>
             <div
               v-for="pk in picks"
               :key="pk.id"
-              class="p-3 rounded-xl border border-slate-200 space-y-2 text-xs"
+              class="p-3 space-y-2 text-xs"
+              :class="subPanelClass"
             >
-              <div class="flex justify-between">
-                <strong>{{ pk.job_posting?.title }}</strong>
-                <span class="capitalize font-semibold text-primary-600">{{ pk.status }}</span>
+              <div class="flex justify-between items-center gap-2">
+                <strong :class="profile.headingClass">{{ pk.job_posting?.title }}</strong>
+                <ThemeStatusBadge :label="String(pk.status)" tone="primary" />
               </div>
               <div v-if="pk.status !== 'completed'" class="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  class="px-2.5 py-1 cursor-pointer"
+                  :class="outlineBtnClass"
                   @click="pingPick(pk.id)"
-                  class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg cursor-pointer"
                 >
                   Send Live GPS Ping
                 </button>
                 <button
                   type="button"
+                  class="px-2.5 py-1 cursor-pointer"
+                  :class="primaryBtnClass"
                   @click="updatePick(pk.id, 'completed')"
-                  class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg cursor-pointer"
                 >
                   Mark Complete
                 </button>
@@ -187,19 +207,23 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
+import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import { portalFetch } from '~/utils/api';
-import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
+import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
 definePageMeta({ layout: false, middleware: 'employee-auth' });
 
-const { company, layoutStructure } = useThemeConfig();
+const { company, themeSlug } = useThemeConfig();
+const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 const { token } = useEmployeeAuth();
 const { locale, toggleLocale, t } = useHyperlocalLocale();
 

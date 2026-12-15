@@ -1,78 +1,87 @@
 <template>
   <NuxtLayout name="theme">
-    <PortalWorkspaceShell>
-      <div class="space-y-6">
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
+    <PortalWorkspaceShell
+      persona="employee"
+      kicker="ATS Studio"
+      title="Resume Builder"
+      subtitle="Craft multiple targeted ATS-ready resumes, inspect scores, and export PDF or DOCX."
+    >
+      <template #header-actions>
+        <NuxtLink
+          to="/employee/dashboard"
+          class="px-4 py-2 text-sm"
+          :class="uiProfile.outlineBtnClass"
         >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Resume Builder</h1>
-            <p class="text-sm text-slate-600">
-              Craft multiple targeted ATS-ready resumes, inspect scores, and export PDF or DOCX.
-            </p>
-          </div>
-          <NuxtLink
-            to="/employee/dashboard"
-            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            ← Dashboard
-          </NuxtLink>
-        </div>
+          &larr; Dashboard
+        </NuxtLink>
+      </template>
 
-        <div
+      <template
+        #default="{
+          profile,
+          cardClass,
+          inputClass,
+          selectClass,
+          textareaClass,
+          primaryBtnClass,
+          outlineBtnClass,
+          subPanelClass,
+        }"
+      >
+        <ThemeEmptyState
           v-if="!builderEnabled"
-          class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3"
-        >
-          <h2 class="text-xl font-bold text-slate-900">Resume Builder Unavailable</h2>
-          <p class="text-sm text-slate-600">
-            This feature is not active on the current portal plan.
-          </p>
-        </div>
+          icon="document"
+          title="Resume Builder Unavailable"
+          description="This feature is not active on the current portal plan."
+          action-label="Back to Dashboard"
+          action-to="/employee/dashboard"
+        />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Left Sidebar: Saved Resumes & Create -->
           <div class="lg:col-span-4 space-y-5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-              <h2 class="font-bold text-slate-900">My Resumes ({{ resumes.length }})</h2>
-              <form @submit.prevent="createResume" class="space-y-2">
+            <div class="p-5 space-y-4" :class="cardClass">
+              <h2 class="text-base" :class="profile.headingClass">
+                My Resumes ({{ resumes.length }})
+              </h2>
+              <form class="space-y-2.5" @submit.prevent="createResume">
                 <input
                   v-model="newTitle"
                   type="text"
                   required
                   placeholder="New resume title..."
-                  class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="inputClass"
                 />
                 <select
                   v-model="newTemplateSlug"
-                  class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"
+                  class="w-full px-3 py-2 text-sm"
+                  :class="selectClass"
                 >
                   <option v-for="t in templates" :key="t.slug" :value="t.slug">{{ t.name }}</option>
                 </select>
                 <button
                   type="submit"
                   :disabled="creating"
-                  class="w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm cursor-pointer"
+                  class="w-full py-2.5 text-sm"
+                  :class="primaryBtnClass"
                 >
                   {{ creating ? 'Creating...' : '+ Create From Profile' }}
                 </button>
               </form>
 
-              <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="space-y-2 pt-3 border-t" :class="profile.dividerClass">
                 <button
                   v-for="r in resumes"
                   :key="r.id"
                   type="button"
+                  class="w-full text-left p-3 border transition cursor-pointer"
+                  :class="activeResume?.id === r.id ? profile.tabActiveClass : subPanelClass"
                   @click="selectResume(r.id)"
-                  class="w-full text-left p-3 rounded-xl border transition cursor-pointer"
-                  :class="
-                    activeResume?.id === r.id
-                      ? 'bg-primary-50 border-primary-300'
-                      : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                  "
                 >
-                  <div class="font-semibold text-sm text-slate-900">{{ r.title }}</div>
-                  <div class="text-xs text-slate-500 flex items-center justify-between mt-1">
-                    <span>ATS {{ r.ats_score }}/100 • v{{ r.version_number }}</span>
+                  <div class="font-semibold text-sm">{{ r.title }}</div>
+                  <div class="text-xs opacity-80 flex items-center justify-between mt-1">
+                    <span>ATS {{ r.ats_score }}/100 &bull; v{{ r.version_number }}</span>
                     <span class="capitalize">{{ r.template_slug.replace(/_/g, ' ') }}</span>
                   </div>
                 </button>
@@ -80,68 +89,66 @@
             </div>
 
             <!-- ATS Score & AI Suggestions -->
-            <div
-              v-if="activeResume"
-              class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"
-            >
+            <div v-if="activeResume" class="p-5 space-y-3" :class="cardClass">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase text-slate-500">ATS Compatibility</span>
-                <span class="text-lg font-extrabold text-primary-600"
-                  >{{ activeResume.ats_score }} / 100</span
+                <span class="text-xs font-bold uppercase" :class="profile.mutedTextClass">
+                  ATS Compatibility
+                </span>
+                <span
+                  class="text-lg font-extrabold"
+                  :class="profile.isDark ? 'text-primary-400' : 'text-primary-600'"
                 >
+                  {{ activeResume.ats_score }} / 100
+                </span>
               </div>
-              <div class="flex items-center justify-between text-xs text-slate-600">
+              <div class="flex items-center justify-between text-xs" :class="profile.bodyTextClass">
                 <span>Completeness</span>
                 <strong>{{ activeResume.completeness_score }}%</strong>
               </div>
               <div
                 v-if="activeResume.ai_suggestions && activeResume.ai_suggestions.length > 0"
-                class="pt-2 border-t border-slate-100 space-y-1.5"
+                class="pt-2 border-t space-y-1.5"
+                :class="profile.dividerClass"
               >
-                <p class="text-xs font-bold text-slate-700">Improvement Suggestions:</p>
-                <ul class="space-y-1 text-xs text-slate-600">
-                  <li v-for="(sug, idx) in activeResume.ai_suggestions" :key="idx">• {{ sug }}</li>
+                <p class="text-xs font-bold" :class="profile.headingClass">
+                  Improvement Suggestions:
+                </p>
+                <ul class="space-y-1 text-xs" :class="profile.mutedTextClass">
+                  <li v-for="(sug, idx) in activeResume.ai_suggestions" :key="idx">
+                    &bull; {{ sug }}
+                  </li>
                 </ul>
               </div>
             </div>
           </div>
 
           <!-- Right Panel: Editor & Live Export -->
-          <div class="lg:col-span-8">
-            <div
-              v-if="statusMsg"
-              class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"
-            >
-              {{ statusMsg }}
-            </div>
+          <div class="lg:col-span-8 space-y-4">
+            <ThemeAlertBanner variant="success" :message="statusMsg" />
 
-            <div
+            <ThemeEmptyState
               v-if="!activeResume"
-              class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-2 shadow-xs"
-            >
-              <h2 class="text-lg font-bold text-slate-900">Select or create a resume to edit</h2>
-              <p class="text-sm text-slate-500">
-                Creating a resume automatically imports your Skills, Experience, Education, and
-                Projects.
-              </p>
-            </div>
+              icon="document"
+              title="Select or create a resume to edit"
+              description="Creating a resume automatically imports your Skills, Experience, Education, and Projects."
+            />
 
-            <div
-              v-else
-              class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-xs"
-            >
+            <div v-else class="p-6 space-y-6" :class="cardClass">
               <div
-                class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4"
+                class="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
+                :class="profile.dividerClass"
               >
                 <div class="flex flex-wrap items-center gap-2">
                   <input
                     v-model="editForm.title"
                     type="text"
-                    class="px-3 py-1.5 border border-slate-300 rounded-xl font-bold text-slate-900 text-sm"
+                    class="px-3 py-1.5 font-bold text-sm"
+                    :class="inputClass"
                   />
                   <select
                     v-model="editForm.template_slug"
-                    class="px-3 py-1.5 border border-slate-300 rounded-xl bg-white text-xs"
+                    class="px-3 py-1.5 text-xs"
+                    :class="selectClass"
                   >
                     <option v-for="t in templates" :key="t.slug" :value="t.slug">
                       {{ t.name }}
@@ -151,25 +158,28 @@
                 <div class="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    @click="saveActiveResume"
                     :disabled="saving"
-                    class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-xs cursor-pointer"
+                    class="px-4 py-2 text-xs"
+                    :class="primaryBtnClass"
+                    @click="saveActiveResume"
                   >
                     {{ saving ? 'Saving...' : `Save (v${activeResume.version_number})` }}
                   </button>
                   <button
                     v-if="can('resume_builder.export_pdf')"
                     type="button"
+                    class="px-3 py-2 text-xs"
+                    :class="profile.secondaryBtnClass"
                     @click="downloadExport('pdf')"
-                    class="px-3 py-2 bg-slate-900 text-white font-semibold rounded-xl text-xs cursor-pointer"
                   >
                     Export PDF
                   </button>
                   <button
                     v-if="can('resume_builder.export_docx')"
                     type="button"
+                    class="px-3 py-2 text-xs"
+                    :class="outlineBtnClass"
                     @click="downloadExport('docx')"
-                    class="px-3 py-2 border border-slate-300 text-slate-700 font-semibold rounded-xl text-xs hover:bg-slate-50 cursor-pointer"
                   >
                     Export DOCX
                   </button>
@@ -178,91 +188,101 @@
 
               <div class="space-y-4">
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1"
-                    >Professional Summary</label
-                  >
+                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                    Professional Summary
+                  </label>
                   <textarea
                     v-model="editForm.sections_data.summary"
                     rows="3"
-                    class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-                  ></textarea>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1"
-                    >Skills (comma separated)</label
-                  >
-                  <input
-                    v-model="skillsText"
-                    type="text"
-                    class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                    class="w-full px-3 py-2 text-sm"
+                    :class="textareaClass"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1"
-                    >Section Visibility & Order</label
-                  >
+                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                    Skills (comma separated)
+                  </label>
+                  <input
+                    v-model="skillsText"
+                    type="text"
+                    class="w-full px-3 py-2 text-sm"
+                    :class="inputClass"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                    Section Visibility &amp; Order
+                  </label>
                   <div class="flex flex-wrap gap-2">
                     <div
                       v-for="(sec, idx) in editForm.layout_config.section_order"
                       :key="sec"
-                      class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-xs text-slate-700"
+                      class="flex items-center gap-1.5 px-2.5 py-1 text-xs"
+                      :class="subPanelClass"
                     >
                       <input
-                        type="checkbox"
                         v-model="editForm.layout_config.visible_sections"
+                        type="checkbox"
                         :value="sec"
-                        class="rounded border-slate-300"
+                        :class="profile.checkboxClass"
                       />
                       <span class="capitalize font-medium">{{
                         String(sec).replace(/_/g, ' ')
                       }}</span>
                       <button
                         type="button"
+                        class="opacity-70 hover:opacity-100 cursor-pointer"
                         @click="moveSection(idx, -1)"
-                        class="text-slate-500 hover:text-slate-900 cursor-pointer"
                       >
-                        ↑
+                        &uarr;
                       </button>
                       <button
                         type="button"
+                        class="opacity-70 hover:opacity-100 cursor-pointer"
                         @click="moveSection(idx, 1)"
-                        class="text-slate-500 hover:text-slate-900 cursor-pointer"
                       >
-                        ↓
+                        &darr;
                       </button>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">Cover Letter</label>
+                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
+                    Cover Letter
+                  </label>
                   <textarea
                     v-model="editForm.cover_letter_text"
                     rows="4"
                     placeholder="Optional tailored cover letter..."
-                    class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-                  ></textarea>
+                    class="w-full px-3 py-2 text-sm"
+                    :class="textareaClass"
+                  />
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </template>
     </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
 import { usePermissions } from '~/composables/usePermissions';
 import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
+import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
-const { company } = useThemeConfig();
+const { company, themeSlug } = useThemeConfig();
 const { token } = useEmployeeAuth();
 const { hasFeature, can } = usePermissions();
+const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 
 definePageMeta({
   layout: false,

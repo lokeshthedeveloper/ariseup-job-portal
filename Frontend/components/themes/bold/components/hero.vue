@@ -5,6 +5,11 @@
     :class="[getHeroPaddingClass(sectionHeight), sectionFrameClass]"
     :style="bannerAppearance.style"
   >
+    <PortalHeroPatternLayer
+      :pattern="bannerAppearance.resolvedPattern"
+      :is-dark="bannerAppearance.isDarkSurface"
+      :disabled="bannerAppearance.hasBannerImage"
+    />
     <div
       v-if="isDirectHeroOverlay"
       aria-hidden="true"
@@ -67,6 +72,7 @@
 
 <script setup lang="ts">
 import HeroSearchForm from '~/components/website/shared/HeroSearchForm.vue';
+import PortalHeroPatternLayer from '~/components/website/shared/PortalHeroPatternLayer.vue';
 import { getHeroPaddingClass } from '~/utils/themeTokens';
 
 const {

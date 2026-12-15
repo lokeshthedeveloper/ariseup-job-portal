@@ -1,7 +1,7 @@
 <template>
   <section
     v-if="isVisible"
-    class="border-b border-zinc-200/80 transition-all"
+    class="relative overflow-hidden border-b border-zinc-200/80 transition-all"
     :class="[
       isDirectHeroOverlay ? '' : 'bg-white',
       getHeroPaddingClass(sectionHeight),
@@ -9,6 +9,12 @@
     ]"
     :style="isDirectHeroOverlay ? bannerAppearance.style : {}"
   >
+    <PortalHeroPatternLayer
+      v-if="isDirectHeroOverlay"
+      :pattern="bannerAppearance.resolvedPattern"
+      :is-dark="bannerAppearance.isDarkSurface"
+      :disabled="bannerAppearance.hasBannerImage"
+    />
     <div
       v-if="isDirectHeroOverlay"
       aria-hidden="true"
@@ -28,6 +34,12 @@
         ]"
         :style="isDirectHeroOverlay ? {} : bannerAppearance.style"
       >
+        <PortalHeroPatternLayer
+          v-if="!isDirectHeroOverlay"
+          :pattern="bannerAppearance.resolvedPattern"
+          :is-dark="bannerAppearance.isDarkSurface"
+          :disabled="bannerAppearance.hasBannerImage"
+        />
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
           <div
             class="lg:col-span-7 space-y-6"
@@ -128,6 +140,7 @@
 
 <script setup lang="ts">
 import HeroSearchForm from '~/components/website/shared/HeroSearchForm.vue';
+import PortalHeroPatternLayer from '~/components/website/shared/PortalHeroPatternLayer.vue';
 import { getHeroPaddingClass } from '~/utils/themeTokens';
 
 const {

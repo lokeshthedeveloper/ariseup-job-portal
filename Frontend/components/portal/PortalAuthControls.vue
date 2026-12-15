@@ -30,14 +30,16 @@
           </div>
           <NuxtLink
             :to="activeSession.dashboardPath"
-            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+            class="block px-4 py-2 text-sm transition"
+            :class="dropdownItemClass"
             @click="menuOpen = false"
           >
             Dashboard
           </NuxtLink>
           <NuxtLink
             :to="activeSession.profilePath"
-            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+            class="block px-4 py-2 text-sm transition"
+            :class="dropdownItemClass"
             @click="menuOpen = false"
           >
             My Profile
@@ -45,7 +47,10 @@
           <button
             type="button"
             :disabled="loggingOut"
-            class="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition disabled:opacity-50"
+            class="w-full text-left block px-4 py-2 text-sm transition disabled:opacity-50 cursor-pointer"
+            :class="
+              isDark ? 'text-rose-400 hover:bg-rose-950/60' : 'text-rose-600 hover:bg-rose-50'
+            "
             @click="onLogout"
           >
             {{ loggingOut ? 'Signing Out...' : 'Log Out' }}
@@ -78,19 +83,22 @@
         >
           <NuxtLink
             to="/employer/login"
-            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+            class="block px-4 py-2 text-sm transition"
+            :class="dropdownItemClass"
           >
             Employer Login
           </NuxtLink>
           <NuxtLink
             to="/employer/register"
-            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+            class="block px-4 py-2 text-sm transition"
+            :class="dropdownItemClass"
           >
             Employer Register
           </NuxtLink>
           <NuxtLink
             to="/employer/jobs/create"
-            class="block px-4 py-2 text-sm hover:bg-primary-50 hover:text-primary-600 transition"
+            class="block px-4 py-2 text-sm transition"
+            :class="dropdownItemClass"
           >
             Post a Job
           </NuxtLink>
@@ -206,6 +214,22 @@ const dropdownSurfaceClass = computed(() => {
 const dropdownDividerClass = computed(() =>
   isDark.value ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500',
 );
+
+const dropdownItemClass = computed(() => {
+  if (isBold.value) {
+    return isDark.value
+      ? 'hover:bg-amber-300 hover:text-slate-950 font-black uppercase text-xs'
+      : 'hover:bg-amber-300 hover:text-slate-950 font-black uppercase text-xs';
+  }
+  if (isClassic.value) {
+    return isDark.value
+      ? 'font-serif hover:bg-white/10 hover:text-white'
+      : 'font-serif hover:bg-stone-100 hover:text-primary-800';
+  }
+  return isDark.value
+    ? 'hover:bg-slate-800 hover:text-primary-300'
+    : 'hover:bg-primary-50 hover:text-primary-600';
+});
 
 const employerToggleClass = computed(() => {
   if (isBold.value) {

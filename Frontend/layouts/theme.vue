@@ -17,7 +17,7 @@
           isDirectHeroOverlay ? { marginTop: 'calc(-1 * var(--portal-hero-header-h, 0px))' } : {}
         "
       >
-        <component :is="sidebarComponent" v-if="sidebarComponent" />
+        <component :is="sidebarComponent" v-if="sidebarComponent && !isWorkspaceRoute" />
 
         <main class="flex-1 min-w-0">
           <slot />
@@ -31,6 +31,8 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useComponentSettings } from '~/composables/useComponentSettings';
+import { useThemeConfig } from '~/composables/useThemeConfig';
 import { getEstimatedHeaderHeight, getThemeProfile } from '~/utils/themeTokens';
 
 const { themeSlug, resolveThemeComponent, isComponentVisible } = useThemeConfig();
@@ -104,6 +106,33 @@ const navComponent = computed(() => {
 const sidebarComponent = computed(() => {
   if (!isComponentVisible('sidebar', true)) return null;
   return resolveThemeComponent('sidebar');
+});
+
+const route = useRoute();
+const isWorkspaceRoute = computed(() => {
+  const path = route.path || '';
+  if (
+    path.startsWith('/employer/') &&
+    !path.startsWith('/employer/login') &&
+    !path.startsWith('/employer/register')
+  ) {
+    return true;
+  }
+  if (
+    path === '/employee/dashboard' ||
+    path === '/employee/profile' ||
+    path === '/employee/resume-builder'
+  ) {
+    return true;
+  }
+  if (
+    path.startsWith('/referral/') &&
+    !path.startsWith('/referral/login') &&
+    !path.startsWith('/referral/register')
+  ) {
+    return true;
+  }
+  return path === '/chat' || path === '/seeker/dashboard' || path === '/provider/dashboard';
 });
 
 const footerComponent = computed(() => {

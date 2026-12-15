@@ -1,85 +1,80 @@
 <template>
   <NuxtLayout name="theme">
-    <PortalWorkspaceShell>
-      <div class="space-y-6">
-        <div
-          class="flex flex-wrap items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs"
+    <PortalWorkspaceShell
+      persona="referral"
+      kicker="Commissions & Settlements"
+      title="Commissions & Payout History"
+      subtitle="Track milestone commissions earned and completed bank/UPI settlements."
+    >
+      <template #default="{ profile }">
+        <ThemeDataTable
+          title="Earned Commissions"
+          :is-empty="commissions.length === 0"
+          empty-title="No commissions earned yet"
+          empty-description="Commissions appear here as your referred candidates progress through hiring milestones."
         >
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Commissions & Payout History</h1>
-            <p class="text-sm text-slate-600">
-              Track milestone commissions earned and completed bank/UPI settlements.
-            </p>
-          </div>
-          <NuxtLink
-            to="/referral/dashboard"
-            class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700"
-            >← Dashboard</NuxtLink
-          >
-        </div>
+          <template #head>
+            <th class="py-2 pr-4">Candidate &amp; Job</th>
+            <th class="py-2 pr-4">Net Amount</th>
+            <th class="py-2 pr-4">Status</th>
+            <th class="py-2">Earned Date</th>
+          </template>
+          <tr v-for="c in commissions" :key="c.id" :class="profile.tableRowClass">
+            <td class="py-3 pr-4" :class="profile.headingClass">
+              {{ c.referral?.candidate_name }} — {{ c.referral?.job_posting?.title }}
+            </td>
+            <td class="py-3 pr-4 font-bold" :class="profile.headingClass">
+              {{ c.currency }} {{ c.net_amount }}
+            </td>
+            <td class="py-3 pr-4">
+              <ThemeStatusBadge
+                :label="String(c.status || 'pending')"
+                :tone="c.status === 'paid' || c.status === 'approved' ? 'success' : 'info'"
+              />
+            </td>
+            <td class="py-3 text-xs" :class="profile.mutedTextClass">
+              {{ c.earned_at ? new Date(c.earned_at).toLocaleDateString() : '—' }}
+            </td>
+          </tr>
+        </ThemeDataTable>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Earned Commissions</h2>
-          <p v-if="commissions.length === 0" class="text-sm text-slate-500">
-            No commissions earned yet.
-          </p>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-sm text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="py-2 pr-4">Candidate & Job</th>
-                  <th class="py-2 pr-4">Net Amount</th>
-                  <th class="py-2 pr-4">Status</th>
-                  <th class="py-2">Earned Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="c in commissions" :key="c.id" class="border-b border-slate-100">
-                  <td class="py-3 pr-4">
-                    {{ c.referral?.candidate_name }} — {{ c.referral?.job_posting?.title }}
-                  </td>
-                  <td class="py-3 pr-4 font-bold">{{ c.currency }} {{ c.net_amount }}</td>
-                  <td class="py-3 pr-4 capitalize">{{ c.status }}</td>
-                  <td class="py-3 text-xs text-slate-500">
-                    {{ c.earned_at ? new Date(c.earned_at).toLocaleDateString() : '—' }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Payout Settlement History</h2>
-          <p v-if="payouts.length === 0" class="text-sm text-slate-500">No payouts settled yet.</p>
-          <div v-else class="overflow-x-auto">
-            <table class="min-w-full text-sm text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="py-2 pr-4">Reference</th>
-                  <th class="py-2 pr-4">Method</th>
-                  <th class="py-2 pr-4">Amount</th>
-                  <th class="py-2 pr-4">Status</th>
-                  <th class="py-2">Settled At</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="p in payouts" :key="p.id" class="border-b border-slate-100">
-                  <td class="py-3 pr-4 font-mono text-xs">
-                    {{ p.payout_reference || 'PAY-' + p.id }}
-                  </td>
-                  <td class="py-3 pr-4 uppercase text-xs">{{ p.payout_method }}</td>
-                  <td class="py-3 pr-4 font-bold">{{ p.currency }} {{ p.amount }}</td>
-                  <td class="py-3 pr-4 capitalize">{{ p.status }}</td>
-                  <td class="py-3 text-xs text-slate-500">
-                    {{ p.paid_at ? new Date(p.paid_at).toLocaleDateString() : '—' }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        <ThemeDataTable
+          title="Payout Settlement History"
+          :is-empty="payouts.length === 0"
+          empty-title="No payouts settled yet"
+          empty-description="Completed bank and UPI settlement transfers will be logged here."
+        >
+          <template #head>
+            <th class="py-2 pr-4">Reference</th>
+            <th class="py-2 pr-4">Method</th>
+            <th class="py-2 pr-4">Amount</th>
+            <th class="py-2 pr-4">Status</th>
+            <th class="py-2">Settled At</th>
+          </template>
+          <tr v-for="p in payouts" :key="p.id" :class="profile.tableRowClass">
+            <td class="py-3 pr-4">
+              <span class="px-2 py-0.5 text-xs" :class="profile.codeChipClass">
+                {{ p.payout_reference || 'PAY-' + p.id }}
+              </span>
+            </td>
+            <td class="py-3 pr-4 uppercase text-xs" :class="profile.bodyTextClass">
+              {{ p.payout_method }}
+            </td>
+            <td class="py-3 pr-4 font-bold" :class="profile.headingClass">
+              {{ p.currency }} {{ p.amount }}
+            </td>
+            <td class="py-3 pr-4">
+              <ThemeStatusBadge
+                :label="String(p.status || 'pending')"
+                :tone="p.status === 'paid' || p.status === 'settled' ? 'success' : 'warning'"
+              />
+            </td>
+            <td class="py-3 text-xs" :class="profile.mutedTextClass">
+              {{ p.paid_at ? new Date(p.paid_at).toLocaleDateString() : '—' }}
+            </td>
+          </tr>
+        </ThemeDataTable>
+      </template>
     </PortalWorkspaceShell>
   </NuxtLayout>
 </template>
@@ -87,6 +82,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import ThemeDataTable from '~/components/ui/ThemeDataTable.vue';
+import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import { portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();

@@ -52,6 +52,7 @@ interface EmployeeAuthResponse {
       public_slug: string;
     }>;
     stats?: Record<string, number>;
+    analytics?: Record<string, any>;
     portal?: Record<string, string | null>;
   };
   errors?: Record<string, string[]>;
@@ -66,6 +67,10 @@ export const useEmployeeAuth = () => {
     'employee-dashboard-stats',
     () => null,
   );
+  const dashboardAnalytics = useState<Record<string, any> | null>(
+    'employee-dashboard-analytics',
+    () => null,
+  );
   const portalInfo = useState<Record<string, string | null> | null>(
     'employee-portal-info',
     () => null,
@@ -77,6 +82,7 @@ export const useEmployeeAuth = () => {
     token.value = null;
     employee.value = null;
     dashboardStats.value = null;
+    dashboardAnalytics.value = null;
     portalInfo.value = null;
     try {
       useAuthStore().clear();
@@ -223,6 +229,7 @@ export const useEmployeeAuth = () => {
 
     employee.value = response.data?.employee || employee.value;
     dashboardStats.value = response.data?.stats || null;
+    dashboardAnalytics.value = response.data?.analytics || null;
     portalInfo.value = response.data?.portal || null;
 
     return response.data;
@@ -268,6 +275,7 @@ export const useEmployeeAuth = () => {
     token,
     employee: computed(() => employee.value),
     dashboardStats: computed(() => dashboardStats.value),
+    dashboardAnalytics: computed(() => dashboardAnalytics.value),
     portalInfo: computed(() => portalInfo.value),
     loading: computed(() => loading.value),
     authError: computed(() => authError.value),

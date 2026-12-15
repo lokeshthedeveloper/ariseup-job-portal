@@ -142,15 +142,15 @@
                 <input v-model="form.otp_type" type="radio" value="phone" /> Mobile OTP
               </label>
             </div>
-            <div class="flex flex-col sm:flex-row gap-3">
-              <input
-                v-model="form.otp"
-                type="text"
-                maxlength="6"
-                class="w-full px-4 py-2.5 text-sm outline-none"
-                :class="inputClass"
-                placeholder="Enter 4-6 digit OTP"
-              />
+            <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div class="flex-1">
+                <ThemeOtpInput
+                  v-model="form.otp"
+                  :length="6"
+                  label="Verification Code"
+                  hint="Enter the 6-digit code sent to your selected channel."
+                />
+              </div>
               <button
                 type="button"
                 class="px-4 py-2.5 text-sm whitespace-nowrap cursor-pointer"
@@ -177,7 +177,8 @@
             <input
               v-model="form.terms_accepted"
               type="checkbox"
-              class="mt-1 h-4 w-4 rounded border-slate-300 text-primary-600"
+              class="mt-1"
+              :class="profile.checkboxClass"
               required
             />
             <span>
@@ -209,6 +210,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
+import ThemeOtpInput from '~/components/ui/ThemeOtpInput.vue';
 
 definePageMeta({
   layout: false,
