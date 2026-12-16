@@ -21,12 +21,14 @@ export function getCurrentHostname(): string {
 
   try {
     const event = useRequestEvent();
-    const host =
+    const rawHost =
+      event?.node?.req?.headers?.['x-forwarded-host'] ||
       event?.node?.req?.headers?.host ||
       (event?.node?.req?.headers?.[':authority'] as string | undefined);
 
+    const host = Array.isArray(rawHost) ? rawHost[0] : rawHost;
     if (host) {
-      return host.split(':')[0];
+      return String(host).split(',')[0].trim().split(':')[0];
     }
   } catch {
     // Fallback to client window lookup
@@ -39,13 +41,60 @@ export function getCurrentHostname(): string {
   return 'localhost';
 }
 
+function getForwardedProto(): string {
+  if (import.meta.client) {
+    return window.location.protocol === 'https:' ? 'https' : 'http';
+  }
+  try {
+    const event = useRequestEvent();
+    const rawProto = event?.node?.req?.headers?.['x-forwarded-proto'];
+    const proto = Array.isArray(rawProto) ? rawProto[0] : rawProto;
+    if (proto) {
+      return String(proto).split(',')[0].trim().toLowerCase() === 'https' ? 'https' : 'http';
+    }
+  } catch {
+    // ignore outside request event
+  }
+  return 'http';
+}
+
+/**
+ * Returns internal Docker API URL during SSR, and empty string (same-origin relative `/api/...`)
+ * in the browser so every tenant portal queries its own domain cleanly.
+ */
 export function getApiBaseUrl(): string {
   const config = useRuntimeConfig();
-  return (
-    (import.meta.server ? config.apiUrl : config.public.apiUrl) ||
-    config.public.apiUrl ||
-    'http://localhost:8000'
-  );
+  if (import.meta.server) {
+    return String(config.apiUrl || 'http://nginx').replace(/\/+$/, '');
+  }
+  return String(config.public.apiUrl || '').replace(/\/+$/, '');
+}
+
+function buildRequestHeaders(
+  token?: string | null,
+  extraHeaders?: Record<string, string>,
+): Record<string, string> {
+  const hostname = getCurrentHostname();
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-Portal-Hostname': hostname,
+    ...(extraHeaders || {}),
+  };
+
+  if (import.meta.server) {
+    headers['X-Forwarded-Host'] = hostname;
+    headers['X-Forwarded-Proto'] = getForwardedProto();
+    const config = useRuntimeConfig();
+    if (config.internalProxySecret) {
+      headers['X-Internal-Proxy-Secret'] = String(config.internalProxySecret);
+    }
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return headers;
 }
 
 export async function portalFetch<T = any>(
@@ -58,24 +107,42 @@ export async function portalFetch<T = any>(
     headers?: Record<string, string>;
   } = {},
 ): Promise<T> {
-  const baseUrl = getApiBaseUrl().replace(/\/$/, '');
+  const baseUrl = getApiBaseUrl();
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const hostname = getCurrentHostname();
-
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-    'X-Portal-Hostname': hostname,
-    ...(options.headers || {}),
-  };
-
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
+  const headers = buildRequestHeaders(options.token, options.headers);
 
   return await $fetch<T>(`${baseUrl}${cleanPath}`, {
     method: options.method || 'GET',
     query: options.query,
     body: options.body,
     headers,
+    credentials: import.meta.client ? 'same-origin' : undefined,
   });
+}
+
+export async function portalBlobFetch(path: string, token?: string | null): Promise<Response> {
+  const baseUrl = getApiBaseUrl();
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const headers = buildRequestHeaders(token);
+
+  return await fetch(`${baseUrl}${cleanPath}`, {
+    headers,
+    credentials: import.meta.client ? 'same-origin' : undefined,
+  });
+}
+
+export function getSocialAuthUrl(provider: string, persona: string, returnPath: string): string {
+  const baseUrl = getApiBaseUrl();
+  const hostname = getCurrentHostname();
+  const redirectTo = import.meta.client ? `${window.location.origin}${returnPath}` : returnPath;
+  return `${baseUrl}/auth/${encodeURIComponent(provider)}/redirect?persona=${encodeURIComponent(persona)}&hostname=${encodeURIComponent(hostname)}&redirect_to=${encodeURIComponent(redirectTo)}`;
+}
+
+export function resolveStorageUrl(path: string): string {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const clean = path.replace(/^\/+/, '');
+  const storagePath = clean.startsWith('storage/') ? `/${clean}` : `/storage/${clean}`;
+  const baseUrl = getApiBaseUrl();
+  return `${baseUrl}${storagePath}`;
 }

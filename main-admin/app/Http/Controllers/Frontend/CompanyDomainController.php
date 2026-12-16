@@ -89,6 +89,10 @@ class CompanyDomainController extends Controller
         }
 
         app(CompanyResolver::class)->clearCacheForCompany($company, [$domain->domain]);
+        try {
+            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+        } catch (\Throwable) {
+        }
         ActivityLog::record('company.domain_submitted', CompanyPortalContext::user(), $domain, $company->id, [], $request);
 
         return back()->with('success', $type === Domain::TYPE_SUBDOMAIN
@@ -131,6 +135,10 @@ class CompanyDomainController extends Controller
         ]);
 
         app(CompanyResolver::class)->clearCacheForCompany($company, [$domain->domain]);
+        try {
+            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+        } catch (\Throwable) {
+        }
 
         return $verified
             ? back()->with('success', "Domain {$domain->domain} verified cleanly.")
@@ -146,6 +154,10 @@ class CompanyDomainController extends Controller
         $domain->update(['status' => $nextStatus]);
 
         app(CompanyResolver::class)->clearCacheForCompany($company, [$domain->domain]);
+        try {
+            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+        } catch (\Throwable) {
+        }
 
         return back()->with('success', "Domain {$domain->domain} status changed to {$nextStatus}.");
     }

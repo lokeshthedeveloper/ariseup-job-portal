@@ -331,7 +331,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import ThemeOtpInput from '~/components/ui/ThemeOtpInput.vue';
 import EmployerAuthShell from '~/components/website/EmployerAuthShell.vue';
-import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
+import { getSocialAuthUrl, portalFetch } from '~/utils/api';
 
 const { company } = useThemeConfig();
 const { register, sendOtp, loading } = useEmployerAuth();
@@ -376,14 +376,7 @@ const otpNotice = ref<string | null>(null);
 const errorMsg = ref<string | null>(null);
 const fieldErrors = ref<Record<string, string[]>>({});
 
-const socialUrl = (provider: string) => {
-  const apiBase = getApiBaseUrl().replace(/\/$/, '');
-  const hostname = getCurrentHostname();
-  const redirectTo = import.meta.client
-    ? `${window.location.origin}/employer/login`
-    : '/employer/login';
-  return `${apiBase}/auth/${provider}/redirect?persona=employer&hostname=${encodeURIComponent(hostname)}&redirect_to=${encodeURIComponent(redirectTo)}`;
-};
+const socialUrl = (provider: string) => getSocialAuthUrl(provider, 'employer', '/employer/login');
 
 const loadMasterList = async (path: string) => {
   try {

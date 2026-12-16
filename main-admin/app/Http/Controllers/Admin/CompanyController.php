@@ -419,6 +419,10 @@ class CompanyController extends Controller
         }
 
         $this->companyResolver->clearCacheForCompany($company, [$domain->domain]);
+        try {
+            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+        } catch (\Throwable) {
+        }
 
         ActivityLog::record('company.domain_added', Auth::guard('admin')->user(), $domain, $company->id, [
             'domain' => $domain->domain,
@@ -454,6 +458,10 @@ class CompanyController extends Controller
         $domain->save();
 
         $this->companyResolver->clearCacheForCompany($company, [$domain->domain]);
+        try {
+            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+        } catch (\Throwable) {
+        }
 
         if (!$verified) {
             return back()->with('error', "DNS record for {$domain->domain} could not be verified yet.");
@@ -475,6 +483,10 @@ class CompanyController extends Controller
         $host = $domain->domain;
         $domain->delete();
         $this->companyResolver->clearCacheForCompany($company, [$host]);
+        try {
+            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+        } catch (\Throwable) {
+        }
 
         return back()->with('success', "Domain {$host} removed.");
     }

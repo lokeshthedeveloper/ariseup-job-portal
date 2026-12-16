@@ -1,0 +1,207 @@
+# ==============================================================================
+# 1. Internal Docker Network SSR Gateway (Never exposed externally)
+#    Allows Nuxt 3 SSR (`frontend` container) to call Laravel `/api/*` internally
+#    while forwarding the real visitor hostname securely.
+# ==============================================================================
+server {
+    listen 80;
+    server_name nginx app-nginx;
+
+    allow 127.0.0.1;
+    allow 10.0.0.0/8;
+    allow 172.16.0.0/12;
+    allow 192.168.0.0/16;
+    deny all;
+
+    set $effective_tenant_host $ssr_forwarded_host_clean;
+    set $effective_portal_hostname $sanitized_portal_header;
+    include /etc/nginx/snippets/set-internal-secret.conf;
+
+    location = /nginx-health {
+        access_log off;
+        return 200 "healthy\n";
+    }
+
+    location = /up {
+        access_log off;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    location ^~ /api/ {
+        add_header Cache-Control "no-store, no-cache, must-revalidate, private" always;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    location ^~ /storage/ {
+        root /var/www/html/public;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 404;
+    }
+}
+
+# ==============================================================================
+# 2. Central Platform Ingress (Super Admin, Company Portal, SaaS Landing Page)
+# ==============================================================================
+server {
+    listen 80;
+    listen 443 ssl;
+    http2 on;
+    server_name ${PLATFORM_SERVER_NAMES};
+
+    ssl_certificate /etc/nginx/ssl/default.crt;
+    ssl_certificate_key /etc/nginx/ssl/default.key;
+    include /etc/nginx/conf.d/ssl-params.conf;
+
+    set $effective_tenant_host $http_host;
+    set $effective_portal_hostname $sanitized_portal_header;
+    set $effective_internal_secret "";
+
+    # Health & ACME must remain reachable before any HTTPS redirect
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type text/plain;
+        allow all;
+    }
+
+    location = /nginx-health {
+        access_log off;
+        return 200 "healthy\n";
+    }
+
+    location = /up {
+        access_log off;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    include /etc/nginx/snippets/https-redirect.conf;
+
+    # Nuxt compiled chunks (needed when Company Theme Builder previews on localhost/?preview_token=...)
+    location ^~ /_nuxt/ {
+        proxy_pass http://nuxt_frontend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location ^~ /build/ {
+        root /var/www/html/public;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    location ~ ^/(company-assets|frontend-assets)/ {
+        root /var/www/html/public;
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    location ^~ /storage/ {
+        root /var/www/html/public;
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+
+        location ~* \.(?:php|phtml|phar|cgi|pl|py|sh)$ {
+            deny all;
+            return 403;
+        }
+
+        try_files $uri =404;
+    }
+
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 404;
+    }
+
+    location ~* ^/api/(employee|employer|referral)/(login|register|send-otp) {
+        limit_req zone=auth_limit burst=10 nodelay;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store, no-cache, must-revalidate, private" always;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    location ^~ /api/ {
+        limit_req zone=api_limit burst=40 nodelay;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store, no-cache, must-revalidate, private" always;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    # Route live theme preview iframes (`/?preview_token=...`) to Nuxt SSR
+    location = / {
+        if ($arg_preview_token != "") {
+            rewrite ^ /__nuxt_preview__ last;
+        }
+        include /etc/nginx/snippets/security-headers.conf;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    location = /__nuxt_preview__ {
+        internal;
+        rewrite ^/__nuxt_preview__ / break;
+        proxy_pass http://nuxt_frontend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # All Laravel central routes (/admin/*, /company/*, /blog, /contact, /auth/*, Vite assets)
+    location / {
+        root /var/www/html/public;
+        include /etc/nginx/snippets/security-headers.conf;
+        try_files $uri @laravel_platform;
+    }
+
+    location @laravel_platform {
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+}
+
+# ==============================================================================
+# 3. Dynamic White-Label Multi-Tenant Ingress (All Tenant & Custom Domains)
+# ==============================================================================
+server {
+    listen 80 default_server;
+    listen 443 ssl default_server;
+    http2 on;
+    server_name _;
+
+    ssl_certificate /etc/nginx/ssl/default.crt;
+    ssl_certificate_key /etc/nginx/ssl/default.key;
+    include /etc/nginx/conf.d/ssl-params.conf;
+
+    # Enforce strict syntax + verified host allowlist before forwarding to app
+    if ($valid_host_syntax = 0) {
+        return 400;
+    }
+    include /etc/nginx/snippets/host-allowlist-check.conf;
+
+    set $effective_tenant_host $http_host;
+    # Lock tenant portal header to verified HTTP Host so browsers cannot spoof across tenants
+    set $effective_portal_hostname $host;
+    set $effective_internal_secret "";
+
+    include /etc/nginx/snippets/https-redirect.conf;
+    include /etc/nginx/snippets/tenant-locations.conf;
+}

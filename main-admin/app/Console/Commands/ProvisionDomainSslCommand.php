@@ -11,7 +11,7 @@ class ProvisionDomainSslCommand extends Command
 {
     protected $signature = 'domains:provision-ssl {--company= : Limit to a specific company ID} {--dry-run : Print generated config without writing files}';
 
-    protected $description = 'Generate Nginx wildcard/custom domain vhost blocks and mark verified tenant SSL readiness.';
+    protected $description = 'Sync verified tenant host allowlists and Nginx custom domain SSL virtual host blocks.';
 
     public function handle(): int
     {
@@ -19,7 +19,7 @@ class ProvisionDomainSslCommand extends Command
             ->where('is_verified', true)
             ->where('status', Domain::STATUS_ACTIVE)
             ->whereHas('company', fn ($q) => $q->where('approval_status', Company::APPROVAL_APPROVED)->where('is_active', true))
-            ->with('company:id,name,subdomain')
+            ->with('company:id,name,subdomain,allow_company_subdomain,allow_custom_domain,allow_subdomain_access')
             ->orderBy('company_id');
 
         if ($this->option('company')) {
@@ -27,46 +27,112 @@ class ProvisionDomainSslCommand extends Command
         }
 
         $domains = $query->get();
-        $blocks = [];
+        $referenceBlocks = [];
+        $liveSslBlocks = [];
+        $allowlistLines = [];
 
         foreach ($domains as $domain) {
-            $host = Domain::normalizeHost($domain->domain);
-            if (!$host) {
+            $company = $domain->company;
+            if (! $company) {
                 continue;
             }
 
+            if ($domain->type === Domain::TYPE_SUBDOMAIN && (! $company->allow_subdomain_access || ! $company->allow_company_subdomain)) {
+                continue;
+            }
+            if ($domain->type === Domain::TYPE_CUSTOM && ! $company->allow_custom_domain) {
+                continue;
+            }
+
+            $host = Domain::normalizeHost($domain->domain);
+            if (! $host) {
+                continue;
+            }
+
+            if (! in_array($host, ['localhost', '127.0.0.1'], true)) {
+                $allowlistLines[$host] = "{$host} 1;";
+            }
+            if (! str_starts_with($host, 'www.') && ! in_array($host, ['localhost', '127.0.0.1'], true)) {
+                $allowlistLines["www.{$host}"] = "www.{$host} 1;";
+            }
+
             $certDir = "/etc/letsencrypt/live/{$host}";
-            $blocks[] = implode("\n", [
-                "# Tenant #{$domain->company_id}: {$domain->company?->name} ({$domain->type})",
-                "server {",
-                "    listen 80;",
+            $fullchain = "{$certDir}/fullchain.pem";
+            $privkey = "{$certDir}/privkey.pem";
+
+            $referenceBlocks[] = implode("\n", [
+                "# Tenant #{$domain->company_id}: {$company->name} ({$domain->type})",
+                'server {',
+                '    listen 80;',
                 "    server_name {$host} www.{$host};",
-                "    location / {",
-                "        proxy_pass http://nuxt_frontend:3000;",
-                "        proxy_set_header Host \$host;",
-                "        proxy_set_header X-Forwarded-Proto \$scheme;",
-                "        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;",
-                "    }",
-                "    # TLS certificate paths once certbot issues {$certDir}/fullchain.pem",
-                "}",
-                "",
+                '    set $effective_tenant_host $http_host;',
+                '    set $effective_portal_hostname $host;',
+                '    set $effective_internal_secret "";',
+                '    include /etc/nginx/snippets/tenant-locations.conf;',
+                '}',
+                '',
             ]);
 
-            if (!$this->option('dry-run') && $domain->ssl_status !== 'active') {
-                $domain->update(['ssl_status' => 'active', 'last_checked_at' => now()]);
+            // Only emit 443 TLS server blocks when certificates actually exist on disk
+            // so `nginx -t` and reloads never fail for newly verified domains awaiting certbot.
+            if (is_file($fullchain) && is_file($privkey)) {
+                $liveSslBlocks[] = implode("\n", [
+                    "# Tenant #{$domain->company_id}: {$company->name} ({$domain->type})",
+                    'server {',
+                    '    listen 443 ssl;',
+                    '    http2 on;',
+                    "    server_name {$host} www.{$host};",
+                    "    ssl_certificate {$fullchain};",
+                    "    ssl_certificate_key {$privkey};",
+                    '    include /etc/nginx/conf.d/ssl-params.conf;',
+                    '    set $effective_tenant_host $http_host;',
+                    '    set $effective_portal_hostname $host;',
+                    '    set $effective_internal_secret "";',
+                    '    include /etc/nginx/snippets/tenant-locations.conf;',
+                    '}',
+                    '',
+                ]);
+
+                if (! $this->option('dry-run') && $domain->ssl_status !== 'active') {
+                    $domain->update(['ssl_status' => 'active', 'last_checked_at' => now()]);
+                }
             }
         }
 
-        $output = "# Auto-generated by php artisan domains:provision-ssl at " . now()->toIso8601String() . "\n\n" . implode("\n", $blocks);
+        // Also include approved active company primary subdomains if not yet in domains table
+        $companySubdomains = Company::query()
+            ->where('approval_status', Company::APPROVAL_APPROVED)
+            ->where('is_active', true)
+            ->where('allow_subdomain_access', true)
+            ->where('allow_company_subdomain', true)
+            ->whereNotNull('subdomain')
+            ->get(['id', 'subdomain']);
+
+        foreach ($companySubdomains as $c) {
+            $sub = Domain::normalizeHost($c->subdomain);
+            if ($sub && ! in_array($sub, ['localhost', '127.0.0.1'], true)) {
+                $allowlistLines[$sub] = "{$sub} 1;";
+            }
+        }
+
+        $header = '# Auto-generated by php artisan domains:provision-ssl at '.now()->toIso8601String()."\n\n";
+        $referenceOutput = $header.implode("\n", $referenceBlocks);
+        $liveSslOutput = $header.implode("\n", $liveSslBlocks);
+        $allowlistOutput = $header.implode("\n", array_values($allowlistLines))."\n";
 
         if ($this->option('dry-run')) {
-            $this->line($output);
-            $this->info("Dry run complete: " . count($blocks) . " domain(s) processed.");
+            $this->line($allowlistOutput);
+            $this->line($liveSslOutput);
+            $this->info('Dry run complete: '.count($allowlistLines).' allowlisted host(s), '.count($liveSslBlocks).' live TLS vhost(s).');
+
             return self::SUCCESS;
         }
 
-        Storage::disk('local')->put('infra/nginx/white-label-tenants.conf', $output);
-        $this->info("Generated Nginx config for " . count($blocks) . " verified tenant domain(s).");
+        Storage::disk('local')->put('infra/nginx/white-label-tenants.conf', $referenceOutput);
+        Storage::disk('local')->put('infra/nginx/ssl-tenants.conf', $liveSslOutput);
+        Storage::disk('local')->put('infra/nginx/allowed-hosts.map', $allowlistOutput);
+
+        $this->info('Synced '.count($allowlistLines).' allowlisted tenant host(s) and '.count($liveSslBlocks).' TLS block(s).');
 
         return self::SUCCESS;
     }

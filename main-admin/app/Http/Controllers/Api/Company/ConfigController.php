@@ -28,7 +28,8 @@ class ConfigController extends Controller
             'theme' => 'nullable|string|max:80',
         ]);
 
-        $resolved = $this->companyResolver->resolveDetailedByHostname($request->input('hostname'));
+        $effectiveHostname = $this->companyResolver->resolveHostnameForRequest($request, $request->input('hostname'));
+        $resolved = $this->companyResolver->resolveDetailedByHostname($effectiveHostname);
 
         if ($resolved['status'] === 'not_found') {
             return response()->json([
@@ -59,8 +60,8 @@ class ConfigController extends Controller
 
         /** @var Company $company */
         $company = $resolved['company'];
-        $cleanHost = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($request->input('hostname')));
-        $cacheKey = "theme_config:{$cleanHost}";
+        $cleanHost = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($effectiveHostname));
+        $cacheKey = "theme_config:company:{$company->id}:{$cleanHost}";
 
         $config = null;
         $requestedTheme = $request->input('theme');
@@ -161,15 +162,19 @@ class ConfigController extends Controller
             'theme' => 'nullable|string|max:80',
         ]);
 
-        $resolved = $this->companyResolver->resolveDetailedByHostname($request->input('hostname'));
+        $effectiveHostname = $this->companyResolver->resolveHostnameForRequest($request, $request->input('hostname'));
+        $resolved = $this->companyResolver->resolveDetailedByHostname($effectiveHostname);
         if ($resolved['company']) {
-            $this->companyResolver->clearCacheForCompany($resolved['company'], [$request->input('hostname')]);
+            $this->companyResolver->clearCacheForCompany($resolved['company'], [$effectiveHostname]);
         } else {
-            $normalized = Domain::normalizeHost($request->input('hostname'));
+            $normalized = Domain::normalizeHost($effectiveHostname);
             if ($normalized) {
                 $clean = CompanyResolver::stripLeadingWww($normalized);
                 Cache::forget("tenant:host_map:{$clean}");
                 Cache::forget("theme_config:{$clean}");
+                if (! empty($resolved['company']?->id)) {
+                    Cache::forget("theme_config:company:{$resolved['company']->id}:{$clean}");
+                }
             }
         }
 

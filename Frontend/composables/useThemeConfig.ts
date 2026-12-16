@@ -1,7 +1,7 @@
 import { computed, defineAsyncComponent } from 'vue';
 import type { ThemeConfig, ThemeConfigResponse } from '~/types/theme';
 import { useThemeStore } from '~/stores/theme';
-import { getApiBaseUrl, getCurrentHostname } from '~/utils/api';
+import { getCurrentHostname, portalFetch } from '~/utils/api';
 import { normalizeThemeSlug, type ThemeSlug } from '~/utils/themeTokens';
 
 const themeComponents = import.meta.glob('~/components/themes/**/*.vue');
@@ -85,7 +85,6 @@ export const useThemeConfig = () => {
     errorCode.value = null;
 
     try {
-      const apiBaseUrl = getApiBaseUrl();
       let token = previewToken;
       let explicitHost: string | undefined;
       let routeTheme = '';
@@ -110,8 +109,8 @@ export const useThemeConfig = () => {
         if (explicitHost) {
           previewCompanyHost.value = explicitHost;
         }
-        const previewRes = await $fetch<ThemeConfigResponse>(
-          `${apiBaseUrl}/api/company/config/preview/${encodeURIComponent(token)}`,
+        const previewRes = await portalFetch<ThemeConfigResponse>(
+          `/api/company/config/preview/${encodeURIComponent(token)}`,
         );
 
         if (previewRes.success && previewRes.data) {
@@ -147,7 +146,7 @@ export const useThemeConfig = () => {
       }
 
       const currentHostname = hostname || getCurrentHostname();
-      const response = await $fetch<ThemeConfigResponse>(`${apiBaseUrl}/api/company/config`, {
+      const response = await portalFetch<ThemeConfigResponse>('/api/company/config', {
         method: 'POST',
         body: {
           hostname: currentHostname,

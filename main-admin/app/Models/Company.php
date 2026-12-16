@@ -302,18 +302,6 @@ class Company extends Authenticatable
 
     public function getLogoUrlAttribute(): ?string
     {
-        if (!$this->logo) {
-            return null;
-        }
-
-        if (str_starts_with($this->logo, 'http://') || str_starts_with($this->logo, 'https://')) {
-            return $this->logo;
-        }
-
-        if (str_starts_with($this->logo, 'uploads/') || str_starts_with($this->logo, 'storage/')) {
-            return asset($this->logo);
-        }
-
-        return asset('storage/' . ltrim($this->logo, '/'));
+        return \App\Support\MediaUrl::url($this->logo);
     }
 }

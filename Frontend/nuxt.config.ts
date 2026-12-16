@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2024-12-01',
-  devtools: { enabled: true },
+  devtools: { enabled: process.env.NODE_ENV !== 'production' },
 
   // Server-side rendering configuration
   ssr: true,
@@ -13,12 +13,14 @@ export default defineNuxtConfig({
 
   // Runtime config for environment variables
   runtimeConfig: {
-    // Private keys (server-side only)
-    apiUrl: process.env.API_URL || 'http://localhost:8000',
+    // Private keys (server-side SSR only - internal Docker network to Nginx/Laravel)
+    apiUrl: process.env.NUXT_API_URL || process.env.API_URL || 'http://nginx',
+    internalProxySecret:
+      process.env.NUXT_INTERNAL_PROXY_SECRET || process.env.INTERNAL_PROXY_SECRET || '',
 
-    // Public keys (exposed to client)
+    // Public keys (exposed to client browser - empty default uses same-origin relative /api/*)
     public: {
-      apiUrl: process.env.PUBLIC_API_URL || 'http://localhost:8000',
+      apiUrl: process.env.NUXT_PUBLIC_API_URL ?? process.env.PUBLIC_API_URL ?? '',
     },
   },
 
@@ -55,14 +57,7 @@ export default defineNuxtConfig({
         ignored: ['**/node_modules/**', '**/.git/**', '**/.nuxt/**', '**/.output/**'],
       },
       hmr: true,
-      allowedHosts: [
-        'localhost',
-        '127.0.0.1',
-        'abc.local',
-        'xyz.local',
-        'pqr.local',
-        '.local', // Allow all .local domains
-      ],
+      allowedHosts: ['localhost', '127.0.0.1', 'abc.local', 'xyz.local', 'pqr.local', '.local'],
     },
   },
 });

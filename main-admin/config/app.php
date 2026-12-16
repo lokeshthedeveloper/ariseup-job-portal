@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
     'frontend_url' => env('FRONTEND_URL', 'http://localhost'),
+    'tenant_base_domain' => env('TENANT_BASE_DOMAIN', 'ariseup.in'),
+    'platform_hosts' => array_values(array_filter(array_map(
+        static fn (string $h) => strtolower(trim($h)),
+        preg_split('/[\s,]+/', (string) env('PLATFORM_HOSTS', 'localhost,127.0.0.1,nginx')) ?: []
+    ))),
+    'internal_proxy_secret' => env('INTERNAL_PROXY_SECRET', ''),
 
     /*
     |--------------------------------------------------------------------------

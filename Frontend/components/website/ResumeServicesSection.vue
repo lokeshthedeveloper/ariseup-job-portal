@@ -267,7 +267,7 @@ import { computed, onMounted, ref } from 'vue';
 import ThemeFileDropzone from '~/components/ui/ThemeFileDropzone.vue';
 import { useEmployeeAuth } from '~/composables/useEmployeeAuth';
 import { usePermissions } from '~/composables/usePermissions';
-import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
+import { portalFetch, resolveStorageUrl } from '~/utils/api';
 import { getGridColumnsClass } from '~/utils/themeTokens';
 import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import ThemeEmptyState from './shared/ThemeEmptyState.vue';
@@ -416,10 +416,7 @@ const submitOrder = async () => {
   }
 };
 
-const storageUrl = (path: string) => {
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  return `${getApiBaseUrl().replace(/\/$/, '')}/storage/${path.replace(/^\//, '')}`;
-};
+const storageUrl = (path: string) => resolveStorageUrl(path);
 
 onMounted(async () => {
   if (token.value) {

@@ -276,7 +276,7 @@ import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
 import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
 import { usePermissions } from '~/composables/usePermissions';
-import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
+import { portalBlobFetch, portalFetch } from '~/utils/api';
 import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
 const { company, themeSlug } = useThemeConfig();
@@ -427,15 +427,9 @@ const moveSection = (index: number, delta: number) => {
 
 const downloadExport = async (format: 'pdf' | 'docx') => {
   if (!activeResume.value || !token.value) return;
-  const baseUrl = getApiBaseUrl().replace(/\/$/, '');
-  const resp = await fetch(
-    `${baseUrl}/api/employee/resumes/${activeResume.value.id}/export/${format}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token.value}`,
-        'X-Portal-Hostname': getCurrentHostname(),
-      },
-    },
+  const resp = await portalBlobFetch(
+    `/api/employee/resumes/${activeResume.value.id}/export/${format}`,
+    token.value,
   );
   if (!resp.ok) return;
   const blob = await resp.blob();

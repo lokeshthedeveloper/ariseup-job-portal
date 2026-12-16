@@ -78,7 +78,7 @@ class SharedResourcePoolService
                 'email' => $unlocked ? $membership->employee?->email : null,
                 'phone' => $unlocked ? $membership->employee?->mobile_number : null,
                 'resume_file_url' => ($unlocked && $profile?->resume_file_path)
-                    ? asset('storage/' . ltrim($profile->resume_file_path, '/'))
+                    ? \App\Support\MediaUrl::url($profile->resume_file_path)
                     : null,
                 'headline' => $profile?->headline,
                 'summary' => $profile?->summary,

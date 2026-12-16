@@ -194,7 +194,7 @@ class ProfileController extends Controller
             'message' => 'Resume uploaded and parsed successfully.',
             'data' => [
                 'resume_file_name' => $originalName,
-                'resume_file_url' => asset('storage/' . $path),
+                'resume_file_url' => \App\Support\MediaUrl::url($path),
                 'parsed_resume_data' => $parsed,
                 'resume_strength_score' => $strengthScore,
                 'profile_completion_score' => $profile->profile_completion_score,
@@ -433,7 +433,7 @@ class ProfileController extends Controller
                 'mobile_number' => $employee->mobile_number,
             ],
             'profile' => array_merge($profile->toArray(), [
-                'resume_file_url' => $profile->resume_file_path ? asset('storage/' . ltrim($profile->resume_file_path, '/')) : null,
+                'resume_file_url' => \App\Support\MediaUrl::url($profile->resume_file_path),
                 'public_slug' => $profile->public_slug ?? $membership?->public_slug,
                 'share_profile_consent' => (bool) ($membership?->share_profile_consent ?? false),
             ]),

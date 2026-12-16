@@ -1,25 +1,36 @@
-FROM node:20-alpine
+# Stage 1: Build production Nuxt 3 SSR + static client assets
+FROM node:20-alpine AS builder
 
-# Install dependencies for building native modules
-RUN apk add --no-cache python3 make g++
-
-# Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Install dependencies
-RUN npm install
-
-# Copy application files
 COPY . .
 
-# Build the application for production (commented out for dev mode)
-# RUN npm run build
+# Build with empty public API URL so browser bundles ALWAYS issue relative same-origin /api requests
+ENV NODE_ENV=production
+ENV NUXT_API_URL=http://nginx
+ENV NUXT_PUBLIC_API_URL=
+RUN npm run build
 
-# Expose port
-EXPOSE 4000
+# Stage 2: Minimal production Nitro SSR runtime
+FROM node:20-alpine AS runner
 
-# Start the application
-CMD ["npm", "run", "dev"]
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3000
+
+COPY --from=builder --chown=node:node /app/.output ./.output
+COPY --from=builder --chown=node:node /app/package.json ./package.json
+
+USER node
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/').then(r => process.exit(r.status >= 500 ? 1 : 0)).catch(() => process.exit(1))"
+
+CMD ["node", ".output/server/index.mjs"]

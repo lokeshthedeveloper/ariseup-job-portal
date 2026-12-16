@@ -181,16 +181,8 @@ class ThemeConfigBuilderService
             $settings = $company->tenantSetting;
             $portalMode = $company->portal_mode ?? Company::PORTAL_MODE_CORPORATE;
             $isCorporateOnly = $portalMode === Company::PORTAL_MODE_CORPORATE;
-            $faviconUrl = $settings?->favicon_path
-                ? (str_starts_with($settings->favicon_path, 'http')
-                    ? $settings->favicon_path
-                    : asset('storage/'.ltrim($settings->favicon_path, '/')))
-                : null;
-            $homeBannerUrl = $settings?->home_banner_image
-                ? (str_starts_with($settings->home_banner_image, 'http')
-                    ? $settings->home_banner_image
-                    : asset('storage/'.ltrim($settings->home_banner_image, '/')))
-                : null;
+            $faviconUrl = \App\Support\MediaUrl::url($settings?->favicon_path);
+            $homeBannerUrl = \App\Support\MediaUrl::url($settings?->home_banner_image);
 
             $navPages = TenantPage::query()
                 ->where('company_id', $company->id)

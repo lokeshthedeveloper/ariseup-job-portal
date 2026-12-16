@@ -69,7 +69,7 @@ class ContentController extends Controller
                 'title' => $page->title,
                 'slug' => $page->slug,
                 'content' => $page->content,
-                'featured_image' => $page->featured_image ? asset('storage/' . ltrim($page->featured_image, '/')) : null,
+                'featured_image' => \App\Support\MediaUrl::url($page->featured_image),
                 'meta_title' => $page->meta_title,
                 'meta_description' => $page->meta_description,
                 'updated_at' => $page->updated_at?->toIso8601String(),
@@ -104,7 +104,7 @@ class ContentController extends Controller
             'tags' => $blog->tags ?? [],
             'excerpt' => $blog->excerpt,
             'author_name' => $blog->author_name ?? $company->name,
-            'featured_image' => $blog->featured_image ? asset('storage/' . ltrim($blog->featured_image, '/')) : null,
+            'featured_image' => \App\Support\MediaUrl::url($blog->featured_image),
             'published_at' => $blog->published_at?->toIso8601String() ?? $blog->created_at?->toIso8601String(),
         ]);
 
@@ -142,7 +142,7 @@ class ContentController extends Controller
                 'excerpt' => $blog->excerpt,
                 'content' => $blog->content,
                 'author_name' => $blog->author_name ?? $company->name,
-                'featured_image' => $blog->featured_image ? asset('storage/' . ltrim($blog->featured_image, '/')) : null,
+                'featured_image' => \App\Support\MediaUrl::url($blog->featured_image),
                 'meta_title' => $blog->meta_title,
                 'meta_description' => $blog->meta_description,
                 'published_at' => $blog->published_at?->toIso8601String() ?? $blog->created_at?->toIso8601String(),

@@ -82,7 +82,7 @@ class PublicProfileController extends Controller
                 'availability_status' => $profile->availability_status,
                 'email' => $showEmail ? $employee->email : null,
                 'mobile_number' => $showPhone ? $employee->mobile_number : null,
-                'resume_download_url' => $showResume ? asset('storage/' . ltrim($profile->resume_file_path, '/')) : null,
+                'resume_download_url' => $showResume ? \App\Support\MediaUrl::url($profile->resume_file_path) : null,
                 'show_contact_form' => (bool) ($privacy['show_contact_form'] ?? true),
                 'qr_code_token' => $profile->qr_code_token,
                 'skills' => EmployeeSkill::query()->tap($scopeFilter)->get(['skill_name', 'experience_years']),

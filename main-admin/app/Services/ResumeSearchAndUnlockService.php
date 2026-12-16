@@ -482,7 +482,7 @@ class ResumeSearchAndUnlockService
             'mobile_number' => $canShowMobile ? $emp?->mobile_number : $this->maskPhone($emp?->mobile_number),
             'mobile_revealed' => $canShowMobile,
             'resume_file_url' => ($canDownloadResume && $profile?->resume_file_path)
-                ? asset('storage/' . ltrim($profile->resume_file_path, '/'))
+                ? \App\Support\MediaUrl::url($profile->resume_file_path)
                 : null,
             'headline' => $profile?->headline,
             'summary' => $profile?->summary,

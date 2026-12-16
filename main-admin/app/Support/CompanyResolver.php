@@ -4,20 +4,55 @@ namespace App\Support;
 
 use App\Models\Company;
 use App\Models\Domain;
+use App\Services\BillingAndQuotaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class CompanyResolver
 {
+    public function resolveHostnameForRequest(Request $request, ?string $requestedHostname = null): ?string
+    {
+        $requestHost = Domain::normalizeHost($request->getHost());
+
+        if ($this->canUseForwardedPortalHost($request, $requestHost)) {
+            $candidate = $requestedHostname
+                ?? $request->header('X-Portal-Hostname')
+                ?? $request->input('hostname')
+                ?? $requestHost;
+
+            return Domain::normalizeHost($candidate) ?: $requestHost;
+        }
+
+        return $requestHost;
+    }
+
     public function extractHostname(Request $request): ?string
     {
-        $rawHost = $request->header('X-Portal-Hostname')
-            ?? $request->header('Origin')
-            ?? $request->header('Referer')
-            ?? $request->input('hostname')
-            ?? $request->getHost();
+        return $this->resolveHostnameForRequest($request);
+    }
 
-        return Domain::normalizeHost($rawHost);
+    private function canUseForwardedPortalHost(Request $request, ?string $requestHost): bool
+    {
+        if (app()->environment('testing')) {
+            return true;
+        }
+
+        $configuredSecret = (string) config('app.internal_proxy_secret', '');
+        $providedSecret = (string) $request->header('X-Internal-Proxy-Secret', '');
+        if ($configuredSecret !== '' && $providedSecret !== '' && hash_equals($configuredSecret, $providedSecret)) {
+            return true;
+        }
+
+        if (! $requestHost) {
+            return true;
+        }
+
+        $platformHosts = array_map(
+            static fn ($h) => self::stripLeadingWww((string) Domain::normalizeHost((string) $h)),
+            (array) config('app.platform_hosts', ['localhost', '127.0.0.1', 'nginx'])
+        );
+
+        return in_array(self::stripLeadingWww($requestHost), array_filter($platformHosts), true);
     }
 
     /**
@@ -60,7 +95,7 @@ class CompanyResolver
     public function resolveDetailedByHostname(?string $hostname): array
     {
         $normalizedHost = Domain::normalizeHost($hostname);
-        if (!$normalizedHost) {
+        if (! $normalizedHost) {
             return [
                 'status' => 'not_found',
                 'company' => null,
@@ -92,7 +127,7 @@ class CompanyResolver
             ] : null;
         });
 
-        if (!$mapping || empty($mapping['company_id'])) {
+        if (! $mapping || empty($mapping['company_id'])) {
             return [
                 'status' => 'not_found',
                 'company' => null,
@@ -102,10 +137,11 @@ class CompanyResolver
         }
 
         $company = Company::find($mapping['company_id']);
-        $domain = !empty($mapping['domain_id']) ? Domain::find($mapping['domain_id']) : null;
+        $domain = ! empty($mapping['domain_id']) ? Domain::find($mapping['domain_id']) : null;
 
-        if (!$company) {
+        if (! $company) {
             Cache::forget($cacheKey);
+
             return [
                 'status' => 'not_found',
                 'company' => null,
@@ -130,7 +166,7 @@ class CompanyResolver
 
         if ($company->subdomain) {
             $hosts[] = $company->subdomain;
-            if (!str_contains($company->subdomain, '.')) {
+            if (! str_contains($company->subdomain, '.')) {
                 $baseSub = strtolower(trim($company->subdomain));
                 foreach (['ariseup.in', 'local', 'test', 'localhost'] as $suffix) {
                     $hosts[] = "{$baseSub}.{$suffix}";
@@ -148,13 +184,14 @@ class CompanyResolver
 
         foreach (array_unique($hosts) as $rawHost) {
             $normalized = Domain::normalizeHost($rawHost);
-            if (!$normalized) {
+            if (! $normalized) {
                 continue;
             }
             $clean = self::stripLeadingWww($normalized);
             foreach (array_unique([$normalized, $clean]) as $hostVariant) {
                 Cache::forget("tenant:host_map:{$hostVariant}");
                 Cache::forget("theme_config:{$hostVariant}");
+                Cache::forget("theme_config:company:{$company->id}:{$hostVariant}");
             }
         }
     }
@@ -172,22 +209,22 @@ class CompanyResolver
         return Company::query()
             ->where(function ($query) use ($hostname, $cleanHost, $subdomainPart) {
                 $query->where('website', $hostname)
-                    ->orWhere('website', 'http://' . $hostname)
-                    ->orWhere('website', 'https://' . $hostname)
-                    ->orWhere('website', 'http://' . $hostname . '/')
-                    ->orWhere('website', 'https://' . $hostname . '/')
-                    ->orWhere('website', 'www.' . $hostname)
-                    ->orWhere('website', 'http://www.' . $hostname)
-                    ->orWhere('website', 'https://www.' . $hostname)
+                    ->orWhere('website', 'http://'.$hostname)
+                    ->orWhere('website', 'https://'.$hostname)
+                    ->orWhere('website', 'http://'.$hostname.'/')
+                    ->orWhere('website', 'https://'.$hostname.'/')
+                    ->orWhere('website', 'www.'.$hostname)
+                    ->orWhere('website', 'http://www.'.$hostname)
+                    ->orWhere('website', 'https://www.'.$hostname)
                     ->orWhere('subdomain', $hostname)
                     ->orWhere('subdomain', $cleanHost);
 
                 if ($cleanHost !== $hostname) {
                     $query->orWhere('website', $cleanHost)
-                        ->orWhere('website', 'http://' . $cleanHost)
-                        ->orWhere('website', 'https://' . $cleanHost)
-                        ->orWhere('website', 'http://' . $cleanHost . '/')
-                        ->orWhere('website', 'https://' . $cleanHost . '/');
+                        ->orWhere('website', 'http://'.$cleanHost)
+                        ->orWhere('website', 'https://'.$cleanHost)
+                        ->orWhere('website', 'http://'.$cleanHost.'/')
+                        ->orWhere('website', 'https://'.$cleanHost.'/');
                 }
 
                 if ($subdomainPart) {
@@ -207,30 +244,41 @@ class CompanyResolver
         if ($company->approval_status === Company::APPROVAL_REJECTED) {
             return 'rejected';
         }
-        
-        if ($company->approval_status === Company::APPROVAL_SUSPENDED || !$company->is_active) {
+
+        if ($company->approval_status === Company::APPROVAL_SUSPENDED || ! $company->is_active) {
             return 'suspended';
         }
 
-        if ($domain && (!$domain->is_verified || $domain->status !== Domain::STATUS_ACTIVE)) {
+        if ($domain && (! $domain->is_verified || $domain->status !== Domain::STATUS_ACTIVE)) {
             return $domain->status === Domain::STATUS_SUSPENDED ? 'suspended' : 'domain_pending';
         }
 
-        if ($domain) {
-            if ($domain->type === Domain::TYPE_SUBDOMAIN && (!$company->allow_subdomain_access || !$company->allow_company_subdomain)) {
+        if (! $domain) {
+            if (! $company->allow_subdomain_access || ! $company->allow_company_subdomain) {
                 return 'subdomain_disabled';
             }
 
-            if ($domain->type === Domain::TYPE_CUSTOM && !$company->allow_custom_domain) {
+            $plan = app(BillingAndQuotaService::class)->effectivePlanForCompany($company);
+            if ($plan && ! $plan->allow_company_subdomain) {
+                return 'subdomain_disabled';
+            }
+        }
+
+        if ($domain) {
+            if ($domain->type === Domain::TYPE_SUBDOMAIN && (! $company->allow_subdomain_access || ! $company->allow_company_subdomain)) {
+                return 'subdomain_disabled';
+            }
+
+            if ($domain->type === Domain::TYPE_CUSTOM && ! $company->allow_custom_domain) {
                 return 'custom_domain_disabled';
             }
 
-            $plan = app(\App\Services\BillingAndQuotaService::class)->effectivePlanForCompany($company);
+            $plan = app(BillingAndQuotaService::class)->effectivePlanForCompany($company);
             if ($plan) {
-                if ($domain->type === Domain::TYPE_SUBDOMAIN && !$plan->allow_company_subdomain) {
+                if ($domain->type === Domain::TYPE_SUBDOMAIN && ! $plan->allow_company_subdomain) {
                     return 'subdomain_disabled';
                 }
-                if ($domain->type === Domain::TYPE_CUSTOM && !$plan->allow_custom_domain) {
+                if ($domain->type === Domain::TYPE_CUSTOM && ! $plan->allow_custom_domain) {
                     return 'custom_domain_disabled';
                 }
             }

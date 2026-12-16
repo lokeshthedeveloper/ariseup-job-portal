@@ -113,7 +113,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import EmployerAuthShell from '~/components/website/EmployerAuthShell.vue';
-import { getApiBaseUrl, getCurrentHostname } from '~/utils/api';
+import { getSocialAuthUrl } from '~/utils/api';
 
 const { company, registrationFormConfig } = useThemeConfig();
 const { token, login, fetchEmployer, loading } = useEmployerAuth();
@@ -127,14 +127,7 @@ const email = ref('');
 const password = ref('');
 const errorMsg = ref<string | null>(null);
 
-const socialUrl = (provider: string) => {
-  const apiBase = getApiBaseUrl().replace(/\/$/, '');
-  const hostname = getCurrentHostname();
-  const redirectTo = import.meta.client
-    ? `${window.location.origin}/employer/login`
-    : '/employer/login';
-  return `${apiBase}/auth/${provider}/redirect?persona=employer&hostname=${encodeURIComponent(hostname)}&redirect_to=${encodeURIComponent(redirectTo)}`;
-};
+const socialUrl = (provider: string) => getSocialAuthUrl(provider, 'employer', '/employer/login');
 
 const handleLogin = async () => {
   errorMsg.value = null;

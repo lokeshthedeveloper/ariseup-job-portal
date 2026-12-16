@@ -76,12 +76,7 @@ class Employer extends Authenticatable
 
     public function getLogoUrlAttribute(): ?string
     {
-        if (!$this->logo) {
-            return null;
-        }
-        return str_starts_with($this->logo, 'http')
-            ? $this->logo
-            : asset('storage/' . ltrim($this->logo, '/'));
+        return \App\Support\MediaUrl::url($this->logo);
     }
 
     public function rootEmployerId(): int

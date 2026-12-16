@@ -869,7 +869,7 @@ import ThemeScheduleTimeline, {
 } from '~/components/ui/ThemeScheduleTimeline.vue';
 import ThemeStatsGrid, { type StatItem } from '~/components/ui/ThemeStatsGrid.vue';
 import ThemeTrendChart, { type TrendPoint } from '~/components/ui/ThemeTrendChart.vue';
-import { getApiBaseUrl, getCurrentHostname, portalFetch } from '~/utils/api';
+import { portalBlobFetch, portalFetch } from '~/utils/api';
 
 definePageMeta({
   layout: false,
@@ -961,13 +961,7 @@ const respondOffer = async (id: number, status: 'accepted' | 'declined') => {
 };
 
 const downloadAuthFile = async (apiPath: string, filename: string) => {
-  const baseUrl = getApiBaseUrl().replace(/\/$/, '');
-  const resp = await fetch(`${baseUrl}${apiPath}`, {
-    headers: {
-      Authorization: `Bearer ${token.value}`,
-      'X-Portal-Hostname': getCurrentHostname(),
-    },
-  });
+  const resp = await portalBlobFetch(apiPath, token.value);
   if (!resp.ok) return;
   const blob = await resp.blob();
   const url = URL.createObjectURL(blob);
