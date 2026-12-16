@@ -13,14 +13,12 @@ class ImportGmailResumesJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public readonly int $batchId)
-    {
-    }
+    public function __construct(public readonly int $batchId) {}
 
     public function handle(GmailImportService $service): void
     {
         $batch = ImportBatch::find($this->batchId);
-        if (!$batch) {
+        if (! $batch) {
             return;
         }
 

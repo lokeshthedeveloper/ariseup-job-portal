@@ -9,8 +9,6 @@ use App\Models\Domain;
 use App\Models\Employee;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
-use App\Models\Referral;
-use App\Models\ReferralAttributionAudit;
 use App\Models\ReferralCampaign;
 use App\Models\ReferralCommission;
 use App\Models\ReferralPartner;
@@ -23,6 +21,7 @@ use App\Services\ReferralService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class ReferralMarketplaceTest extends TestCase
@@ -38,9 +37,9 @@ class ReferralMarketplaceTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain, int $referralJobLimit = 5): array
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -63,8 +62,8 @@ class ReferralMarketplaceTest extends TestCase
         ]);
 
         $plan = SubscriptionPlan::create([
-            'name' => 'Growth Referral ' . uniqid(),
-            'slug' => 'growth-ref-' . uniqid(),
+            'name' => 'Growth Referral '.uniqid(),
+            'slug' => 'growth-ref-'.uniqid(),
             'price_monthly' => 999,
             'price_yearly' => 9999,
             'referral_job_limit' => $referralJobLimit,
@@ -86,10 +85,10 @@ class ReferralMarketplaceTest extends TestCase
 
         $empRes = $this->withHeaders(['X-Portal-Hostname' => $subdomain])
             ->postJson('/api/employer/register', [
-                'fullname' => $name . ' Recruiter',
+                'fullname' => $name.' Recruiter',
                 'company_name' => $name,
-                'email' => 'emp-' . uniqid() . '@example.test',
-                'mobile_number' => '98' . random_int(10000000, 99999999),
+                'email' => 'emp-'.uniqid().'@example.test',
+                'mobile_number' => '98'.random_int(10000000, 99999999),
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
                 'terms_accepted' => true,
@@ -104,14 +103,14 @@ class ReferralMarketplaceTest extends TestCase
     {
         $res = $this->withHeaders([
             'X-Portal-Hostname' => $subdomain,
-            'Authorization' => 'Bearer ' . $empToken,
+            'Authorization' => 'Bearer '.$empToken,
         ])->postJson('/api/employer/jobs', [
             'title' => $title,
             'employment_type' => 'full_time',
             'work_mode' => 'remote',
             'salary_min' => 800000,
             'salary_max' => 1400000,
-            'description' => 'Role description for ' . $title,
+            'description' => 'Role description for '.$title,
         ])->assertStatus(201);
 
         return JobPosting::findOrFail($res->json('data.id'));
@@ -199,7 +198,7 @@ class ReferralMarketplaceTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/plans/subscribe', [
             'referral_partner_plan_id' => $partnerPlan->id,
             'billing_cycle' => 'monthly',
@@ -208,7 +207,7 @@ class ReferralMarketplaceTest extends TestCase
         // Blocked by missing KYC verification
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson("/api/referral/campaigns/{$campaign1->id}/accept")
             ->assertStatus(403)
             ->assertJsonPath('code', 'KYC_REQUIRED');
@@ -218,7 +217,7 @@ class ReferralMarketplaceTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson("/api/referral/campaigns/{$campaign1->id}/accept")
             ->assertStatus(403)
             ->assertJsonPath('code', 'PARTNER_SUBSCRIPTION_EXPIRED');
@@ -228,13 +227,13 @@ class ReferralMarketplaceTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson("/api/referral/campaigns/{$campaign1->id}/accept")
             ->assertStatus(201);
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/links', [
             'job_posting_id' => $job1->id,
             'candidate_name' => 'Aarti Rao',
@@ -245,7 +244,7 @@ class ReferralMarketplaceTest extends TestCase
         // 2nd submission exceeds max_referral_submissions (1)
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/links', [
             'job_posting_id' => $job1->id,
             'candidate_name' => 'Vikram Joshi',
@@ -266,7 +265,7 @@ class ReferralMarketplaceTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'm-alpha.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/links', [
             'job_posting_id' => $job1->id,
             'candidate_name' => 'Deepak Nair',
@@ -330,7 +329,7 @@ class ReferralMarketplaceTest extends TestCase
                 'candidate_phone' => '9200000001',
             ]);
             $this->fail('Expected ValidationException inside attribution window.');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $this->assertArrayHasKey('candidate_email', $e->errors());
         }
 

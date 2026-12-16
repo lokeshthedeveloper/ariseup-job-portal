@@ -82,6 +82,7 @@ class Employee extends Authenticatable
             ->withPivot([
                 'employer_id',
                 'employee_profile_id',
+                'membership_role',
                 'employee_code',
                 'public_slug',
                 'profile_visibility',
@@ -115,6 +116,42 @@ class Employee extends Authenticatable
     public function socialAccounts(): MorphMany
     {
         return $this->morphMany(SocialAccount::class, 'authenticatable');
+    }
+
+    public function resumes(): HasMany
+    {
+        return $this->hasMany(Resume::class, 'employee_id')
+            ->withoutGlobalScope('company_tenant');
+    }
+
+    public function privacyConsents(): HasMany
+    {
+        return $this->hasMany(CandidatePrivacyConsent::class, 'candidate_id');
+    }
+
+    public function resumeAccessRequests(): HasMany
+    {
+        return $this->hasMany(ResumeAccessRequest::class, 'candidate_id');
+    }
+
+    public function resumeAccessPermissions(): HasMany
+    {
+        return $this->hasMany(ResumeAccessPermission::class, 'candidate_id');
+    }
+
+    public function hasUploadedResume(): bool
+    {
+        if ($this->resumes()->where('is_uploaded_resume', true)->exists()) {
+            return true;
+        }
+
+        return $this->profile()->where(function ($q) {
+            $q->whereNotNull('resume_file_path')
+                ->orWhereNotNull('resume_uploaded_at');
+        })->exists() || $this->profiles()->where(function ($q) {
+            $q->whereNotNull('resume_file_path')
+                ->orWhereNotNull('resume_uploaded_at');
+        })->exists();
     }
 
     /**

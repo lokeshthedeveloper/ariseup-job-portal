@@ -20,8 +20,7 @@ class DashboardController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly AtsWorkflowService $atsService,
         private readonly WalletLedgerService $walletService,
-    ) {
-    }
+    ) {}
 
     /**
      * Get employer dashboard stats and details scoped to the active tenant.
@@ -35,15 +34,15 @@ class DashboardController extends Controller
         $rootEmployerId = $employer->rootEmployerId();
 
         $profileFields = [
-            !empty($employer->fullname),
-            !empty($employer->company_name),
-            !empty($employer->email),
-            !empty($employer->mobile_number),
-            !empty($employer->logo),
-            !empty($employer->industry_id),
-            !empty($employer->address),
-            !empty($employer->description),
-            !empty($employer->website),
+            ! empty($employer->fullname),
+            ! empty($employer->company_name),
+            ! empty($employer->email),
+            ! empty($employer->mobile_number),
+            ! empty($employer->logo),
+            ! empty($employer->industry_id),
+            ! empty($employer->address),
+            ! empty($employer->description),
+            ! empty($employer->website),
         ];
         $completion = (int) round((count(array_filter($profileFields)) / count($profileFields)) * 100);
 

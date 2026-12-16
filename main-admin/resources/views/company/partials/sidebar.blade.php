@@ -145,6 +145,13 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('company.candidates.discover') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.candidates.discover*') || request()->routeIs('company.candidates.permission*') ? 'is-active' : '' }}">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Discover &amp; Requests</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('company.imports.index') }}"
                         class="cp-nav-link {{ request()->routeIs('company.imports.*') ? 'is-active' : '' }}">
                         <i class="fa-solid fa-file-import"></i>

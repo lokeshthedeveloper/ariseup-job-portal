@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Candidate\ResumeSharingController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\Employee\ApplicationController as EmployeeApplicationController;
 use App\Http\Controllers\Api\Employee\AuthController as EmployeeAuthController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Api\Employer\ResumeSearchController as EmployerResumeSe
 use App\Http\Controllers\Api\Employer\SharedPoolController as EmployerSharedPoolController;
 use App\Http\Controllers\Api\Employer\TeamController as EmployerTeamController;
 use App\Http\Controllers\Api\Employer\WalletController as EmployerWalletController;
+use App\Http\Controllers\Api\Portal\ContentController;
 use App\Http\Controllers\Api\Provider\HyperlocalProviderController;
 use App\Http\Controllers\Api\Referral\AuthController as ReferralAuthController;
 use App\Http\Controllers\Api\Referral\PartnerController as ReferralPartnerController;
@@ -47,6 +49,7 @@ Route::prefix('employee')
         Route::post('/send-otp', [EmployeeAuthController::class, 'sendOtp'])->name('send-otp');
         Route::post('/register', [EmployeeAuthController::class, 'register'])->name('register');
         Route::post('/login', [EmployeeAuthController::class, 'login'])->name('login');
+        Route::get('/discoverable-companies', [EmployeeAuthController::class, 'discoverableCompanies'])->name('discoverable-companies');
 
         Route::middleware(['auth:sanctum', 'tenant_token:employee'])->group(function () {
             Route::get('/me', [EmployeeAuthController::class, 'me'])->name('me');
@@ -58,6 +61,9 @@ Route::prefix('employee')
             Route::put('/profile', [EmployeeProfileController::class, 'update'])->name('profile.update');
             Route::put('/profile/privacy', [EmployeeProfileController::class, 'updatePrivacy'])->name('profile.privacy');
             Route::post('/profile/resume', [EmployeeProfileController::class, 'uploadResume'])->name('profile.resume');
+            Route::get('/profile/resume/status', [EmployeeProfileController::class, 'parseStatus'])->name('profile.resume.status');
+            Route::post('/profile/resume/retry', [EmployeeProfileController::class, 'retryParse'])->name('profile.resume.retry');
+            Route::get('/profile/resume/preview', [EmployeeProfileController::class, 'previewOwnResume'])->name('profile.resume.preview');
             Route::post('/profile/apply-parsed', [EmployeeProfileController::class, 'applyParsedResume'])->name('profile.apply-parsed');
             Route::post('/profiles', [EmployeeProfileController::class, 'createSecondaryProfile'])->name('profiles.create');
             Route::post('/profile/sections/{section}', [EmployeeProfileController::class, 'storeSectionItem'])->name('profile.section.store');
@@ -94,9 +100,28 @@ Route::prefix('employee')
             Route::post('/job-alerts', [SavedJobAndAlertController::class, 'storeAlert'])->name('alerts.store');
             Route::delete('/job-alerts/{id}', [SavedJobAndAlertController::class, 'destroyAlert'])->name('alerts.destroy');
 
-            Route::get('/resume-service-orders', [\App\Http\Controllers\Api\Portal\ContentController::class, 'employeeOrders'])->name('resume-orders');
-            Route::post('/resume-services/{serviceId}/order', [\App\Http\Controllers\Api\Portal\ContentController::class, 'createResumeOrder'])->name('resume-orders.store');
+            Route::get('/resume-service-orders', [ContentController::class, 'employeeOrders'])->name('resume-orders');
+            Route::post('/resume-services/{serviceId}/order', [ContentController::class, 'createResumeOrder'])->name('resume-orders.store');
         });
+    });
+
+Route::prefix('candidate')
+    ->name('api.candidate.')
+    ->middleware(['resolve_tenant:required', 'auth:sanctum', 'tenant_token:employee'])
+    ->group(function () {
+        Route::get('/resume-access-requests', [ResumeSharingController::class, 'requests'])->name('resume-access-requests.index');
+        Route::get('/resume-access-permissions', [ResumeSharingController::class, 'permissions'])->name('resume-access-permissions.index');
+        Route::match(['post', 'patch'], '/resume-access-requests/{id}/approve', [ResumeSharingController::class, 'approve'])->name('resume-access-requests.approve');
+        Route::match(['post', 'patch'], '/resume-access-requests/{id}/reject', [ResumeSharingController::class, 'reject'])->name('resume-access-requests.reject');
+        Route::match(['post', 'patch'], '/resume-access-permissions/{id}/revoke', [ResumeSharingController::class, 'revoke'])->name('resume-access-permissions.revoke');
+        Route::get('/privacy', [EmployeeProfileController::class, 'privacySummary'])->name('privacy.show');
+        Route::put('/privacy', [EmployeeProfileController::class, 'updatePrivacy'])->name('privacy.update');
+        Route::post('/account-deletion', [EmployeeProfileController::class, 'requestAccountDeletion'])->name('account-deletion');
+        Route::get('/notifications', [ResumeSharingController::class, 'notifications'])->name('notifications.index');
+        Route::post('/notifications/{id}/read', [ResumeSharingController::class, 'markNotificationRead'])->name('notifications.read');
+        Route::get('/resumes/{id}/status', [EmployeeProfileController::class, 'parseStatus'])->name('resumes.status');
+        Route::post('/resumes/{id}/retry', [EmployeeProfileController::class, 'retryParse'])->name('resumes.retry');
+        Route::get('/resumes/{id}/preview', [EmployeeProfileController::class, 'previewOwnResume'])->name('resumes.preview');
     });
 
 Route::prefix('employer')
@@ -149,11 +174,13 @@ Route::prefix('employer')
             Route::post('/ats/interviews/{interviewId}/reschedule', [EmployerAtsController::class, 'rescheduleInterview'])->name('ats.interviews.reschedule');
             Route::get('/ats/interviews/{interviewId}/ics', [EmployerAtsController::class, 'downloadInterviewIcs'])->name('ats.interviews.ics');
             Route::post('/ats/applications/{id}/offers', [EmployerAtsController::class, 'createOffer'])->name('ats.applications.offers');
+            Route::get('/ats/applications/{id}/resume-preview', [EmployerAtsController::class, 'previewResume'])->name('ats.applications.resume-preview');
 
             Route::get('/shared-candidates', [EmployerSharedPoolController::class, 'index'])->name('shared-candidates.index');
 
             Route::get('/candidates/internal', [EmployerResumeSearchController::class, 'internalSearch'])->name('candidates.internal');
             Route::get('/candidates/network', [EmployerResumeSearchController::class, 'networkSearch'])->name('candidates.network');
+            Route::get('/candidates/{companyEmployeeId}/resume-preview', [EmployerResumeSearchController::class, 'previewCandidateResume'])->name('candidates.resume-preview');
             Route::post('/candidates/{companyEmployeeId}/unlock', [EmployerResumeSearchController::class, 'unlock'])->name('candidates.unlock');
             Route::post('/candidates/{companyEmployeeId}/reveal-action', [EmployerResumeSearchController::class, 'revealAction'])->name('candidates.reveal-action');
             Route::post('/candidates/{companyEmployeeId}/communicate', [EmployerResumeSearchController::class, 'communicate'])->name('candidates.communicate');

@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Otp;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class OtpService
 {
@@ -40,7 +40,7 @@ class OtpService
 
         return [
             'success' => true,
-            'message' => ucfirst($type) . ' OTP sent successfully',
+            'message' => ucfirst($type).' OTP sent successfully',
             'expires_at' => $otp->expires_at,
         ];
     }
@@ -56,7 +56,7 @@ class OtpService
             ->latest()
             ->first();
 
-        if (!$otp) {
+        if (! $otp) {
             return [
                 'success' => false,
                 'message' => 'OTP not found or already verified',
@@ -74,22 +74,24 @@ class OtpService
         if (app()->environment(['local', 'testing'])) {
             if ($type === 'phone' && $otpCode === '1234') {
                 $otp->markAsVerified();
+
                 return [
                     'success' => true,
-                    'message' => ucfirst($type) . ' verified successfully',
+                    'message' => ucfirst($type).' verified successfully',
                 ];
             }
 
             if ($type === 'email' && $otpCode === '123456') {
                 $otp->markAsVerified();
+
                 return [
                     'success' => true,
-                    'message' => ucfirst($type) . ' verified successfully',
+                    'message' => ucfirst($type).' verified successfully',
                 ];
             }
         }
 
-        if (!$otp->isValid($otpCode)) {
+        if (! $otp->isValid($otpCode)) {
             return [
                 'success' => false,
                 'message' => 'Invalid OTP',
@@ -100,7 +102,7 @@ class OtpService
 
         return [
             'success' => true,
-            'message' => ucfirst($type) . ' verified successfully',
+            'message' => ucfirst($type).' verified successfully',
         ];
     }
 
@@ -118,7 +120,7 @@ class OtpService
                     ->subject('Your Verification OTP Code');
             });
         } catch (\Exception $e) {
-            Log::error('Failed to send email OTP: ' . $e->getMessage());
+            Log::error('Failed to send email OTP: '.$e->getMessage());
         }
     }
 
@@ -140,7 +142,7 @@ class OtpService
             //     'body' => "Your OTP code is: {$otpCode}. Valid for 10 minutes."
             // ]);
         } catch (\Exception $e) {
-            Log::error('Failed to send phone OTP: ' . $e->getMessage());
+            Log::error('Failed to send phone OTP: '.$e->getMessage());
         }
     }
 }

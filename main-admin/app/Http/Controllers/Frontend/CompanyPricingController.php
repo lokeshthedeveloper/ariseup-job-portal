@@ -12,7 +12,7 @@ class CompanyPricingController extends Controller
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $items = TenantPricingItem::query()
             ->where('company_id', $company->id)
@@ -26,7 +26,7 @@ class CompanyPricingController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         return view('company.pricing.form', ['item' => null, 'company' => $company]);
     }
@@ -34,7 +34,7 @@ class CompanyPricingController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'audience' => 'required|in:employer,employee,referral',
@@ -71,7 +71,7 @@ class CompanyPricingController extends Controller
     public function edit(TenantPricingItem $pricing)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $pricing->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $pricing->company_id !== (int) $company->id, 404);
 
         return view('company.pricing.form', ['item' => $pricing, 'company' => $company]);
     }
@@ -79,7 +79,7 @@ class CompanyPricingController extends Controller
     public function update(Request $request, TenantPricingItem $pricing)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $pricing->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $pricing->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'audience' => 'required|in:employer,employee,referral',
@@ -115,7 +115,7 @@ class CompanyPricingController extends Controller
     public function destroy(TenantPricingItem $pricing)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $pricing->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $pricing->company_id !== (int) $company->id, 404);
 
         $pricing->delete();
 

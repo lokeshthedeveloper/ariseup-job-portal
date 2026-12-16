@@ -18,12 +18,12 @@ class CompanyTeamController extends Controller
 {
     public function __construct(
         private readonly BillingAndQuotaService $billing,
-    ) {
-    }
+    ) {}
+
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $members = CompanyUser::query()
             ->where('company_id', $company->id)
@@ -38,7 +38,7 @@ class CompanyTeamController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $roles = Role::where('company_id', $company->id)
             ->where('scope', Role::SCOPE_COMPANY)
@@ -57,9 +57,9 @@ class CompanyTeamController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
-        if (!$company->allow_sub_admin_management) {
+        if (! $company->allow_sub_admin_management) {
             return back()->with('error', 'Sub-admin management is disabled for your company by platform administration.');
         }
 
@@ -92,7 +92,7 @@ class CompanyTeamController extends Controller
                     $plan?->max_staff_accounts,
                 ], fn ($v) => $v !== null));
 
-                if (!empty($limits)) {
+                if (! empty($limits)) {
                     $maxSeats = min($limits);
                     $currentSeats = CompanyUser::where('company_id', $lockedCompany->id)->count();
                     if ($currentSeats >= $maxSeats) {
@@ -131,7 +131,7 @@ class CompanyTeamController extends Controller
     public function edit(CompanyUser $member)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $member->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $member->company_id !== (int) $company->id, 404);
 
         $roles = Role::where('company_id', $company->id)
             ->where('scope', Role::SCOPE_COMPANY)
@@ -147,7 +147,7 @@ class CompanyTeamController extends Controller
     public function update(Request $request, CompanyUser $member)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $member->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $member->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'name' => 'required|string|max:150',
@@ -176,7 +176,7 @@ class CompanyTeamController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $payload['password'] = $validated['password'];
         }
 
@@ -191,9 +191,9 @@ class CompanyTeamController extends Controller
     public function toggleStatus(CompanyUser $member)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $member->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $member->company_id !== (int) $company->id, 404);
 
-        $member->update(['is_active' => !$member->is_active]);
+        $member->update(['is_active' => ! $member->is_active]);
 
         return back()->with('success', 'Team member status updated.');
     }
@@ -201,7 +201,7 @@ class CompanyTeamController extends Controller
     public function destroy(CompanyUser $member)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $member->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $member->company_id !== (int) $company->id, 404);
 
         $member->delete();
 

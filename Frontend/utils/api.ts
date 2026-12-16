@@ -131,11 +131,71 @@ export async function portalBlobFetch(path: string, token?: string | null): Prom
   });
 }
 
+export function uploadWithProgress<T = any>(
+  path: string,
+  formData: FormData,
+  options: {
+    token?: string | null;
+    onProgress?: (percent: number) => void;
+  } = {},
+): Promise<T> {
+  const baseUrl = getApiBaseUrl();
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const headers = buildRequestHeaders(options.token);
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${baseUrl}${cleanPath}`, true);
+    xhr.withCredentials = true;
+
+    Object.entries(headers).forEach(([k, v]) => {
+      if (k.toLowerCase() !== 'content-type' && v) {
+        xhr.setRequestHeader(k, v);
+      }
+    });
+
+    if (xhr.upload && options.onProgress) {
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && ev.total > 0) {
+          options.onProgress?.(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+        }
+      };
+    }
+
+    xhr.onload = () => {
+      let parsed: any;
+      try {
+        parsed = JSON.parse(xhr.responseText || '{}');
+      } catch {
+        parsed = { message: xhr.statusText || 'Upload response parse error' };
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        options.onProgress?.(100);
+        resolve(parsed as T);
+      } else {
+        const err: any = new Error(parsed?.message || 'Upload failed');
+        err.status = xhr.status;
+        err.data = parsed;
+        reject(err);
+      }
+    };
+
+    xhr.onerror = () => {
+      const err: any = new Error('Network error during file upload.');
+      err.status = 0;
+      err.data = { message: 'Network error during file upload.' };
+      reject(err);
+    };
+
+    xhr.send(formData);
+  });
+}
+
 export function getSocialAuthUrl(provider: string, persona: string, returnPath: string): string {
   const baseUrl = getApiBaseUrl();
   const hostname = getCurrentHostname();
   const redirectTo = import.meta.client ? `${window.location.origin}${returnPath}` : returnPath;
-  return `${baseUrl}/auth/${encodeURIComponent(provider)}/redirect?persona=${encodeURIComponent(persona)}&hostname=${encodeURIComponent(hostname)}&redirect_to=${encodeURIComponent(redirectTo)}`;
+  return `${baseUrl}/api/auth/${encodeURIComponent(provider)}/redirect?persona=${encodeURIComponent(persona)}&hostname=${encodeURIComponent(hostname)}&redirect_to=${encodeURIComponent(redirectTo)}`;
 }
 
 export function resolveStorageUrl(path: string): string {

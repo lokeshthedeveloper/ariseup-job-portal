@@ -15,6 +15,7 @@ use App\Models\HiringPipelineStage;
 use App\Models\Industry;
 use App\Models\JobApplication;
 use App\Models\JobPosting;
+use App\Models\PlatformSetting;
 use App\Models\Referral;
 use App\Models\ReferralCampaign;
 use App\Models\ResumeServiceOrder;
@@ -456,7 +457,14 @@ class CompanyController extends Controller
             ['logo_size' => 'medium']
         );
 
-        return view('company.profile.edit', compact('company', 'tenantSetting'));
+        $globalAuthFlags = [
+            'google' => PlatformSetting::getBool('social_google_enabled', true),
+            'linkedin' => PlatformSetting::getBool('social_linkedin_enabled', true),
+            'email_password' => PlatformSetting::getBool('auth_email_password_enabled', true),
+            'discovery' => PlatformSetting::getBool('candidate_cross_tenant_discovery_enabled', true),
+        ];
+
+        return view('company.profile.edit', compact('company', 'tenantSetting', 'globalAuthFlags'));
     }
 
     public function updateProfile(Request $request)
@@ -484,7 +492,14 @@ class CompanyController extends Controller
             'youtube' => 'nullable|url',
             'twitter' => 'nullable|url',
             'require_candidate_approval' => 'nullable|boolean',
-            'candidate_privacy_mode' => 'nullable|in:' . implode(',', ResumeUnlock::PRIVACY_MODES),
+            'enable_google_login' => 'nullable|boolean',
+            'enable_linkedin_login' => 'nullable|boolean',
+            'enable_email_password_login' => 'nullable|boolean',
+            'enable_candidate_discovery' => 'nullable|boolean',
+            'allow_resume_access_requests' => 'nullable|boolean',
+            'allow_candidate_sharing_options' => 'nullable|boolean',
+            'resume_access_duration_days' => 'nullable|integer|min:1|max:365',
+            'candidate_privacy_mode' => 'nullable|in:'.implode(',', ResumeUnlock::PRIVACY_MODES),
             'share_jobs_pool' => 'nullable|boolean',
             'share_candidate_pool' => 'nullable|boolean',
             'share_referral_pool' => 'nullable|boolean',
@@ -533,6 +548,27 @@ class CompanyController extends Controller
         }
 
         $company->require_candidate_approval = $request->boolean('require_candidate_approval');
+        $company->enable_google_login = PlatformSetting::getBool('social_google_enabled', true)
+            ? $request->boolean('enable_google_login')
+            : false;
+        $company->enable_linkedin_login = PlatformSetting::getBool('social_linkedin_enabled', true)
+            ? $request->boolean('enable_linkedin_login')
+            : false;
+        $company->enable_email_password_login = PlatformSetting::getBool('auth_email_password_enabled', true)
+            ? $request->boolean('enable_email_password_login')
+            : false;
+        $company->enable_candidate_discovery = PlatformSetting::getBool('candidate_cross_tenant_discovery_enabled', true)
+            ? $request->boolean('enable_candidate_discovery')
+            : false;
+        $company->allow_resume_access_requests = PlatformSetting::getBool('candidate_cross_tenant_discovery_enabled', true)
+            ? $request->boolean('allow_resume_access_requests')
+            : false;
+        $company->allow_candidate_sharing_options = PlatformSetting::getBool('candidate_cross_tenant_discovery_enabled', true)
+            ? $request->boolean('allow_candidate_sharing_options')
+            : false;
+        if ($request->filled('resume_access_duration_days')) {
+            $company->resume_access_duration_days = (int) $request->input('resume_access_duration_days');
+        }
         if ($request->filled('candidate_privacy_mode') && in_array($request->input('candidate_privacy_mode'), ResumeUnlock::PRIVACY_MODES, true)) {
             $company->candidate_privacy_mode = $request->input('candidate_privacy_mode');
             $company->share_candidate_pool = $company->candidate_privacy_mode !== ResumeUnlock::PRIVACY_PRIVATE;

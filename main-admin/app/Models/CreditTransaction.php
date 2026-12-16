@@ -9,17 +9,29 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class CreditTransaction extends Model
 {
     public const TYPE_SUBSCRIPTION_CREDIT = 'subscription_credit';
+
     public const TYPE_CREDIT_PURCHASE = 'credit_purchase';
+
     public const TYPE_EMPLOYEE_ALLOCATION = 'employee_allocation';
+
     public const TYPE_RESUME_UNLOCK = 'resume_unlock';
+
     public const TYPE_RESUME_DOWNLOAD = 'resume_download';
+
     public const TYPE_EMAIL_USAGE = 'email_usage';
+
     public const TYPE_SMS_USAGE = 'sms_usage';
+
     public const TYPE_REFERRAL_REWARD = 'referral_reward';
+
     public const TYPE_CROSS_COMPANY_REWARD = 'cross_company_reward';
+
     public const TYPE_REFUND = 'refund';
+
     public const TYPE_CREDIT_EXPIRY = 'credit_expiry';
+
     public const TYPE_PROMOTIONAL_CREDIT = 'promotional_credit';
+
     public const TYPE_ADMIN_ADJUSTMENT = 'admin_adjustment';
 
     protected $fillable = [

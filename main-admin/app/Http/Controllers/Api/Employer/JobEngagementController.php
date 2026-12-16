@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\Employer;
 
-use App\Exceptions\QuotaExceededException;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Employer;
@@ -18,8 +17,7 @@ class JobEngagementController extends Controller
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly JobEngagementService $engagementService,
-    ) {
-    }
+    ) {}
 
     public function show(Request $request, int $jobId): JsonResponse
     {

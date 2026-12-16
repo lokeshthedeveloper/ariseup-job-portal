@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Company;
 use App\Models\Employer;
+use App\Models\JobEngagement;
 use App\Models\JobPosting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ class JobPostingService
             'employment_type' => ['required', Rule::in(JobPosting::EMPLOYMENT_TYPES)],
             'work_mode' => ['required', Rule::in(JobPosting::WORK_MODES)],
             'visibility' => ['nullable', Rule::in(JobPosting::VISIBILITIES)],
-            'engagement_model' => ['nullable', Rule::in(\App\Models\JobEngagement::MODELS)],
+            'engagement_model' => ['nullable', Rule::in(JobEngagement::MODELS)],
             'max_interviews' => 'nullable|integer|min:1|max:500',
             'agreed_fixed_amount' => 'nullable|numeric|min:0',
             'annual_ctc_basis' => 'nullable|numeric|min:0',
@@ -97,7 +98,7 @@ class JobPostingService
         ?JobPosting $existing = null
     ): JobPosting {
         return DB::transaction(function () use ($validated, $company, $employer, $actorType, $actorId, $existing) {
-            $job = $existing ?? new JobPosting();
+            $job = $existing ?? new JobPosting;
 
             $tier = $validated['posting_tier'] ?? ($existing?->posting_tier ?? 'free');
             $isFeatured = array_key_exists('is_featured', $validated)
@@ -119,7 +120,7 @@ class JobPostingService
 
             $status = $validated['status'] ?? ($existing?->status ?? 'active');
 
-            if (!$existing) {
+            if (! $existing) {
                 $job->company_id = $company->id;
                 $job->employer_id = $employer?->id;
                 $job->created_by_type = $actorType;
@@ -132,7 +133,7 @@ class JobPostingService
                 $job->employer_id = $validated['employer_id'];
             }
 
-            if ($status === 'active' && !$job->published_at) {
+            if ($status === 'active' && ! $job->published_at) {
                 $job->published_at = now();
             }
 
@@ -213,7 +214,7 @@ class JobPostingService
                 $job->screeningQuestions()->delete();
                 foreach (array_values($validated['screening_questions'] ?? []) as $index => $q) {
                     $job->screeningQuestions()->create([
-                        'question_key' => $q['question_key'] ?? ('custom_' . ($index + 1)),
+                        'question_key' => $q['question_key'] ?? ('custom_'.($index + 1)),
                         'question_text' => $q['question_text'],
                         'answer_type' => $q['answer_type'] ?? 'text',
                         'options' => $q['options'] ?? null,
@@ -250,7 +251,7 @@ class JobPostingService
 
         while (JobPosting::withTrashed()->where('company_id', $companyId)->where('slug', $slug)->exists()) {
             $counter++;
-            $slug = $base . '-' . $counter;
+            $slug = $base.'-'.$counter;
         }
 
         return $slug;

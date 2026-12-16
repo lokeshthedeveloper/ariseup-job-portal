@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUniversityRequest;
 use App\Http\Requests\UpdateUniversityRequest;
 use App\Models\University;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,8 +33,8 @@ class UniversityController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('state', 'like', "%{$search}%")
-                      ->orWhere('country', 'like', "%{$search}%");
+                        ->orWhere('state', 'like', "%{$search}%")
+                        ->orWhere('country', 'like', "%{$search}%");
                 });
             }
 
@@ -68,7 +69,8 @@ class UniversityController extends Controller
                 'data' => $universities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching universities: ' . $e->getMessage());
+            Log::error('Error fetching universities: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve universities',
@@ -93,7 +95,8 @@ class UniversityController extends Controller
                 'data' => $universities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active universities: ' . $e->getMessage());
+            Log::error('Error fetching active universities: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active universities',
@@ -121,7 +124,8 @@ class UniversityController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating university: ' . $e->getMessage());
+            Log::error('Error creating university: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create university',
@@ -143,13 +147,14 @@ class UniversityController extends Controller
                 'message' => 'University retrieved successfully',
                 'data' => $university,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching university: ' . $e->getMessage());
+            Log::error('Error fetching university: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve university',
@@ -176,15 +181,17 @@ class UniversityController extends Controller
                 'message' => 'University updated successfully',
                 'data' => $university->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating university: ' . $e->getMessage());
+            Log::error('Error updating university: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update university',
@@ -211,15 +218,17 @@ class UniversityController extends Controller
                 'message' => 'University status updated successfully',
                 'data' => $university->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling university status: ' . $e->getMessage());
+            Log::error('Error toggling university status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update university status',
@@ -245,15 +254,17 @@ class UniversityController extends Controller
                 'success' => true,
                 'message' => 'University deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'University not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting university: ' . $e->getMessage());
+            Log::error('Error deleting university: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete university',

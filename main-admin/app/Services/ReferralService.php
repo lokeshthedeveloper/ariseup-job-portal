@@ -31,7 +31,7 @@ class ReferralService
 {
     public function duplicateHash(int $companyId, int $jobPostingId, string $email): string
     {
-        return hash('sha256', $companyId . '|' . $jobPostingId . '|' . strtolower(trim($email)));
+        return hash('sha256', $companyId.'|'.$jobPostingId.'|'.strtolower(trim($email)));
     }
 
     public function subscribePartnerToPlan(
@@ -160,7 +160,7 @@ class ReferralService
             throw new InvalidArgumentException('Campaign belongs to another portal.');
         }
 
-        if ($partner->approval_status !== 'approved' || !$partner->is_active) {
+        if ($partner->approval_status !== 'approved' || ! $partner->is_active) {
             throw new QuotaExceededException('Your partner account must be approved before accepting campaigns.', 'PARTNER_NOT_APPROVED', 403);
         }
 
@@ -261,7 +261,7 @@ class ReferralService
             ->first();
 
         if ($existingReferral) {
-            $attributionActive = !$existingReferral->attribution_expires_at || $existingReferral->attribution_expires_at->isFuture();
+            $attributionActive = ! $existingReferral->attribution_expires_at || $existingReferral->attribution_expires_at->isFuture();
             if ($attributionActive) {
                 throw ValidationException::withMessages([
                     'candidate_email' => ['This candidate has already been referred for this job opening within the attribution window.'],
@@ -291,7 +291,7 @@ class ReferralService
                 'candidate_name' => trim($data['candidate_name']),
                 'candidate_email' => $email,
                 'candidate_phone' => trim($data['candidate_phone']),
-                'referral_link_token' => 'ref_' . Str::random(24),
+                'referral_link_token' => 'ref_'.Str::random(24),
                 'notes' => $data['notes'] ?? null,
                 'journey_stage' => 'referred',
                 'attribution_expires_at' => now()->addDays($windowDays),
@@ -329,14 +329,14 @@ class ReferralService
                 ->whereNull('withdrawn_at')
                 ->first();
 
-            if (!$referral) {
+            if (! $referral) {
                 $partner = ReferralPartner::where('company_id', $application->company_id)
                     ->where('referral_code', $referralToken)
                     ->where('approval_status', 'approved')
                     ->where('is_active', true)
                     ->first();
 
-                if ($partner && !$partner->hasExpiredSubscription()) {
+                if ($partner && ! $partner->hasExpiredSubscription()) {
                     $hash = $this->duplicateHash($application->company_id, $application->job_posting_id, $employee->email);
                     $referral = Referral::firstOrCreate(
                         [
@@ -349,7 +349,7 @@ class ReferralService
                             'candidate_name' => $employee->fullname,
                             'candidate_email' => strtolower($employee->email),
                             'candidate_phone' => $employee->mobile_number,
-                            'referral_link_token' => 'ref_' . Str::random(24),
+                            'referral_link_token' => 'ref_'.Str::random(24),
                             'journey_stage' => 'applied',
                             'attribution_expires_at' => now()->addDays(90),
                         ]
@@ -358,7 +358,7 @@ class ReferralService
             }
         }
 
-        if (!$referral) {
+        if (! $referral) {
             $hash = $this->duplicateHash($application->company_id, $application->job_posting_id, $employee->email);
             $referral = Referral::where('company_id', $application->company_id)
                 ->where('duplicate_check_hash', $hash)
@@ -367,7 +367,7 @@ class ReferralService
                 ->first();
         }
 
-        if (!$referral || ($referral->attribution_expires_at && $referral->attribution_expires_at->isPast())) {
+        if (! $referral || ($referral->attribution_expires_at && $referral->attribution_expires_at->isPast())) {
             return null;
         }
 
@@ -384,23 +384,23 @@ class ReferralService
 
     public function syncJourneyOnAtsStage(JobApplication $application, string $toStageSlug): void
     {
-        if (!$application->referral_id) {
+        if (! $application->referral_id) {
             return;
         }
 
         $referral = Referral::with('campaign.budget')->find($application->referral_id);
-        if (!$referral || $referral->withdrawn_at) {
+        if (! $referral || $referral->withdrawn_at) {
             return;
         }
 
-        if (!in_array($referral->journey_stage, ['commission_earned', 'commission_paid', 'withdrawn'], true)) {
+        if (! in_array($referral->journey_stage, ['commission_earned', 'commission_paid', 'withdrawn'], true)) {
             $referral->update(['journey_stage' => $toStageSlug]);
         }
 
         $package = $this->resolvePackageForReferral($referral);
         $triggerStage = $package?->payout_trigger_stage ?: 'joined';
 
-        if ($toStageSlug === $triggerStage && !ReferralCommission::where('referral_id', $referral->id)->exists()) {
+        if ($toStageSlug === $triggerStage && ! ReferralCommission::where('referral_id', $referral->id)->exists()) {
             $this->calculateAndCreateCommission($referral, $application, $package);
         }
     }
@@ -438,7 +438,7 @@ class ReferralService
             ->where('status', 'active')
             ->first();
 
-        if (!$package && !$campaign) {
+        if (! $package && ! $campaign) {
             return null;
         }
 
@@ -465,7 +465,7 @@ class ReferralService
                     $offeredCtc = OfferLetter::where('job_application_id', $application->id)->latest()->value('offered_ctc');
                     $baseSalary = (float) ($offeredCtc ?: $application->jobPosting?->salary_max ?: $application->jobPosting?->salary_min ?: 0);
                     $gross = round(($baseSalary * $rateValue) / 100, 2);
-                } elseif (!$campaign || $assignment) {
+                } elseif (! $campaign || $assignment) {
                     $gross = $rateValue;
                 }
             }
@@ -577,7 +577,7 @@ class ReferralService
                 ->first();
 
             if ($commission) {
-                $this->releaseBudgetAndCancelCommission($commission, 'Candidate withdrawn: ' . $reason);
+                $this->releaseBudgetAndCancelCommission($commission, 'Candidate withdrawn: '.$reason);
             }
 
             ReferralAttributionAudit::create([
@@ -608,7 +608,7 @@ class ReferralService
                     'clawback_at' => now(),
                 ]);
             } else {
-                $this->releaseBudgetAndCancelCommission($locked, 'Candidate early exit: ' . $reason);
+                $this->releaseBudgetAndCancelCommission($locked, 'Candidate early exit: '.$reason);
                 $locked->update(['clawback_at' => now()]);
             }
 

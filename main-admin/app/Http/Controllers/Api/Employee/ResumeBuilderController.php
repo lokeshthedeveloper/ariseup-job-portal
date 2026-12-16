@@ -31,13 +31,12 @@ class ResumeBuilderController extends Controller
         private readonly FeatureAuthorizationService $authService,
         private readonly ResumeAtsScorerService $scorerService,
         private readonly DocumentExportService $exportService,
-    ) {
-    }
+    ) {}
 
     public function templates(Request $request): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'resume_builder')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'resume_builder')) {
             return response()->json(['success' => false, 'message' => 'Resume builder is not enabled on this portal.'], 403);
         }
 
@@ -50,7 +49,7 @@ class ResumeBuilderController extends Controller
     public function index(Request $request): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'resume_builder')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'resume_builder')) {
             return response()->json(['success' => false, 'message' => 'Resume builder is not enabled.'], 403);
         }
 
@@ -78,7 +77,7 @@ class ResumeBuilderController extends Controller
         $company = $this->tenantContext->company();
         /** @var Employee $employee */
         $employee = $request->user();
-        if (!$this->authService->actorCan($employee, 'resume_builder.access_templates', $company->id)) {
+        if (! $this->authService->actorCan($employee, 'resume_builder.access_templates', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Resume builder is restricted for your account.'], 403);
         }
 
@@ -195,7 +194,7 @@ class ResumeBuilderController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Resume saved (Version ' . $resume->version_number . ').',
+            'message' => 'Resume saved (Version '.$resume->version_number.').',
             'data' => $resume->fresh('versions'),
         ]);
     }
@@ -224,7 +223,7 @@ class ResumeBuilderController extends Controller
         /** @var Employee $employee */
         $employee = $request->user();
 
-        if (!$this->authService->actorCan($employee, 'resume_builder.export_pdf', $company->id)) {
+        if (! $this->authService->actorCan($employee, 'resume_builder.export_pdf', $company->id)) {
             return response()->json(['success' => false, 'message' => 'PDF export is not permitted on this portal plan.'], 403);
         }
 
@@ -237,7 +236,7 @@ class ResumeBuilderController extends Controller
         $resume->update(['pdf_path' => $path]);
         $resume->increment('downloads_count');
 
-        $filename = Str::slug($resume->title ?: 'resume') . '.pdf';
+        $filename = Str::slug($resume->title ?: 'resume').'.pdf';
 
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
@@ -251,7 +250,7 @@ class ResumeBuilderController extends Controller
         /** @var Employee $employee */
         $employee = $request->user();
 
-        if (!$this->authService->actorCan($employee, 'resume_builder.export_docx', $company->id)) {
+        if (! $this->authService->actorCan($employee, 'resume_builder.export_docx', $company->id)) {
             return response()->json(['success' => false, 'message' => 'DOCX export is not permitted on this portal plan.'], 403);
         }
 
@@ -264,7 +263,7 @@ class ResumeBuilderController extends Controller
         $resume->update(['docx_path' => $path]);
         $resume->increment('downloads_count');
 
-        $filename = Str::slug($resume->title ?: 'resume') . '.docx';
+        $filename = Str::slug($resume->title ?: 'resume').'.docx';
 
         return response($bytes, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

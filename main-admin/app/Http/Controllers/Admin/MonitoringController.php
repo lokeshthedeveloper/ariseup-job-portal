@@ -20,7 +20,7 @@ class MonitoringController extends Controller
             ->withCount('jobPostings')
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', (int) $request->input('company_id')))
             ->when($request->filled('q'), function ($q) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $q->where(fn ($sub) => $sub->where('fullname', $like, $term)->orWhere('company_name', $like, $term)->orWhere('email', $like, $term));
             })
             ->latest('id')
@@ -28,6 +28,7 @@ class MonitoringController extends Controller
             ->withQueryString();
 
         $companies = Company::orderBy('name')->get(['id', 'name']);
+
         return view('admin.monitoring.employers', compact('employers', 'companies'));
     }
 
@@ -37,7 +38,7 @@ class MonitoringController extends Controller
         $memberships = CompanyEmployee::with(['company:id,name', 'employee:id,fullname,email,mobile_number'])
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', (int) $request->input('company_id')))
             ->when($request->filled('q'), function ($q) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $q->whereHas('employee', fn ($emp) => $emp->where('fullname', $like, $term)->orWhere('email', $like, $term));
             })
             ->latest('id')
@@ -45,6 +46,7 @@ class MonitoringController extends Controller
             ->withQueryString();
 
         $companies = Company::orderBy('name')->get(['id', 'name']);
+
         return view('admin.monitoring.employees', compact('memberships', 'companies'));
     }
 
@@ -56,7 +58,7 @@ class MonitoringController extends Controller
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', (int) $request->input('company_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when($request->filled('q'), function ($q) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $q->where('title', $like, $term);
             })
             ->latest('id')
@@ -64,6 +66,7 @@ class MonitoringController extends Controller
             ->withQueryString();
 
         $companies = Company::orderBy('name')->get(['id', 'name']);
+
         return view('admin.monitoring.jobs', compact('jobs', 'companies'));
     }
 
@@ -77,6 +80,7 @@ class MonitoringController extends Controller
             ->withQueryString();
 
         $companies = Company::orderBy('name')->get(['id', 'name']);
+
         return view('admin.monitoring.referrals', compact('partners', 'companies'));
     }
 }

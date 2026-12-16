@@ -18,21 +18,23 @@ class DepartmentSeeder extends Seeder
 
         $path = database_path('seeders/data/department.csv');
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             if (isset($this->command)) {
                 $this->command->error("File not found: $path");
             }
+
             return;
         }
 
         $file = fopen($path, 'r');
         $headers = fgetcsv($file);
 
-        if (!$headers) {
+        if (! $headers) {
             if (isset($this->command)) {
-                $this->command->error("CSV file is empty or invalid header format.");
+                $this->command->error('CSV file is empty or invalid header format.');
             }
             fclose($file);
+
             return;
         }
 
@@ -53,7 +55,7 @@ class DepartmentSeeder extends Seeder
 
             $id = (int) $rowData['id'];
             $name = trim($rowData['name']);
-            $code = isset($rowData['code']) && !empty($rowData['code']) ? trim($rowData['code']) : Str::upper(Str::slug($name, '_'));
+            $code = isset($rowData['code']) && ! empty($rowData['code']) ? trim($rowData['code']) : Str::upper(Str::slug($name, '_'));
             $status = isset($rowData['status']) ? (int) $rowData['status'] : 1;
 
             $data[] = [
@@ -71,7 +73,7 @@ class DepartmentSeeder extends Seeder
             }
         }
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $this->insertNewRows($data);
         }
 
@@ -94,12 +96,12 @@ class DepartmentSeeder extends Seeder
 
         $newRows = [];
         foreach ($data as $row) {
-            if (!isset($existingIdsMap[$row['id']])) {
+            if (! isset($existingIdsMap[$row['id']])) {
                 $newRows[] = $row;
             }
         }
 
-        if (!empty($newRows)) {
+        if (! empty($newRows)) {
             DB::table('departments')->insert($newRows);
         }
     }

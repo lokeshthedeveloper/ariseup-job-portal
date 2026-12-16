@@ -26,13 +26,12 @@ class GmailImportService
         private readonly FeatureAuthorizationService $authService,
         private readonly ResumeParserService $resumeParser,
         private readonly ResumeImportExportService $importExport,
-    ) {
-    }
+    ) {}
 
     public function authorizeGmailImport(Company $company, mixed $actor = null): void
     {
         $plan = $this->billing->effectivePlanForCompany($company);
-        if ($plan && !$plan->allow_gmail_import) {
+        if ($plan && ! $plan->allow_gmail_import) {
             throw new QuotaExceededException(
                 'Gmail resume import is disabled by your current subscription plan.',
                 'GMAIL_IMPORT_DISABLED',
@@ -41,7 +40,7 @@ class GmailImportService
         }
 
         if ($actor instanceof CompanyUser || ($actor instanceof Employer && $actor->parent_employer_id !== null)) {
-            if (!$this->authService->actorCan($actor, 'employee_management.edit', $company->id)) {
+            if (! $this->authService->actorCan($actor, 'employee_management.edit', $company->id)) {
                 throw new QuotaExceededException(
                     'Your role does not permit Gmail resume imports.',
                     'GMAIL_IMPORT_FORBIDDEN',
@@ -58,11 +57,11 @@ class GmailImportService
             throw new InvalidArgumentException('Google OAuth client_id is not configured in services.google.');
         }
 
-        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
+        return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
             'client_id' => $clientId,
             'redirect_uri' => $redirectUri,
             'response_type' => 'code',
-            'scope' => self::MINIMAL_SCOPE . ' https://www.googleapis.com/auth/userinfo.email',
+            'scope' => self::MINIMAL_SCOPE.' https://www.googleapis.com/auth/userinfo.email',
             'access_type' => 'offline',
             'prompt' => 'consent',
             'state' => $state,
@@ -85,7 +84,7 @@ class GmailImportService
             'redirect_uri' => $redirectUri,
         ]);
 
-        if (!$tokenRes->successful() || !$tokenRes->json('access_token')) {
+        if (! $tokenRes->successful() || ! $tokenRes->json('access_token')) {
             throw new InvalidArgumentException('Failed to authenticate with Google Gmail OAuth.');
         }
 
@@ -116,7 +115,7 @@ class GmailImportService
     public function refreshAccessToken(GmailConnection $connection): GmailConnection
     {
         $refreshToken = $connection->decryptRefreshToken();
-        if (!$refreshToken) {
+        if (! $refreshToken) {
             throw new InvalidArgumentException('No Gmail refresh token stored; reconnect Gmail account.');
         }
 
@@ -127,7 +126,7 @@ class GmailImportService
             'grant_type' => 'refresh_token',
         ]);
 
-        if (!$res->successful() || !$res->json('access_token')) {
+        if (! $res->successful() || ! $res->json('access_token')) {
             throw new InvalidArgumentException('Unable to refresh Gmail OAuth token.');
         }
 
@@ -164,7 +163,7 @@ class GmailImportService
         $company = $connection->company()->firstOrFail();
         $this->authorizeGmailImport($company, $actor);
 
-        if (!$connection->is_active || $connection->revoked_at) {
+        if (! $connection->is_active || $connection->revoked_at) {
             throw new InvalidArgumentException('Gmail connection is inactive or revoked.');
         }
 
@@ -175,26 +174,26 @@ class GmailImportService
         $accessToken = (string) $connection->decryptAccessToken();
 
         $queryParts = ['has:attachment'];
-        if (!empty($filters['date_from'])) {
-            $queryParts[] = 'after:' . str_replace('-', '/', (string) $filters['date_from']);
+        if (! empty($filters['date_from'])) {
+            $queryParts[] = 'after:'.str_replace('-', '/', (string) $filters['date_from']);
         }
-        if (!empty($filters['date_to'])) {
-            $queryParts[] = 'before:' . str_replace('-', '/', (string) $filters['date_to']);
+        if (! empty($filters['date_to'])) {
+            $queryParts[] = 'before:'.str_replace('-', '/', (string) $filters['date_to']);
         }
 
         $params = [
             'q' => implode(' ', $queryParts),
             'maxResults' => min(50, max(5, (int) ($filters['max_results'] ?? 25))),
         ];
-        if (!empty($filters['label'])) {
+        if (! empty($filters['label'])) {
             $params['labelIds'] = (string) $filters['label'];
         }
 
         $listRes = Http::withToken($accessToken)
             ->get('https://gmail.googleapis.com/gmail/v1/users/me/messages', $params);
 
-        if (!$listRes->successful()) {
-            throw new InvalidArgumentException('Failed to list Gmail messages: ' . $listRes->body());
+        if (! $listRes->successful()) {
+            throw new InvalidArgumentException('Failed to list Gmail messages: '.$listRes->body());
         }
 
         $messages = (array) ($listRes->json('messages') ?? []);
@@ -224,7 +223,7 @@ class GmailImportService
             $msgRes = Http::withToken($accessToken)
                 ->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$msgId}", ['format' => 'full']);
 
-            if (!$msgRes->successful()) {
+            if (! $msgRes->successful()) {
                 continue;
             }
 
@@ -236,7 +235,7 @@ class GmailImportService
             $attachments = $this->extractResumeAttachments($payload);
             foreach ($attachments as $att) {
                 $rowNum++;
-                $extRef = $msgId . ':' . $att['attachment_id'];
+                $extRef = $msgId.':'.$att['attachment_id'];
 
                 $alreadyImported = ImportItem::where('company_id', $company->id)
                     ->where('external_ref', $extRef)
@@ -282,7 +281,7 @@ class GmailImportService
 
     public function confirmAndImportGmailBatch(ImportBatch $batch, array $selectedItemIds = []): ImportBatch
     {
-        if (!empty($selectedItemIds)) {
+        if (! empty($selectedItemIds)) {
             $batch->items()
                 ->where('status', 'preview')
                 ->whereNotIn('id', $selectedItemIds)
@@ -312,7 +311,7 @@ class GmailImportService
         $company = $batch->company()->firstOrFail();
         $connection = $batch->gmailConnection()->first();
 
-        if (!$connection || !$connection->is_active) {
+        if (! $connection || ! $connection->is_active) {
             $batch->update([
                 'status' => 'failed',
                 'error_summary' => 'Gmail connection missing or revoked.',
@@ -339,6 +338,7 @@ class GmailImportService
                         'is_duplicate' => true,
                         'error_message' => 'Duplicate attachment already imported earlier.',
                     ]);
+
                     continue;
                 }
 
@@ -348,14 +348,16 @@ class GmailImportService
 
                 if ($msgId === '' || $attId === '') {
                     $item->update(['status' => 'failed', 'error_message' => 'Missing Gmail attachment metadata.']);
+
                     continue;
                 }
 
                 $res = Http::withToken($accessToken)
                     ->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$msgId}/attachments/{$attId}");
 
-                if (!$res->successful() || !$res->json('data')) {
+                if (! $res->successful() || ! $res->json('data')) {
                     $item->update(['status' => 'failed', 'error_message' => 'Failed to fetch attachment from Gmail API.']);
+
                     continue;
                 }
 
@@ -363,15 +365,16 @@ class GmailImportService
                 $binary = base64_decode($rawB64, true);
                 if ($binary === false || $binary === '') {
                     $item->update(['status' => 'failed', 'error_message' => 'Empty or invalid base64 attachment payload.']);
+
                     continue;
                 }
 
-                $storagePath = "resumes/imports/{$company->id}/" . Str::uuid() . '_' . basename((string) ($item->resume_filename ?: 'resume.pdf'));
+                $storagePath = "resumes/imports/{$company->id}/".Str::uuid().'_'.basename((string) ($item->resume_filename ?: 'resume.pdf'));
                 Storage::disk('public')->put($storagePath, $binary);
 
                 $parsed = $this->resumeParser->parseFromStorage($storagePath, (string) $item->resume_filename);
 
-                $resolvedName = trim((string) (($parsed['first_name'] ?? '') . ' ' . ($parsed['last_name'] ?? ''))) ?: $item->candidate_name;
+                $resolvedName = trim((string) (($parsed['first_name'] ?? '').' '.($parsed['last_name'] ?? ''))) ?: $item->candidate_name;
                 $resolvedEmail = $parsed['email'] ?: $item->candidate_email;
 
                 $item->update([
@@ -380,7 +383,7 @@ class GmailImportService
                     'candidate_phone' => $parsed['mobile_number'] ?: $item->candidate_phone,
                     'experience_years' => $parsed['experience_years'] ?? $item->experience_years,
                     'location_text' => $parsed['address'] ?? $item->location_text,
-                    'skills_text' => !empty($parsed['skills'])
+                    'skills_text' => ! empty($parsed['skills'])
                         ? implode(', ', array_column($parsed['skills'], 'skill_name'))
                         : $item->skills_text,
                     'resume_storage_path' => $storagePath,
@@ -400,7 +403,7 @@ class GmailImportService
     {
         $map = [];
         foreach ($rawHeaders as $h) {
-            if (!empty($h['name'])) {
+            if (! empty($h['name'])) {
                 $map[strtolower((string) $h['name'])] = (string) ($h['value'] ?? '');
             }
         }
@@ -431,7 +434,7 @@ class GmailImportService
         $filename = (string) ($part['filename'] ?? '');
         $body = (array) ($part['body'] ?? []);
 
-        if ($filename !== '' && !empty($body['attachmentId'])) {
+        if ($filename !== '' && ! empty($body['attachmentId'])) {
             $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
             if (in_array($ext, ['pdf', 'doc', 'docx', 'txt'], true)) {
                 $found[] = [

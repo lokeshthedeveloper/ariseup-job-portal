@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStateRequest;
 use App\Http\Requests\UpdateStateRequest;
 use App\Models\State;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class StateController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('code', 'like', "%{$search}%");
+                        ->orWhere('code', 'like', "%{$search}%");
                 });
             }
 
@@ -55,7 +56,8 @@ class StateController extends Controller
                 'data' => $states,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching states: ' . $e->getMessage());
+            Log::error('Error fetching states: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve states',
@@ -80,7 +82,8 @@ class StateController extends Controller
                 'data' => $states,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active states: ' . $e->getMessage());
+            Log::error('Error fetching active states: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active states',
@@ -106,7 +109,8 @@ class StateController extends Controller
                 'data' => $states,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching states by country: ' . $e->getMessage());
+            Log::error('Error fetching states by country: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve states',
@@ -134,7 +138,8 @@ class StateController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating state: ' . $e->getMessage());
+            Log::error('Error creating state: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create state',
@@ -156,13 +161,14 @@ class StateController extends Controller
                 'message' => 'State retrieved successfully',
                 'data' => $state,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'State not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching state: ' . $e->getMessage());
+            Log::error('Error fetching state: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve state',
@@ -189,15 +195,17 @@ class StateController extends Controller
                 'message' => 'State updated successfully',
                 'data' => $state->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'State not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating state: ' . $e->getMessage());
+            Log::error('Error updating state: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update state',
@@ -224,15 +232,17 @@ class StateController extends Controller
                 'message' => 'State status updated successfully',
                 'data' => $state->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'State not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling state status: ' . $e->getMessage());
+            Log::error('Error toggling state status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update state status',
@@ -258,15 +268,17 @@ class StateController extends Controller
                 'success' => true,
                 'message' => 'State deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'State not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting state: ' . $e->getMessage());
+            Log::error('Error deleting state: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete state',

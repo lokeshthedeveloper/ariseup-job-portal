@@ -19,7 +19,7 @@ return new class extends Migration
     public function up(): void
     {
         foreach (self::CHILD_TABLES as $tableName) {
-            if (!Schema::hasColumn($tableName, 'employee_profile_id')) {
+            if (! Schema::hasColumn($tableName, 'employee_profile_id')) {
                 Schema::table($tableName, function (Blueprint $table) {
                     $table->foreignId('employee_profile_id')
                         ->nullable()

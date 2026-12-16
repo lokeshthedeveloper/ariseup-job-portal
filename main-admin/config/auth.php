@@ -1,5 +1,12 @@
 <?php
 
+use App\Models\Admin;
+use App\Models\Company;
+use App\Models\CompanyUser;
+use App\Models\Employee;
+use App\Models\Employer;
+use App\Models\User;
+
 return [
 
     /*
@@ -87,35 +94,35 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         'admins' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Admin::class,
+            'model' => Admin::class,
         ],
 
         // Company portal: authenticates directly via the Company model
         'companies' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Company::class,
+            'model' => Company::class,
         ],
 
         'company_users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\CompanyUser::class,
+            'model' => CompanyUser::class,
         ],
 
         // Employer portal: authenticates via the Employer model
         'employers' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Employer::class,
+            'model' => Employer::class,
         ],
 
         // Employee portal: authenticates via the Employee model
         'employees' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Employee::class,
+            'model' => Employee::class,
         ],
 
         // 'users' => [

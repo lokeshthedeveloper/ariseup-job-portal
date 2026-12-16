@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use App\Support\Traits\HasFeatureRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -76,7 +77,7 @@ class Employer extends Authenticatable
 
     public function getLogoUrlAttribute(): ?string
     {
-        return \App\Support\MediaUrl::url($this->logo);
+        return MediaUrl::url($this->logo);
     }
 
     public function rootEmployerId(): int

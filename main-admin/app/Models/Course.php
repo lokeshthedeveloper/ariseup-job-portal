@@ -90,6 +90,7 @@ class Course extends Model
     public function toggleStatus(): bool
     {
         $this->status = $this->status === 1 ? 0 : 1;
+
         return $this->save();
     }
 
@@ -114,6 +115,6 @@ class Course extends Model
      */
     public function getFullDuration(): string
     {
-        return $this->duration_value . ' ' . $this->duration_unit;
+        return $this->duration_value.' '.$this->duration_unit;
     }
 }

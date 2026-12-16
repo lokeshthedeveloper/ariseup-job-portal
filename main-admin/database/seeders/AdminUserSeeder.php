@@ -15,10 +15,10 @@ class AdminUserSeeder extends Seeder
         Admin::updateOrCreate(
             ['email' => 'admin@ariseup.com'],
             [
-                'name'           => 'Ariseup Admin',
-                'password'       => bcrypt('password123'),
+                'name' => 'Ariseup Admin',
+                'password' => bcrypt('password123'),
                 'is_super_admin' => true,
-                'is_active'      => true,
+                'is_active' => true,
             ]
         );
     }

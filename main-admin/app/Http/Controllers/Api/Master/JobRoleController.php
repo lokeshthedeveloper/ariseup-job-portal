@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobRoleRequest;
 use App\Http\Requests\UpdateJobRoleRequest;
 use App\Models\JobRole;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class JobRoleController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -55,7 +56,8 @@ class JobRoleController extends Controller
                 'data' => $jobRoles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching job roles: ' . $e->getMessage());
+            Log::error('Error fetching job roles: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve job roles',
@@ -80,7 +82,8 @@ class JobRoleController extends Controller
                 'data' => $jobRoles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active job roles: ' . $e->getMessage());
+            Log::error('Error fetching active job roles: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active job roles',
@@ -106,7 +109,8 @@ class JobRoleController extends Controller
                 'data' => $jobRoles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching job roles by category: ' . $e->getMessage());
+            Log::error('Error fetching job roles by category: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve job roles',
@@ -134,7 +138,8 @@ class JobRoleController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating job role: ' . $e->getMessage());
+            Log::error('Error creating job role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create job role',
@@ -156,13 +161,14 @@ class JobRoleController extends Controller
                 'message' => 'Job role retrieved successfully',
                 'data' => $jobRole,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Job role not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching job role: ' . $e->getMessage());
+            Log::error('Error fetching job role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve job role',
@@ -189,15 +195,17 @@ class JobRoleController extends Controller
                 'message' => 'Job role updated successfully',
                 'data' => $jobRole->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Job role not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating job role: ' . $e->getMessage());
+            Log::error('Error updating job role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update job role',
@@ -224,15 +232,17 @@ class JobRoleController extends Controller
                 'message' => 'Job role status updated successfully',
                 'data' => $jobRole->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Job role not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling job role status: ' . $e->getMessage());
+            Log::error('Error toggling job role status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update job role status',
@@ -258,15 +268,17 @@ class JobRoleController extends Controller
                 'success' => true,
                 'message' => 'Job role deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Job role not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting job role: ' . $e->getMessage());
+            Log::error('Error deleting job role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete job role',

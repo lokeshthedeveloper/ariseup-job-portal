@@ -241,13 +241,39 @@
                       {{ activeApp.job_posting?.title }}
                     </p>
                   </div>
-                  <NuxtLink
-                    :to="`/chat?application_id=${activeApp.id}`"
-                    class="px-3.5 py-2 text-xs"
-                    :class="buttonClass"
-                  >
-                    Message Candidate
-                  </NuxtLink>
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      class="px-3.5 py-2 text-xs cursor-pointer"
+                      :class="profile.outlineBtnClass"
+                      @click="showResumePreview = !showResumePreview"
+                    >
+                      {{ showResumePreview ? 'Hide Resume' : 'Preview Resume' }}
+                    </button>
+                    <NuxtLink
+                      :to="`/chat?application_id=${activeApp.id}`"
+                      class="px-3.5 py-2 text-xs"
+                      :class="buttonClass"
+                    >
+                      Message Candidate
+                    </NuxtLink>
+                  </div>
+                </div>
+
+                <div
+                  v-if="showResumePreview && activeApp"
+                  class="pt-2 border-t"
+                  :class="profile.dividerClass"
+                >
+                  <CandidateResumePreview
+                    :preview-url="`/api/employer/ats/applications/${activeApp.id}/resume-preview`"
+                    :auth-token="token"
+                    :filename="
+                      activeApp.employeeProfile?.resume_file_name ||
+                      `${activeApp.employee?.fullname || 'Applicant'}.pdf`
+                    "
+                    :can-download="false"
+                  />
                 </div>
 
                 <!-- Stage Selector & Rating -->
@@ -406,6 +432,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import CandidateResumePreview from '~/components/portal/CandidateResumePreview.vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import ThemeSkeleton from '~/components/ui/ThemeSkeleton.vue';
 import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
@@ -426,6 +453,7 @@ const applications = ref<Array<Record<string, any>>>([]);
 const stages = ref<Array<Record<string, any>>>([]);
 const jobs = ref<Array<Record<string, any>>>([]);
 const activeApp = ref<Record<string, any> | null>(null);
+const showResumePreview = ref(false);
 const selectedIds = ref<number[]>([]);
 const bulkStageId = ref('');
 const moveStageId = ref<number | null>(null);

@@ -15,7 +15,7 @@ class CompanyResumeServiceController extends Controller
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $services = ResumeWritingService::query()
             ->where('company_id', $company->id)
@@ -34,7 +34,7 @@ class CompanyResumeServiceController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         return view('company.resume-services.form', ['service' => null, 'company' => $company]);
     }
@@ -42,7 +42,7 @@ class CompanyResumeServiceController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'title' => 'required|string|max:180',
@@ -56,7 +56,7 @@ class CompanyResumeServiceController extends Controller
 
         $slug = Str::slug($validated['title']);
         if (ResumeWritingService::where('company_id', $company->id)->where('slug', $slug)->exists()) {
-            $slug .= '-' . Str::random(4);
+            $slug .= '-'.Str::random(4);
         }
 
         $deliverables = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($validated['deliverables_text'] ?? '')))));
@@ -79,7 +79,7 @@ class CompanyResumeServiceController extends Controller
     public function edit(ResumeWritingService $resumeService)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $resumeService->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $resumeService->company_id !== (int) $company->id, 404);
 
         return view('company.resume-services.form', ['service' => $resumeService, 'company' => $company]);
     }
@@ -87,7 +87,7 @@ class CompanyResumeServiceController extends Controller
     public function update(Request $request, ResumeWritingService $resumeService)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $resumeService->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $resumeService->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'title' => 'required|string|max:180',
@@ -117,7 +117,7 @@ class CompanyResumeServiceController extends Controller
     public function destroy(ResumeWritingService $resumeService)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $resumeService->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $resumeService->company_id !== (int) $company->id, 404);
 
         $resumeService->delete();
 
@@ -127,7 +127,7 @@ class CompanyResumeServiceController extends Controller
     public function updateOrder(Request $request, ResumeServiceOrder $order)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $order->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $order->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'status' => 'required|in:pending,in_progress,completed,cancelled',
@@ -139,7 +139,7 @@ class CompanyResumeServiceController extends Controller
             if ($deliveredPath) {
                 Storage::disk('public')->delete($deliveredPath);
             }
-            $deliveredPath = $request->file('delivered_resume')->store('resume-orders/' . $company->id . '/delivered', 'public');
+            $deliveredPath = $request->file('delivered_resume')->store('resume-orders/'.$company->id.'/delivered', 'public');
         }
 
         $order->update([

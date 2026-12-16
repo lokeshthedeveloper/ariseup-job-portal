@@ -9,7 +9,6 @@ use App\Models\Employee;
 use App\Models\Employer;
 use App\Models\ExportLog;
 use App\Models\GmailConnection;
-use App\Models\ImportBatch;
 use App\Models\ImportItem;
 use App\Models\Role;
 use App\Models\Subscription;
@@ -36,9 +35,9 @@ class ImportExportAndGmailTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain, array $planOverrides = []): array
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -63,8 +62,8 @@ class ImportExportAndGmailTest extends TestCase
         ]);
 
         $plan = SubscriptionPlan::create(array_merge([
-            'name' => 'Enterprise Import ' . uniqid(),
-            'slug' => 'ent-imp-' . uniqid(),
+            'name' => 'Enterprise Import '.uniqid(),
+            'slug' => 'ent-imp-'.uniqid(),
             'price_monthly' => 1999,
             'price_yearly' => 19999,
             'allow_gmail_import' => true,
@@ -88,10 +87,10 @@ class ImportExportAndGmailTest extends TestCase
 
         $empRes = $this->withHeaders(['X-Portal-Hostname' => $subdomain])
             ->postJson('/api/employer/register', [
-                'fullname' => $name . ' Lead',
+                'fullname' => $name.' Lead',
                 'company_name' => $name,
-                'email' => 'lead-' . uniqid() . '@example.test',
-                'mobile_number' => '98' . random_int(10000000, 99999999),
+                'email' => 'lead-'.uniqid().'@example.test',
+                'mobile_number' => '98'.random_int(10000000, 99999999),
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
                 'terms_accepted' => true,
@@ -121,13 +120,13 @@ class ImportExportAndGmailTest extends TestCase
         // Sample template downloads return valid CSV and OOXML XLSX binary
         $csvRes = $this->withHeaders([
             'X-Portal-Hostname' => 'imp-b.local',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->get('/api/employer/imports/template?format=csv')->assertOk();
         $this->assertStringContainsString('Full name', $csvRes->getContent());
 
         $xlsxRes = $this->withHeaders([
             'X-Portal-Hostname' => 'imp-b.local',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->get('/api/employer/imports/template?format=xlsx')->assertOk();
         $this->assertStringStartsWith("PK\x03\x04", $xlsxRes->getContent());
 
@@ -149,7 +148,7 @@ class ImportExportAndGmailTest extends TestCase
         // Step 1: Preview ONLY — zero candidates imported on Company B yet!
         $previewRes = $this->withHeaders([
             'X-Portal-Hostname' => 'imp-b.local',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->post('/api/employer/imports/preview', ['file' => $upload])->assertStatus(201);
 
         $batchId = $previewRes->json('data.id');
@@ -163,7 +162,7 @@ class ImportExportAndGmailTest extends TestCase
         // Step 2: Confirm & process batch
         $confirmRes = $this->withHeaders([
             'X-Portal-Hostname' => 'imp-b.local',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->postJson("/api/employer/imports/{$batchId}/confirm")->assertOk();
 
         $this->assertEquals('completed', $confirmRes->json('data.status'));
@@ -182,7 +181,7 @@ class ImportExportAndGmailTest extends TestCase
         $failedItem = ImportItem::where('import_batch_id', $batchId)->where('status', 'failed')->firstOrFail();
         $retryRes = $this->withHeaders([
             'X-Portal-Hostname' => 'imp-b.local',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->putJson("/api/employer/imports/items/{$failedItem->id}/retry", [
             'candidate_name' => 'Fixed Candidate',
             'candidate_email' => 'fixed@b.test',
@@ -242,7 +241,7 @@ class ImportExportAndGmailTest extends TestCase
         $plan->update(['allow_gmail_import' => false]);
         $this->withHeaders([
             'X-Portal-Hostname' => 'gmail.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/employer/gmail/callback', ['code' => 'auth-code-1'])
             ->assertStatus(403)
             ->assertJsonPath('code', 'GMAIL_IMPORT_DISABLED');
@@ -252,7 +251,7 @@ class ImportExportAndGmailTest extends TestCase
         // OAuth exchange encrypts tokens & links account
         $connRes = $this->withHeaders([
             'X-Portal-Hostname' => 'gmail.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/employer/gmail/callback', ['code' => 'auth-code-1'])->assertStatus(201);
 
         $connection = GmailConnection::where('company_id', $company->id)->firstOrFail();
@@ -262,7 +261,7 @@ class ImportExportAndGmailTest extends TestCase
         // Preview filters out .png signature image and creates ONLY 1 preview item
         $previewRes = $this->withHeaders([
             'X-Portal-Hostname' => 'gmail.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/employer/gmail/preview', [
             'label' => 'INBOX',
             'date_from' => '2026-01-01',
@@ -276,7 +275,7 @@ class ImportExportAndGmailTest extends TestCase
         // Confirm batch imports candidate + stores parsed resume
         $confirmRes = $this->withHeaders([
             'X-Portal-Hostname' => 'gmail.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson("/api/employer/imports/{$batchId}/confirm")->assertOk();
 
         $this->assertEquals(1, $confirmRes->json('data.imported_count'));
@@ -285,7 +284,7 @@ class ImportExportAndGmailTest extends TestCase
         // Second Gmail scan detects already-imported attachment as duplicate (idempotent!)
         $previewRes2 = $this->withHeaders([
             'X-Portal-Hostname' => 'gmail.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/employer/gmail/preview', [])->assertStatus(201);
 
         $this->assertEquals(0, $previewRes2->json('data.eligible_count'));
@@ -294,7 +293,7 @@ class ImportExportAndGmailTest extends TestCase
         // Disconnect revokes & deactivates connection
         $this->withHeaders([
             'X-Portal-Hostname' => 'gmail.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/employer/gmail/disconnect')->assertOk();
 
         $connection->refresh();
@@ -326,7 +325,7 @@ class ImportExportAndGmailTest extends TestCase
             'company_id' => $company->id,
             'scope' => Role::SCOPE_EMPLOYER,
             'name' => 'Viewer Recruiter',
-            'slug' => 'viewer-recruiter-' . uniqid(),
+            'slug' => 'viewer-recruiter-'.uniqid(),
             'is_active' => true,
         ]);
         $subRecruiter = Employer::create([
@@ -335,20 +334,20 @@ class ImportExportAndGmailTest extends TestCase
             'is_primary_account' => false,
             'fullname' => 'Restricted Recruiter',
             'company_name' => $company->name,
-            'email' => 'sub-' . uniqid() . '@example.test',
+            'email' => 'sub-'.uniqid().'@example.test',
             'mobile_number' => '9123456780',
             'password' => Hash::make('secret123'),
             'role_id' => $restrictedRole->id,
             'is_active' => true,
         ]);
         $subRecruiter->roles()->sync([$restrictedRole->id]);
-        $subToken = $subRecruiter->createToken('test', ['tenant_id:' . $company->id, 'guard:employer'])->plainTextToken;
+        $subToken = $subRecruiter->createToken('test', ['tenant_id:'.$company->id, 'guard:employer'])->plainTextToken;
 
         // Tier 1: Plan allow_csv_export = false blocks all exports
         $plan->update(['allow_csv_export' => false]);
         $this->withHeaders([
             'X-Portal-Hostname' => 'exp.local',
-            'Authorization' => 'Bearer ' . $primaryToken,
+            'Authorization' => 'Bearer '.$primaryToken,
         ])->postJson('/api/employer/exports', ['format' => 'csv'])
             ->assertStatus(403)
             ->assertJsonPath('code', 'EXPORT_DISABLED_BY_PLATFORM');
@@ -359,7 +358,7 @@ class ImportExportAndGmailTest extends TestCase
         $company->update(['allow_candidate_export' => false]);
         $this->withHeaders([
             'X-Portal-Hostname' => 'exp.local',
-            'Authorization' => 'Bearer ' . $primaryToken,
+            'Authorization' => 'Bearer '.$primaryToken,
         ])->postJson('/api/employer/exports', ['format' => 'csv'])
             ->assertStatus(403)
             ->assertJsonPath('code', 'EXPORT_DISABLED_BY_COMPANY');
@@ -370,7 +369,7 @@ class ImportExportAndGmailTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'exp.local',
-            'Authorization' => 'Bearer ' . $subToken,
+            'Authorization' => 'Bearer '.$subToken,
         ])->postJson('/api/employer/exports', ['format' => 'csv'])
             ->assertStatus(403)
             ->assertJsonPath('code', 'EXPORT_FORBIDDEN_FOR_ROLE');
@@ -379,7 +378,7 @@ class ImportExportAndGmailTest extends TestCase
         $this->app['auth']->forgetGuards();
         $expRes = $this->withHeaders([
             'X-Portal-Hostname' => 'exp.local',
-            'Authorization' => 'Bearer ' . $primaryToken,
+            'Authorization' => 'Bearer '.$primaryToken,
         ])->postJson('/api/employer/exports', ['format' => 'xlsx'])->assertStatus(201);
 
         $logId = $expRes->json('data.id');
@@ -389,7 +388,7 @@ class ImportExportAndGmailTest extends TestCase
 
         $dlRes = $this->withHeaders([
             'X-Portal-Hostname' => 'exp.local',
-            'Authorization' => 'Bearer ' . $primaryToken,
+            'Authorization' => 'Bearer '.$primaryToken,
         ])->get("/api/employer/exports/{$logId}/download")->assertOk();
 
         /** @var SpreadsheetService $sheet */
@@ -403,7 +402,7 @@ class ImportExportAndGmailTest extends TestCase
         $company->update(['max_monthly_exports' => 1]);
         $this->withHeaders([
             'X-Portal-Hostname' => 'exp.local',
-            'Authorization' => 'Bearer ' . $primaryToken,
+            'Authorization' => 'Bearer '.$primaryToken,
         ])->postJson('/api/employer/exports', ['format' => 'csv'])
             ->assertStatus(422)
             ->assertJsonPath('code', 'EXPORT_LIMIT_EXCEEDED');

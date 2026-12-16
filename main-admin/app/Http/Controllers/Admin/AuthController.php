@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -31,7 +31,7 @@ class AuthController extends Controller
 
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
             $admin = Auth::guard('admin')->user();
-            if (!$admin || !$admin->is_active) {
+            if (! $admin || ! $admin->is_active) {
                 Auth::guard('admin')->logout();
                 throw ValidationException::withMessages([
                     'email' => 'Your administrator account is inactive.',
@@ -40,6 +40,7 @@ class AuthController extends Controller
 
             $admin->forceFill(['last_login_at' => now()])->save();
             $request->session()->regenerate();
+
             return redirect()->intended('/admin/dashboard')->with('success', 'Welcome back!');
         }
 
@@ -105,7 +106,7 @@ class AuthController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) {
                 $user->forceFill([
-                    'password' => Hash::make($password)
+                    'password' => Hash::make($password),
                 ])->save();
             }
         );

@@ -128,6 +128,17 @@ export interface ThemeConfig {
     }>;
   };
   enabled_features?: string[];
+  auth_settings?: {
+    enable_google_login: boolean;
+    enable_linkedin_login: boolean;
+    enable_email_password_login: boolean;
+    global_google_enabled: boolean;
+    global_linkedin_enabled: boolean;
+    global_email_password_enabled: boolean;
+    discovery_globally_enabled: boolean;
+    company_discovery_enabled: boolean;
+    allow_candidate_sharing_options?: boolean;
+  };
   theme: {
     id: number;
     name: string;

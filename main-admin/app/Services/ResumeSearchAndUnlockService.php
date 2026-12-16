@@ -6,12 +6,12 @@ use App\Exceptions\QuotaExceededException;
 use App\Models\Company;
 use App\Models\CompanyEmployee;
 use App\Models\CreditTransaction;
-use App\Models\EmployeeProfile;
 use App\Models\JobPosting;
 use App\Models\ResumeUnlock;
 use App\Models\Subscription;
 use App\Models\UsageTransaction;
 use App\Models\Wallet;
+use App\Support\MediaUrl;
 use App\Support\QueryHelper;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
@@ -24,13 +24,12 @@ class ResumeSearchAndUnlockService
     public function __construct(
         private readonly BillingAndQuotaService $billingService,
         private readonly WalletLedgerService $walletService,
-    ) {
-    }
+    ) {}
 
     public function searchInternal(Company $consumer, Model $actor, array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         $plan = $this->billingService->effectivePlanForCompany($consumer);
-        if ($consumer->subscription_status === Subscription::STATUS_EXPIRED || ($plan && !$plan->allow_internal_search)) {
+        if ($consumer->subscription_status === Subscription::STATUS_EXPIRED || ($plan && ! $plan->allow_internal_search)) {
             throw new QuotaExceededException('Internal candidate search is disabled for your current subscription.', 'SEARCH_FORBIDDEN', 403);
         }
 
@@ -53,7 +52,7 @@ class ResumeSearchAndUnlockService
 
     public function searchTalentNetwork(Company $consumer, Model $actor, array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
-        if (!$this->canAccessTalentNetwork($consumer)) {
+        if (! $this->canAccessTalentNetwork($consumer)) {
             throw new QuotaExceededException('Cross-company Talent Network Search is not enabled on your subscription plan.', 'NETWORK_SEARCH_FORBIDDEN', 403);
         }
 
@@ -104,7 +103,7 @@ class ResumeSearchAndUnlockService
             'employeeProfile.industry:id,name',
         ])->findOrFail($companyEmployeeId);
 
-        if (!$membership->isActive()) {
+        if (! $membership->isActive()) {
             throw new InvalidArgumentException('Candidate membership is not active.');
         }
 
@@ -173,7 +172,7 @@ class ResumeSearchAndUnlockService
                         actor: $actor,
                         related: $membership,
                         idempotencyKey: "unlock:{$scopeHash}",
-                        description: ($isCrossCompany ? 'Cross-company' : 'Internal') . " resume unlock for candidate #{$membership->employee_id}",
+                        description: ($isCrossCompany ? 'Cross-company' : 'Internal')." resume unlock for candidate #{$membership->employee_id}",
                         usageAction: $ruleKey
                     );
                     $walletId = $payingWallet->id;
@@ -223,7 +222,7 @@ class ResumeSearchAndUnlockService
         string $action,
         ?int $jobPostingId = null
     ): array {
-        if (!in_array($action, ['view_email', 'view_mobile', 'download_resume'], true)) {
+        if (! in_array($action, ['view_email', 'view_mobile', 'download_resume'], true)) {
             throw new InvalidArgumentException('Unsupported resume access action.');
         }
 
@@ -243,7 +242,7 @@ class ResumeSearchAndUnlockService
         $policy = $this->walletService->resolvePolicy($consumer->id);
         $existingUnlock = $this->findExistingUnlock($consumer->id, $actor, (int) $membership->employee_id, $jobPostingId, $policy->unlock_uniqueness_scope ?: 'company');
 
-        if ($existingUnlock && !$policy->charge_subsequent_views) {
+        if ($existingUnlock && ! $policy->charge_subsequent_views) {
             $this->recordFreeRepeatUsage($consumer, $actor, $existingUnlock, $action);
 
             return [
@@ -265,7 +264,7 @@ class ResumeSearchAndUnlockService
         ?string $subject = null,
         ?string $idempotencyKey = null
     ): array {
-        if (!in_array($channel, ['email', 'sms'], true)) {
+        if (! in_array($channel, ['email', 'sms'], true)) {
             throw new InvalidArgumentException('Channel must be email or sms.');
         }
 
@@ -276,16 +275,16 @@ class ResumeSearchAndUnlockService
             $this->assertCrossCompanyUnlockPermitted($consumer, $membership);
             $policy = $this->walletService->resolvePolicy($consumer->id);
             $unlock = $this->findExistingUnlock($consumer->id, $actor, (int) $membership->employee_id, null, $policy->unlock_uniqueness_scope ?: 'company');
-            if (!$unlock) {
+            if (! $unlock) {
                 throw new QuotaExceededException('Unlock this candidate resume before sending outreach messages.', 'UNLOCK_REQUIRED', 403);
             }
         }
 
         $profile = $membership->employeeProfile;
-        if ($channel === 'email' && ($profile && !$profile->allow_email_reveal)) {
+        if ($channel === 'email' && ($profile && ! $profile->allow_email_reveal)) {
             throw new QuotaExceededException('Candidate has restricted email contact.', 'CANDIDATE_CONTACT_RESTRICTED', 403);
         }
-        if ($channel === 'sms' && ($profile && !$profile->allow_mobile_reveal)) {
+        if ($channel === 'sms' && ($profile && ! $profile->allow_mobile_reveal)) {
             throw new QuotaExceededException('Candidate has restricted mobile contact.', 'CANDIDATE_CONTACT_RESTRICTED', 403);
         }
 
@@ -303,7 +302,7 @@ class ResumeSearchAndUnlockService
             actor: $actor,
             related: $membership,
             idempotencyKey: $idempotencyKey,
-            description: strtoupper($channel) . " outreach to candidate #{$membership->employee_id}",
+            description: strtoupper($channel)." outreach to candidate #{$membership->employee_id}",
             metadata: ['subject' => $subject, 'message_preview' => mb_substr($message, 0, 120)],
             usageAction: $opKey
         );
@@ -319,7 +318,7 @@ class ResumeSearchAndUnlockService
 
     public function canAccessTalentNetwork(Company $consumer): bool
     {
-        if ($consumer->subscription_status === Subscription::STATUS_EXPIRED || !$consumer->isApprovedAndActive()) {
+        if ($consumer->subscription_status === Subscription::STATUS_EXPIRED || ! $consumer->isApprovedAndActive()) {
             return false;
         }
 
@@ -333,7 +332,7 @@ class ResumeSearchAndUnlockService
 
     private function assertCrossCompanyUnlockPermitted(Company $consumer, CompanyEmployee $membership): void
     {
-        if (!$this->canAccessTalentNetwork($consumer)) {
+        if (! $this->canAccessTalentNetwork($consumer)) {
             throw new QuotaExceededException('Cross-company Talent Network access is disabled on your plan.', 'NETWORK_SEARCH_FORBIDDEN', 403);
         }
 
@@ -341,12 +340,12 @@ class ResumeSearchAndUnlockService
         $profile = $membership->employeeProfile;
         $companyMode = $sourceCompany?->candidate_privacy_mode ?? ResumeUnlock::PRIVACY_PRIVATE;
 
-        if (!$sourceCompany || !$sourceCompany->isApprovedAndActive() || $companyMode === ResumeUnlock::PRIVACY_PRIVATE) {
+        if (! $sourceCompany || ! $sourceCompany->isApprovedAndActive() || $companyMode === ResumeUnlock::PRIVACY_PRIVATE) {
             throw new QuotaExceededException('The source company does not permit external access to this candidate.', 'COMPANY_PRIVACY_PRIVATE', 403);
         }
 
-        if (!$membership->share_profile_consent
-            || ($profile && (!$profile->sharing_consent || $profile->privacy_mode === ResumeUnlock::PRIVACY_PRIVATE))
+        if (! $membership->share_profile_consent
+            || ($profile && (! $profile->sharing_consent || $profile->privacy_mode === ResumeUnlock::PRIVACY_PRIVATE))
         ) {
             throw new QuotaExceededException('This candidate has opted out of cross-company discovery.', 'CANDIDATE_PRIVACY_RESTRICTED', 403);
         }
@@ -354,7 +353,7 @@ class ResumeSearchAndUnlockService
 
     private function selectPayingWallet(Company $consumer, Model $actor, float $cost, string $unit): Wallet
     {
-        if (!($actor instanceof Company)) {
+        if (! ($actor instanceof Company)) {
             $actorWallet = $this->walletService->refreshWalletForExpiry(
                 $this->walletService->getOrCreateWallet($consumer->id, $actor)
             );
@@ -390,7 +389,7 @@ class ResumeSearchAndUnlockService
     {
         return match ($scope) {
             'recruiter' => "recruiter:{$companyId}:{$actor->getMorphClass()}:{$actor->getKey()}:emp:{$employeeId}",
-            'job' => "job:{$companyId}:job:" . ($jobPostingId ?: 0) . ":emp:{$employeeId}",
+            'job' => "job:{$companyId}:job:".($jobPostingId ?: 0).":emp:{$employeeId}",
             default => "company:{$companyId}:emp:{$employeeId}",
         };
     }
@@ -430,7 +429,7 @@ class ResumeSearchAndUnlockService
 
         $unlocks = ResumeUnlock::whereIn('scope_hash', array_values($hashes))->get()->keyBy('scope_hash');
         $rule = $this->walletService->resolveRule($consumer->id, $isCrossCompany ? 'cross_company_unlock' : 'resume_unlock');
-        $defaultFreeInternal = !$isCrossCompany && (!$rule || (float) $rule->credit_cost <= 0);
+        $defaultFreeInternal = ! $isCrossCompany && (! $rule || (float) $rule->credit_cost <= 0);
 
         $paginator->getCollection()->transform(function (CompanyEmployee $membership) use ($hashes, $unlocks, $isCrossCompany, $defaultFreeInternal) {
             $hash = $hashes[$membership->employee_id] ?? '';
@@ -453,8 +452,8 @@ class ResumeSearchAndUnlockService
             || ($profile?->privacy_mode === ResumeUnlock::PRIVACY_CONTACT_RESTRICTED)
         );
 
-        $canShowEmail = $unlocked && (!$contactRestricted || $profile?->allow_email_reveal) && ($profile ? $profile->allow_email_reveal : true);
-        $canShowMobile = $unlocked && (!$contactRestricted || $profile?->allow_mobile_reveal) && ($profile ? $profile->allow_mobile_reveal : true);
+        $canShowEmail = $unlocked && (! $contactRestricted || $profile?->allow_email_reveal) && ($profile ? $profile->allow_email_reveal : true);
+        $canShowMobile = $unlocked && (! $contactRestricted || $profile?->allow_mobile_reveal) && ($profile ? $profile->allow_mobile_reveal : true);
         $canDownloadResume = $unlocked && ($profile ? $profile->allow_resume_download : true);
 
         if ($contactRestricted && $isCrossCompany) {
@@ -462,7 +461,7 @@ class ResumeSearchAndUnlockService
             $canShowMobile = false;
         }
 
-        $showCompanyName = !$isCrossCompany || (
+        $showCompanyName = ! $isCrossCompany || (
             ($srcCompany?->candidate_privacy_mode === ResumeUnlock::PRIVACY_NETWORK_ALLOWED)
             && ($profile?->allow_source_company_visibility ?? true)
         );
@@ -476,13 +475,13 @@ class ResumeSearchAndUnlockService
             'badge_label' => $isCrossCompany ? 'Talent Network (External)' : 'Internal Candidate',
             'unlocked' => $unlocked,
             'employee_code' => $membership->employee_code,
-            'display_name' => $unlocked ? ($emp?->fullname ?: 'Verified Candidate') : ('Candidate #' . $membership->id),
+            'display_name' => $unlocked ? ($emp?->fullname ?: 'Verified Candidate') : ('Candidate #'.$membership->id),
             'email' => $canShowEmail ? $emp?->email : $this->maskEmail($emp?->email),
             'email_revealed' => $canShowEmail,
             'mobile_number' => $canShowMobile ? $emp?->mobile_number : $this->maskPhone($emp?->mobile_number),
             'mobile_revealed' => $canShowMobile,
             'resume_file_url' => ($canDownloadResume && $profile?->resume_file_path)
-                ? \App\Support\MediaUrl::url($profile->resume_file_path)
+                ? MediaUrl::url($profile->resume_file_path)
                 : null,
             'headline' => $profile?->headline,
             'summary' => $profile?->summary,
@@ -501,8 +500,8 @@ class ResumeSearchAndUnlockService
 
     private function applyCandidateFilters($query, array $filters, string $like, bool $internal): void
     {
-        if (!empty($filters['q'])) {
-            $term = '%' . trim((string) $filters['q']) . '%';
+        if (! empty($filters['q'])) {
+            $term = '%'.trim((string) $filters['q']).'%';
             $query->where(function ($sub) use ($like, $term, $internal) {
                 $sub->whereHas('employeeProfile', fn ($p) => $p->where('headline', $like, $term)
                     ->orWhere('search_skills', $like, $term)
@@ -517,19 +516,19 @@ class ResumeSearchAndUnlockService
             $query->whereHas('employeeProfile', fn ($p) => $p->where('total_experience_years', '>=', (int) $filters['min_exp']));
         }
 
-        if (!empty($filters['city_id'])) {
+        if (! empty($filters['city_id'])) {
             $query->whereHas('employeeProfile', fn ($p) => $p->where('city_id', (int) $filters['city_id']));
         }
     }
 
     private function maskEmail(?string $email): ?string
     {
-        if (!$email || !str_contains($email, '@')) {
+        if (! $email || ! str_contains($email, '@')) {
             return null;
         }
         [$local, $domain] = explode('@', $email, 2);
 
-        return substr($local, 0, 1) . str_repeat('*', max(2, strlen($local) - 1)) . '@' . $domain;
+        return substr($local, 0, 1).str_repeat('*', max(2, strlen($local) - 1)).'@'.$domain;
     }
 
     private function maskPhone(?string $phone): ?string
@@ -539,6 +538,6 @@ class ResumeSearchAndUnlockService
             return null;
         }
 
-        return strlen($raw) > 4 ? str_repeat('*', strlen($raw) - 4) . substr($raw, -4) : '****';
+        return strlen($raw) > 4 ? str_repeat('*', strlen($raw) - 4).substr($raw, -4) : '****';
     }
 }

@@ -16,13 +16,14 @@ class IsAdmin
     {
         $guard = Auth::guard('admin');
 
-        if (!$guard->check()) {
+        if (! $guard->check()) {
             return redirect()->route('admin.login')->with('error', 'Please login to access admin area.');
         }
 
         $admin = $guard->user();
-        if (!$admin || (method_exists($admin, 'isAdmin') && !$admin->isAdmin())) {
+        if (! $admin || (method_exists($admin, 'isAdmin') && ! $admin->isAdmin())) {
             $guard->logout();
+
             return redirect()->route('admin.login')->with('error', 'Your administrator account is inactive.');
         }
 

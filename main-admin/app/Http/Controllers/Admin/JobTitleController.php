@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\JobTitle;
 use App\Models\Industry;
+use App\Models\JobTitle;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,8 @@ class JobTitleController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('description', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('description', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -50,6 +51,7 @@ class JobTitleController extends Controller
     public function create()
     {
         $industries = Industry::where('status', 1)->orderBy('name')->get();
+
         return view('admin.job-titles.create', compact('industries'));
     }
 
@@ -76,8 +78,9 @@ class JobTitleController extends Controller
                 ->with('success', 'Job title created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create job title: ' . $e->getMessage());
+                ->with('error', 'Failed to create job title: '.$e->getMessage());
         }
     }
 
@@ -87,6 +90,7 @@ class JobTitleController extends Controller
     public function show(JobTitle $jobTitle)
     {
         $jobTitle->load('industry');
+
         return view('admin.job-titles.show', compact('jobTitle'));
     }
 
@@ -96,6 +100,7 @@ class JobTitleController extends Controller
     public function edit(JobTitle $jobTitle)
     {
         $industries = Industry::where('status', 1)->orderBy('name')->get();
+
         return view('admin.job-titles.edit', compact('jobTitle', 'industries'));
     }
 
@@ -122,8 +127,9 @@ class JobTitleController extends Controller
                 ->with('success', 'Job title updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update job title: ' . $e->getMessage());
+                ->with('error', 'Failed to update job title: '.$e->getMessage());
         }
     }
 
@@ -134,9 +140,10 @@ class JobTitleController extends Controller
     {
         try {
             $jobTitle->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -154,7 +161,8 @@ class JobTitleController extends Controller
                 ->with('success', 'Job title deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete job title: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete job title: '.$e->getMessage());
         }
     }
 }

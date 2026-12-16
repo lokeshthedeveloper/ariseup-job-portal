@@ -9,11 +9,10 @@ class SlugHelper
     /**
      * Generate a unique slug for a given model.
      *
-     * @param string|object $model  The model class name or instance (e.g., Company::class or $company)
-     * @param string $value         The string to generate a slug from (e.g., 'Company Name')
-     * @param string $field         The database column name to check against (default: 'slug')
-     * @param int|null $ignoreId    The ID of the record to ignore (useful when updating)
-     * @return string
+     * @param  string|object  $model  The model class name or instance (e.g., Company::class or $company)
+     * @param  string  $value  The string to generate a slug from (e.g., 'Company Name')
+     * @param  string  $field  The database column name to check against (default: 'slug')
+     * @param  int|null  $ignoreId  The ID of the record to ignore (useful when updating)
      */
     public static function generateUniqueSlug($model, string $value, string $field = 'slug', ?int $ignoreId = null): string
     {
@@ -30,7 +29,7 @@ class SlugHelper
         }
 
         while ($query->exists()) {
-            $slug = $originalSlug . '-' . $count;
+            $slug = $originalSlug.'-'.$count;
             $count++;
 
             $query = $modelClass::where($field, $slug);

@@ -37,9 +37,9 @@ class TalentNetworkRewardTest extends TestCase
     {
         $company = Company::create([
             'name' => $name,
-            'email' => str_replace('.', '-', $host) . '@company.local',
+            'email' => str_replace('.', '-', $host).'@company.local',
             'password' => Hash::make('Secret123!'),
-            'contact_name' => $name . ' Admin',
+            'contact_name' => $name.' Admin',
             'subdomain' => $host,
             'approval_status' => Company::APPROVAL_APPROVED,
             'is_active' => true,
@@ -68,12 +68,12 @@ class TalentNetworkRewardTest extends TestCase
         $employer = Employer::create([
             'company_id' => $company->id,
             'role_label' => 'owner',
-            'fullname' => $name . ' Recruiter',
+            'fullname' => $name.' Recruiter',
             'company_name' => $name,
             'company_type' => 'company',
-            'email' => 'rec-' . $host . '@example.com',
+            'email' => 'rec-'.$host.'@example.com',
             'password' => Hash::make('Secret123!'),
-            'mobile_number' => '98000' . rand(10000, 99999),
+            'mobile_number' => '98000'.rand(10000, 99999),
             'is_verified' => true,
             'is_active' => true,
         ]);
@@ -85,9 +85,9 @@ class TalentNetworkRewardTest extends TestCase
     {
         $emp = Employee::create([
             'company_id' => $originalCompany->id,
-            'fullname' => 'Talent ' . $email,
+            'fullname' => 'Talent '.$email,
             'email' => $email,
-            'mobile_number' => '+9199' . rand(10000000, 99999999),
+            'mobile_number' => '+9199'.rand(10000000, 99999999),
             'password' => Hash::make('Secret123!'),
             'is_active' => true,
         ]);
@@ -106,7 +106,7 @@ class TalentNetworkRewardTest extends TestCase
             'company_id' => $originalCompany->id,
             'employee_id' => $emp->id,
             'employee_profile_id' => $profile->id,
-            'employee_code' => 'EMP-' . $originalCompany->id . '-' . $profile->id,
+            'employee_code' => 'EMP-'.$originalCompany->id.'-'.$profile->id,
             'status' => CompanyEmployee::STATUS_ACTIVE,
             'approval_status' => CompanyEmployee::APPROVAL_APPROVED,
             'share_profile_consent' => true,
@@ -121,7 +121,7 @@ class TalentNetworkRewardTest extends TestCase
 
         $netPlan = SubscriptionPlan::create([
             'name' => 'Network Plan P5',
-            'slug' => 'net-p5-' . uniqid(),
+            'slug' => 'net-p5-'.uniqid(),
             'tier' => 'enterprise',
             'target_role' => 'company',
             'price_monthly' => 5000,

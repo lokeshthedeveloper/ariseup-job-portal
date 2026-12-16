@@ -17,21 +17,23 @@ class DepartmentRoleSeeder extends Seeder
 
         $path = database_path('seeders/data/department_role.csv');
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             if (isset($this->command)) {
                 $this->command->error("File not found: $path");
             }
+
             return;
         }
 
         $file = fopen($path, 'r');
         $headers = fgetcsv($file);
 
-        if (!$headers) {
+        if (! $headers) {
             if (isset($this->command)) {
-                $this->command->error("CSV file is empty or invalid header format.");
+                $this->command->error('CSV file is empty or invalid header format.');
             }
             fclose($file);
+
             return;
         }
 
@@ -71,7 +73,7 @@ class DepartmentRoleSeeder extends Seeder
             }
         }
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $this->insertNewRows($data);
         }
 
@@ -94,12 +96,12 @@ class DepartmentRoleSeeder extends Seeder
 
         $newRows = [];
         foreach ($data as $row) {
-            if (!isset($existingIdsMap[$row['id']])) {
+            if (! isset($existingIdsMap[$row['id']])) {
                 $newRows[] = $row;
             }
         }
 
-        if (!empty($newRows)) {
+        if (! empty($newRows)) {
             DB::table('department_roles')->insert($newRows);
         }
     }

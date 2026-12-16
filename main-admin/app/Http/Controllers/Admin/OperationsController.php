@@ -17,7 +17,7 @@ class OperationsController extends Controller
     {
         $logs = ActivityLog::with('company:id,name')
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', (int) $request->input('company_id')))
-            ->when($request->filled('action'), fn ($q) => $q->where('action', 'like', '%' . $request->string('action')->toString() . '%'))
+            ->when($request->filled('action'), fn ($q) => $q->where('action', 'like', '%'.$request->string('action')->toString().'%'))
             ->latest('id')
             ->paginate(25)
             ->withQueryString();
@@ -30,6 +30,7 @@ class OperationsController extends Controller
     public function backups()
     {
         $backups = DatabaseBackup::with('createdByAdmin:id,name')->latest('id')->paginate(15);
+
         return view('admin.operations.backups', compact('backups'));
     }
 
@@ -67,19 +68,20 @@ class OperationsController extends Controller
             'disk' => 'local',
             'file_path' => $relativePath,
             'size_bytes' => strlen((string) $payload),
-            'driver' => $driver . '_snapshot',
+            'driver' => $driver.'_snapshot',
             'status' => 'completed',
             'notes' => $request->input('notes') ?: 'Manual snapshot created via Super Admin Operations',
         ]);
 
         ActivityLog::record('admin.backup.created', Auth::guard('admin')->user(), $backup, null, ['filename' => $filename], $request);
 
-        return back()->with('success', "Backup snapshot {$filename} created (" . number_format($backup->size_bytes) . ' bytes).');
+        return back()->with('success', "Backup snapshot {$filename} created (".number_format($backup->size_bytes).' bytes).');
     }
 
     public function downloadBackup(DatabaseBackup $backup)
     {
         abort_unless(Storage::disk($backup->disk)->exists($backup->file_path), 404);
+
         return Storage::disk($backup->disk)->download($backup->file_path, $backup->filename);
     }
 

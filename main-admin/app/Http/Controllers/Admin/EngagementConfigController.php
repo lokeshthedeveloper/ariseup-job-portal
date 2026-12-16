@@ -32,7 +32,7 @@ class EngagementConfigController extends Controller
     {
         $validated = $request->validate([
             'company_id' => 'nullable|exists:companies,id',
-            'model_key' => 'required|in:' . implode(',', JobEngagement::MODELS),
+            'model_key' => 'required|in:'.implode(',', JobEngagement::MODELS),
             'display_name' => 'required|string|max:120',
             'default_max_interviews' => 'nullable|integer|min:1|max:500',
             'cancelled_count_rule' => 'required|in:refund_slot,count_anyway',

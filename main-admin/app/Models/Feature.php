@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Feature extends Model
 {
     public const SCOPE_PLATFORM = 'platform';
+
     public const SCOPE_COMPANY = 'company';
+
     public const SCOPE_BOTH = 'both';
 
     protected $fillable = [

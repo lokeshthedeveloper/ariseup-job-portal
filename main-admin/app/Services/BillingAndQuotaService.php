@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\QuotaExceededException;
 use App\Models\Company;
+use App\Models\CompanyEmployee;
 use App\Models\Employer;
 use App\Models\Invoice;
 use App\Models\JobPosting;
@@ -19,9 +20,7 @@ use InvalidArgumentException;
 
 class BillingAndQuotaService
 {
-    public function __construct(private readonly CompanyResolver $companyResolver)
-    {
-    }
+    public function __construct(private readonly CompanyResolver $companyResolver) {}
 
     public function activeCompanySubscription(Company $company): ?Subscription
     {
@@ -54,8 +53,8 @@ class BillingAndQuotaService
             ->count();
         $employersUsed = Employer::where('company_id', $company->id)->whereNull('parent_employer_id')->count();
         $subRecruitersUsed = Employer::where('company_id', $company->id)->whereNotNull('parent_employer_id')->count();
-        $approvedCandidatesUsed = \App\Models\CompanyEmployee::where('company_id', $company->id)
-            ->where('approval_status', \App\Models\CompanyEmployee::APPROVAL_APPROVED)
+        $approvedCandidatesUsed = CompanyEmployee::where('company_id', $company->id)
+            ->where('approval_status', CompanyEmployee::APPROVAL_APPROVED)
             ->count();
 
         return [
@@ -76,7 +75,7 @@ class BillingAndQuotaService
     public function canPostJob(Company $company, bool $isPremium = false): array
     {
         $plan = $this->effectivePlanForCompany($company);
-        if (!$plan) {
+        if (! $plan) {
             return ['allowed' => true, 'reason' => null];
         }
 
@@ -108,7 +107,7 @@ class BillingAndQuotaService
     public function canAddEmployer(Company $company): array
     {
         $plan = $this->effectivePlanForCompany($company);
-        if (!$plan || $plan->max_employers === null) {
+        if (! $plan || $plan->max_employers === null) {
             return ['allowed' => true, 'reason' => null];
         }
 
@@ -126,7 +125,7 @@ class BillingAndQuotaService
     public function canAddSubRecruiter(Company $company): array
     {
         $plan = $this->effectivePlanForCompany($company);
-        if (!$plan || $plan->max_sub_recruiters === null) {
+        if (! $plan || $plan->max_sub_recruiters === null) {
             return ['allowed' => true, 'reason' => null];
         }
 
@@ -210,8 +209,8 @@ class BillingAndQuotaService
                 'payer_type' => $company->getMorphClass(),
                 'payer_id' => $company->id,
                 'gateway' => $gateway,
-                'gateway_txn_id' => $gatewayTxnId ?: ('TXN-' . strtoupper(Str::random(12))),
-                'order_reference' => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8)),
+                'gateway_txn_id' => $gatewayTxnId ?: ('TXN-'.strtoupper(Str::random(12))),
+                'order_reference' => 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(8)),
                 'amount' => $subtotal,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
@@ -226,11 +225,11 @@ class BillingAndQuotaService
                 'company_id' => $company->id,
                 'transaction_id' => $transaction->id,
                 'subscription_id' => $subscription->id,
-                'invoice_number' => 'INV-' . now()->format('Ym') . '-' . str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT) . '-' . strtoupper(Str::random(3)),
+                'invoice_number' => 'INV-'.now()->format('Ym').'-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT).'-'.strtoupper(Str::random(3)),
                 'billed_to_name' => $company->name,
                 'billed_to_email' => $company->company_email ?: $company->email,
                 'line_items' => [[
-                    'description' => "{$plan->name} (" . ucfirst($cycle) . " Plan)",
+                    'description' => "{$plan->name} (".ucfirst($cycle).' Plan)',
                     'qty' => 1,
                     'unit_price' => $subtotal,
                     'total' => $subtotal,
@@ -321,8 +320,8 @@ class BillingAndQuotaService
                 'payer_type' => $locked->subscriber_type,
                 'payer_id' => $locked->subscriber_id,
                 'gateway' => $gateway,
-                'gateway_txn_id' => $gatewayTxnId ?: ('RNW-' . strtoupper(Str::random(12))),
-                'order_reference' => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8)),
+                'gateway_txn_id' => $gatewayTxnId ?: ('RNW-'.strtoupper(Str::random(12))),
+                'order_reference' => 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(8)),
                 'amount' => $subtotal,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
@@ -337,11 +336,11 @@ class BillingAndQuotaService
                 'company_id' => $locked->company_id,
                 'transaction_id' => $transaction->id,
                 'subscription_id' => $locked->id,
-                'invoice_number' => 'INV-' . now()->format('Ym') . '-' . str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT) . '-' . strtoupper(Str::random(3)),
+                'invoice_number' => 'INV-'.now()->format('Ym').'-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT).'-'.strtoupper(Str::random(3)),
                 'billed_to_name' => $company?->name ?: 'Subscriber',
                 'billed_to_email' => $company ? ($company->company_email ?: $company->email) : null,
                 'line_items' => [[
-                    'description' => ($plan?->name ?? 'Plan') . ' Renewal (' . ucfirst($locked->billing_cycle) . ')',
+                    'description' => ($plan?->name ?? 'Plan').' Renewal ('.ucfirst($locked->billing_cycle).')',
                     'qty' => 1,
                     'unit_price' => $subtotal,
                     'total' => $subtotal,
@@ -374,7 +373,7 @@ class BillingAndQuotaService
     {
         $subscription = DB::transaction(function () use ($company, $immediate) {
             $active = $this->activeCompanySubscription($company);
-            if (!$active) {
+            if (! $active) {
                 return null;
             }
 
@@ -452,6 +451,7 @@ class BillingAndQuotaService
                         ]);
                         $this->syncCompanyStatus($sub, Subscription::STATUS_GRACE, $graceEnd);
                         $movedToGrace++;
+
                         continue;
                     }
                 }
@@ -499,7 +499,7 @@ class BillingAndQuotaService
         }
 
         $companyPlan = $this->effectivePlanForCompany($company);
-        if (!$companyPlan) {
+        if (! $companyPlan) {
             return;
         }
 
@@ -537,7 +537,7 @@ class BillingAndQuotaService
         ];
 
         foreach ($booleanGates as $flag => $label) {
-            if (!empty($packageData[$flag]) && !$companyPlan->{$flag}) {
+            if (! empty($packageData[$flag]) && ! $companyPlan->{$flag}) {
                 throw new QuotaExceededException(
                     "{$label} is not included in your current company subscription plan.",
                     'ENTITLEMENT_FEATURE_DISABLED',
@@ -549,7 +549,7 @@ class BillingAndQuotaService
 
     private function syncCompanyStatus(Subscription $sub, string $status, $graceEndsAt): void
     {
-        if (!$sub->company_id) {
+        if (! $sub->company_id) {
             return;
         }
 
@@ -607,8 +607,8 @@ class BillingAndQuotaService
                 'payer_type' => $subscriber->getMorphClass(),
                 'payer_id' => $subscriber->getKey(),
                 'gateway' => $gateway,
-                'gateway_txn_id' => $gatewayTxnId ?: ('TXN-' . strtoupper(Str::random(12))),
-                'order_reference' => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8)),
+                'gateway_txn_id' => $gatewayTxnId ?: ('TXN-'.strtoupper(Str::random(12))),
+                'order_reference' => 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(8)),
                 'amount' => $subtotal,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
@@ -623,7 +623,7 @@ class BillingAndQuotaService
                 'company_id' => $company->id,
                 'transaction_id' => $transaction->id,
                 'subscription_id' => $subscription->id,
-                'invoice_number' => 'INV-' . now()->format('Ym') . '-' . str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT) . '-' . strtoupper(Str::random(3)),
+                'invoice_number' => 'INV-'.now()->format('Ym').'-'.str_pad((string) $transaction->id, 5, '0', STR_PAD_LEFT).'-'.strtoupper(Str::random(3)),
                 'billed_to_name' => $subscriber->fullname ?? $subscriber->company_name ?? $subscriber->name ?? 'Subscriber',
                 'billed_to_email' => $subscriber->email ?? null,
                 'line_items' => [[
@@ -661,11 +661,11 @@ class BillingAndQuotaService
                 'transaction_id' => $transaction->id,
                 'invoice_id' => $invoice?->id,
                 'processed_by_admin_id' => $adminId,
-                'refund_reference' => 'RFD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+                'refund_reference' => 'RFD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6)),
                 'refund_amount' => $amount,
                 'currency' => $transaction->currency,
                 'reason' => $reason,
-                'gateway_refund_id' => 'GW-RFD-' . strtoupper(Str::random(8)),
+                'gateway_refund_id' => 'GW-RFD-'.strtoupper(Str::random(8)),
                 'status' => 'processed',
                 'processed_at' => now(),
             ]);
@@ -692,6 +692,7 @@ class BillingAndQuotaService
             return false;
         }
         $expected = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);
+
         return hash_equals($expected, $signature);
     }
 }

@@ -10,7 +10,6 @@ use App\Models\Domain;
 use App\Models\Employee;
 use App\Models\EmployeeProfile;
 use App\Models\Employer;
-use App\Models\JobApplication;
 use App\Models\JobPosting;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -103,7 +102,7 @@ class HybridSharingAndInfraTest extends TestCase
             'employer_id' => $employerA->id,
             'display_company_name' => 'A Corp',
             'title' => 'Cloud Architect (Shared Pool)',
-            'slug' => 'cloud-architect-shared-' . Str::random(5),
+            'slug' => 'cloud-architect-shared-'.Str::random(5),
             'employment_type' => 'full_time',
             'work_mode' => 'remote',
             'description' => 'Available across partner portals.',
@@ -183,7 +182,7 @@ class HybridSharingAndInfraTest extends TestCase
             ])->assertOk();
 
         $this->withHeaders([
-            'Authorization' => 'Bearer ' . $bobLogin->json('data.token'),
+            'Authorization' => 'Bearer '.$bobLogin->json('data.token'),
             'X-Portal-Hostname' => 'partner-b.local',
         ])->postJson("/api/employee/jobs/{$sharedJob->id}/apply", [
             'cover_note' => 'Applying from partner portal B',
@@ -205,7 +204,7 @@ class HybridSharingAndInfraTest extends TestCase
                 'password' => 'Secret123!',
             ])->assertOk();
         $empBHeaders = [
-            'Authorization' => 'Bearer ' . $empBLogin->json('data.token'),
+            'Authorization' => 'Bearer '.$empBLogin->json('data.token'),
             'X-Portal-Hostname' => 'partner-b.local',
         ];
 
@@ -229,7 +228,7 @@ class HybridSharingAndInfraTest extends TestCase
                 'password' => 'Secret123!',
             ])->assertOk();
         $aliceHeaders = [
-            'Authorization' => 'Bearer ' . $aliceLogin->json('data.token'),
+            'Authorization' => 'Bearer '.$aliceLogin->json('data.token'),
             'X-Portal-Hostname' => 'pub-a.local',
         ];
 

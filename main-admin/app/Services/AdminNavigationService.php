@@ -155,11 +155,23 @@ class AdminNavigationService
                 ],
             ],
             [
+                'id' => 'normalization',
+                'label' => 'Data Normalization',
+                'icon' => 'bi-diagram-2',
+                'active_patterns' => ['admin.normalization.*'],
+                'children' => [
+                    ['label' => 'Education Merge', 'icon' => 'bi-mortarboard', 'route' => 'admin.normalization.educations', 'active_patterns' => ['admin.normalization.educations*'], 'permission' => 'master_data.view'],
+                    ['label' => 'Skills Merge', 'icon' => 'bi-stars', 'route' => 'admin.normalization.skills', 'active_patterns' => ['admin.normalization.skills*'], 'permission' => 'master_data.view'],
+                ],
+            ],
+            [
                 'id' => 'operations',
                 'label' => 'System',
                 'icon' => 'bi-gear-wide-connected',
-                'active_patterns' => ['admin.operations.*'],
+                'active_patterns' => ['admin.operations.*', 'admin.parser-monitoring.*', 'admin.privacy-auth.*'],
                 'children' => [
+                    ['label' => 'Resume Parser Monitor', 'icon' => 'bi-cpu', 'route' => 'admin.parser-monitoring.index', 'active_patterns' => ['admin.parser-monitoring.*'], 'permission' => 'system_operations.view_activity_logs'],
+                    ['label' => 'Social Login & Privacy', 'icon' => 'bi-shield-check', 'route' => 'admin.privacy-auth.index', 'active_patterns' => ['admin.privacy-auth.*'], 'permission' => 'company_management.view'],
                     ['label' => 'Activity Logs', 'icon' => 'bi-journal-text', 'route' => 'admin.operations.activity-logs', 'active_patterns' => ['admin.operations.activity-logs'], 'permission' => 'system_operations.view_activity_logs'],
                     ['label' => 'Database Backups', 'icon' => 'bi-database-down', 'route' => 'admin.operations.backups', 'active_patterns' => ['admin.operations.backups*'], 'permission' => 'system_operations.manage_backups'],
                 ],

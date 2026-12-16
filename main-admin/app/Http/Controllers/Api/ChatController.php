@@ -19,15 +19,14 @@ class ChatController extends Controller
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
         $company = $this->tenantContext->company();
         $actor = $request->user();
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'communications')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'communications')) {
             return response()->json(['success' => false, 'message' => 'Chat is disabled on this portal.'], 403);
         }
 
@@ -59,7 +58,7 @@ class ChatController extends Controller
         $company = $this->tenantContext->company();
         $actor = $request->user();
 
-        if (!$this->authService->actorCan($actor, 'communications.one_to_one_chat', $company->id)) {
+        if (! $this->authService->actorCan($actor, 'communications.one_to_one_chat', $company->id)) {
             return response()->json(['success' => false, 'message' => '1-to-1 chat is not permitted for your account.'], 403);
         }
 
@@ -71,7 +70,7 @@ class ChatController extends Controller
             'subject' => 'nullable|string|max:255',
         ]);
 
-        if (!empty($validated['application_id'])) {
+        if (! empty($validated['application_id'])) {
             $app = JobApplication::where('company_id', $company->id)
                 ->with('jobPosting:id,employer_id,title')
                 ->findOrFail($validated['application_id']);
@@ -87,10 +86,10 @@ class ChatController extends Controller
             $employeeId = $app->employee_id;
             $profileId = $app->employee_profile_id;
             $jobId = $app->job_posting_id;
-            $subject = $validated['subject'] ?? ('Regarding: ' . ($app->jobPosting?->title ?? 'Application'));
+            $subject = $validated['subject'] ?? ('Regarding: '.($app->jobPosting?->title ?? 'Application'));
         } elseif ($actor instanceof Employer) {
             $employeeId = (int) ($validated['employee_id'] ?? 0);
-            abort_if(!$employeeId, 422, 'Candidate ID or Application ID required.');
+            abort_if(! $employeeId, 422, 'Candidate ID or Application ID required.');
             CompanyEmployee::where('company_id', $company->id)
                 ->where('employee_id', $employeeId)
                 ->firstOrFail();
@@ -101,7 +100,7 @@ class ChatController extends Controller
         } else {
             /** @var Employee $actor */
             $employerId = (int) ($validated['employer_id'] ?? 0);
-            abort_if(!$employerId, 422, 'Employer ID or Application ID required.');
+            abort_if(! $employerId, 422, 'Employer ID or Application ID required.');
             Employer::where('company_id', $company->id)->findOrFail($employerId);
             $employeeId = $actor->id;
             $profileId = $actor->currentAccessToken()?->employee_profile_id;
@@ -155,7 +154,7 @@ class ChatController extends Controller
         $company = $this->tenantContext->company();
         $actor = $request->user();
 
-        if (!$this->authService->actorCan($actor, 'communications.one_to_one_chat', $company->id)) {
+        if (! $this->authService->actorCan($actor, 'communications.one_to_one_chat', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 

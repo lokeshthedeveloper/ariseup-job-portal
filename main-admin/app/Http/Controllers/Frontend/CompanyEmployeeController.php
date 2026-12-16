@@ -9,24 +9,27 @@ use App\Models\CompanyEmployee;
 use App\Models\EmployeeEducation;
 use App\Models\EmployeeEmployment;
 use App\Models\EmployeeSkill;
+use App\Models\Resume;
+use App\Models\ResumeAccessLog;
 use App\Services\CandidateMembershipService;
 use App\Services\CompanyPortalContext;
 use App\Services\FeatureAuthorizationService;
+use App\Services\ResumeDocumentService;
 use App\Support\QueryHelper;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CompanyEmployeeController extends Controller
 {
     public function __construct(
         private readonly FeatureAuthorizationService $authService,
         private readonly CandidateMembershipService $membershipService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $like = QueryHelper::likeOperator();
         $approvalStatus = $request->input('approval_status');
@@ -35,7 +38,7 @@ class CompanyEmployeeController extends Controller
             ->where('company_id', $company->id)
             ->with(['employee', 'employeeProfile.industry:id,name', 'employeeProfile.city:id,name'])
             ->when($request->filled('q'), function ($query) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $query->where(function ($sub) use ($like, $term) {
                     $sub->where('employee_code', $like, $term)
                         ->orWhereHas('employee', fn ($eq) => $eq->where('fullname', $like, $term)->orWhere('email', $like, $term)->orWhere('mobile_number', $like, $term))
@@ -62,7 +65,7 @@ class CompanyEmployeeController extends Controller
     public function show(CompanyEmployee $membership)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $membership->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $membership->company_id !== (int) $company->id, 404);
 
         $membership->load(['employee', 'employeeProfile.industry', 'employeeProfile.department', 'employeeProfile.city', 'employeeProfile.state']);
         $employee = $membership->employee;
@@ -82,6 +85,12 @@ class CompanyEmployeeController extends Controller
         $skills = EmployeeSkill::query()->tap($scopeFilter)->get();
         $educations = EmployeeEducation::query()->tap($scopeFilter)->get();
         $employments = EmployeeEmployment::query()->tap($scopeFilter)->orderByDesc('start_date')->get();
+        $latestResume = Resume::query()
+            ->withoutGlobalScope('company_tenant')
+            ->where('employee_id', $employee->id)
+            ->where('is_uploaded_resume', true)
+            ->orderByDesc('id')
+            ->first();
 
         return view('company.employees.show', compact(
             'membership',
@@ -91,14 +100,58 @@ class CompanyEmployeeController extends Controller
             'educations',
             'employments',
             'canViewResume',
+            'latestResume',
             'company'
         ));
+    }
+
+    public function previewResume(Request $request, CompanyEmployee $membership, ResumeDocumentService $documentService): BinaryFileResponse
+    {
+        $company = CompanyPortalContext::company();
+        abort_if(! $company || (int) $membership->company_id !== (int) $company->id, 404);
+
+        $actor = CompanyPortalContext::user();
+        abort_if(! $this->authService->actorCan($actor, 'employee_management.view_resumes', $company->id), 403);
+
+        $resume = Resume::query()
+            ->withoutGlobalScope('company_tenant')
+            ->where('employee_id', $membership->employee_id)
+            ->where('is_uploaded_resume', true)
+            ->orderByDesc('id')
+            ->first();
+
+        abort_if(! $resume, 404, 'Resume not found.');
+
+        $documentService->generateDerivatives($resume);
+        $path = $documentService->resolveAbsoluteFilePath($resume->fresh(), 'preview');
+        abort_if(! $path || ! is_file($path), 404, 'Resume preview file unavailable.');
+
+        ResumeAccessLog::query()->create([
+            'candidate_id' => $membership->employee_id,
+            'resume_id' => $resume->id,
+            'tenant_id' => $company->id,
+            'user_id' => $actor?->getKey(),
+            'actor_type' => $actor?->getMorphClass(),
+            'action' => 'company_portal_resume_previewed',
+            'accessed_at' => now(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        $safeName = pathinfo($resume->original_filename ?: 'candidate-resume.pdf', PATHINFO_FILENAME).'.pdf';
+
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$safeName.'"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function approve(Request $request, CompanyEmployee $membership)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $membership->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $membership->company_id !== (int) $company->id, 404);
 
         $actor = CompanyPortalContext::user();
         try {
@@ -114,7 +167,7 @@ class CompanyEmployeeController extends Controller
     public function reject(Request $request, CompanyEmployee $membership)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $membership->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $membership->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'rejection_reason' => 'nullable|string|max:1000',
@@ -132,7 +185,7 @@ class CompanyEmployeeController extends Controller
     public function suspend(Request $request, CompanyEmployee $membership)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $membership->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $membership->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'rejection_reason' => 'nullable|string|max:1000',
@@ -148,7 +201,7 @@ class CompanyEmployeeController extends Controller
     public function toggleStatus(Request $request, CompanyEmployee $membership)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $membership->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $membership->company_id !== (int) $company->id, 404);
 
         $actor = CompanyPortalContext::user();
 

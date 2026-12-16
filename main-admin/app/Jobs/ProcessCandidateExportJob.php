@@ -13,14 +13,12 @@ class ProcessCandidateExportJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public readonly int $exportLogId)
-    {
-    }
+    public function __construct(public readonly int $exportLogId) {}
 
     public function handle(ResumeImportExportService $service): void
     {
         $log = ExportLog::find($this->exportLogId);
-        if (!$log) {
+        if (! $log) {
             return;
         }
 

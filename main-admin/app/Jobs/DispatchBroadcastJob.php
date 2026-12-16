@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\ActivityLog;
 use App\Models\BroadcastCampaign;
 use App\Models\CompanyEmployee;
+use App\Models\Employee;
 use App\Models\Employer;
 use App\Models\ReferralPartner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,14 +17,12 @@ class DispatchBroadcastJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public readonly int $campaignId)
-    {
-    }
+    public function __construct(public readonly int $campaignId) {}
 
     public function handle(): void
     {
         $campaign = BroadcastCampaign::find($this->campaignId);
-        if (!$campaign) {
+        if (! $campaign) {
             return;
         }
 
@@ -31,7 +30,7 @@ class DispatchBroadcastJob implements ShouldQueue
         $count = match ($campaign->target_audience) {
             'employees' => $companyId
                 ? CompanyEmployee::where('company_id', $companyId)->where('status', CompanyEmployee::STATUS_ACTIVE)->count()
-                : \App\Models\Employee::count(),
+                : Employee::count(),
             'employers' => Employer::when($companyId, fn ($q) => $q->where('company_id', $companyId))
                 ->where('is_active', true)->count(),
             'referrals' => ReferralPartner::when($companyId, fn ($q) => $q->where('company_id', $companyId))
@@ -40,7 +39,7 @@ class DispatchBroadcastJob implements ShouldQueue
                 ->where('is_active', true)->count()
                 + ($companyId
                     ? CompanyEmployee::where('company_id', $companyId)->where('status', CompanyEmployee::STATUS_ACTIVE)->count()
-                    : \App\Models\Employee::count()),
+                    : Employee::count()),
         };
 
         $campaign->update([

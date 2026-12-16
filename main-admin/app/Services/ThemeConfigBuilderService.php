@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Component;
 use App\Models\TenantPage;
 use App\Models\Theme;
+use App\Support\MediaUrl;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -181,8 +182,8 @@ class ThemeConfigBuilderService
             $settings = $company->tenantSetting;
             $portalMode = $company->portal_mode ?? Company::PORTAL_MODE_CORPORATE;
             $isCorporateOnly = $portalMode === Company::PORTAL_MODE_CORPORATE;
-            $faviconUrl = \App\Support\MediaUrl::url($settings?->favicon_path);
-            $homeBannerUrl = \App\Support\MediaUrl::url($settings?->home_banner_image);
+            $faviconUrl = MediaUrl::url($settings?->favicon_path);
+            $homeBannerUrl = MediaUrl::url($settings?->home_banner_image);
 
             $navPages = TenantPage::query()
                 ->where('company_id', $company->id)
@@ -202,6 +203,9 @@ class ThemeConfigBuilderService
                 ? (string) $draft['secondary_color']
                 : ($company->secondary_color ?: self::DEFAULT_SECONDARY_COLOR);
 
+            $socialAuthService = app(SocialAuthService::class);
+            $authSettings = $socialAuthService->enabledProvidersForCompany($company);
+
             return [
                 'company' => [
                     'id' => $company->id,
@@ -219,6 +223,7 @@ class ThemeConfigBuilderService
                     'require_candidate_approval' => (bool) $company->require_candidate_approval,
                     'social_media_links' => $company->social_media_links,
                 ],
+                'auth_settings' => $authSettings,
                 'tenant_settings' => [
                     'favicon_path' => $faviconUrl,
                     'logo_size' => ($draft['logo_size'] ?? null) ?: ($settings?->logo_size ?? 'medium'),

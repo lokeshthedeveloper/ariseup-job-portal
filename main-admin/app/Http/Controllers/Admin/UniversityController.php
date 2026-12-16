@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\University;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,9 +21,9 @@ class UniversityController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('state', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('country', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('state', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('country', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -73,7 +74,7 @@ class UniversityController extends Controller
             'state' => 'required|string|max:255',
             'country' => 'required|string|max:255',
             'type' => 'required|in:Government,Private,Other',
-            'established_year' => 'required|integer|min:1000|max:' . (date('Y') + 1),
+            'established_year' => 'required|integer|min:1000|max:'.(date('Y') + 1),
             'status' => 'required|in:0,1',
         ]);
 
@@ -88,8 +89,9 @@ class UniversityController extends Controller
                 ->with('success', 'University created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create university: ' . $e->getMessage());
+                ->with('error', 'Failed to create university: '.$e->getMessage());
         }
     }
 
@@ -119,7 +121,7 @@ class UniversityController extends Controller
             'state' => 'required|string|max:255',
             'country' => 'required|string|max:255',
             'type' => 'required|in:Government,Private,Other',
-            'established_year' => 'required|integer|min:1000|max:' . (date('Y') + 1),
+            'established_year' => 'required|integer|min:1000|max:'.(date('Y') + 1),
             'status' => 'required|in:0,1',
         ]);
 
@@ -134,8 +136,9 @@ class UniversityController extends Controller
                 ->with('success', 'University updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update university: ' . $e->getMessage());
+                ->with('error', 'Failed to update university: '.$e->getMessage());
         }
     }
 
@@ -146,9 +149,10 @@ class UniversityController extends Controller
     {
         try {
             $university->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -166,7 +170,8 @@ class UniversityController extends Controller
                 ->with('success', 'University deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete university: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete university: '.$e->getMessage());
         }
     }
 }

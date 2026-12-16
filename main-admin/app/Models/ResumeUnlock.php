@@ -9,8 +9,11 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class ResumeUnlock extends Model
 {
     public const PRIVACY_PRIVATE = 'private';
+
     public const PRIVACY_NETWORK_DISCOVERABLE = 'network_discoverable';
+
     public const PRIVACY_CONTACT_RESTRICTED = 'contact_restricted';
+
     public const PRIVACY_NETWORK_ALLOWED = 'network_allowed';
 
     public const PRIVACY_MODES = [

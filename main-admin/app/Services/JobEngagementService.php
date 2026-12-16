@@ -88,7 +88,7 @@ class JobEngagementService
                         'company_id' => $job->company_id,
                         'job_posting_id' => $job->id,
                         'employer_id' => $job->employer_id,
-                        'order_reference' => 'RSO-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+                        'order_reference' => 'RSO-'.now()->format('Ymd').'-'.strtoupper(Str::random(6)),
                         'engagement_model' => $modelKey,
                         'package_name' => $config?->display_name ?? ucwords(str_replace('_', ' ', $modelKey)),
                         'agreed_fixed_amount' => $agreedFixed,
@@ -165,7 +165,7 @@ class JobEngagementService
                 'job_engagement_id' => $locked->id,
                 'recruitment_service_order_id' => $order?->id,
                 'service_milestone_id' => $milestoneId,
-                'payment_reference' => 'RCP-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(5)),
+                'payment_reference' => 'RCP-'.now()->format('YmdHis').'-'.strtoupper(Str::random(5)),
                 'payment_type' => $paymentType,
                 'amount' => $amount,
                 'currency' => $order?->currency ?? 'INR',
@@ -217,7 +217,7 @@ class JobEngagementService
 
     public function reserveInterviewSlot(?JobPosting $job): void
     {
-        if (!$job) {
+        if (! $job) {
             return;
         }
 
@@ -227,7 +227,7 @@ class JobEngagementService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$limit) {
+            if (! $limit) {
                 return;
             }
 
@@ -247,7 +247,7 @@ class JobEngagementService
     {
         DB::transaction(function () use ($interview) {
             $jobId = $interview->jobApplication?->job_posting_id;
-            if (!$jobId) {
+            if (! $jobId) {
                 return;
             }
 
@@ -266,7 +266,7 @@ class JobEngagementService
     {
         DB::transaction(function () use ($interview) {
             $jobId = $interview->jobApplication?->job_posting_id;
-            if (!$jobId) {
+            if (! $jobId) {
                 return;
             }
 
@@ -350,7 +350,7 @@ class JobEngagementService
     public function onCandidateJoined(JobApplication $application, string $actorType, int $actorId): void
     {
         $engagement = JobEngagement::where('job_posting_id', $application->job_posting_id)->first();
-        if (!$engagement) {
+        if (! $engagement) {
             return;
         }
 
@@ -423,7 +423,7 @@ class JobEngagementService
                     'company_id' => $locked->company_id,
                     'job_engagement_id' => $locked->id,
                     'recruitment_service_order_id' => $locked->serviceOrders()->latest('id')->value('id'),
-                    'payment_reference' => 'RRF-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(5)),
+                    'payment_reference' => 'RRF-'.now()->format('YmdHis').'-'.strtoupper(Str::random(5)),
                     'payment_type' => 'refund',
                     'amount' => $actualRefund,
                     'currency' => 'INR',

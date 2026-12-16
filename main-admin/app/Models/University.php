@@ -98,6 +98,7 @@ class University extends Model
     public function toggleStatus(): bool
     {
         $this->status = $this->status === 1 ? 0 : 1;
+
         return $this->save();
     }
 
@@ -106,7 +107,7 @@ class University extends Model
      */
     public function getTypeBadgeColor(): string
     {
-        return match($this->type) {
+        return match ($this->type) {
             'Government' => 'primary',
             'Private' => 'success',
             'Other' => 'secondary',

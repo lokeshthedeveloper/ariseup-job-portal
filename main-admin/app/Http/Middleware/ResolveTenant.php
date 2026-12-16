@@ -13,8 +13,7 @@ class ResolveTenant
     public function __construct(
         private readonly CompanyResolver $companyResolver,
         private readonly TenantContext $tenantContext
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve the active tenant into TenantContext.
@@ -42,7 +41,7 @@ class ResolveTenant
 
                 return response()->json([
                     'success' => false,
-                    'error_code' => 'PORTAL_' . strtoupper($resolved['status']),
+                    'error_code' => 'PORTAL_'.strtoupper($resolved['status']),
                     'message' => $messages[$resolved['status']],
                     'data' => null,
                 ], 403);

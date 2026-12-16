@@ -3,9 +3,7 @@
 namespace Tests\Feature;
 
 use App\Exceptions\QuotaExceededException;
-use App\Models\Admin;
 use App\Models\Company;
-use App\Models\CreditAllocation;
 use App\Models\CreditTransaction;
 use App\Models\Employer;
 use App\Models\SubscriptionPlan;
@@ -32,9 +30,9 @@ class WalletAndCreditLedgerTest extends TestCase
     {
         $company = Company::create([
             'name' => $name,
-            'email' => str_replace('.', '-', $host) . '@company.local',
+            'email' => str_replace('.', '-', $host).'@company.local',
             'password' => Hash::make('Secret123!'),
-            'contact_name' => $name . ' Admin',
+            'contact_name' => $name.' Admin',
             'subdomain' => $host,
             'approval_status' => Company::APPROVAL_APPROVED,
             'is_active' => true,
@@ -168,7 +166,7 @@ class WalletAndCreditLedgerTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'alloc-a.local',
-            'Authorization' => 'Bearer ' . $login->json('data.token'),
+            'Authorization' => 'Bearer '.$login->json('data.token'),
         ])->postJson('/api/employer/wallet/topup', [
             'amount' => 15,
             'credit_unit' => 'resume',
@@ -177,7 +175,7 @@ class WalletAndCreditLedgerTest extends TestCase
 
         $summary = $this->withHeaders([
             'X-Portal-Hostname' => 'alloc-a.local',
-            'Authorization' => 'Bearer ' . $login->json('data.token'),
+            'Authorization' => 'Bearer '.$login->json('data.token'),
         ])->getJson('/api/employer/wallet')->assertOk();
 
         $summary->assertJsonPath('data.personal_wallet.allocated_company_credits', 30)
@@ -195,7 +193,7 @@ class WalletAndCreditLedgerTest extends TestCase
     {
         $plan = SubscriptionPlan::create([
             'name' => 'Expiry Credits Plan',
-            'slug' => 'exp-credits-' . uniqid(),
+            'slug' => 'exp-credits-'.uniqid(),
             'tier' => 'basic',
             'target_role' => 'company',
             'price_monthly' => 999,

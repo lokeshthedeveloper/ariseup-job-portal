@@ -142,6 +142,10 @@ Route::prefix('company')->name('company.')->group(function () {
         Route::middleware('permission:employee_management.view,company')->group(function () {
             Route::get('employees', [CompanyEmployeeController::class, 'index'])->name('employees.index');
             Route::get('candidates/search', [CompanyCandidateSearchController::class, 'index'])->name('candidates.search');
+            Route::get('candidates/discover', [CompanyCandidateSearchController::class, 'discover'])->name('candidates.discover');
+            Route::post('candidates/{candidateId}/request-access', [CompanyCandidateSearchController::class, 'requestAccess'])->name('candidates.request-access');
+            Route::get('resume-access-permissions/{permissionId}/candidate', [CompanyCandidateSearchController::class, 'viewPermissionCandidate'])->name('candidates.permission-show');
+            Route::get('resume-access-permissions/{permissionId}/preview', [CompanyCandidateSearchController::class, 'previewPermissionResume'])->name('candidates.permission-preview');
             Route::post('candidates/{companyEmployeeId}/unlock', [CompanyCandidateSearchController::class, 'unlock'])->name('candidates.unlock');
             Route::post('candidates/{companyEmployeeId}/communicate', [CompanyCandidateSearchController::class, 'communicate'])->name('candidates.communicate');
 
@@ -159,6 +163,7 @@ Route::prefix('company')->name('company.')->group(function () {
             Route::get('exports/{exportLog}/download', [CompanyImportExportController::class, 'downloadExport'])->name('exports.download')->middleware('permission:employee_management.export,company');
             Route::post('exports/settings', [CompanyImportExportController::class, 'updateExportSettings'])->name('exports.settings')->middleware('permission:employee_management.edit,company');
             Route::get('employees/{membership}', [CompanyEmployeeController::class, 'show'])->name('employees.show');
+            Route::get('employees/{membership}/resume-preview', [CompanyEmployeeController::class, 'previewResume'])->name('employees.resume-preview');
             Route::post('employees/{membership}/approve', [CompanyEmployeeController::class, 'approve'])->name('employees.approve')->middleware('permission:employee_management.edit,company');
             Route::post('employees/{membership}/reject', [CompanyEmployeeController::class, 'reject'])->name('employees.reject')->middleware('permission:employee_management.edit,company');
             Route::post('employees/{membership}/suspend', [CompanyEmployeeController::class, 'suspend'])->name('employees.suspend')->middleware('permission:employee_management.suspend,company');

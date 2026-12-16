@@ -9,13 +9,17 @@ use App\Models\Employer;
 use App\Models\HiringPipelineStage;
 use App\Models\Interview;
 use App\Models\JobPosting;
+use App\Models\Resume;
+use App\Models\ResumeAccessLog;
 use App\Services\AtsWorkflowService;
 use App\Services\FeatureAuthorizationService;
+use App\Services\ResumeDocumentService;
 use App\Support\QueryHelper;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AtsController extends Controller
 {
@@ -23,8 +27,7 @@ class AtsController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
         private readonly AtsWorkflowService $atsService,
-    ) {
-    }
+    ) {}
 
     public function pipeline(Request $request): JsonResponse
     {
@@ -32,7 +35,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
             return response()->json(['success' => false, 'message' => 'ATS access denied.'], 403);
         }
 
@@ -48,7 +51,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'ats_pipeline.manage_stages', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.manage_stages', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to edit pipeline stages.'], 403);
         }
 
@@ -82,7 +85,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
             return response()->json(['success' => false, 'message' => 'ATS access denied.'], 403);
         }
 
@@ -103,7 +106,7 @@ class AtsController extends Controller
             ->when($request->filled('stage_id'), fn ($q) => $q->where('current_stage_id', (int) $request->input('stage_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when($request->filled('q'), function ($q) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $q->whereHas('employee', fn ($eq) => $eq->where('fullname', $like, $term)->orWhere('email', $like, $term));
             })
             ->orderByDesc('applied_at')
@@ -128,7 +131,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
             return response()->json(['success' => false, 'message' => 'ATS access denied.'], 403);
         }
 
@@ -150,6 +153,55 @@ class AtsController extends Controller
         return response()->json([
             'success' => true,
             'data' => $app,
+            'resume_preview_endpoint' => "/api/employer/ats/applications/{$app->id}/resume-preview",
+        ]);
+    }
+
+    public function previewResume(Request $request, int $id, ResumeDocumentService $documentService): BinaryFileResponse|JsonResponse
+    {
+        /** @var Employer $employer */
+        $employer = $request->user();
+        $company = $this->tenantContext->company() ?? $employer->company;
+
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.view', $company->id)) {
+            return response()->json(['success' => false, 'message' => 'ATS access denied.'], 403);
+        }
+
+        $app = $this->atsService->scopedApplicationsQuery($company, $employer)->findOrFail($id);
+
+        $resume = $app->resume_id
+            ? Resume::query()->withoutGlobalScope('company_tenant')->find($app->resume_id)
+            : Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $app->employee_id)->where('is_uploaded_resume', true)->orderByDesc('id')->first();
+
+        if (! $resume) {
+            return response()->json(['success' => false, 'message' => 'Candidate resume unavailable for this application.'], 404);
+        }
+
+        $documentService->generateDerivatives($resume);
+        $path = $documentService->resolveAbsoluteFilePath($resume->fresh(), 'preview');
+        if (! $path || ! is_file($path)) {
+            return response()->json(['success' => false, 'message' => 'Resume preview PDF unavailable.'], 404);
+        }
+
+        ResumeAccessLog::query()->create([
+            'candidate_id' => $app->employee_id,
+            'resume_id' => $resume->id,
+            'tenant_id' => $company->id,
+            'user_id' => $employer->id,
+            'actor_type' => Employer::class,
+            'action' => 'ats_resume_previewed',
+            'accessed_at' => now(),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        $safeName = pathinfo($resume->original_filename ?: 'applicant-resume.pdf', PATHINFO_FILENAME).'.pdf';
+
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$safeName.'"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
@@ -175,15 +227,15 @@ class AtsController extends Controller
             'rejected' => 'ats_pipeline.reject',
             default => 'ats_pipeline.view',
         };
-        if (!$this->authService->actorCan($employer, $requiredPerm, $company->id)) {
-            return response()->json(['success' => false, 'message' => 'Permission denied for stage: ' . $stage->name], 403);
+        if (! $this->authService->actorCan($employer, $requiredPerm, $company->id)) {
+            return response()->json(['success' => false, 'message' => 'Permission denied for stage: '.$stage->name], 403);
         }
 
         $updated = $this->atsService->moveStage($app, $stage, 'Employer', $employer->id, $validated['remarks'] ?? null);
 
         return response()->json([
             'success' => true,
-            'message' => 'Candidate moved to ' . $stage->name . '.',
+            'message' => 'Candidate moved to '.$stage->name.'.',
             'data' => $updated,
         ]);
     }
@@ -214,7 +266,7 @@ class AtsController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $apps->count() . ' application(s) moved to ' . $stage->name . '.',
+            'message' => $apps->count().' application(s) moved to '.$stage->name.'.',
         ]);
     }
 
@@ -224,7 +276,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'ats_pipeline.rate_notes', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.rate_notes', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 
@@ -248,7 +300,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'ats_pipeline.rate_notes', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'ats_pipeline.rate_notes', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 
@@ -272,7 +324,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'interviews_offers.schedule', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'interviews_offers.schedule', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to schedule interviews.'], 403);
         }
 
@@ -350,7 +402,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'interviews_offers.submit_feedback', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'interviews_offers.submit_feedback', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 
@@ -377,7 +429,7 @@ class AtsController extends Controller
                 'interview_completed',
                 'Employer',
                 $employer->id,
-                'Interview completed with feedback (' . $validated['feedback_rating'] . '/5)'
+                'Interview completed with feedback ('.$validated['feedback_rating'].'/5)'
             );
         }
 
@@ -396,7 +448,7 @@ class AtsController extends Controller
 
         return response($this->atsService->buildIcsContent($interview), 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="interview-' . $interview->id . '.ics"',
+            'Content-Disposition' => 'attachment; filename="interview-'.$interview->id.'.ics"',
         ]);
     }
 
@@ -406,7 +458,7 @@ class AtsController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'interviews_offers.send_offer', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'interviews_offers.send_offer', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to send offers.'], 403);
         }
 

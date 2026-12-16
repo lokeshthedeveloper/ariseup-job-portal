@@ -33,8 +33,7 @@ class ApplicationController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly AtsWorkflowService $atsService,
         private readonly DocumentExportService $exportService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -116,7 +115,7 @@ class ApplicationController extends Controller
             'referral_token' => 'nullable|string|max:80',
         ]);
 
-        if (!empty($validated['resume_id'])) {
+        if (! empty($validated['resume_id'])) {
             Resume::where('company_id', $company->id)
                 ->where('employee_id', $employee->id)
                 ->findOrFail($validated['resume_id']);
@@ -129,8 +128,8 @@ class ApplicationController extends Controller
                 if ($val === null || trim((string) $val) === '') {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Please answer all required screening questions: ' . $question->question_text,
-                        'errors' => ['screening_answers.' . $question->question_key => ['This screening question is required.']],
+                        'message' => 'Please answer all required screening questions: '.$question->question_text,
+                        'errors' => ['screening_answers.'.$question->question_key => ['This screening question is required.']],
                     ], 422);
                 }
             }
@@ -204,7 +203,7 @@ class ApplicationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Interview ' . $validated['status'] . '.',
+            'message' => 'Interview '.$validated['status'].'.',
             'data' => $interview,
         ]);
     }
@@ -221,7 +220,7 @@ class ApplicationController extends Controller
 
         return response($this->atsService->buildIcsContent($interview), 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="interview-' . $interview->id . '.ics"',
+            'Content-Disposition' => 'attachment; filename="interview-'.$interview->id.'.ics"',
         ]);
     }
 
@@ -252,7 +251,7 @@ class ApplicationController extends Controller
                 $nextStage,
                 'Employee',
                 $employee->id,
-                'Candidate ' . $validated['status'] . ' offer letter'
+                'Candidate '.$validated['status'].' offer letter'
             );
         }
 
@@ -280,7 +279,7 @@ class ApplicationController extends Controller
 
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="offer-letter-' . $offer->id . '.pdf"',
+            'Content-Disposition' => 'attachment; filename="offer-letter-'.$offer->id.'.pdf"',
         ]);
     }
 

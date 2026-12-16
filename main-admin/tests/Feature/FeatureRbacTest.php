@@ -10,6 +10,7 @@ use App\Models\Domain;
 use App\Models\Feature;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Support\CompanyResolver;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -124,7 +125,7 @@ class FeatureRbacTest extends TestCase
         ]);
 
         // Clear config cache cleanly after overriding features
-        app(\App\Support\CompanyResolver::class)->clearCacheForCompany($company);
+        app(CompanyResolver::class)->clearCacheForCompany($company);
 
         $configRes = $this->postJson('/api/company/config', ['hostname' => 'tenanta.local'])
             ->assertOk();

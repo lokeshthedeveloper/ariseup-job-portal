@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('companies') && !Schema::hasColumn('companies', 'candidate_privacy_mode')) {
+        if (Schema::hasTable('companies') && ! Schema::hasColumn('companies', 'candidate_privacy_mode')) {
             Schema::table('companies', function (Blueprint $table) {
                 $table->string('candidate_privacy_mode', 30)->default('private')->after('share_candidate_pool');
             });
@@ -21,28 +21,28 @@ return new class extends Migration
 
         if (Schema::hasTable('employee_profiles')) {
             Schema::table('employee_profiles', function (Blueprint $table) {
-                if (!Schema::hasColumn('employee_profiles', 'sharing_consent')) {
+                if (! Schema::hasColumn('employee_profiles', 'sharing_consent')) {
                     $table->boolean('sharing_consent')->default(true)->after('profile_visibility');
                 }
-                if (!Schema::hasColumn('employee_profiles', 'privacy_mode')) {
+                if (! Schema::hasColumn('employee_profiles', 'privacy_mode')) {
                     $table->string('privacy_mode', 30)->default('network_allowed')->after('sharing_consent');
                 }
-                if (!Schema::hasColumn('employee_profiles', 'allow_email_reveal')) {
+                if (! Schema::hasColumn('employee_profiles', 'allow_email_reveal')) {
                     $table->boolean('allow_email_reveal')->default(true)->after('privacy_mode');
                 }
-                if (!Schema::hasColumn('employee_profiles', 'allow_mobile_reveal')) {
+                if (! Schema::hasColumn('employee_profiles', 'allow_mobile_reveal')) {
                     $table->boolean('allow_mobile_reveal')->default(true)->after('allow_email_reveal');
                 }
-                if (!Schema::hasColumn('employee_profiles', 'allow_resume_download')) {
+                if (! Schema::hasColumn('employee_profiles', 'allow_resume_download')) {
                     $table->boolean('allow_resume_download')->default(true)->after('allow_mobile_reveal');
                 }
-                if (!Schema::hasColumn('employee_profiles', 'allow_source_company_visibility')) {
+                if (! Schema::hasColumn('employee_profiles', 'allow_source_company_visibility')) {
                     $table->boolean('allow_source_company_visibility')->default(true)->after('allow_resume_download');
                 }
             });
         }
 
-        if (!Schema::hasTable('resume_unlocks')) {
+        if (! Schema::hasTable('resume_unlocks')) {
             Schema::create('resume_unlocks', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -84,7 +84,7 @@ return new class extends Migration
                     'allow_source_company_visibility',
                 ], fn (string $c) => Schema::hasColumn('employee_profiles', $c));
 
-                if (!empty($cols)) {
+                if (! empty($cols)) {
                     $table->dropColumn($cols);
                 }
             });

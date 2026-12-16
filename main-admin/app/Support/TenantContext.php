@@ -8,7 +8,9 @@ use App\Models\Domain;
 class TenantContext
 {
     private ?Company $company = null;
+
     private ?Domain $domain = null;
+
     private string $status = 'not_found';
 
     public function setTenant(?Company $company, ?Domain $domain = null, string $status = 'active'): void

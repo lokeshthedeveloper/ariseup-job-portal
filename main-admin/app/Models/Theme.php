@@ -39,5 +39,4 @@ class Theme extends Model
             }
         });
     }
-
 }

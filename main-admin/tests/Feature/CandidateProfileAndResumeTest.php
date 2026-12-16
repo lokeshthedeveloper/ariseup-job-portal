@@ -32,9 +32,9 @@ class CandidateProfileAndResumeTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain, array $extra = []): Company
     {
         $company = Company::create(array_merge([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -85,7 +85,7 @@ class CandidateProfileAndResumeTest extends TestCase
         $token = $reg->json('data.token');
         $authHeaders = [
             'X-Portal-Hostname' => 'cand-a.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ];
 
         // Update profile & enable public @profile
@@ -152,7 +152,7 @@ class CandidateProfileAndResumeTest extends TestCase
         $resumeId = $createRes->json('data.id');
         $this->assertGreaterThan(50, $createRes->json('data.ats_score'));
 
-        $this->withHeaders($authHeaders)->putJson('/api/employee/resumes/' . $resumeId, [
+        $this->withHeaders($authHeaders)->putJson('/api/employee/resumes/'.$resumeId, [
             'title' => 'Backend Architect CV v2',
             'template_slug' => 'executive',
             'sections_data' => $createRes->json('data.sections_data'),
@@ -160,11 +160,11 @@ class CandidateProfileAndResumeTest extends TestCase
             ->assertJsonPath('data.version_number', 2)
             ->assertJsonCount(1, 'data.versions');
 
-        $pdfRes = $this->withHeaders($authHeaders)->get('/api/employee/resumes/' . $resumeId . '/export/pdf')
+        $pdfRes = $this->withHeaders($authHeaders)->get('/api/employee/resumes/'.$resumeId.'/export/pdf')
             ->assertOk();
         $this->assertStringStartsWith('%PDF-1.4', $pdfRes->getContent());
 
-        $docxRes = $this->withHeaders($authHeaders)->get('/api/employee/resumes/' . $resumeId . '/export/docx')
+        $docxRes = $this->withHeaders($authHeaders)->get('/api/employee/resumes/'.$resumeId.'/export/docx')
             ->assertOk();
         $this->assertStringStartsWith("PK\x03\x04", $docxRes->getContent());
 
@@ -209,7 +209,7 @@ class CandidateProfileAndResumeTest extends TestCase
             'published_at' => now(),
         ]);
 
-        $this->withHeaders($authHeaders)->postJson('/api/employee/jobs/' . $job->id . '/save')
+        $this->withHeaders($authHeaders)->postJson('/api/employee/jobs/'.$job->id.'/save')
             ->assertStatus(201)
             ->assertJsonPath('saved', true);
 

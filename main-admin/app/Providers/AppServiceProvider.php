@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(TenantContext::class, fn () => new TenantContext());
+        $this->app->singleton(TenantContext::class, fn () => new TenantContext);
     }
 
     /**
@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
             if (request()->is('company') || request()->is('company/*')) {
                 $actor = CompanyPortalContext::user();
                 $company = CompanyPortalContext::company();
+
                 return $authService->actorCan($actor, $permissionKey, $company?->id);
             }
 

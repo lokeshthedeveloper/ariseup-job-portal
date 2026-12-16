@@ -18,8 +18,7 @@ class SharedPoolController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
         private readonly SharedResourcePoolService $poolService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -27,12 +26,12 @@ class SharedPoolController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'shared_network_pool.access_shared_candidates', $company->id)
+        if (! $this->authService->actorCan($employer, 'shared_network_pool.access_shared_candidates', $company->id)
             && $employer->parent_employer_id !== null) {
             return response()->json(['success' => false, 'message' => 'Permission denied for shared candidate pool.'], 403);
         }
 
-        if (!$company->access_shared_candidates || !$this->authService->isFeatureEnabledForCompany($company->id, 'shared_network_pool')) {
+        if (! $company->access_shared_candidates || ! $this->authService->isFeatureEnabledForCompany($company->id, 'shared_network_pool')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Shared candidate pool is not enabled for this company portal.',

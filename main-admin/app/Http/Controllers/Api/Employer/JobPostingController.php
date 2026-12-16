@@ -10,6 +10,7 @@ use App\Models\DepartmentRole;
 use App\Models\Education;
 use App\Models\Employer;
 use App\Models\Industry;
+use App\Models\JobEngagement;
 use App\Models\JobPosting;
 use App\Models\JobRole;
 use App\Models\JobTitle;
@@ -29,8 +30,7 @@ class JobPostingController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
         private readonly JobPostingService $jobService,
-    ) {
-    }
+    ) {}
 
     public function meta(Request $request): JsonResponse
     {
@@ -42,7 +42,7 @@ class JobPostingController extends Controller
             'data' => [
                 'default_company_name' => $employer->company_name ?: $employer->fullname,
                 'posting_tiers' => JobPosting::POSTING_TIERS,
-                'engagement_models' => \App\Models\JobEngagement::MODELS,
+                'engagement_models' => JobEngagement::MODELS,
                 'employment_types' => JobPosting::EMPLOYMENT_TYPES,
                 'work_modes' => JobPosting::WORK_MODES,
                 'salary_types' => JobPosting::SALARY_TYPES,
@@ -67,7 +67,7 @@ class JobPostingController extends Controller
         $employer = $request->user();
         $companyId = $this->tenantContext->id() ?? $employer->company_id;
 
-        if (!$this->authService->actorCan($employer, 'job_posting.view', $companyId)) {
+        if (! $this->authService->actorCan($employer, 'job_posting.view', $companyId)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to view job postings.'], 403);
         }
 
@@ -89,7 +89,7 @@ class JobPostingController extends Controller
         }
 
         if ($request->filled('q')) {
-            $term = '%' . trim($request->string('q')->toString()) . '%';
+            $term = '%'.trim($request->string('q')->toString()).'%';
             $query->where(function ($sub) use ($like, $term) {
                 $sub->where('title', $like, $term)
                     ->orWhere('location_text', $like, $term);
@@ -108,14 +108,14 @@ class JobPostingController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'job_posting.create', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'job_posting.create', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to create job postings.'], 403);
         }
 
         $validated = $request->validate($this->jobService->validationRules());
         $isPremium = in_array($validated['posting_tier'] ?? 'free', ['paid', 'advance', 'e_hire', 'urgent'], true);
         $quota = app(BillingAndQuotaService::class)->canPostJob($company, $isPremium);
-        if (!$quota['allowed']) {
+        if (! $quota['allowed']) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'SUBSCRIPTION_QUOTA_EXCEEDED',
@@ -141,7 +141,7 @@ class JobPostingController extends Controller
         $employer = $request->user();
         $companyId = $this->tenantContext->id() ?? $employer->company_id;
 
-        if (!$this->authService->actorCan($employer, 'job_posting.view', $companyId)) {
+        if (! $this->authService->actorCan($employer, 'job_posting.view', $companyId)) {
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 
@@ -159,7 +159,7 @@ class JobPostingController extends Controller
         $employer = $request->user();
         $company = $this->tenantContext->company() ?? $employer->company;
 
-        if (!$this->authService->actorCan($employer, 'job_posting.edit', $company->id)) {
+        if (! $this->authService->actorCan($employer, 'job_posting.edit', $company->id)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to edit job postings.'], 403);
         }
 
@@ -183,19 +183,19 @@ class JobPostingController extends Controller
         $employer = $request->user();
         $companyId = $this->tenantContext->id() ?? $employer->company_id;
 
-        if (!$this->authService->actorCan($employer, 'job_posting.edit', $companyId)) {
+        if (! $this->authService->actorCan($employer, 'job_posting.edit', $companyId)) {
             return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
         }
 
         $job = $this->findOwnedJob($companyId, $employer->rootEmployerId(), $id);
         $nextStatus = $request->input('status');
-        if (!in_array($nextStatus, JobPosting::STATUSES, true)) {
+        if (! in_array($nextStatus, JobPosting::STATUSES, true)) {
             $nextStatus = $job->status === 'active' ? 'inactive' : 'active';
         }
 
         $job->update([
             'status' => $nextStatus,
-            'published_at' => $nextStatus === 'active' && !$job->published_at ? now() : $job->published_at,
+            'published_at' => $nextStatus === 'active' && ! $job->published_at ? now() : $job->published_at,
         ]);
 
         return response()->json([
@@ -211,7 +211,7 @@ class JobPostingController extends Controller
         $employer = $request->user();
         $companyId = $this->tenantContext->id() ?? $employer->company_id;
 
-        if (!$this->authService->actorCan($employer, 'job_posting.delete', $companyId)) {
+        if (! $this->authService->actorCan($employer, 'job_posting.delete', $companyId)) {
             return response()->json(['success' => false, 'message' => 'Permission denied to delete job postings.'], 403);
         }
 

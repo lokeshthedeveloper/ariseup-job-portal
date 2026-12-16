@@ -26,8 +26,7 @@ class PartnerController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
         private readonly ReferralService $referralService,
-    ) {
-    }
+    ) {}
 
     public function dashboard(Request $request): JsonResponse
     {
@@ -35,7 +34,7 @@ class PartnerController extends Controller
         /** @var ReferralPartner $partner */
         $partner = $request->user();
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'referral_system')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'referral_system')) {
             return response()->json(['success' => false, 'message' => 'Referral module disabled.'], 403);
         }
 
@@ -214,10 +213,10 @@ class PartnerController extends Controller
                 'location_text' => $job->location_text,
                 'commission_label' => $pkg
                     ? ($pkg->commission_model === 'salary_percentage'
-                        ? ($assign?->custom_commission_value ?? $pkg->commission_value) . '% CTC'
-                        : $pkg->currency . ' ' . ($assign?->custom_commission_value ?? $pkg->commission_value) . ' (' . $pkg->commission_model . ')')
+                        ? ($assign?->custom_commission_value ?? $pkg->commission_value).'% CTC'
+                        : $pkg->currency.' '.($assign?->custom_commission_value ?? $pkg->commission_value).' ('.$pkg->commission_model.')')
                     : 'Standard Company Rate',
-                'share_url_path' => '/jobs/' . $job->slug . '?ref=' . $partner->referral_code,
+                'share_url_path' => '/jobs/'.$job->slug.'?ref='.$partner->referral_code,
             ];
         });
 

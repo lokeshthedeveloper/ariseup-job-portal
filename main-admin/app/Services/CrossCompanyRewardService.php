@@ -13,9 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class CrossCompanyRewardService
 {
-    public function __construct(private readonly WalletLedgerService $walletService)
-    {
-    }
+    public function __construct(private readonly WalletLedgerService $walletService) {}
 
     public function resolveRule(int $sourceCompanyId, int $employeeId, string $actionKey = 'cross_company_unlock'): ?RewardRule
     {
@@ -60,7 +58,7 @@ class CrossCompanyRewardService
         $sourceCompanyId = (int) ($unlock->employee?->company_id ?: $unlock->source_company_id);
 
         // Zero reward for self-access (same company accessing or originally owning the candidate).
-        if (!$unlock->is_cross_company || $sourceCompanyId <= 0 || $sourceCompanyId === (int) $unlock->company_id) {
+        if (! $unlock->is_cross_company || $sourceCompanyId <= 0 || $sourceCompanyId === (int) $unlock->company_id) {
             return null;
         }
 
@@ -74,7 +72,7 @@ class CrossCompanyRewardService
         }
 
         $rule = $this->resolveRule($sourceCompanyId, (int) $unlock->employee_id, 'cross_company_unlock');
-        if (!$rule || (float) $rule->source_reward_credits <= 0) {
+        if (! $rule || (float) $rule->source_reward_credits <= 0) {
             return null;
         }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreIndustryRequest;
 use App\Http\Requests\UpdateIndustryRequest;
 use App\Models\Industry;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ class IndustryController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -49,7 +50,8 @@ class IndustryController extends Controller
                 'data' => $industries,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching industries: ' . $e->getMessage());
+            Log::error('Error fetching industries: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve industries',
@@ -74,7 +76,8 @@ class IndustryController extends Controller
                 'data' => $industries,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active industries: ' . $e->getMessage());
+            Log::error('Error fetching active industries: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active industries',
@@ -102,7 +105,8 @@ class IndustryController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating industry: ' . $e->getMessage());
+            Log::error('Error creating industry: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create industry',
@@ -124,13 +128,14 @@ class IndustryController extends Controller
                 'message' => 'Industry retrieved successfully',
                 'data' => $industry,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching industry: ' . $e->getMessage());
+            Log::error('Error fetching industry: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve industry',
@@ -157,15 +162,17 @@ class IndustryController extends Controller
                 'message' => 'Industry updated successfully',
                 'data' => $industry->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating industry: ' . $e->getMessage());
+            Log::error('Error updating industry: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update industry',
@@ -192,15 +199,17 @@ class IndustryController extends Controller
                 'message' => 'Industry status updated successfully',
                 'data' => $industry->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling industry status: ' . $e->getMessage());
+            Log::error('Error toggling industry status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update industry status',
@@ -226,15 +235,17 @@ class IndustryController extends Controller
                 'success' => true,
                 'message' => 'Industry deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Industry not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting industry: ' . $e->getMessage());
+            Log::error('Error deleting industry: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete industry',

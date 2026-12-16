@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCountryRequest;
 use App\Http\Requests\UpdateCountryRequest;
 use App\Models\Country;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ class CountryController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('code', 'like', "%{$search}%");
+                        ->orWhere('code', 'like', "%{$search}%");
                 });
             }
 
@@ -49,7 +50,8 @@ class CountryController extends Controller
                 'data' => $countries,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching countries: ' . $e->getMessage());
+            Log::error('Error fetching countries: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve countries',
@@ -74,7 +76,8 @@ class CountryController extends Controller
                 'data' => $countries,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active countries: ' . $e->getMessage());
+            Log::error('Error fetching active countries: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active countries',
@@ -102,7 +105,8 @@ class CountryController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating country: ' . $e->getMessage());
+            Log::error('Error creating country: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create country',
@@ -124,13 +128,14 @@ class CountryController extends Controller
                 'message' => 'Country retrieved successfully',
                 'data' => $country,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Country not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching country: ' . $e->getMessage());
+            Log::error('Error fetching country: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve country',
@@ -157,15 +162,17 @@ class CountryController extends Controller
                 'message' => 'Country updated successfully',
                 'data' => $country->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Country not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating country: ' . $e->getMessage());
+            Log::error('Error updating country: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update country',
@@ -192,15 +199,17 @@ class CountryController extends Controller
                 'message' => 'Country status updated successfully',
                 'data' => $country->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Country not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling country status: ' . $e->getMessage());
+            Log::error('Error toggling country status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update country status',
@@ -226,15 +235,17 @@ class CountryController extends Controller
                 'success' => true,
                 'message' => 'Country deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Country not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting country: ' . $e->getMessage());
+            Log::error('Error deleting country: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete country',

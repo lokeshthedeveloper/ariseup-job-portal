@@ -20,7 +20,7 @@ class CompanyWalletController extends Controller
     public function index(WalletLedgerService $walletService)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $wallet = $walletService->refreshWalletForExpiry(
             $walletService->getOrCreateWallet($company->id, $company)
@@ -63,7 +63,7 @@ class CompanyWalletController extends Controller
     public function topUp(Request $request, WalletLedgerService $walletService)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'amount' => 'required|numeric|min:1',
@@ -93,7 +93,7 @@ class CompanyWalletController extends Controller
     public function allocate(Request $request, WalletLedgerService $walletService)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'recipient_key' => 'required|string',
@@ -103,7 +103,7 @@ class CompanyWalletController extends Controller
             'notes' => 'nullable|string|max:300',
         ]);
 
-        if (!str_contains($validated['recipient_key'], ':')) {
+        if (! str_contains($validated['recipient_key'], ':')) {
             return back()->with('error', 'Select a valid recruiter or staff recipient.');
         }
 
@@ -114,12 +114,12 @@ class CompanyWalletController extends Controller
             default => null,
         };
 
-        if (!$recipient) {
+        if (! $recipient) {
             return back()->with('error', 'Recipient not found inside your company.');
         }
 
         $actor = CompanyPortalContext::user();
-        $expiresAt = !empty($validated['expires_days']) ? now()->addDays((int) $validated['expires_days']) : null;
+        $expiresAt = ! empty($validated['expires_days']) ? now()->addDays((int) $validated['expires_days']) : null;
 
         try {
             $bundle = $walletService->allocateToRecruiter(
@@ -140,7 +140,7 @@ class CompanyWalletController extends Controller
             ], $request);
 
             return back()->with('success', "Allocated {$validated['amount']} {$validated['credit_unit']} credits.");
-        } catch (QuotaExceededException | \InvalidArgumentException $e) {
+        } catch (QuotaExceededException|\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }
     }

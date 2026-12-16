@@ -38,19 +38,19 @@ return new class extends Migration
         });
 
         Schema::table('companies', function (Blueprint $table) {
-            if (!Schema::hasColumn('companies', 'subscription_plan_id')) {
+            if (! Schema::hasColumn('companies', 'subscription_plan_id')) {
                 $table->foreignId('subscription_plan_id')->nullable()->after('approval_status')->constrained('subscription_plans')->nullOnDelete();
             }
-            if (!Schema::hasColumn('companies', 'subscription_status')) {
+            if (! Schema::hasColumn('companies', 'subscription_status')) {
                 $table->string('subscription_status', 30)->default('trial')->after('subscription_plan_id');
             }
-            if (!Schema::hasColumn('companies', 'subscription_ends_at')) {
+            if (! Schema::hasColumn('companies', 'subscription_ends_at')) {
                 $table->timestamp('subscription_ends_at')->nullable()->after('subscription_status');
             }
-            if (!Schema::hasColumn('companies', 'razorpay_customer_id')) {
+            if (! Schema::hasColumn('companies', 'razorpay_customer_id')) {
                 $table->string('razorpay_customer_id', 120)->nullable()->after('subscription_ends_at');
             }
-            if (!Schema::hasColumn('companies', 'stripe_customer_id')) {
+            if (! Schema::hasColumn('companies', 'stripe_customer_id')) {
                 $table->string('stripe_customer_id', 120)->nullable()->after('razorpay_customer_id');
             }
         });

@@ -9,14 +9,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('job_postings') && !Schema::hasColumn('job_postings', 'engagement_model')) {
+        if (Schema::hasTable('job_postings') && ! Schema::hasColumn('job_postings', 'engagement_model')) {
             Schema::table('job_postings', function (Blueprint $table) {
                 $table->string('engagement_model', 40)->default('self_managed')->after('visibility');
                 $table->index(['company_id', 'engagement_model'], 'job_postings_comp_engagement_idx');
             });
         }
 
-        if (!Schema::hasTable('engagement_model_configs')) {
+        if (! Schema::hasTable('engagement_model_configs')) {
             Schema::create('engagement_model_configs', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->nullable()->constrained('companies')->cascadeOnDelete();
@@ -35,7 +35,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('job_engagements')) {
+        if (! Schema::hasTable('job_engagements')) {
             Schema::create('job_engagements', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -62,7 +62,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('interview_limits')) {
+        if (! Schema::hasTable('interview_limits')) {
             Schema::create('interview_limits', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -77,7 +77,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('campaign_budgets')) {
+        if (! Schema::hasTable('campaign_budgets')) {
             Schema::create('campaign_budgets', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -97,7 +97,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('recruitment_service_orders')) {
+        if (! Schema::hasTable('recruitment_service_orders')) {
             Schema::create('recruitment_service_orders', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -120,7 +120,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('service_milestones')) {
+        if (! Schema::hasTable('service_milestones')) {
             Schema::create('service_milestones', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -141,7 +141,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('recruitment_payments')) {
+        if (! Schema::hasTable('recruitment_payments')) {
             Schema::create('recruitment_payments', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();

@@ -36,7 +36,7 @@ class ReferralPlanController extends Controller
 
         $plan = ReferralPartnerPlan::create([
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['name']) . '-' . strtolower(Str::random(4)),
+            'slug' => Str::slug($validated['name']).'-'.strtolower(Str::random(4)),
             'description' => $validated['description'] ?? null,
             'price_monthly' => $validated['price_monthly'],
             'price_yearly' => $validated['price_yearly'],

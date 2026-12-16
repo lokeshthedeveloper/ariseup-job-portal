@@ -85,11 +85,12 @@ server {
     location ^~ /_nuxt/ {
         proxy_pass http://nuxt_frontend;
         proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
-        expires 1y;
-        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        include /etc/nginx/snippets/nuxt-cache.conf;
     }
 
     location ^~ /build/ {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCityRequest;
 use App\Http\Requests\UpdateCityRequest;
 use App\Models\City;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,7 +61,8 @@ class CityController extends Controller
                 'data' => $cities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching cities: ' . $e->getMessage());
+            Log::error('Error fetching cities: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve cities',
@@ -85,7 +87,8 @@ class CityController extends Controller
                 'data' => $cities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active cities: ' . $e->getMessage());
+            Log::error('Error fetching active cities: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active cities',
@@ -111,7 +114,8 @@ class CityController extends Controller
                 'data' => $cities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching cities by district: ' . $e->getMessage());
+            Log::error('Error fetching cities by district: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve cities',
@@ -137,7 +141,8 @@ class CityController extends Controller
                 'data' => $cities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching cities by state: ' . $e->getMessage());
+            Log::error('Error fetching cities by state: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve cities',
@@ -163,7 +168,8 @@ class CityController extends Controller
                 'data' => $cities,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching cities by country: ' . $e->getMessage());
+            Log::error('Error fetching cities by country: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve cities',
@@ -191,7 +197,8 @@ class CityController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating city: ' . $e->getMessage());
+            Log::error('Error creating city: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create city',
@@ -213,13 +220,14 @@ class CityController extends Controller
                 'message' => 'City retrieved successfully',
                 'data' => $city,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'City not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching city: ' . $e->getMessage());
+            Log::error('Error fetching city: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve city',
@@ -246,15 +254,17 @@ class CityController extends Controller
                 'message' => 'City updated successfully',
                 'data' => $city->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'City not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating city: ' . $e->getMessage());
+            Log::error('Error updating city: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update city',
@@ -281,15 +291,17 @@ class CityController extends Controller
                 'message' => 'City status updated successfully',
                 'data' => $city->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'City not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling city status: ' . $e->getMessage());
+            Log::error('Error toggling city status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update city status',
@@ -315,15 +327,17 @@ class CityController extends Controller
                 'success' => true,
                 'message' => 'City deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'City not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting city: ' . $e->getMessage());
+            Log::error('Error deleting city: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete city',

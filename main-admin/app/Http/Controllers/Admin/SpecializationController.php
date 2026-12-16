@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Specialization;
 use App\Models\Course;
+use App\Models\Specialization;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,8 @@ class SpecializationController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('description', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('description', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -50,6 +51,7 @@ class SpecializationController extends Controller
     public function create()
     {
         $courses = Course::where('status', 1)->orderBy('name')->get();
+
         return view('admin.specializations.create', compact('courses'));
     }
 
@@ -76,8 +78,9 @@ class SpecializationController extends Controller
                 ->with('success', 'Specialization created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create specialization: ' . $e->getMessage());
+                ->with('error', 'Failed to create specialization: '.$e->getMessage());
         }
     }
 
@@ -87,6 +90,7 @@ class SpecializationController extends Controller
     public function show(Specialization $specialization)
     {
         $specialization->load('course.education');
+
         return view('admin.specializations.show', compact('specialization'));
     }
 
@@ -96,6 +100,7 @@ class SpecializationController extends Controller
     public function edit(Specialization $specialization)
     {
         $courses = Course::where('status', 1)->orderBy('name')->get();
+
         return view('admin.specializations.edit', compact('specialization', 'courses'));
     }
 
@@ -122,8 +127,9 @@ class SpecializationController extends Controller
                 ->with('success', 'Specialization updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update specialization: ' . $e->getMessage());
+                ->with('error', 'Failed to update specialization: '.$e->getMessage());
         }
     }
 
@@ -134,9 +140,10 @@ class SpecializationController extends Controller
     {
         try {
             $specialization->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -154,7 +161,8 @@ class SpecializationController extends Controller
                 ->with('success', 'Specialization deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete specialization: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete specialization: '.$e->getMessage());
         }
     }
 }

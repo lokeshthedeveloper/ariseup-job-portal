@@ -7,6 +7,7 @@ use App\Models\CompanyEmployee;
 use App\Models\Employee;
 use App\Models\Employer;
 use App\Models\ReferralPartner;
+use App\Services\CandidateMembershipService;
 use App\Support\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,9 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureTokenMatchesTenant
 {
-    public function __construct(private readonly TenantContext $tenantContext)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenantContext) {}
 
     /**
      * Verify that the Sanctum authenticated model matches both the expected persona
@@ -27,14 +26,14 @@ class EnsureTokenMatchesTenant
         $user = $request->user();
         $tenantId = $this->tenantContext->id();
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated.',
             ], 401);
         }
 
-        if (!$tenantId) {
+        if (! $tenantId) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'PORTAL_NOT_FOUND',
@@ -42,7 +41,7 @@ class EnsureTokenMatchesTenant
             ], 404);
         }
 
-        if ($expectedRole && !$this->matchesExpectedRole($user, $expectedRole)) {
+        if ($expectedRole && ! $this->matchesExpectedRole($user, $expectedRole)) {
             return response()->json([
                 'success' => false,
                 'message' => 'This token is not authorized for the requested portal role.',
@@ -59,7 +58,7 @@ class EnsureTokenMatchesTenant
         }
 
         if ($user instanceof Employee) {
-            if (!$user->is_active) {
+            if (! $user->is_active) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Your employee account is inactive.',
@@ -78,10 +77,10 @@ class EnsureTokenMatchesTenant
 
             $active = $memberships->contains(fn (CompanyEmployee $m) => $m->isActive());
 
-            if (!$active) {
+            if (! $active) {
                 $company = $this->tenantContext->company();
                 if ($company && $memberships->isNotEmpty()) {
-                    $blocking = app(\App\Services\CandidateMembershipService::class)
+                    $blocking = app(CandidateMembershipService::class)
                         ->inspectBlockingState($memberships, $company);
 
                     if ($blocking !== null) {
@@ -101,21 +100,21 @@ class EnsureTokenMatchesTenant
                 ], 403);
             }
         } elseif ($user instanceof Employer) {
-            if ((int) $user->company_id !== $tenantId || !$user->is_active) {
+            if ((int) $user->company_id !== $tenantId || ! $user->is_active) {
                 return response()->json([
                     'success' => false,
                     'message' => 'This employer account does not belong to the current portal or is inactive.',
                 ], 403);
             }
         } elseif ($user instanceof ReferralPartner) {
-            if ((int) $user->company_id !== $tenantId || !$user->is_active) {
+            if ((int) $user->company_id !== $tenantId || ! $user->is_active) {
                 return response()->json([
                     'success' => false,
                     'message' => 'This referral partner account does not belong to the current portal or is inactive.',
                 ], 403);
             }
         } elseif ($user instanceof Company) {
-            if ((int) $user->id !== $tenantId || !$user->isApprovedAndActive()) {
+            if ((int) $user->id !== $tenantId || ! $user->isApprovedAndActive()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Company token does not match this active portal.',
@@ -128,12 +127,22 @@ class EnsureTokenMatchesTenant
 
     private function matchesExpectedRole(object $user, string $expectedRole): bool
     {
-        return match ($expectedRole) {
-            'employee' => $user instanceof Employee,
-            'employer' => $user instanceof Employer,
-            'referral' => $user instanceof ReferralPartner,
-            'company' => $user instanceof Company,
-            default => true,
-        };
+        $allowed = array_filter(array_map('trim', explode(',', $expectedRole)));
+
+        foreach ($allowed as $role) {
+            $matched = match ($role) {
+                'employee' => $user instanceof Employee,
+                'employer' => $user instanceof Employer,
+                'referral' => $user instanceof ReferralPartner,
+                'company' => $user instanceof Company,
+                default => true,
+            };
+
+            if ($matched) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

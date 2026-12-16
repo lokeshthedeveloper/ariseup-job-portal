@@ -26,7 +26,7 @@ abstract class BaseSimpleMasterController extends Controller
         $query = $model::query();
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->input('search') . '%');
+            $query->where('name', 'like', '%'.$request->input('search').'%');
         }
 
         if ($request->filled('status')) {
@@ -37,7 +37,7 @@ abstract class BaseSimpleMasterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $this->resourceLabel() . ' list retrieved successfully',
+            'message' => $this->resourceLabel().' list retrieved successfully',
             'data' => $items,
         ]);
     }
@@ -50,7 +50,7 @@ abstract class BaseSimpleMasterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Active ' . strtolower($this->resourceLabel()) . ' retrieved successfully',
+            'message' => 'Active '.strtolower($this->resourceLabel()).' retrieved successfully',
             'data' => $items,
         ]);
     }
@@ -74,7 +74,7 @@ abstract class BaseSimpleMasterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $this->resourceLabel() . ' created successfully',
+            'message' => $this->resourceLabel().' created successfully',
             'data' => $item,
         ], 201);
     }
@@ -88,7 +88,7 @@ abstract class BaseSimpleMasterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $this->resourceLabel() . ' updated successfully',
+            'message' => $this->resourceLabel().' updated successfully',
             'data' => $item,
         ]);
     }
@@ -114,7 +114,7 @@ abstract class BaseSimpleMasterController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $this->resourceLabel() . ' deleted successfully',
+            'message' => $this->resourceLabel().' deleted successfully',
         ]);
     }
 
@@ -124,12 +124,12 @@ abstract class BaseSimpleMasterController extends Controller
         $ignore = $ignoreId ? ",{$ignoreId},id,deleted_at,NULL" : ',NULL,id,deleted_at,NULL';
 
         $rules = [
-            'name' => 'required|string|max:255|unique:' . $table . ',name' . $ignore,
+            'name' => 'required|string|max:255|unique:'.$table.',name'.$ignore,
             'status' => 'sometimes|in:0,1',
         ];
 
         if ($this->extraField() === 'code') {
-            $rules['code'] = 'nullable|string|max:20|unique:' . $table . ',code' . $ignore;
+            $rules['code'] = 'nullable|string|max:20|unique:'.$table.',code'.$ignore;
         } elseif ($this->extraField() === 'days') {
             $rules['days'] = 'required|integer|min:0|max:365';
         }

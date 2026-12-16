@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SkillCategory extends Model
 {
@@ -78,6 +78,7 @@ class SkillCategory extends Model
     public function toggleStatus(): bool
     {
         $this->status = $this->status === 1 ? 0 : 1;
+
         return $this->save();
     }
 }

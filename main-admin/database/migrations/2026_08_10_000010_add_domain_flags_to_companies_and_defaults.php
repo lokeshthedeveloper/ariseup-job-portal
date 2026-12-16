@@ -11,10 +11,10 @@ return new class extends Migration
     {
         if (Schema::hasTable('companies')) {
             Schema::table('companies', function (Blueprint $table) {
-                if (!Schema::hasColumn('companies', 'allow_company_subdomain')) {
+                if (! Schema::hasColumn('companies', 'allow_company_subdomain')) {
                     $table->boolean('allow_company_subdomain')->default(true)->after('allow_subdomain_access');
                 }
-                if (!Schema::hasColumn('companies', 'allow_custom_domain')) {
+                if (! Schema::hasColumn('companies', 'allow_custom_domain')) {
                     $table->boolean('allow_custom_domain')->default(true)->after('allow_company_subdomain');
                 }
             });

@@ -40,7 +40,7 @@ class JobSearchService
             });
 
         if ($request->filled('q')) {
-            $term = '%' . trim($request->string('q')->toString()) . '%';
+            $term = '%'.trim($request->string('q')->toString()).'%';
             $query->where(function ($q) use ($like, $term) {
                 $q->where('title', $like, $term)
                     ->orWhere('display_company_name', $like, $term)
@@ -50,7 +50,7 @@ class JobSearchService
         }
 
         if ($request->filled('l')) {
-            $locTerm = '%' . trim($request->string('l')->toString()) . '%';
+            $locTerm = '%'.trim($request->string('l')->toString()).'%';
             $query->where(function ($q) use ($like, $locTerm) {
                 $q->where('location_text', $like, $locTerm)
                     ->orWhereHas('city', fn ($c) => $c->where('name', $like, $locTerm))
@@ -65,7 +65,7 @@ class JobSearchService
         }
 
         if ($request->filled('industry')) {
-            $indSlugOrName = '%' . trim($request->string('industry')->toString()) . '%';
+            $indSlugOrName = '%'.trim($request->string('industry')->toString()).'%';
             $query->whereHas('industry', fn ($q) => $q->where('name', $like, $indSlugOrName));
         }
 
@@ -79,7 +79,7 @@ class JobSearchService
 
         if ($request->filled('skill_ids')) {
             $skillIds = array_filter(array_map('intval', (array) $request->input('skill_ids')));
-            if (!empty($skillIds)) {
+            if (! empty($skillIds)) {
                 $query->whereHas('skills', fn ($sq) => $sq->whereIn('skills.id', $skillIds));
             }
         }

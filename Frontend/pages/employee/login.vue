@@ -3,17 +3,17 @@
     <component
       :is="loginLayout"
       :company="company"
-      title="Welcome back to your employee portal"
-      subtitle="Sign in on your company domain to continue with the dashboard selected by your employer."
+      title="Welcome back to your candidate portal"
+      subtitle="Sign in on your company domain using your enabled login method."
     >
       <div>
-        <div class="mb-8 flex items-start justify-between gap-4">
+        <div class="mb-6 flex items-start justify-between gap-4">
           <div>
             <p
               class="text-xs font-semibold uppercase tracking-wider"
               :class="profile.mutedTextClass"
             >
-              Employee Login
+              Candidate Login
             </p>
             <h2 class="mt-1 text-2xl" :class="profile.headingClass">Continue your session</h2>
           </div>
@@ -26,6 +26,8 @@
           </NuxtLink>
         </div>
 
+        <SocialAuthButtons persona="employee" return-path="/employee/oauth-callback" />
+
         <div v-if="authError" class="mb-6" :class="errorBannerClass">
           {{ authError }}
         </div>
@@ -34,7 +36,16 @@
           {{ approvalNotice }}
         </div>
 
-        <form class="space-y-5" @submit.prevent="submitLogin">
+        <div
+          v-if="!authSettings.enable_email_password_login"
+          class="p-5 border text-sm"
+          :class="[profile.subPanelClass, profile.dividerClass, profile.bodyTextClass]"
+        >
+          Email &amp; password sign-in is disabled for {{ company?.name || 'this portal' }}. Use
+          Google or LinkedIn login above if enabled.
+        </div>
+
+        <form v-else class="space-y-5" @submit.prevent="submitLogin">
           <div>
             <label class="mb-1.5 block text-sm font-medium" :class="profile.bodyTextClass">
               Email address
@@ -126,13 +137,14 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
+import SocialAuthButtons from '~/components/portal/SocialAuthButtons.vue';
 
 definePageMeta({
   layout: false,
 });
 
 const route = useRoute();
-const { company, resolveThemeComponent } = useThemeConfig();
+const { company, authSettings, resolveThemeComponent } = useThemeConfig();
 const { login, loading, authError, token } = useEmployeeAuth();
 
 const {
@@ -187,6 +199,11 @@ const handleLoginResponse = async (response: any) => {
     return;
   }
 
+  if (response?.data?.needs_resume_onboarding) {
+    await navigateTo('/employee/onboarding-resume');
+    return;
+  }
+
   await navigateTo(safeRedirectTarget.value);
 };
 
@@ -216,6 +233,6 @@ const selectProfile = async (employeeProfileId: number) => {
 };
 
 useHead({
-  title: 'Employee Login',
+  title: 'Candidate Login',
 });
 </script>

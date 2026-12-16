@@ -19,6 +19,7 @@ class CommunicationController extends Controller
     public function emailTemplates()
     {
         $templates = EmailTemplate::whereNull('company_id')->orderBy('event_key')->get();
+
         return view('admin.communications.email-templates', compact('templates'));
     }
 
@@ -73,6 +74,7 @@ class CommunicationController extends Controller
     public function smsTemplates()
     {
         $templates = SmsTemplate::whereNull('company_id')->orderBy('event_key')->get();
+
         return view('admin.communications.sms-templates', compact('templates'));
     }
 
@@ -121,6 +123,7 @@ class CommunicationController extends Controller
     public function broadcasts()
     {
         $campaigns = BroadcastCampaign::whereNull('company_id')->latest('id')->paginate(15);
+
         return view('admin.communications.broadcasts', compact('campaigns'));
     }
 

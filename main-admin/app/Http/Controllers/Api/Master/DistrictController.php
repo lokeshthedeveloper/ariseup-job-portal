@@ -15,7 +15,7 @@ class DistrictController extends Controller
         $query = District::with('state');
 
         if ($request->filled('search')) {
-            $query->where('name', QueryHelper::likeOperator(), '%' . $request->input('search') . '%');
+            $query->where('name', QueryHelper::likeOperator(), '%'.$request->input('search').'%');
         }
 
         if ($request->filled('state_id')) {
@@ -63,7 +63,7 @@ class DistrictController extends Controller
     public function show($id): JsonResponse
     {
         $district = District::with('state.country')->find($id);
-        if (!$district) {
+        if (! $district) {
             return response()->json(['success' => false, 'message' => 'District not found'], 404);
         }
 
@@ -98,7 +98,7 @@ class DistrictController extends Controller
     public function update(Request $request, $id): JsonResponse
     {
         $district = District::find($id);
-        if (!$district) {
+        if (! $district) {
             return response()->json(['success' => false, 'message' => 'District not found'], 404);
         }
 
@@ -120,7 +120,7 @@ class DistrictController extends Controller
     public function toggleStatus($id): JsonResponse
     {
         $district = District::find($id);
-        if (!$district) {
+        if (! $district) {
             return response()->json(['success' => false, 'message' => 'District not found'], 404);
         }
 
@@ -136,7 +136,7 @@ class DistrictController extends Controller
     public function destroy($id): JsonResponse
     {
         $district = District::find($id);
-        if (!$district) {
+        if (! $district) {
             return response()->json(['success' => false, 'message' => 'District not found'], 404);
         }
 

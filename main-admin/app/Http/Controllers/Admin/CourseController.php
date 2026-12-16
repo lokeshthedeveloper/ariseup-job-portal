@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Education;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,8 @@ class CourseController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('description', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('description', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -50,6 +51,7 @@ class CourseController extends Controller
     public function create()
     {
         $educations = Education::where('status', 1)->orderBy('name')->get();
+
         return view('admin.courses.create', compact('educations'));
     }
 
@@ -76,8 +78,9 @@ class CourseController extends Controller
                 ->with('success', 'Course created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create course: ' . $e->getMessage());
+                ->with('error', 'Failed to create course: '.$e->getMessage());
         }
     }
 
@@ -87,6 +90,7 @@ class CourseController extends Controller
     public function show(Course $course)
     {
         $course->load('education');
+
         return view('admin.courses.show', compact('course'));
     }
 
@@ -96,6 +100,7 @@ class CourseController extends Controller
     public function edit(Course $course)
     {
         $educations = Education::where('status', 1)->orderBy('name')->get();
+
         return view('admin.courses.edit', compact('course', 'educations'));
     }
 
@@ -122,8 +127,9 @@ class CourseController extends Controller
                 ->with('success', 'Course updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update course: ' . $e->getMessage());
+                ->with('error', 'Failed to update course: '.$e->getMessage());
         }
     }
 
@@ -134,9 +140,10 @@ class CourseController extends Controller
     {
         try {
             $course->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -154,7 +161,8 @@ class CourseController extends Controller
                 ->with('success', 'Course deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete course: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete course: '.$e->getMessage());
         }
     }
 }

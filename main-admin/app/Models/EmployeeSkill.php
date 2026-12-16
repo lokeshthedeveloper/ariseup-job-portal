@@ -12,6 +12,8 @@ class EmployeeSkill extends Model
         'employee_profile_id',
         'skill_id',
         'skill_name',
+        'original_skill_name',
+        'normalization_status',
         'version',
         'experience_years',
         'experience_months',

@@ -102,7 +102,7 @@ class WalletController extends Controller
         $company = Company::findOrFail((int) $validated['company_id']);
         $wallet = $walletService->getOrCreateWallet($company->id, $company);
         $admin = Auth::guard('admin')->user();
-        $expiresAt = !empty($validated['expires_days']) ? now()->addDays((int) $validated['expires_days']) : null;
+        $expiresAt = ! empty($validated['expires_days']) ? now()->addDays((int) $validated['expires_days']) : null;
 
         try {
             if ($validated['direction'] === 'credit') {

@@ -18,7 +18,7 @@ class CompanyCommunicationController extends Controller
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $emailTemplates = EmailTemplate::where('company_id', $company->id)->orderBy('event_key')->get();
         $smsTemplates = SmsTemplate::where('company_id', $company->id)->orderBy('event_key')->get();
@@ -30,7 +30,7 @@ class CompanyCommunicationController extends Controller
     public function storeEmailTemplate(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'event_key' => 'required|string|max:80',
@@ -57,7 +57,7 @@ class CompanyCommunicationController extends Controller
     public function storeSmsTemplate(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'event_key' => 'required|string|max:80',
@@ -84,7 +84,7 @@ class CompanyCommunicationController extends Controller
     public function storeBroadcast(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'title' => 'required|string|max:200',

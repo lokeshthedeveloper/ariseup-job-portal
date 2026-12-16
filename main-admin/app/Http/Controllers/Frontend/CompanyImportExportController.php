@@ -24,13 +24,12 @@ class CompanyImportExportController extends Controller
         private readonly ResumeImportExportService $importExport,
         private readonly GmailImportService $gmailService,
         private readonly BillingAndQuotaService $billing,
-    ) {
-    }
+    ) {}
 
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $plan = $this->billing->effectivePlanForCompany($company);
         $gmailConnection = GmailConnection::where('company_id', $company->id)
@@ -66,6 +65,7 @@ class CompanyImportExportController extends Controller
 
         if ($format === 'xlsx') {
             $binary = $this->spreadsheet->buildXlsx($headers, $rows, 'Candidate Import Template');
+
             return response($binary, 200, [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'Content-Disposition' => 'attachment; filename="candidate-import-template.xlsx"',
@@ -84,7 +84,7 @@ class CompanyImportExportController extends Controller
     {
         $company = CompanyPortalContext::company();
         $actor = CompanyPortalContext::user();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $request->validate([
             'file' => 'required|file|max:20480',
@@ -92,7 +92,7 @@ class CompanyImportExportController extends Controller
 
         $file = $request->file('file');
         $ext = strtolower($file->getClientOriginalExtension());
-        if (!in_array($ext, ['csv', 'xlsx', 'txt'], true)) {
+        if (! in_array($ext, ['csv', 'xlsx', 'txt'], true)) {
             return back()->with('error', 'Please upload a valid .csv or .xlsx file.');
         }
 
@@ -106,7 +106,7 @@ class CompanyImportExportController extends Controller
         } catch (QuotaExceededException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
-            return back()->with('error', 'Failed to parse spreadsheet: ' . $e->getMessage());
+            return back()->with('error', 'Failed to parse spreadsheet: '.$e->getMessage());
         }
 
         return back()->with(
@@ -118,7 +118,7 @@ class CompanyImportExportController extends Controller
     public function confirmBatch(Request $request, ImportBatch $batch)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $batch->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $batch->company_id !== (int) $company->id, 404);
 
         if ($batch->source === 'gmail') {
             $selected = array_map('intval', (array) $request->input('selected_item_ids', []));
@@ -133,7 +133,7 @@ class CompanyImportExportController extends Controller
     public function retryBatch(ImportBatch $batch)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $batch->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $batch->company_id !== (int) $company->id, 404);
 
         $this->importExport->retryFailedItems($batch);
 
@@ -143,7 +143,7 @@ class CompanyImportExportController extends Controller
     public function retryItem(Request $request, ImportItem $item)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $item->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $item->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'candidate_name' => 'required|string|max:180',
@@ -160,7 +160,7 @@ class CompanyImportExportController extends Controller
     {
         $company = CompanyPortalContext::company();
         $actor = CompanyPortalContext::user();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         try {
             $this->gmailService->authorizeGmailImport($company, $actor);
@@ -178,7 +178,7 @@ class CompanyImportExportController extends Controller
     {
         $company = CompanyPortalContext::company();
         $actor = CompanyPortalContext::user();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $expectedState = (string) session()->pull('gmail_oauth_state', '');
         if ($expectedState !== '' && ! hash_equals($expectedState, (string) $request->query('state', ''))) {
@@ -208,14 +208,14 @@ class CompanyImportExportController extends Controller
     {
         $company = CompanyPortalContext::company();
         $actor = CompanyPortalContext::user();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $connection = GmailConnection::where('company_id', $company->id)
             ->where('is_active', true)
             ->latest('id')
             ->first();
 
-        if (!$connection) {
+        if (! $connection) {
             return back()->with('error', 'Connect a Gmail account first.');
         }
 
@@ -241,7 +241,7 @@ class CompanyImportExportController extends Controller
     public function gmailDisconnect(GmailConnection $connection)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $connection->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $connection->company_id !== (int) $company->id, 404);
 
         $this->gmailService->disconnect($connection);
 
@@ -252,7 +252,7 @@ class CompanyImportExportController extends Controller
     {
         $company = CompanyPortalContext::company();
         $actor = CompanyPortalContext::user();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'format' => 'required|in:csv,xlsx',
@@ -280,7 +280,7 @@ class CompanyImportExportController extends Controller
     public function downloadExport(ExportLog $exportLog)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $exportLog->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $exportLog->company_id !== (int) $company->id, 404);
 
         try {
             $this->importExport->authorizeExport($company, CompanyPortalContext::user());
@@ -288,18 +288,18 @@ class CompanyImportExportController extends Controller
             abort(403, $e->getMessage());
         }
 
-        abort_if(!$exportLog->file_path || !Storage::disk('local')->exists($exportLog->file_path), 404);
+        abort_if(! $exportLog->file_path || ! Storage::disk('local')->exists($exportLog->file_path), 404);
 
         return Storage::disk('local')->download(
             $exportLog->file_path,
-            'candidates-export-' . $exportLog->id . '.' . $exportLog->format
+            'candidates-export-'.$exportLog->id.'.'.$exportLog->format
         );
     }
 
     public function updateExportSettings(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'allow_candidate_export' => 'nullable|boolean',

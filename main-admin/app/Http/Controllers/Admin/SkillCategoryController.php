@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SkillCategory;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ class SkillCategoryController extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+            $query->where('name', QueryHelper::likeOperator(), "%{$search}%");
         }
 
         // Status filter
@@ -61,8 +62,9 @@ class SkillCategoryController extends Controller
                 ->with('success', 'Skill category created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create skill category: ' . $e->getMessage());
+                ->with('error', 'Failed to create skill category: '.$e->getMessage());
         }
     }
 
@@ -72,6 +74,7 @@ class SkillCategoryController extends Controller
     public function show(SkillCategory $skillCategory)
     {
         $skillCategory->load('skills');
+
         return view('admin.skill-categories.show', compact('skillCategory'));
     }
 
@@ -89,7 +92,7 @@ class SkillCategoryController extends Controller
     public function update(Request $request, SkillCategory $skillCategory)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:skill_categories,name,' . $skillCategory->id . ',id,deleted_at,NULL',
+            'name' => 'required|string|max:255|unique:skill_categories,name,'.$skillCategory->id.',id,deleted_at,NULL',
             'status' => 'required|in:0,1',
         ]);
 
@@ -104,8 +107,9 @@ class SkillCategoryController extends Controller
                 ->with('success', 'Skill category updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update skill category: ' . $e->getMessage());
+                ->with('error', 'Failed to update skill category: '.$e->getMessage());
         }
     }
 
@@ -116,9 +120,10 @@ class SkillCategoryController extends Controller
     {
         try {
             $skillCategory->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -141,7 +146,8 @@ class SkillCategoryController extends Controller
                 ->with('success', 'Skill category deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete skill category: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete skill category: '.$e->getMessage());
         }
     }
 }

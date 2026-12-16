@@ -159,7 +159,7 @@ class WalletLedgerService
                     'related_type' => $related?->getMorphClass(),
                     'related_id' => $related?->getKey(),
                     'idempotency_key' => $idempotencyKey,
-                    'reference' => 'CRD-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6)),
+                    'reference' => 'CRD-'.now()->format('YmdHis').'-'.strtoupper(Str::random(6)),
                     'description' => $description,
                     'expires_at' => $expiresAt,
                     'metadata' => $metadata,
@@ -257,7 +257,7 @@ class WalletLedgerService
                     'related_type' => $related?->getMorphClass(),
                     'related_id' => $related?->getKey(),
                     'idempotency_key' => $idempotencyKey,
-                    'reference' => 'DEB-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6)),
+                    'reference' => 'DEB-'.now()->format('YmdHis').'-'.strtoupper(Str::random(6)),
                     'description' => $description,
                     'metadata' => array_merge($metadata, ['buckets_consumed' => $consumedBuckets]),
                 ]);
@@ -359,7 +359,7 @@ class WalletLedgerService
                 actor: $actor,
                 related: $recipient,
                 idempotencyKey: $debitKey,
-                description: $notes ?: "Allocated {$amount} {$unit} credits to recruiter #" . $recipient->getKey(),
+                description: $notes ?: "Allocated {$amount} {$unit} credits to recruiter #".$recipient->getKey(),
             );
 
             $creditTxn = $this->credit(
@@ -387,7 +387,7 @@ class WalletLedgerService
     public function grantPlanCreditsForSubscription(Company $company, Subscription $subscription): void
     {
         $plan = $subscription->plan;
-        if (!$plan) {
+        if (! $plan) {
             return;
         }
 
@@ -468,7 +468,7 @@ class WalletLedgerService
             DB::transaction(function () use ($lot, $allowRollover, $maxRollover, &$expiredLots) {
                 /** @var CreditAllocation $lockedLot */
                 $lockedLot = CreditAllocation::whereKey($lot->id)->lockForUpdate()->first();
-                if (!$lockedLot || $lockedLot->status !== CreditAllocation::STATUS_ACTIVE || (float) $lockedLot->remaining_amount <= 0) {
+                if (! $lockedLot || $lockedLot->status !== CreditAllocation::STATUS_ACTIVE || (float) $lockedLot->remaining_amount <= 0) {
                     return;
                 }
 
@@ -629,7 +629,7 @@ class WalletLedgerService
             'new_balance' => $next,
             'related_type' => CreditAllocation::class,
             'related_id' => $lot->id,
-            'reference' => 'EXP-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6)),
+            'reference' => 'EXP-'.now()->format('YmdHis').'-'.strtoupper(Str::random(6)),
             'description' => $reason,
         ]);
     }
@@ -650,7 +650,7 @@ class WalletLedgerService
         } elseif ($unit === Wallet::UNIT_SMS) {
             $wallet->sms_credits = (int) $wallet->sms_credits + (int) round($amount);
         } else {
-            $column = $bucket . '_credits';
+            $column = $bucket.'_credits';
             $wallet->{$column} = round((float) $wallet->{$column} + $amount, 2);
             $wallet->total_credits = $wallet->recalculateTotalCredits();
         }
@@ -666,7 +666,7 @@ class WalletLedgerService
         } elseif ($unit === Wallet::UNIT_SMS) {
             $wallet->sms_credits = max(0, (int) $wallet->sms_credits - (int) round($amount));
         } else {
-            $column = $bucket . '_credits';
+            $column = $bucket.'_credits';
             $availInBucket = (float) $wallet->{$column};
             $fromBucket = min($availInBucket, $amount);
             $wallet->{$column} = round($availInBucket - $fromBucket, 2);
@@ -677,7 +677,7 @@ class WalletLedgerService
                     if ($leftover <= 0) {
                         break;
                     }
-                    $col = $fallbackBucket . '_credits';
+                    $col = $fallbackBucket.'_credits';
                     $avail = (float) $wallet->{$col};
                     $take = min($avail, $leftover);
                     $wallet->{$col} = round($avail - $take, 2);

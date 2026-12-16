@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 class RoleController extends Controller
 {
-    public function __construct(private readonly FeatureAuthorizationService $authService)
-    {
-    }
+    public function __construct(private readonly FeatureAuthorizationService $authService) {}
 
     public function index()
     {

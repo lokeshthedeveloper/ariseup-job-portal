@@ -10,11 +10,15 @@ class CompanyEmployee extends Model
     protected $table = 'company_employee';
 
     public const STATUS_ACTIVE = 1;
+
     public const STATUS_REVOKED = 0;
 
     public const APPROVAL_PENDING = 'pending';
+
     public const APPROVAL_APPROVED = 'approved';
+
     public const APPROVAL_REJECTED = 'rejected';
+
     public const APPROVAL_SUSPENDED = 'suspended';
 
     protected $fillable = [
@@ -22,6 +26,7 @@ class CompanyEmployee extends Model
         'employee_id',
         'employer_id',
         'employee_profile_id',
+        'membership_role',
         'employee_code',
         'public_slug',
         'profile_visibility',
@@ -87,7 +92,7 @@ class CompanyEmployee extends Model
     public function isSuspended(): bool
     {
         return $this->approval_status === self::APPROVAL_SUSPENDED
-            || ((int) $this->status === self::STATUS_REVOKED && !in_array($this->approval_status, [self::APPROVAL_PENDING, self::APPROVAL_REJECTED], true));
+            || ((int) $this->status === self::STATUS_REVOKED && ! in_array($this->approval_status, [self::APPROVAL_PENDING, self::APPROVAL_REJECTED], true));
     }
 
     public function scopeApproved($query)

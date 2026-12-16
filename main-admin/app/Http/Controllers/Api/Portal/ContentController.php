@@ -13,6 +13,7 @@ use App\Models\TenantBlog;
 use App\Models\TenantPage;
 use App\Models\TenantPricingItem;
 use App\Services\FeatureAuthorizationService;
+use App\Support\MediaUrl;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,13 +23,12 @@ class ContentController extends Controller
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function pages(): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'cms_pages')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'cms_pages')) {
             return response()->json(['success' => true, 'data' => []]);
         }
 
@@ -55,7 +55,7 @@ class ContentController extends Controller
             ->where('slug', $slug)
             ->first();
 
-        if (!$page) {
+        if (! $page) {
             return response()->json([
                 'success' => false,
                 'message' => 'Page not found.',
@@ -69,7 +69,7 @@ class ContentController extends Controller
                 'title' => $page->title,
                 'slug' => $page->slug,
                 'content' => $page->content,
-                'featured_image' => \App\Support\MediaUrl::url($page->featured_image),
+                'featured_image' => MediaUrl::url($page->featured_image),
                 'meta_title' => $page->meta_title,
                 'meta_description' => $page->meta_description,
                 'updated_at' => $page->updated_at?->toIso8601String(),
@@ -80,7 +80,7 @@ class ContentController extends Controller
     public function blogs(Request $request): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'blogs')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'blogs')) {
             return response()->json(['success' => false, 'message' => 'Blogs module is not enabled on this portal.'], 403);
         }
 
@@ -104,7 +104,7 @@ class ContentController extends Controller
             'tags' => $blog->tags ?? [],
             'excerpt' => $blog->excerpt,
             'author_name' => $blog->author_name ?? $company->name,
-            'featured_image' => \App\Support\MediaUrl::url($blog->featured_image),
+            'featured_image' => MediaUrl::url($blog->featured_image),
             'published_at' => $blog->published_at?->toIso8601String() ?? $blog->created_at?->toIso8601String(),
         ]);
 
@@ -117,7 +117,7 @@ class ContentController extends Controller
     public function showBlog(string $slug): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'blogs')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'blogs')) {
             return response()->json(['success' => false, 'message' => 'Blogs module is not enabled on this portal.'], 403);
         }
 
@@ -127,7 +127,7 @@ class ContentController extends Controller
             ->where('slug', $slug)
             ->first();
 
-        if (!$blog) {
+        if (! $blog) {
             return response()->json(['success' => false, 'message' => 'Blog post not found.'], 404);
         }
 
@@ -142,7 +142,7 @@ class ContentController extends Controller
                 'excerpt' => $blog->excerpt,
                 'content' => $blog->content,
                 'author_name' => $blog->author_name ?? $company->name,
-                'featured_image' => \App\Support\MediaUrl::url($blog->featured_image),
+                'featured_image' => MediaUrl::url($blog->featured_image),
                 'meta_title' => $blog->meta_title,
                 'meta_description' => $blog->meta_description,
                 'published_at' => $blog->published_at?->toIso8601String() ?? $blog->created_at?->toIso8601String(),
@@ -153,7 +153,7 @@ class ContentController extends Controller
     public function pricing(Request $request): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'pricing_list')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'pricing_list')) {
             return response()->json(['success' => false, 'message' => 'Pricing showcase is not enabled on this portal.'], 403);
         }
 
@@ -176,7 +176,7 @@ class ContentController extends Controller
     public function resumeServices(): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'resume_writing_service')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'resume_writing_service')) {
             return response()->json(['success' => false, 'message' => 'Resume writing services are not enabled on this portal.'], 403);
         }
 
@@ -217,7 +217,7 @@ class ContentController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Your message has been sent to ' . $company->name . '.',
+            'message' => 'Your message has been sent to '.$company->name.'.',
             'data' => ['id' => $inquiry->id],
         ], 201);
     }
@@ -246,7 +246,7 @@ class ContentController extends Controller
     public function createResumeOrder(Request $request, int $serviceId): JsonResponse
     {
         $company = $this->tenantContext->company();
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'resume_writing_service')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'resume_writing_service')) {
             return response()->json(['success' => false, 'message' => 'Resume writing services are not enabled.'], 403);
         }
 
@@ -270,7 +270,7 @@ class ContentController extends Controller
 
         $uploadedPath = null;
         if ($request->hasFile('resume_file')) {
-            $uploadedPath = $request->file('resume_file')->store('resume-orders/' . $company->id, 'public');
+            $uploadedPath = $request->file('resume_file')->store('resume-orders/'.$company->id, 'public');
         }
 
         $order = ResumeServiceOrder::create([

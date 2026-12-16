@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -64,7 +65,7 @@ return new class extends Migration
             $table->string('company_video')->nullable();
             $table->text('application_process')->nullable();
             $table->text('legal_information')->nullable();
-            
+
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->softDeletes();
@@ -78,6 +79,6 @@ return new class extends Migration
     {
         // Use CASCADE to handle FK constraints from dependent tables (e.g. company_themes)
         // This is necessary for PostgreSQL which enforces referential integrity strictly.
-        \Illuminate\Support\Facades\DB::statement('DROP TABLE IF EXISTS companies CASCADE');
+        DB::statement('DROP TABLE IF EXISTS companies CASCADE');
     }
 };

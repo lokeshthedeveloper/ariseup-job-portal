@@ -17,8 +17,7 @@ class WalletController extends Controller
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly WalletLedgerService $walletService,
-    ) {
-    }
+    ) {}
 
     public function show(Request $request): JsonResponse
     {

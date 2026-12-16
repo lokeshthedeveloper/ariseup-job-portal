@@ -12,6 +12,7 @@ use App\Services\CompanyPortalContext;
 use App\Services\FeatureAuthorizationService;
 use App\Services\ThemeConfigBuilderService;
 use App\Support\CompanyResolver;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -72,9 +73,9 @@ class CompanyThemeController extends Controller
             ]
         );
 
-        $faviconPreviewUrl = \App\Support\MediaUrl::url($tenantSetting->favicon_path);
+        $faviconPreviewUrl = MediaUrl::url($tenantSetting->favicon_path);
         $logoPreviewUrl = $company->logo_url;
-        $homeBannerPreviewUrl = \App\Support\MediaUrl::url($tenantSetting->home_banner_image);
+        $homeBannerPreviewUrl = MediaUrl::url($tenantSetting->home_banner_image);
 
         $actor = CompanyPortalContext::user();
         $canEdit = ! ($actor instanceof CompanyUser) || $authService->actorCan($actor, 'theme_branding.edit', $company->id);
@@ -353,7 +354,7 @@ class CompanyThemeController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Favicon updated successfully.',
-            'favicon_url' => \App\Support\MediaUrl::url($path),
+            'favicon_url' => MediaUrl::url($path),
         ]);
     }
 
@@ -452,7 +453,7 @@ class CompanyThemeController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Home banner image updated successfully.',
-            'home_banner_url' => \App\Support\MediaUrl::url($path),
+            'home_banner_url' => MediaUrl::url($path),
         ]);
     }
 

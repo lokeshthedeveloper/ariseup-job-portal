@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\City;
-use App\Models\State;
 use App\Models\Country;
+use App\Models\State;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +23,7 @@ class CityController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -59,6 +60,7 @@ class CityController extends Controller
     {
         $allStates = State::where('status', 1)->orderBy('name')->get();
         $countries = Country::where('status', 1)->orderBy('name')->get();
+
         return view('admin.cities.create', compact('allStates', 'countries'));
     }
 
@@ -85,8 +87,9 @@ class CityController extends Controller
                 ->with('success', 'City created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create city: ' . $e->getMessage());
+                ->with('error', 'Failed to create city: '.$e->getMessage());
         }
     }
 
@@ -96,6 +99,7 @@ class CityController extends Controller
     public function show(City $city)
     {
         $city->load('state.country');
+
         return view('admin.cities.show', compact('city'));
     }
 
@@ -106,6 +110,7 @@ class CityController extends Controller
     {
         $states = State::where('status', 1)->orderBy('name')->get();
         $countries = Country::where('status', 1)->orderBy('name')->get();
+
         return view('admin.cities.edit', compact('city', 'states', 'countries'));
     }
 
@@ -131,8 +136,9 @@ class CityController extends Controller
                 ->with('success', 'City updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update city: ' . $e->getMessage());
+                ->with('error', 'Failed to update city: '.$e->getMessage());
         }
     }
 
@@ -143,9 +149,10 @@ class CityController extends Controller
     {
         try {
             $city->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -163,7 +170,8 @@ class CityController extends Controller
                 ->with('success', 'City deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete city: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete city: '.$e->getMessage());
         }
     }
 }

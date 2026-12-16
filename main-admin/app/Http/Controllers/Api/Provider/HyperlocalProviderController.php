@@ -23,8 +23,7 @@ class HyperlocalProviderController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly HyperlocalService $hyperlocalService,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function dashboard(Request $request): JsonResponse
     {
@@ -44,6 +43,7 @@ class HyperlocalProviderController extends Controller
             ->get()
             ->map(function (ServiceContactRequest $r) {
                 $accepted = $r->status === ServiceContactRequest::STATUS_ACCEPTED;
+
                 return [
                     'id' => $r->id,
                     'request_kind' => $r->request_kind,
@@ -52,7 +52,7 @@ class HyperlocalProviderController extends Controller
                     'message' => $r->message,
                     'helper_name' => $accepted || $r->serviceProfile?->profile_visibility === 'public'
                         ? $r->targetEmployee?->fullname
-                        : 'Verified Helper #' . $r->seeker_service_profile_id,
+                        : 'Verified Helper #'.$r->seeker_service_profile_id,
                     'helper_phone' => $accepted ? $r->targetEmployee?->mobile_number : null,
                     'category' => $r->serviceProfile?->primaryCategory,
                     'created_at' => $r->created_at?->toIso8601String(),
@@ -95,7 +95,7 @@ class HyperlocalProviderController extends Controller
 
         $reason = $profile->profile_visibility === 'private'
             ? 'private_profile'
-            : (!$profile->isWithinShiftWindow() ? 'after_hours' : 'direct_booking');
+            : (! $profile->isWithinShiftWindow() ? 'after_hours' : 'direct_booking');
 
         $req = ServiceContactRequest::create([
             'company_id' => $company->id,
@@ -146,7 +146,7 @@ class HyperlocalProviderController extends Controller
             'display_company_name' => $employer->company_name ?: $employer->fullname,
             'title' => $validated['title'],
             'title_hi' => $validated['title_hi'] ?? null,
-            'slug' => Str::slug($validated['title']) . '-' . strtolower(Str::random(6)),
+            'slug' => Str::slug($validated['title']).'-'.strtolower(Str::random(6)),
             'posting_tier' => 'free',
             'employment_type' => 'walk_in',
             'work_mode' => 'office',
@@ -184,11 +184,11 @@ class HyperlocalProviderController extends Controller
 
     private function guard(?Company $company): ?JsonResponse
     {
-        if (!$company || !$this->hyperlocalService->isHyperlocalEnabled($company)) {
+        if (! $company || ! $this->hyperlocalService->isHyperlocalEnabled($company)) {
             return response()->json(['success' => false, 'message' => 'Hyperlocal mode is disabled on this portal.'], 403);
         }
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'hyperlocal_services')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'hyperlocal_services')) {
             return response()->json(['success' => false, 'message' => 'Hyperlocal feature is locked by portal plan.'], 403);
         }
 

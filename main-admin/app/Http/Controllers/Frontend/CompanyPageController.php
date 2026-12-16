@@ -17,7 +17,7 @@ class CompanyPageController extends Controller
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $pages = TenantPage::query()
             ->where('company_id', $company->id)
@@ -31,7 +31,7 @@ class CompanyPageController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         return view('company.pages.form', ['page' => null, 'company' => $company]);
     }
@@ -39,7 +39,7 @@ class CompanyPageController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $slug = Str::slug((string) ($request->input('slug') ?: $request->input('title')));
         $request->merge(['slug' => $slug]);
@@ -63,7 +63,7 @@ class CompanyPageController extends Controller
         ]);
 
         $imagePath = $request->hasFile('featured_image')
-            ? $request->file('featured_image')->store('tenants/' . $company->id . '/pages', 'public')
+            ? $request->file('featured_image')->store('tenants/'.$company->id.'/pages', 'public')
             : null;
 
         $page = TenantPage::create([
@@ -89,7 +89,7 @@ class CompanyPageController extends Controller
     public function edit(TenantPage $page)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $page->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $page->company_id !== (int) $company->id, 404);
 
         return view('company.pages.form', compact('page', 'company'));
     }
@@ -97,7 +97,7 @@ class CompanyPageController extends Controller
     public function update(Request $request, TenantPage $page)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $page->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $page->company_id !== (int) $company->id, 404);
 
         $slug = Str::slug((string) ($request->input('slug') ?: $request->input('title')));
         $request->merge(['slug' => $slug]);
@@ -125,7 +125,7 @@ class CompanyPageController extends Controller
             if ($imagePath) {
                 Storage::disk('public')->delete($imagePath);
             }
-            $imagePath = $request->file('featured_image')->store('tenants/' . $company->id . '/pages', 'public');
+            $imagePath = $request->file('featured_image')->store('tenants/'.$company->id.'/pages', 'public');
         }
 
         $page->update([
@@ -150,7 +150,7 @@ class CompanyPageController extends Controller
     public function destroy(TenantPage $page)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $page->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $page->company_id !== (int) $company->id, 404);
 
         $page->delete();
         app(CompanyResolver::class)->clearCacheForCompany($company);

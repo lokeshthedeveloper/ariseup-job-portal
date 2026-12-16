@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('wallets')) {
+        if (! Schema::hasTable('wallets')) {
             Schema::create('wallets', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->nullable()->constrained('companies')->cascadeOnDelete();
@@ -33,7 +33,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('credit_transactions')) {
+        if (! Schema::hasTable('credit_transactions')) {
             Schema::create('credit_transactions', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->nullable()->constrained('companies')->nullOnDelete();
@@ -61,7 +61,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('credit_allocations')) {
+        if (! Schema::hasTable('credit_allocations')) {
             Schema::create('credit_allocations', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -86,7 +86,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('credit_rules')) {
+        if (! Schema::hasTable('credit_rules')) {
             Schema::create('credit_rules', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->nullable()->constrained('companies')->cascadeOnDelete();
@@ -103,7 +103,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('credit_policies')) {
+        if (! Schema::hasTable('credit_policies')) {
             Schema::create('credit_policies', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->nullable()->constrained('companies')->cascadeOnDelete();
@@ -121,7 +121,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('usage_transactions')) {
+        if (! Schema::hasTable('usage_transactions')) {
             Schema::create('usage_transactions', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();

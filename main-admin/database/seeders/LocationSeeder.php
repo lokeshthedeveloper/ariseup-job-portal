@@ -34,8 +34,9 @@ class LocationSeeder extends Seeder
 
     private function importCsv($path, $table)
     {
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             $this->command->error("File not found: $path");
+
             return;
         }
 
@@ -60,7 +61,7 @@ class LocationSeeder extends Seeder
             }
         }
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $this->insertNewRows($table, $data);
         }
 
@@ -72,12 +73,12 @@ class LocationSeeder extends Seeder
     {
         $chunkIds = array_column($data, 'id');
         $existingIds = DB::table($table)->whereIn('id', $chunkIds)->pluck('id')->toArray();
-        
+
         $newRows = array_filter($data, function ($row) use ($existingIds) {
-            return !in_array($row['id'], $existingIds);
+            return ! in_array($row['id'], $existingIds);
         });
 
-        if (!empty($newRows)) {
+        if (! empty($newRows)) {
             DB::table($table)->insert(array_values($newRows));
         }
     }

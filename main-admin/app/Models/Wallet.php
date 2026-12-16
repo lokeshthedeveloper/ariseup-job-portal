@@ -10,13 +10,19 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class Wallet extends Model
 {
     public const BUCKET_SUBSCRIPTION = 'subscription';
+
     public const BUCKET_PURCHASED = 'purchased';
+
     public const BUCKET_REWARD = 'reward';
+
     public const BUCKET_PROMOTIONAL = 'promotional';
+
     public const BUCKET_ALLOCATED = 'allocated';
 
     public const UNIT_RESUME = 'resume';
+
     public const UNIT_EMAIL = 'email';
+
     public const UNIT_SMS = 'sms';
 
     protected $fillable = [

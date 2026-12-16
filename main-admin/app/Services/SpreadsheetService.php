@@ -104,41 +104,41 @@ class SpreadsheetService
             $rowNumber = $rIdx + 1;
             $cellsXml = '';
             foreach (array_values($rowValues) as $cIdx => $cellValue) {
-                $colRef = $this->columnLetters($cIdx + 1) . $rowNumber;
+                $colRef = $this->columnLetters($cIdx + 1).$rowNumber;
                 $escaped = htmlspecialchars((string) ($cellValue ?? ''), ENT_XML1 | ENT_QUOTES, 'UTF-8');
-                $cellsXml .= '<c r="' . $colRef . '" t="inlineStr"><is><t>' . $escaped . '</t></is></c>';
+                $cellsXml .= '<c r="'.$colRef.'" t="inlineStr"><is><t>'.$escaped.'</t></is></c>';
             }
-            $sheetRowsXml .= '<row r="' . $rowNumber . '">' . $cellsXml . '</row>';
+            $sheetRowsXml .= '<row r="'.$rowNumber.'">'.$cellsXml.'</row>';
         }
 
         $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '</Types>';
+            .'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            .'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            .'<Default Extension="xml" ContentType="application/xml"/>'
+            .'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            .'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            .'</Types>';
 
         $rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-            . '</Relationships>';
+            .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            .'</Relationships>';
 
         $workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
-            . 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets><sheet name="' . $safeSheet . '" sheetId="1" r:id="rId1"/></sheets>'
-            . '</workbook>';
+            .'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            .'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            .'<sheets><sheet name="'.$safeSheet.'" sheetId="1" r:id="rId1"/></sheets>'
+            .'</workbook>';
 
         $workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '</Relationships>';
+            .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            .'</Relationships>';
 
         $sheet1 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<sheetData>' . $sheetRowsXml . '</sheetData>'
-            . '</worksheet>';
+            .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<sheetData>'.$sheetRowsXml.'</sheetData>'
+            .'</worksheet>';
 
         return $this->packZipEntries([
             '[Content_Types].xml' => $contentTypes,
@@ -201,7 +201,7 @@ class SpreadsheetService
         }
 
         $sheetXmlString = $entries['xl/worksheets/sheet1.xml'] ?? null;
-        if (!$sheetXmlString) {
+        if (! $sheetXmlString) {
             foreach ($entries as $path => $content) {
                 if (str_starts_with($path, 'xl/worksheets/sheet') && str_ends_with($path, '.xml')) {
                     $sheetXmlString = $content;
@@ -210,12 +210,12 @@ class SpreadsheetService
             }
         }
 
-        if (!$sheetXmlString) {
+        if (! $sheetXmlString) {
             return [];
         }
 
         $sheetXml = @simplexml_load_string($sheetXmlString);
-        if (!$sheetXml || !isset($sheetXml->sheetData->row)) {
+        if (! $sheetXml || ! isset($sheetXml->sheetData->row)) {
             return [];
         }
 
@@ -281,7 +281,7 @@ class SpreadsheetService
         $letters = '';
         while ($index > 0) {
             $mod = ($index - 1) % 26;
-            $letters = chr(65 + $mod) . $letters;
+            $letters = chr(65 + $mod).$letters;
             $index = (int) (($index - 1) / 26);
         }
 
@@ -302,7 +302,7 @@ class SpreadsheetService
     /**
      * Pack entries into a valid STORE PKZIP archive.
      *
-     * @param array<string, string> $files
+     * @param  array<string, string>  $files
      */
     private function packZipEntries(array $files): string
     {
@@ -352,8 +352,8 @@ class SpreadsheetService
                 $offset     // local header offset
             );
 
-            $localData .= $localHeader . $name . $content;
-            $centralDir .= $centralHeader . $name;
+            $localData .= $localHeader.$name.$content;
+            $centralDir .= $centralHeader.$name;
             $offset += strlen($localHeader) + $nameLen + $len;
             $count++;
         }
@@ -370,7 +370,7 @@ class SpreadsheetService
             0
         );
 
-        return $localData . $centralDir . $eocd;
+        return $localData.$centralDir.$eocd;
     }
 
     /**
@@ -392,7 +392,7 @@ class SpreadsheetService
                         break;
                     }
                     $cd = unpack('Vsig/vverMade/vverNeed/vflag/vmethod/vmtime/vmdate/Vcrc/Vcsize/Vusize/vnamelen/vextralen/vcommentlen/vdisk/vintern/Vextern/Voffset', substr($binary, $pos, 46));
-                    if (!$cd) {
+                    if (! $cd) {
                         break;
                     }
                     $name = substr($binary, $pos + 46, $cd['namelen']);
@@ -403,7 +403,7 @@ class SpreadsheetService
                         continue;
                     }
                     $lh = unpack('Vsig/vver/vflag/vmethod/vmtime/vmdate/Vcrc/Vcsize/Vusize/vnamelen/vextralen', substr($binary, $lhOffset, 30));
-                    if (!$lh) {
+                    if (! $lh) {
                         continue;
                     }
                     $dataStart = $lhOffset + 30 + $lh['namelen'] + $lh['extralen'];
@@ -416,7 +416,7 @@ class SpreadsheetService
                     $entries[$name] = $decoded;
                 }
 
-                if (!empty($entries)) {
+                if (! empty($entries)) {
                     return $entries;
                 }
             }
@@ -427,7 +427,7 @@ class SpreadsheetService
         $length = strlen($binary);
         while (($pos = strpos($binary, "PK\x03\x04", $offset)) !== false && $pos + 30 <= $length) {
             $header = unpack('vversion/vflag/vmethod/vmtime/vmdate/Vcrc/Vcsize/Vusize/vnamelen/vextralen', substr($binary, $pos + 4, 26));
-            if (!$header) {
+            if (! $header) {
                 break;
             }
             $nameStart = $pos + 30;

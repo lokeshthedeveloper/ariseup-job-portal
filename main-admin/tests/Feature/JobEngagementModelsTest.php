@@ -14,7 +14,6 @@ use App\Models\InterviewLimit;
 use App\Models\JobApplication;
 use App\Models\JobEngagement;
 use App\Models\JobPosting;
-use App\Models\ServiceMilestone;
 use App\Services\AtsWorkflowService;
 use App\Services\FeatureAuthorizationService;
 use App\Services\JobEngagementService;
@@ -106,7 +105,7 @@ class JobEngagementModelsTest extends TestCase
 
         $headers = [
             'X-Portal-Hostname' => 'engage-p6.local',
-            'Authorization' => 'Bearer ' . $login->json('data.token'),
+            'Authorization' => 'Bearer '.$login->json('data.token'),
         ];
 
         return [$company, $employer, $membership, $headers];
@@ -182,12 +181,12 @@ class JobEngagementModelsTest extends TestCase
         ])->assertStatus(422)->assertJsonPath('error_code', 'INTERVIEW_LIMIT_REACHED');
 
         // Reschedule iv1 under count_once -> does not fail cap!
-        $this->withHeaders($headers)->postJson('/api/employer/ats/interviews/' . $iv1->json('data.id') . '/reschedule', [
+        $this->withHeaders($headers)->postJson('/api/employer/ats/interviews/'.$iv1->json('data.id').'/reschedule', [
             'scheduled_at' => now()->addDays(4)->toIso8601String(),
         ])->assertOk();
 
         // Cancel iv2 under refund_slot -> frees 1 slot so new interview succeeds!
-        $this->withHeaders($headers)->postJson('/api/employer/ats/interviews/' . $iv2->json('data.id') . '/cancel', [
+        $this->withHeaders($headers)->postJson('/api/employer/ats/interviews/'.$iv2->json('data.id').'/cancel', [
             'reason' => 'Candidate postponed',
         ])->assertOk();
 

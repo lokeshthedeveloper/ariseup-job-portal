@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDepartmentRequest;
 use App\Http\Requests\UpdateDepartmentRequest;
 use App\Models\Department;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ class DepartmentController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -49,7 +50,8 @@ class DepartmentController extends Controller
                 'data' => $departments,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching departments: ' . $e->getMessage());
+            Log::error('Error fetching departments: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve departments',
@@ -74,7 +76,8 @@ class DepartmentController extends Controller
                 'data' => $departments,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active departments: ' . $e->getMessage());
+            Log::error('Error fetching active departments: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active departments',
@@ -102,7 +105,8 @@ class DepartmentController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating department: ' . $e->getMessage());
+            Log::error('Error creating department: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create department',
@@ -124,13 +128,14 @@ class DepartmentController extends Controller
                 'message' => 'Department retrieved successfully',
                 'data' => $department,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching department: ' . $e->getMessage());
+            Log::error('Error fetching department: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve department',
@@ -157,15 +162,17 @@ class DepartmentController extends Controller
                 'message' => 'Department updated successfully',
                 'data' => $department->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating department: ' . $e->getMessage());
+            Log::error('Error updating department: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update department',
@@ -192,15 +199,17 @@ class DepartmentController extends Controller
                 'message' => 'Department status updated successfully',
                 'data' => $department->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling department status: ' . $e->getMessage());
+            Log::error('Error toggling department status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update department status',
@@ -226,15 +235,17 @@ class DepartmentController extends Controller
                 'success' => true,
                 'message' => 'Department deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Department not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting department: ' . $e->getMessage());
+            Log::error('Error deleting department: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete department',

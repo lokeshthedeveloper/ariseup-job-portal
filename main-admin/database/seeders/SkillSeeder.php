@@ -32,18 +32,20 @@ class SkillSeeder extends Seeder
     {
         $path = database_path('seeders/data/skill_categories.csv');
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             if (isset($this->command)) {
                 $this->command->error("File not found: $path");
             }
+
             return;
         }
 
         $file = fopen($path, 'r');
         $headers = fgetcsv($file);
 
-        if (!$headers) {
+        if (! $headers) {
             fclose($file);
+
             return;
         }
 
@@ -72,19 +74,19 @@ class SkillSeeder extends Seeder
 
         fclose($file);
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $chunkIds = array_column($data, 'id');
             $existingIds = DB::table('skill_categories')->whereIn('id', $chunkIds)->pluck('id')->toArray();
             $existingIdsMap = array_flip($existingIds);
 
             $newRows = [];
             foreach ($data as $row) {
-                if (!isset($existingIdsMap[$row['id']])) {
+                if (! isset($existingIdsMap[$row['id']])) {
                     $newRows[] = $row;
                 }
             }
 
-            if (!empty($newRows)) {
+            if (! empty($newRows)) {
                 DB::table('skill_categories')->insert($newRows);
             }
         }
@@ -101,18 +103,20 @@ class SkillSeeder extends Seeder
     {
         $path = database_path('seeders/data/skills.csv');
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             if (isset($this->command)) {
                 $this->command->error("File not found: $path");
             }
+
             return;
         }
 
         $file = fopen($path, 'r');
         $headers = fgetcsv($file);
 
-        if (!$headers) {
+        if (! $headers) {
             fclose($file);
+
             return;
         }
 
@@ -134,7 +138,7 @@ class SkillSeeder extends Seeder
 
             $data[] = [
                 'name' => $name,
-                'code' => !empty($rowData['code']) ? trim($rowData['code']) : 'SKILL-' . Str::upper(Str::slug($name, '_')),
+                'code' => ! empty($rowData['code']) ? trim($rowData['code']) : 'SKILL-'.Str::upper(Str::slug($name, '_')),
                 'skill_category_id' => $categoryId,
                 'status' => isset($rowData['status']) ? (int) $rowData['status'] : 1,
                 'created_at' => $now,
@@ -144,7 +148,7 @@ class SkillSeeder extends Seeder
 
         fclose($file);
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             // Check for existing records per category (unique name per category)
             foreach ($data as $row) {
                 $exists = DB::table('skills')
@@ -152,7 +156,7 @@ class SkillSeeder extends Seeder
                     ->where('skill_category_id', $row['skill_category_id'])
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     DB::table('skills')->insert($row);
                 }
             }

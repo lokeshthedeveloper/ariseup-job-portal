@@ -1,0 +1,113 @@
+# ==============================================================================
+# Development Override: Instant Live Hot-Reload for Nuxt 3, Laravel PHP & Vite
+#
+# Start / restart in dev mode:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build nginx app frontend
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Switch back to baked production containers:
+#   docker compose up -d --build
+# ==============================================================================
+
+services:
+  nginx:
+    environment:
+      NUXT_DEV_MODE: "true"
+
+  app:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      RUN_MIGRATIONS: "true"
+    volumes:
+      - ./main-admin:/var/www/html
+      - ./main-admin/docker/php/opcache.dev.ini:/usr/local/etc/php/conf.d/zz-opcache-dev.ini:ro
+      - laravel_public:/var/www/html/public
+      - laravel_storage:/var/www/html/storage
+      - nginx_tenants:/var/www/html/storage/app/private/infra/nginx
+
+  queue:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      SKIP_PUBLIC_ASSET_SYNC: "true"
+    volumes:
+      - ./main-admin:/var/www/html
+      - ./main-admin/docker/php/opcache.dev.ini:/usr/local/etc/php/conf.d/zz-opcache-dev.ini:ro
+      - laravel_public:/var/www/html/public
+      - laravel_storage:/var/www/html/storage
+
+  scheduler:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      SKIP_PUBLIC_ASSET_SYNC: "true"
+    volumes:
+      - ./main-admin:/var/www/html
+      - ./main-admin/docker/php/opcache.dev.ini:/usr/local/etc/php/conf.d/zz-opcache-dev.ini:ro
+      - laravel_public:/var/www/html/public
+      - laravel_storage:/var/www/html/storage
+
+  laravel-vite:
+    image: node:20-alpine
+    container_name: job-portal-laravel-vite
+    restart: unless-stopped
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_DEV_ORIGIN: http://localhost:5173
+      CHOKIDAR_USEPOLLING: "true"
+    command:
+      [
+        "sh",
+        "-c",
+        "[ -x node_modules/.bin/vite ] || npm ci; rm -f public/hot; trap 'rm -f public/hot' EXIT INT TERM; exec npx vite --host 0.0.0.0 --port 5173",
+      ]
+    volumes:
+      - ./main-admin:/app
+      - laravel_public:/app/public
+      - main_admin_dev_node_modules:/app/node_modules
+    networks:
+      - internal
+
+  frontend:
+    image: demo-portal-frontend-dev
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      target: deps
+    working_dir: /app
+    ports:
+      - "24678:24678"
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3000
+      NUXT_TELEMETRY_DISABLED: "1"
+      CHOKIDAR_USEPOLLING: "true"
+    command:
+      [
+        "sh",
+        "-c",
+        "[ -x node_modules/.bin/nuxt ] || npm ci; exec npx nuxt dev --host 0.0.0.0 --port 3000",
+      ]
+    volumes:
+      - ./Frontend:/app
+      - frontend_dev_node_modules:/app/node_modules
+      - frontend_dev_nuxt:/app/.nuxt
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/').then(r => process.exit(r.status >= 500 ? 1 : 0)).catch(() => process.exit(1))\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+volumes:
+  main_admin_dev_node_modules:
+  frontend_dev_node_modules:
+  frontend_dev_nuxt:

@@ -20,8 +20,7 @@ class HyperlocalController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly HyperlocalService $hyperlocalService,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function overview(Request $request): JsonResponse
     {
@@ -91,7 +90,7 @@ class HyperlocalController extends Controller
             ->active()
             ->with('employer:id,fullname,company_name')
             ->when($request->filled('q'), function ($q) use ($request) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $q->where(fn ($sub) => $sub->where('title', 'like', $term)->orWhere('title_hi', 'like', $term)->orWhere('location_text', 'like', $term));
             })
             ->latest('id')
@@ -140,11 +139,11 @@ class HyperlocalController extends Controller
 
     private function guardHyperlocal(?Company $company): ?JsonResponse
     {
-        if (!$company) {
+        if (! $company) {
             return response()->json(['success' => false, 'message' => 'Tenant not found.'], 404);
         }
 
-        if (!$this->hyperlocalService->isHyperlocalEnabled($company)) {
+        if (! $this->hyperlocalService->isHyperlocalEnabled($company)) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'HYPERLOCAL_MODE_DISABLED',
@@ -152,7 +151,7 @@ class HyperlocalController extends Controller
             ], 403);
         }
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'hyperlocal_services')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'hyperlocal_services')) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'FEATURE_DISABLED',

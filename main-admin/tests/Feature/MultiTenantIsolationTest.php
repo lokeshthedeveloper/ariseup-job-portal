@@ -19,9 +19,9 @@ class MultiTenantIsolationTest extends TestCase
     private function createTenant(string $name, string $subdomain, array $overrides = []): Company
     {
         $company = Company::create(array_merge([
-            'contact_name' => $name . ' Contact',
+            'contact_name' => $name.' Contact',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('password123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,

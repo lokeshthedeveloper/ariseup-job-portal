@@ -91,6 +91,7 @@ class City extends Model
     public function toggleStatus(): bool
     {
         $this->status = $this->status === 1 ? 0 : 1;
+
         return $this->save();
     }
 

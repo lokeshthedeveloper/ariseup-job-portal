@@ -27,7 +27,7 @@ return new class extends Migration
         });
 
         Schema::table('job_applications', function (Blueprint $table) {
-            if (!Schema::hasColumn('job_applications', 'source_company_id')) {
+            if (! Schema::hasColumn('job_applications', 'source_company_id')) {
                 $table->foreignId('source_company_id')->nullable()->after('company_id')->constrained('companies')->nullOnDelete();
             }
         });

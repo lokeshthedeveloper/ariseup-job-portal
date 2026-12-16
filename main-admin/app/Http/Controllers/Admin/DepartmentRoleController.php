@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\DepartmentRole;
 use App\Models\Department;
+use App\Models\DepartmentRole;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,7 +22,7 @@ class DepartmentRoleController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('role_name', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('role_name', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -47,6 +48,7 @@ class DepartmentRoleController extends Controller
     public function create()
     {
         $departments = Department::active()->orderBy('name')->get();
+
         return view('admin.department-roles.create', compact('departments'));
     }
 
@@ -72,8 +74,9 @@ class DepartmentRoleController extends Controller
                 ->with('success', 'Department role created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create department role: ' . $e->getMessage());
+                ->with('error', 'Failed to create department role: '.$e->getMessage());
         }
     }
 
@@ -83,6 +86,7 @@ class DepartmentRoleController extends Controller
     public function show(DepartmentRole $departmentRole)
     {
         $departmentRole->load('department');
+
         return view('admin.department-roles.show', compact('departmentRole'));
     }
 
@@ -92,6 +96,7 @@ class DepartmentRoleController extends Controller
     public function edit(DepartmentRole $departmentRole)
     {
         $departments = Department::active()->orderBy('name')->get();
+
         return view('admin.department-roles.edit', compact('departmentRole', 'departments'));
     }
 
@@ -117,8 +122,9 @@ class DepartmentRoleController extends Controller
                 ->with('success', 'Department role updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update department role: ' . $e->getMessage());
+                ->with('error', 'Failed to update department role: '.$e->getMessage());
         }
     }
 
@@ -129,9 +135,10 @@ class DepartmentRoleController extends Controller
     {
         try {
             $departmentRole->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -149,7 +156,8 @@ class DepartmentRoleController extends Controller
                 ->with('success', 'Department role deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete department role: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete department role: '.$e->getMessage());
         }
     }
 }

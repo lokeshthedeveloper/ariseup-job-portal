@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\City;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Country;
@@ -33,9 +34,9 @@ class SubdomainAndSubAdminTest extends TestCase
     private function createTenantWithPlan(string $name, string $subdomain, array $planOverrides = []): array
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -59,8 +60,8 @@ class SubdomainAndSubAdminTest extends TestCase
         ]);
 
         $plan = SubscriptionPlan::create(array_merge([
-            'name' => 'Subdomain Plan ' . uniqid(),
-            'slug' => 'sub-plan-' . uniqid(),
+            'name' => 'Subdomain Plan '.uniqid(),
+            'slug' => 'sub-plan-'.uniqid(),
             'price_monthly' => 999,
             'price_yearly' => 9999,
             'allow_company_subdomain' => true,
@@ -227,7 +228,7 @@ class SubdomainAndSubAdminTest extends TestCase
         $country = Country::create(['name' => 'India', 'code' => 'IN', 'phone_code' => '+91', 'status' => 1]);
         $state = State::create(['country_id' => $country->id, 'name' => 'Maharashtra', 'status' => 1]);
         $district = District::create(['state_id' => $state->id, 'name' => 'Mumbai', 'status' => 1]);
-        $city = \App\Models\City::create(['country_id' => $country->id, 'district_id' => $district->id, 'state_id' => $state->id, 'name' => 'Mumbai City', 'status' => 1]);
+        $city = City::create(['country_id' => $country->id, 'district_id' => $district->id, 'state_id' => $state->id, 'name' => 'Mumbai City', 'status' => 1]);
 
         $step1 = $this->postJson('/company/register-step1', [
             'contact_name' => 'Delta Founder',
@@ -290,7 +291,7 @@ class SubdomainAndSubAdminTest extends TestCase
 
         $defaultPlan = SubscriptionPlan::create([
             'name' => 'Default Domain Plan',
-            'slug' => 'default-dom-plan-' . uniqid(),
+            'slug' => 'default-dom-plan-'.uniqid(),
             'price_monthly' => 500,
             'price_yearly' => 5000,
         ]);

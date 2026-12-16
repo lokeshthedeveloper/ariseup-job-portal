@@ -54,7 +54,7 @@ class HyperlocalService
         $profiles = SeekerServiceProfile::query()
             ->where('company_id', $company->id)
             ->with(['employee:id,fullname,mobile_number,email', 'primaryCategory:id,name_en,name_hi,slug'])
-            ->when(!empty($categoryIds), fn ($q) => $q->whereIn('primary_category_id', $categoryIds))
+            ->when(! empty($categoryIds), fn ($q) => $q->whereIn('primary_category_id', $categoryIds))
             ->when($availableOnly, fn ($q) => $q->where('is_available_now', true))
             ->get();
 
@@ -80,20 +80,20 @@ class HyperlocalService
             $isAvailableRightNow = (bool) $profile->is_available_now && $withinShift;
             $isPrivate = $profile->profile_visibility === 'private';
 
-            $needsRequest = $isPrivate || !$withinShift;
-            $hasAcceptedRequest = !empty($acceptedByProfile[$profile->id]);
-            $contactUnlocked = !$needsRequest || $hasAcceptedRequest;
+            $needsRequest = $isPrivate || ! $withinShift;
+            $hasAcceptedRequest = ! empty($acceptedByProfile[$profile->id]);
+            $contactUnlocked = ! $needsRequest || $hasAcceptedRequest;
 
             return [
                 'id' => $profile->id,
                 'employee_id' => $profile->employee_id,
-                'display_name' => $isPrivate && !$hasAcceptedRequest
-                    ? 'Verified Helper #' . $profile->id
-                    : ($profile->employee?->fullname ?: 'Service Helper #' . $profile->id),
+                'display_name' => $isPrivate && ! $hasAcceptedRequest
+                    ? 'Verified Helper #'.$profile->id
+                    : ($profile->employee?->fullname ?: 'Service Helper #'.$profile->id),
                 'phone' => $contactUnlocked ? $profile->employee?->mobile_number : null,
-                'contact_locked' => !$contactUnlocked,
-                'lock_reason' => !$contactUnlocked ? ($isPrivate ? 'private_profile' : 'after_hours') : null,
-                'request_pending' => !empty($pendingByProfile[$profile->id]),
+                'contact_locked' => ! $contactUnlocked,
+                'lock_reason' => ! $contactUnlocked ? ($isPrivate ? 'private_profile' : 'after_hours') : null,
+                'request_pending' => ! empty($pendingByProfile[$profile->id]),
                 'profile_visibility' => $profile->profile_visibility,
                 'category' => $profile->primaryCategory ? [
                     'id' => $profile->primaryCategory->id,

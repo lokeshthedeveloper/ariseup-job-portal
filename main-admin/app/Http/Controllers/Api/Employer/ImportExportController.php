@@ -24,8 +24,7 @@ class ImportExportController extends Controller
         private readonly SpreadsheetService $spreadsheet,
         private readonly ResumeImportExportService $importExport,
         private readonly GmailImportService $gmailService,
-    ) {
-    }
+    ) {}
 
     public function template(Request $request)
     {
@@ -205,7 +204,7 @@ class ImportExportController extends Controller
         $employer = $request->user();
 
         $connection = GmailConnection::where('company_id', $company->id)->where('is_active', true)->latest('id')->first();
-        if (!$connection) {
+        if (! $connection) {
             return response()->json(['success' => false, 'message' => 'No active Gmail connection found.'], 422);
         }
 
@@ -277,13 +276,13 @@ class ImportExportController extends Controller
             return response()->json(['success' => false, 'code' => $e->errorCode, 'message' => $e->getMessage()], $e->statusCode);
         }
 
-        if (!$log->file_path || !Storage::disk('local')->exists($log->file_path)) {
+        if (! $log->file_path || ! Storage::disk('local')->exists($log->file_path)) {
             return response()->json(['success' => false, 'message' => 'Export file unavailable.'], 404);
         }
 
         return Storage::disk('local')->download(
             $log->file_path,
-            'candidates-export-' . $log->id . '.' . $log->format
+            'candidates-export-'.$log->id.'.'.$log->format
         );
     }
 }

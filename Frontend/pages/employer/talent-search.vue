@@ -58,16 +58,37 @@
             :items="[
               { key: 'internal', label: 'Internal Candidate Pool' },
               { key: 'network', label: 'Cross-Company Talent Network' },
+              { key: 'discover', label: 'Discover Candidates & Permissions' },
             ]"
             @update:model-value="onModeSwitch"
           />
 
-          <form class="grid grid-cols-1 md:grid-cols-4 gap-3" @submit.prevent="runSearch">
+          <form class="grid grid-cols-1 md:grid-cols-5 gap-3" @submit.prevent="runSearch">
             <input
               v-model="query.q"
               type="text"
-              placeholder="Skills, headline, or candidate name..."
+              :placeholder="
+                searchMode === 'discover'
+                  ? 'Full-text resume search (keywords, projects, companies)...'
+                  : 'Skills, headline, or candidate name...'
+              "
               class="md:col-span-2 px-3 py-2 text-sm"
+              :class="inputClass"
+            />
+            <input
+              v-if="searchMode === 'discover'"
+              v-model="query.skills"
+              type="text"
+              placeholder="Skills (e.g. Laravel, React)"
+              class="px-3 py-2 text-sm"
+              :class="inputClass"
+            />
+            <input
+              v-if="searchMode === 'discover'"
+              v-model="query.education"
+              type="text"
+              placeholder="Education (e.g. B.Tech)"
+              class="px-3 py-2 text-sm"
               :class="inputClass"
             />
             <input
@@ -85,14 +106,140 @@
           </form>
         </div>
 
+        <!-- Inline Resume Preview Modal/Card -->
+        <div
+          v-if="activePreview"
+          class="p-5 space-y-4 border-2 border-primary-500/40"
+          :class="cardClass"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold" :class="profile.headingClass">
+                {{ activePreview.title }}
+              </h3>
+              <p class="text-xs" :class="profile.mutedTextClass">
+                Secure inline resume viewer &middot; no public storage URL exposed
+              </p>
+            </div>
+            <button
+              type="button"
+              class="px-3 py-1 text-xs cursor-pointer"
+              :class="profile.outlineBtnClass"
+              @click="activePreview = null"
+            >
+              Close Preview
+            </button>
+          </div>
+          <div
+            v-if="activeAuthorizedProfile"
+            class="p-3 text-xs border grid grid-cols-1 sm:grid-cols-3 gap-2"
+            :class="[profile.subPanelClass, profile.dividerClass]"
+          >
+            <div><strong>Name:</strong> {{ activeAuthorizedProfile.fullname }}</div>
+            <div><strong>Email:</strong> {{ activeAuthorizedProfile.email || 'Restricted' }}</div>
+            <div>
+              <strong>Mobile:</strong> {{ activeAuthorizedProfile.mobile_number || 'Restricted' }}
+            </div>
+          </div>
+          <CandidateResumePreview
+            :preview-url="activePreview.previewUrl"
+            :auth-token="token"
+            :download-url="activePreview.downloadUrl"
+            :can-download="activePreview.canDownload"
+            :can-request-access="Boolean(activePreview.candidateId)"
+            :filename="activePreview.filename"
+            @request-access="
+              activePreview.candidateId && requestDiscoverAccess(activePreview.candidateId)
+            "
+          />
+        </div>
+
         <ThemeSkeleton v-if="loading" variant="cards" :count="4" />
 
         <ThemeEmptyState
-          v-else-if="candidates.length === 0"
+          v-else-if="activeResultList.length === 0"
           icon="search"
           title="No candidate profiles matched"
           description="Try broadening your keyword or minimum experience filters."
         />
+
+        <!-- Cross-Tenant Consented Discovery Cards -->
+        <div v-else-if="searchMode === 'discover'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            v-for="cand in discoveredCandidates"
+            :key="cand.candidate_id"
+            class="p-5 space-y-3"
+            :class="[cardClass, profile.cardHoverClass]"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold" :class="profile.headingClass">
+                  {{ cand.display_name }}
+                </h3>
+                <p class="text-xs" :class="profile.mutedTextClass">
+                  {{ cand.headline }} &bull; {{ cand.total_experience_years ?? 0 }} yrs exp
+                  <span v-if="cand.location">&bull; {{ cand.location }}</span>
+                </p>
+              </div>
+              <ThemeStatusBadge
+                :label="cand.permission_status || 'NONE'"
+                :tone="
+                  cand.permission_status === 'APPROVED'
+                    ? 'success'
+                    : cand.permission_status === 'PENDING'
+                      ? 'warning'
+                      : 'neutral'
+                "
+                dot
+              />
+            </div>
+
+            <div v-if="cand.skills?.length" class="flex flex-wrap gap-1">
+              <span
+                v-for="sk in cand.skills.slice(0, 6)"
+                :key="sk"
+                class="px-2 py-0.5 text-[11px] border rounded"
+                :class="[profile.subPanelClass, profile.dividerClass, profile.bodyTextClass]"
+              >
+                {{ sk }}
+              </span>
+            </div>
+
+            <p v-if="cand.educations?.length" class="text-xs" :class="profile.mutedTextClass">
+              Education: {{ cand.educations.join(', ') }}
+            </p>
+
+            <div class="text-xs p-3 space-y-1" :class="profile.subPanelClass">
+              <div>
+                Email: <strong>{{ cand.email || 'Requires Candidate Permission' }}</strong>
+              </div>
+              <div>
+                Mobile: <strong>{{ cand.mobile_number || 'Requires Candidate Permission' }}</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-if="cand.can_request_access"
+                type="button"
+                class="px-3.5 py-1.5 text-xs cursor-pointer"
+                :class="buttonClass"
+                @click="requestDiscoverAccess(cand.candidate_id)"
+              >
+                Request Resume Access
+              </button>
+              <button
+                v-if="cand.permission_status === 'APPROVED' && cand.permission_id"
+                type="button"
+                class="px-3.5 py-1.5 text-xs cursor-pointer"
+                :class="profile.primaryBtnClass"
+                @click="openAuthorizedCandidatePreview(cand)"
+              >
+                View Profile &amp; Preview Resume
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
@@ -167,6 +314,14 @@
               <template v-else>
                 <button
                   type="button"
+                  class="px-3 py-1.5 text-xs cursor-pointer"
+                  :class="profile.primaryBtnClass"
+                  @click="openInternalResumePreview(cand)"
+                >
+                  Preview Resume
+                </button>
+                <button
+                  type="button"
                   class="px-3 py-1.5 text-xs"
                   :class="profile.outlineBtnClass"
                   @click="revealAction(cand.company_employee_id, 'view_email')"
@@ -216,6 +371,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import CandidateResumePreview from '~/components/portal/CandidateResumePreview.vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import ThemeSkeleton from '~/components/ui/ThemeSkeleton.vue';
 import ThemeStatsGrid, { type StatItem } from '~/components/ui/ThemeStatsGrid.vue';
@@ -236,13 +392,27 @@ definePageMeta({
 const wallet = ref<Record<string, any>>({});
 const expiringLots = ref<Array<Record<string, any>>>([]);
 const candidates = ref<Array<Record<string, any>>>([]);
-const searchMode = ref<'internal' | 'network'>('internal');
+const discoveredCandidates = ref<Array<Record<string, any>>>([]);
+const searchMode = ref<'internal' | 'network' | 'discover'>('internal');
 const loading = ref(false);
 const statusMsg = ref<string | null>(null);
 const errorMsg = ref<string | null>(null);
+const activePreview = ref<{
+  title: string;
+  previewUrl: string;
+  downloadUrl?: string | null;
+  canDownload?: boolean;
+  filename?: string;
+  candidateId?: number;
+} | null>(null);
+const activeAuthorizedProfile = ref<Record<string, any> | null>(null);
 
-const query = reactive({ q: '', min_exp: null as number | null });
+const query = reactive({ q: '', skills: '', education: '', min_exp: null as number | null });
 const topUpForm = reactive({ credit_unit: 'resume', amount: 10 });
+
+const activeResultList = computed(() =>
+  searchMode.value === 'discover' ? discoveredCandidates.value : candidates.value,
+);
 
 const walletStatCards = computed<StatItem[]>(() => [
   {
@@ -278,12 +448,12 @@ const walletStatCards = computed<StatItem[]>(() => [
 const searchModeModel = computed({
   get: () => searchMode.value,
   set: (val: string) => {
-    searchMode.value = val === 'network' ? 'network' : 'internal';
+    searchMode.value = val === 'network' ? 'network' : val === 'discover' ? 'discover' : 'internal';
   },
 });
 
 const onModeSwitch = async (val: string) => {
-  await switchMode(val === 'network' ? 'network' : 'internal');
+  await switchMode(val === 'network' ? 'network' : val === 'discover' ? 'discover' : 'internal');
 };
 
 const loadWallet = async () => {
@@ -300,6 +470,24 @@ const runSearch = async () => {
   loading.value = true;
   errorMsg.value = null;
   try {
+    if (searchMode.value === 'discover') {
+      const params: Record<string, any> = {};
+      if (query.q) params.q = query.q;
+      if (query.skills) params.skills = query.skills;
+      if (query.education) params.education = query.education;
+      if (query.min_exp !== null && query.min_exp >= 0) params.min_experience = query.min_exp;
+      const res = await portalFetch<any>('/api/company/candidates/discover', {
+        token: token.value,
+        query: params,
+      });
+      if (res?.discovery_enabled === false) {
+        errorMsg.value = res?.reason || 'Cross-tenant candidate discovery is disabled.';
+      }
+      const paged = res?.data;
+      discoveredCandidates.value = Array.isArray(paged?.data) ? paged.data : [];
+      return;
+    }
+
     const endpoint =
       searchMode.value === 'network'
         ? '/api/employer/candidates/network'
@@ -313,14 +501,73 @@ const runSearch = async () => {
   } catch (err: any) {
     errorMsg.value = err?.data?.message || 'Unable to run search.';
     candidates.value = [];
+    discoveredCandidates.value = [];
   } finally {
     loading.value = false;
   }
 };
 
-const switchMode = async (mode: 'internal' | 'network') => {
+const switchMode = async (mode: 'internal' | 'network' | 'discover') => {
   searchMode.value = mode;
+  activePreview.value = null;
+  activeAuthorizedProfile.value = null;
   await runSearch();
+};
+
+const requestDiscoverAccess = async (candidateId: number) => {
+  statusMsg.value = null;
+  errorMsg.value = null;
+  try {
+    const res = await portalFetch<any>(
+      `/api/company/candidates/${candidateId}/request-resume-access`,
+      {
+        method: 'POST',
+        token: token.value,
+        body: {
+          request_reason: 'Recruiter talent discovery inquiry',
+          request_email: true,
+          request_mobile: true,
+        },
+      },
+    );
+    statusMsg.value = res?.message || 'Resume access request sent cleanly.';
+    await runSearch();
+  } catch (err: any) {
+    errorMsg.value = err?.data?.message || 'Unable to send resume access request.';
+  }
+};
+
+const openAuthorizedCandidatePreview = async (cand: Record<string, any>) => {
+  if (!cand.permission_id) return;
+  activeAuthorizedProfile.value = null;
+  errorMsg.value = null;
+  try {
+    const res = await portalFetch<any>(
+      `/api/company/resume-access-permissions/${cand.permission_id}/candidate`,
+      { token: token.value },
+    );
+    activeAuthorizedProfile.value = res?.data?.candidate || null;
+  } catch {
+    activeAuthorizedProfile.value = null;
+  }
+  activePreview.value = {
+    title: `${cand.display_name} — Approved Resume Preview`,
+    previewUrl: `/api/company/resume-access-permissions/${cand.permission_id}/preview`,
+    downloadUrl: cand.download_endpoint || null,
+    canDownload: Boolean(cand.permissions?.access_download_permission),
+    filename: `${cand.display_name}.pdf`,
+    candidateId: cand.candidate_id,
+  };
+};
+
+const openInternalResumePreview = (cand: Record<string, any>) => {
+  activeAuthorizedProfile.value = null;
+  activePreview.value = {
+    title: `${cand.display_name || cand.fullname} — Resume Preview`,
+    previewUrl: `/api/employer/candidates/${cand.company_employee_id}/resume-preview`,
+    filename: `${cand.display_name || cand.fullname || 'Candidate'}.pdf`,
+    canDownload: false,
+  };
 };
 
 const topUpWallet = async () => {

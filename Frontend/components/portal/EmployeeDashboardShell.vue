@@ -558,6 +558,7 @@ const employeeLinks = computed(() => {
     { label: 'Overview', to: '/employee/dashboard' },
     { label: 'Edit Profile', to: '/employee/profile' },
     { label: 'Resume Builder', to: '/employee/resume-builder' },
+    { label: 'Resume Sharing & Privacy', to: '/employee/resume-sharing' },
     { label: 'Browse Jobs', to: '/jobs' },
     { label: 'Messages', to: '/chat' },
   ];

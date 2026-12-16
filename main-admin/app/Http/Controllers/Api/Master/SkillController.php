@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSkillRequest;
 use App\Http\Requests\UpdateSkillRequest;
 use App\Models\Skill;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,8 @@ class SkillController extends Controller
                 'data' => $skills,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching skills: ' . $e->getMessage());
+            Log::error('Error fetching skills: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve skills',
@@ -85,7 +87,8 @@ class SkillController extends Controller
                 'data' => $skills,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active skills: ' . $e->getMessage());
+            Log::error('Error fetching active skills: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active skills',
@@ -114,7 +117,8 @@ class SkillController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating skill: ' . $e->getMessage());
+            Log::error('Error creating skill: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create skill',
@@ -136,13 +140,14 @@ class SkillController extends Controller
                 'message' => 'Skill retrieved successfully',
                 'data' => $skill,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Skill not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching skill: ' . $e->getMessage());
+            Log::error('Error fetching skill: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve skill',
@@ -170,15 +175,17 @@ class SkillController extends Controller
                 'message' => 'Skill updated successfully',
                 'data' => $skill->fresh(['category']),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Skill not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating skill: ' . $e->getMessage());
+            Log::error('Error updating skill: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update skill',
@@ -206,15 +213,17 @@ class SkillController extends Controller
                 'message' => 'Skill status updated successfully',
                 'data' => $skill->fresh(['category']),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Skill not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling skill status: ' . $e->getMessage());
+            Log::error('Error toggling skill status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update skill status',
@@ -240,15 +249,17 @@ class SkillController extends Controller
                 'success' => true,
                 'message' => 'Skill deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Skill not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting skill: ' . $e->getMessage());
+            Log::error('Error deleting skill: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete skill',
@@ -274,7 +285,8 @@ class SkillController extends Controller
                 'data' => $skills,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching skills by category: ' . $e->getMessage());
+            Log::error('Error fetching skills by category: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve skills',

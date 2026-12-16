@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Skill;
 use App\Models\SkillCategory;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -21,9 +22,9 @@ class SkillController extends Controller
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('code', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('code', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -49,6 +50,7 @@ class SkillController extends Controller
     public function create()
     {
         $categories = SkillCategory::active()->orderBy('name')->get();
+
         return view('admin.skills.create', compact('categories'));
     }
 
@@ -77,7 +79,7 @@ class SkillController extends Controller
 
         // Verify category is active
         $category = SkillCategory::find($validated['skill_category_id']);
-        if (!$category || !$category->isActive()) {
+        if (! $category || ! $category->isActive()) {
             return back()->withInput()
                 ->withErrors(['skill_category_id' => 'The selected category must be active.']);
         }
@@ -93,8 +95,9 @@ class SkillController extends Controller
                 ->with('success', 'Skill created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create skill: ' . $e->getMessage());
+                ->with('error', 'Failed to create skill: '.$e->getMessage());
         }
     }
 
@@ -104,6 +107,7 @@ class SkillController extends Controller
     public function show(Skill $skill)
     {
         $skill->load('category');
+
         return view('admin.skills.show', compact('skill'));
     }
 
@@ -113,6 +117,7 @@ class SkillController extends Controller
     public function edit(Skill $skill)
     {
         $categories = SkillCategory::active()->orderBy('name')->get();
+
         return view('admin.skills.edit', compact('skill', 'categories'));
     }
 
@@ -147,7 +152,7 @@ class SkillController extends Controller
 
         // Verify category is active
         $category = SkillCategory::find($validated['skill_category_id']);
-        if (!$category || !$category->isActive()) {
+        if (! $category || ! $category->isActive()) {
             return back()->withInput()
                 ->withErrors(['skill_category_id' => 'The selected category must be active.']);
         }
@@ -163,8 +168,9 @@ class SkillController extends Controller
                 ->with('success', 'Skill updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update skill: ' . $e->getMessage());
+                ->with('error', 'Failed to update skill: '.$e->getMessage());
         }
     }
 
@@ -175,9 +181,10 @@ class SkillController extends Controller
     {
         try {
             $skill->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -195,7 +202,8 @@ class SkillController extends Controller
                 ->with('success', 'Skill deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete skill: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete skill: '.$e->getMessage());
         }
     }
 }

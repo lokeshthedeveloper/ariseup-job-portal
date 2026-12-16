@@ -1,7 +1,28 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2024-12-01',
   devtools: { enabled: process.env.NODE_ENV !== 'production' },
+
+  nitro: {
+    hooks: {
+      // Fix Nitropack 2.12.4 chunked readAsset() path resolution where chunks/nitro/nitro.mjs
+      // resolves "../public/*" relative to chunks/nitro/ rather than .output/server/.
+      compiled(nitro) {
+        const nitroChunk = resolve(nitro.options.output.serverDir, 'chunks/nitro/nitro.mjs');
+        if (!existsSync(nitroChunk)) return;
+        const source = readFileSync(nitroChunk, 'utf8');
+        const target = 'const serverDir = dirname(fileURLToPath(import.meta.url));';
+        const replacement =
+          'const serverDir = dirname(fileURLToPath(globalThis._importMeta_?.url || import.meta.url));';
+        if (source.includes(target)) {
+          writeFileSync(nitroChunk, source.replace(target, replacement), 'utf8');
+        }
+      },
+    },
+  },
 
   // Server-side rendering configuration
   ssr: true,

@@ -17,14 +17,12 @@ use Illuminate\Http\Request;
 
 class CompanyAtsController extends Controller
 {
-    public function __construct(private readonly AtsWorkflowService $atsService)
-    {
-    }
+    public function __construct(private readonly AtsWorkflowService $atsService) {}
 
     public function index(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $pipeline = $this->atsService->ensureDefaultPipelineForCompany($company->id);
         $like = QueryHelper::likeOperator();
@@ -35,7 +33,7 @@ class CompanyAtsController extends Controller
             ->when($request->filled('employer_id'), fn ($q) => $q->whereHas('jobPosting', fn ($jq) => $jq->where('employer_id', (int) $request->input('employer_id'))))
             ->when($request->filled('stage_id'), fn ($q) => $q->where('current_stage_id', (int) $request->input('stage_id')))
             ->when($request->filled('q'), function ($q) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $q->whereHas('employee', fn ($eq) => $eq->where('fullname', $like, $term)->orWhere('email', $like, $term));
             })
             ->orderByDesc('applied_at')
@@ -52,7 +50,7 @@ class CompanyAtsController extends Controller
     public function show(JobApplication $application)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $application->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $application->company_id !== (int) $company->id, 404);
 
         $pipeline = $this->atsService->ensureDefaultPipelineForCompany($company->id);
         $application->load([
@@ -74,7 +72,7 @@ class CompanyAtsController extends Controller
     public function moveStage(Request $request, JobApplication $application)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $application->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $application->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'stage_id' => 'required|integer|exists:hiring_pipeline_stages,id',
@@ -87,13 +85,13 @@ class CompanyAtsController extends Controller
         $actor = CompanyPortalContext::user();
         $this->atsService->moveStage($application, $stage, class_basename($actor), (int) $actor->id, $validated['remarks'] ?? null);
 
-        return back()->with('success', 'Application moved to ' . $stage->name . '.');
+        return back()->with('success', 'Application moved to '.$stage->name.'.');
     }
 
     public function addNote(Request $request, JobApplication $application)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $application->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $application->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'note' => 'required|string|max:3000',
@@ -109,7 +107,7 @@ class CompanyAtsController extends Controller
             'note' => $validated['note'],
         ]);
 
-        if (!empty($validated['rating'])) {
+        if (! empty($validated['rating'])) {
             $application->update(['rating' => $validated['rating']]);
         }
 
@@ -119,7 +117,7 @@ class CompanyAtsController extends Controller
     public function scheduleInterview(Request $request, JobApplication $application)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $application->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $application->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'interview_type' => 'required|in:in_person,phone,video,e_hire_test',
@@ -142,18 +140,18 @@ class CompanyAtsController extends Controller
     public function downloadInterviewIcs(Interview $interview)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $interview->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $interview->company_id !== (int) $company->id, 404);
 
         return response($this->atsService->buildIcsContent($interview), 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="interview-' . $interview->id . '.ics"',
+            'Content-Disposition' => 'attachment; filename="interview-'.$interview->id.'.ics"',
         ]);
     }
 
     public function createOffer(Request $request, JobApplication $application)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $application->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $application->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'offered_ctc' => 'nullable|numeric|min:0',

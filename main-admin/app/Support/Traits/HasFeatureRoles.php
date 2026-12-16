@@ -34,7 +34,7 @@ trait HasFeatureRoles
             ];
         }
 
-        if (!empty($rows)) {
+        if (! empty($rows)) {
             DB::table('model_has_roles')->insert($rows);
         }
     }

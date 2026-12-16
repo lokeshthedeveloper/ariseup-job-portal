@@ -32,6 +32,11 @@ x-laravel-base: &laravel-base
     SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
     QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
     RUN_MIGRATIONS: ${RUN_MIGRATIONS:-false}
+    RESUME_PARSER_URL: ${RESUME_PARSER_URL:-http://host.docker.internal:8000}
+    RESUME_PARSER_TIMEOUT: ${RESUME_PARSER_TIMEOUT:-25}
+    RESUME_MAX_FILE_SIZE_KB: ${RESUME_MAX_FILE_SIZE_KB:-5120}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   restart: unless-stopped
   networks:
     - internal
@@ -158,6 +163,9 @@ services:
       SKIP_PUBLIC_ASSET_SYNC: "true"
       RUN_MIGRATIONS: "false"
     command: ["php", "artisan", "queue:work", "redis", "--queue=default,emails,imports", "--sleep=3", "--tries=3", "--max-time=3600"]
+    volumes:
+      - laravel_public:/var/www/html/public
+      - laravel_storage:/var/www/html/storage
     healthcheck:
       test: ["CMD-SHELL", "grep -qa 'queue:work' /proc/[0-9]*/cmdline 2>/dev/null || exit 1"]
       interval: 30s
@@ -178,6 +186,9 @@ services:
       SKIP_PUBLIC_ASSET_SYNC: "true"
       RUN_MIGRATIONS: "false"
     command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - laravel_public:/var/www/html/public
+      - laravel_storage:/var/www/html/storage
     healthcheck:
       test: ["CMD-SHELL", "grep -qa 'schedule:work' /proc/[0-9]*/cmdline 2>/dev/null || exit 1"]
       interval: 30s

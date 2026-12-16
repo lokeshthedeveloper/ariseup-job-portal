@@ -4,9 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\Domain;
-use App\Models\JobPosting;
 use App\Models\ReferralCommission;
-use App\Models\ReferralPartner;
 use App\Services\FeatureAuthorizationService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,9 +24,9 @@ class ReferralPartnerWorkflowTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain): Company
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -76,7 +74,7 @@ class ReferralPartnerWorkflowTest extends TestCase
 
         $jobRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $empToken,
+            'Authorization' => 'Bearer '.$empToken,
         ])->postJson('/api/employer/jobs', [
             'title' => 'Cloud Reliability Lead',
             'employment_type' => 'full_time',
@@ -107,14 +105,14 @@ class ReferralPartnerWorkflowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-b.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->getJson('/api/referral/dashboard')->assertStatus(403);
 
         // Pending partner cannot submit referrals yet
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/links', [
             'job_posting_id' => $jobId,
             'candidate_name' => 'Neha Gupta',
@@ -142,7 +140,7 @@ class ReferralPartnerWorkflowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/kyc', [
             'pan_number' => 'ABCDE1234F',
             'bank_account_name' => 'Suresh Kulkarni',
@@ -152,7 +150,7 @@ class ReferralPartnerWorkflowTest extends TestCase
 
         $refRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/links', [
             'job_posting_id' => $jobId,
             'candidate_name' => 'Neha Gupta',
@@ -165,7 +163,7 @@ class ReferralPartnerWorkflowTest extends TestCase
         // Duplicate referral for same candidate + job is blocked (422)
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->postJson('/api/referral/links', [
             'job_posting_id' => $jobId,
             'candidate_name' => 'Neha Gupta',
@@ -189,8 +187,8 @@ class ReferralPartnerWorkflowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $applyRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->postJson('/api/employee/jobs/' . $jobId . '/apply', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->postJson('/api/employee/jobs/'.$jobId.'/apply', [
             'referral_token' => $refLinkToken,
         ])->assertStatus(201);
 
@@ -200,8 +198,8 @@ class ReferralPartnerWorkflowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $empToken,
-        ])->postJson('/api/employer/ats/applications/' . $applicationId . '/offers', [
+            'Authorization' => 'Bearer '.$empToken,
+        ])->postJson('/api/employer/ats/applications/'.$applicationId.'/offers', [
             'offered_ctc' => 1500000,
             'currency' => 'INR',
             'letter_content' => 'Welcome to A Cloud Tech!',
@@ -209,15 +207,15 @@ class ReferralPartnerWorkflowTest extends TestCase
 
         $atsList = $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $empToken,
+            'Authorization' => 'Bearer '.$empToken,
         ])->getJson('/api/employer/ats/applications')->assertOk();
 
         $joinedStageId = collect($atsList->json('pipeline.stages'))->firstWhere('slug', 'joined')['id'];
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $empToken,
-        ])->postJson('/api/employer/ats/applications/' . $applicationId . '/move-stage', [
+            'Authorization' => 'Bearer '.$empToken,
+        ])->postJson('/api/employer/ats/applications/'.$applicationId.'/move-stage', [
             'stage_id' => $joinedStageId,
         ])->assertOk();
 
@@ -242,7 +240,7 @@ class ReferralPartnerWorkflowTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ref-a.local',
-            'Authorization' => 'Bearer ' . $partnerToken,
+            'Authorization' => 'Bearer '.$partnerToken,
         ])->getJson('/api/referral/dashboard')
             ->assertOk()
             ->assertJsonPath('data.stats.joinedCount', 1)

@@ -15,6 +15,8 @@ class EmployeeEducation extends Model
         'education_id',
         'course_id',
         'course_name',
+        'original_course_name',
+        'normalization_status',
         'specialization_id',
         'specialization_name',
         'university_id',

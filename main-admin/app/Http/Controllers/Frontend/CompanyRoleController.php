@@ -11,14 +11,12 @@ use Illuminate\Http\Request;
 
 class CompanyRoleController extends Controller
 {
-    public function __construct(private readonly FeatureAuthorizationService $authService)
-    {
-    }
+    public function __construct(private readonly FeatureAuthorizationService $authService) {}
 
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $roles = Role::query()
             ->where('company_id', $company->id)
@@ -34,7 +32,7 @@ class CompanyRoleController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         return view('company.roles.form', [
             'role' => null,
@@ -48,7 +46,7 @@ class CompanyRoleController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'name' => 'required|string|max:120',
@@ -80,7 +78,7 @@ class CompanyRoleController extends Controller
     public function edit(Role $role)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $role->company_id !== (int) $company->id || $role->scope !== Role::SCOPE_COMPANY, 404);
+        abort_if(! $company || (int) $role->company_id !== (int) $company->id || $role->scope !== Role::SCOPE_COMPANY, 404);
 
         return view('company.roles.form', [
             'role' => $role,
@@ -94,7 +92,7 @@ class CompanyRoleController extends Controller
     public function update(Request $request, Role $role)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $role->company_id !== (int) $company->id || $role->scope !== Role::SCOPE_COMPANY, 404);
+        abort_if(! $company || (int) $role->company_id !== (int) $company->id || $role->scope !== Role::SCOPE_COMPANY, 404);
 
         $validated = $request->validate([
             'name' => 'required|string|max:120',
@@ -124,7 +122,7 @@ class CompanyRoleController extends Controller
     public function destroy(Role $role)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $role->company_id !== (int) $company->id || $role->scope !== Role::SCOPE_COMPANY, 404);
+        abort_if(! $company || (int) $role->company_id !== (int) $company->id || $role->scope !== Role::SCOPE_COMPANY, 404);
 
         if ($role->is_system) {
             return back()->with('error', 'System company owner role cannot be deleted.');

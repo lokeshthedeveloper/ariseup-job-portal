@@ -11,6 +11,7 @@ class ReferralPackage extends Model
     use BelongsToCompany;
 
     public const COMMISSION_MODELS = ['fixed_per_hire', 'salary_percentage', 'milestone', 'joining_bonus', 'tier_based'];
+
     public const TRIGGER_STAGES = ['offer_accepted', 'joined', 'probation_completed'];
 
     protected $fillable = [

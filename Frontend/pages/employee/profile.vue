@@ -978,92 +978,230 @@
             </div>
           </form>
 
-          <!-- Cross-Company Resume Network Privacy & Consent -->
-          <div class="p-6 md:p-8 space-y-4" :class="cardClass">
-            <div>
-              <h3 class="text-base" :class="themeProfile.headingClass">
-                Resume Discovery &amp; Network Consent
-              </h3>
-              <p class="text-xs" :class="themeProfile.mutedTextClass">
-                Control whether partner companies in the Talent Network can discover your skills and
-                unlock your resume.
-              </p>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2 text-sm" :class="themeProfile.bodyTextClass">
+          <!-- Resume & Profile Privacy -->
+          <div class="p-6 md:p-8 space-y-5" :class="cardClass">
+            <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <label class="block text-xs font-semibold mb-1">Network Privacy Mode</label>
-                <select
-                  v-model="privacyForm.privacy_mode"
-                  class="w-full px-3 py-2 text-sm"
-                  :class="selectClass"
-                >
-                  <option value="private">Private (Do Not Share Externally)</option>
-                  <option value="network_discoverable">
-                    Network Discoverable (Masked Until Unlocked)
-                  </option>
-                  <option value="contact_restricted">Contact Restricted (Skills Only)</option>
-                  <option value="network_allowed">Network Access Allowed</option>
-                </select>
+                <h3 class="text-base font-bold" :class="themeProfile.headingClass">
+                  Resume &amp; Profile Privacy
+                </h3>
+                <p class="text-xs mt-0.5" :class="themeProfile.mutedTextClass">
+                  Choose who can discover your profile. Private is enabled by default.
+                </p>
               </div>
-              <div class="flex items-center pt-5">
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <NuxtLink
+                  to="/privacy-policy"
+                  class="font-semibold underline text-primary-600 hover:text-primary-700"
+                >
+                  Privacy &amp; Policy
+                </NuxtLink>
+                <NuxtLink
+                  to="/employee/resume-sharing"
+                  class="px-3 py-1.5 font-semibold"
+                  :class="outlineBtnClass"
+                >
+                  Access Requests &amp; Audit
+                </NuxtLink>
+              </div>
+            </div>
+
+            <div
+              v-if="!companyAllowsSharingOptions"
+              class="p-4 border rounded-xl space-y-2 text-sm"
+              :class="[subPanelClass, themeProfile.dividerClass]"
+            >
+              <div class="flex items-start gap-2.5">
+                <input
+                  type="radio"
+                  name="profile_privacy_mode"
+                  value="private"
+                  checked
+                  disabled
+                  class="mt-1 accent-primary-600"
+                />
+                <div>
+                  <strong :class="themeProfile.headingClass"
+                    >A. Private (Default &mdash; Company Policy)</strong
+                  >
+                  <p class="text-xs mt-1" :class="themeProfile.mutedTextClass">
+                    Only companies where you apply can access the relevant application information
+                    and resume. Your company policy keeps profiles Private Only, so cross-company
+                    discovery options are currently disabled.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <template v-else>
+              <div class="space-y-3 text-sm">
+                <label
+                  class="flex items-start gap-2.5 cursor-pointer"
+                  :class="themeProfile.bodyTextClass"
+                >
+                  <input
+                    v-model="privacyForm.privacy_mode"
+                    type="radio"
+                    name="profile_privacy_mode"
+                    value="private"
+                    class="mt-1 accent-primary-600 cursor-pointer"
+                  />
+                  <span>
+                    <strong :class="themeProfile.headingClass">A. Private (Default)</strong><br />
+                    <span class="text-xs" :class="themeProfile.mutedTextClass">
+                      Only companies where you apply can access the relevant application information
+                      and resume.
+                    </span>
+                  </span>
+                </label>
+
+                <label
+                  class="flex items-start gap-2.5 cursor-pointer"
+                  :class="themeProfile.bodyTextClass"
+                >
+                  <input
+                    v-model="privacyForm.privacy_mode"
+                    type="radio"
+                    name="profile_privacy_mode"
+                    value="discoverable"
+                    class="mt-1 accent-primary-600 cursor-pointer"
+                  />
+                  <span>
+                    <strong :class="themeProfile.headingClass"
+                      >B. Discoverable With My Permission</strong
+                    ><br />
+                    <span class="text-xs" :class="themeProfile.mutedTextClass">
+                      Other registered companies can discover your limited professional profile and
+                      request access to your resume.
+                    </span>
+                  </span>
+                </label>
+
+                <label
+                  class="flex items-start gap-2.5 cursor-pointer"
+                  :class="themeProfile.bodyTextClass"
+                >
+                  <input
+                    v-model="privacyForm.privacy_mode"
+                    type="radio"
+                    name="profile_privacy_mode"
+                    value="selected_companies"
+                    class="mt-1 accent-primary-600 cursor-pointer"
+                  />
+                  <span>
+                    <strong :class="themeProfile.headingClass">C. Selected Companies</strong><br />
+                    <span class="text-xs" :class="themeProfile.mutedTextClass">
+                      Select specific verified companies allowed to discover your summary and
+                      request resume access.
+                    </span>
+                  </span>
+                </label>
+              </div>
+
+              <div
+                v-if="privacyForm.privacy_mode === 'selected_companies'"
+                class="p-4 border space-y-2.5"
+                :class="[subPanelClass, themeProfile.dividerClass]"
+              >
+                <p class="text-xs font-semibold" :class="themeProfile.headingClass">
+                  Allowed Verified Companies ({{
+                    privacyForm.selected_discovery_company_ids.length
+                  }}
+                  selected)
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs max-h-44 overflow-y-auto">
+                  <label
+                    v-for="comp in discoverableCompanies"
+                    :key="comp.id"
+                    class="flex items-center gap-2 p-2 border rounded cursor-pointer"
+                    :class="themeProfile.dividerClass"
+                  >
+                    <input
+                      v-model="privacyForm.selected_discovery_company_ids"
+                      type="checkbox"
+                      :value="comp.id"
+                      :class="themeProfile.checkboxClass"
+                    />
+                    <span class="truncate" :class="themeProfile.bodyTextClass">{{
+                      comp.name
+                    }}</span>
+                  </label>
+                </div>
+                <p
+                  v-if="discoverableCompanies.length === 0"
+                  class="text-xs"
+                  :class="themeProfile.mutedTextClass"
+                >
+                  No verified partner companies are currently listed.
+                </p>
+              </div>
+
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 border-t"
+                :class="[themeProfile.bodyTextClass, themeProfile.dividerClass]"
+              >
                 <label class="flex items-center gap-2 cursor-pointer">
                   <input
-                    v-model="privacyForm.sharing_consent"
+                    v-model="privacyForm.allow_email_reveal"
                     type="checkbox"
                     :class="themeProfile.checkboxClass"
                   />
-                  <span>Grant Talent Network Sharing Consent</span>
+                  <span>Allow approved employers to view email</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    v-model="privacyForm.allow_mobile_reveal"
+                    type="checkbox"
+                    :class="themeProfile.checkboxClass"
+                  />
+                  <span>Allow approved employers to view mobile number</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    v-model="privacyForm.allow_resume_download"
+                    type="checkbox"
+                    :class="themeProfile.checkboxClass"
+                  />
+                  <span>Allow approved employers to download resume</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    v-model="privacyForm.notify_on_access_requests"
+                    type="checkbox"
+                    :class="themeProfile.checkboxClass"
+                  />
+                  <span>Notify me when a company requests resume access</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    v-model="privacyForm.notify_on_resume_access"
+                    type="checkbox"
+                    :class="themeProfile.checkboxClass"
+                  />
+                  <span>Notify me when a shared resume preview is viewed</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer text-rose-600 font-medium">
+                  <input
+                    v-model="privacyForm.revoke_existing_permissions"
+                    type="checkbox"
+                    :class="themeProfile.checkboxClass"
+                  />
+                  <span>Also revoke existing active permissions that conflict</span>
                 </label>
               </div>
-            </div>
-            <div
-              class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"
-              :class="themeProfile.bodyTextClass"
-            >
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="privacyForm.allow_email_reveal"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Allow unlocked employers to view email</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="privacyForm.allow_mobile_reveal"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Allow unlocked employers to view mobile number</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="privacyForm.allow_resume_download"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Allow unlocked employers to download resume</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="privacyForm.allow_source_company_visibility"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Allow showing my originating consultancy name</span>
-              </label>
-            </div>
-            <div>
-              <button
-                type="button"
-                :disabled="saving"
-                class="px-5 py-2.5 text-sm"
-                :class="primaryBtnClass"
-                @click="savePrivacySettings"
-              >
-                Save Privacy Consent
-              </button>
-            </div>
+
+              <div class="pt-1">
+                <button
+                  type="button"
+                  :disabled="saving"
+                  class="px-5 py-2.5 text-sm cursor-pointer disabled:opacity-50"
+                  :class="primaryBtnClass"
+                  @click="savePrivacySettings"
+                >
+                  {{ saving ? 'Saving...' : 'Save Privacy Preferences' }}
+                </button>
+              </div>
+            </template>
           </div>
         </div>
       </template>
@@ -1081,7 +1219,7 @@ import ThemeTabs, { type ThemeTabItem } from '~/components/ui/ThemeTabs.vue';
 import { portalFetch } from '~/utils/api';
 import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
-const { company, themeSlug } = useThemeConfig();
+const { company, themeSlug, authSettings } = useThemeConfig();
 const { token, switchProfile } = useEmployeeAuth();
 const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
 
@@ -1090,12 +1228,15 @@ definePageMeta({
   middleware: ['employee-auth'],
 });
 
-const activeTab = ref<string>('basic');
+const route = useRoute();
+const activeTab = ref<string>(
+  ['privacy', 'public'].includes(String(route.query.tab || '')) ? 'public' : 'basic',
+);
 const tabItems: ThemeTabItem[] = [
   { key: 'basic', label: '1. Basic Details & Summary' },
   { key: 'resume', label: '2. Resume Upload & Auto-Parse' },
   { key: 'sections', label: '3. Skills, Experience & Education' },
-  { key: 'public', label: '4. Public @URL & Privacy' },
+  { key: 'public', label: '4. Privacy & Public @URL' },
 ];
 
 const profile = ref<Record<string, any> | null>(null);
@@ -1155,13 +1296,29 @@ const publicForm = reactive({
   },
 });
 
+const discoverableCompanies = ref<Array<{ id: number; name: string }>>([]);
+const privacyPolicyEnabledByApi = ref<boolean | null>(null);
+const companyAllowsSharingOptions = computed(() => {
+  if (privacyPolicyEnabledByApi.value !== null) {
+    return privacyPolicyEnabledByApi.value;
+  }
+  return Boolean(
+    authSettings.value?.discovery_globally_enabled !== false &&
+    authSettings.value?.allow_candidate_sharing_options,
+  );
+});
+
 const privacyForm = reactive({
-  sharing_consent: true,
-  privacy_mode: 'network_allowed',
-  allow_email_reveal: true,
-  allow_mobile_reveal: true,
-  allow_resume_download: true,
-  allow_source_company_visibility: true,
+  sharing_consent: false,
+  privacy_mode: 'private',
+  selected_discovery_company_ids: [] as number[],
+  allow_email_reveal: false,
+  allow_mobile_reveal: false,
+  allow_resume_download: false,
+  allow_source_company_visibility: false,
+  notify_on_access_requests: true,
+  notify_on_resume_access: true,
+  revoke_existing_permissions: false,
 });
 
 const skillForm = reactive({ skill_name: '', experience_years: 1 });
@@ -1226,12 +1383,17 @@ const hydrateState = async (data: Record<string, any>) => {
     show_contact_form: prof.public_privacy_settings?.show_contact_form !== false,
   };
 
-  privacyForm.sharing_consent = prof.sharing_consent !== false;
-  privacyForm.privacy_mode = prof.privacy_mode || 'network_allowed';
-  privacyForm.allow_email_reveal = prof.allow_email_reveal !== false;
-  privacyForm.allow_mobile_reveal = prof.allow_mobile_reveal !== false;
-  privacyForm.allow_resume_download = prof.allow_resume_download !== false;
-  privacyForm.allow_source_company_visibility = prof.allow_source_company_visibility !== false;
+  privacyForm.sharing_consent = Boolean(prof.sharing_consent);
+  privacyForm.privacy_mode = prof.privacy_mode || 'private';
+  privacyForm.selected_discovery_company_ids = Array.isArray(prof.selected_discovery_company_ids)
+    ? prof.selected_discovery_company_ids
+    : [];
+  privacyForm.allow_email_reveal = Boolean(prof.allow_email_reveal);
+  privacyForm.allow_mobile_reveal = Boolean(prof.allow_mobile_reveal);
+  privacyForm.allow_resume_download = Boolean(prof.allow_resume_download);
+  privacyForm.allow_source_company_visibility = Boolean(prof.allow_source_company_visibility);
+  privacyForm.notify_on_access_requests = prof.notify_on_access_requests !== false;
+  privacyForm.notify_on_resume_access = prof.notify_on_resume_access !== false;
 
   sections.skills = data.skills || [];
   sections.educations = data.educations || [];
@@ -1250,14 +1412,31 @@ const hydrateState = async (data: Record<string, any>) => {
 const sharedRequests = ref<Array<Record<string, any>>>([]);
 
 const loadProfile = async () => {
-  const [res, srRes] = await Promise.all([
+  const [res, srRes, privRes, compRes] = await Promise.all([
     portalFetch<any>('/api/employee/profile', { token: token.value }),
     portalFetch<any>('/api/employee/shared-requests', { token: token.value }).catch(() => ({
+      data: [],
+    })),
+    portalFetch<any>('/api/candidate/privacy', { token: token.value }).catch(() => ({
+      data: null,
+    })),
+    portalFetch<any>('/api/employee/discoverable-companies').catch(() => ({
       data: [],
     })),
   ]);
   await hydrateState(res?.data || {});
   sharedRequests.value = srRes?.data || [];
+  discoverableCompanies.value = compRes?.data || [];
+  if (privRes?.data) {
+    privacyPolicyEnabledByApi.value = Boolean(privRes.data.company_allows_sharing_options);
+    privacyForm.privacy_mode = privRes.data.privacy_mode || privacyForm.privacy_mode || 'private';
+    privacyForm.sharing_consent = Boolean(privRes.data.sharing_consent);
+    privacyForm.selected_discovery_company_ids = Array.isArray(
+      privRes.data.selected_discovery_company_ids,
+    )
+      ? privRes.data.selected_discovery_company_ids
+      : privacyForm.selected_discovery_company_ids;
+  }
 };
 
 const respondShared = async (id: number, status: 'approved' | 'declined') => {
@@ -1328,14 +1507,26 @@ const savePrivacySettings = async () => {
   saving.value = true;
   statusMsg.value = null;
   errorMsg.value = null;
+  if (
+    privacyForm.privacy_mode === 'selected_companies' &&
+    privacyForm.selected_discovery_company_ids.length === 0
+  ) {
+    errorMsg.value = 'Select at least one company when using Selected Companies privacy mode.';
+    saving.value = false;
+    return;
+  }
   try {
-    const res = await portalFetch<any>('/api/employee/profile/privacy', {
+    const res = await portalFetch<any>('/api/candidate/privacy', {
       method: 'PUT',
       token: token.value,
-      body: { ...privacyForm },
+      body: {
+        ...privacyForm,
+        sharing_consent: privacyForm.privacy_mode !== 'private',
+      },
     });
     await hydrateState(res?.data || {});
-    statusMsg.value = res?.message || 'Privacy consent settings updated.';
+    privacyForm.revoke_existing_permissions = false;
+    statusMsg.value = res?.message || 'Resume & profile privacy preferences saved.';
   } catch (err: any) {
     errorMsg.value = err?.data?.message || 'Unable to save privacy consent settings.';
   } finally {

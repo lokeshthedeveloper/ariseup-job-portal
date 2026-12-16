@@ -28,6 +28,11 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     strictPort: true,
+    cors: true,
+    ...(process.env.VITE_DEV_ORIGIN ? { origin: process.env.VITE_DEV_ORIGIN } : {}),
+    watch: {
+      usePolling: process.env.CHOKIDAR_USEPOLLING === 'true',
+    },
     hmr: {
       host: 'localhost',
     },

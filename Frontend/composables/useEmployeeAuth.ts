@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { getCurrentHostname, portalFetch } from '~/utils/api';
+import { getCurrentHostname, portalFetch, uploadWithProgress } from '~/utils/api';
 import { useAuthStore } from '~/stores/auth';
 
 interface CompanySummary {
@@ -24,11 +24,32 @@ export interface EmployeeProfile {
   id: number;
   company_id: number;
   fullname: string;
+  first_name?: string | null;
+  last_name?: string | null;
   email: string;
   mobile_number: string;
+  has_uploaded_resume?: boolean;
   roles?: string[];
   permissions?: string[];
   membership?: EmployeeMembershipSummary | null;
+  profile?: {
+    id: number;
+    headline?: string | null;
+    profile_completion_score?: number;
+    public_slug?: string | null;
+    privacy_mode?: string;
+    sharing_consent?: boolean;
+    selected_discovery_company_ids?: number[];
+    resume_file_name?: string | null;
+  } | null;
+  resume?: {
+    id: number;
+    original_filename?: string | null;
+    file_type?: string | null;
+    file_size?: number | null;
+    parsing_status?: string | null;
+    parsing_error?: string | null;
+  } | null;
   company: CompanySummary | null;
 }
 
@@ -44,6 +65,8 @@ interface EmployeeAuthResponse {
   verification_methods?: string[];
   data?: {
     token?: string;
+    needs_resume_onboarding?: boolean;
+    has_uploaded_resume?: boolean;
     employee?: EmployeeProfile;
     profiles?: Array<{
       employee_profile_id: number;
@@ -119,28 +142,60 @@ export const useEmployeeAuth = () => {
     });
   };
 
-  const register = async (payload: {
-    fullname: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-    mobile_number: string;
-    terms_accepted?: boolean;
-    profile_label?: string;
-    otp?: string;
-    otp_type?: 'email' | 'phone';
-  }) => {
+  const register = async (
+    payload: {
+      fullname?: string;
+      first_name?: string;
+      last_name?: string;
+      email: string;
+      password: string;
+      password_confirmation: string;
+      mobile_number: string;
+      terms_accepted?: boolean;
+      privacy_policy_accepted?: boolean;
+      privacy_mode?: string;
+      sharing_consent?: boolean;
+      cross_company_sharing_consent?: boolean;
+      selected_discovery_company_ids?: number[];
+      profile_label?: string;
+      otp?: string;
+      otp_type?: 'email' | 'phone';
+      resume?: File | null;
+    },
+    onUploadProgress?: (percent: number) => void,
+  ) => {
     loading.value = true;
     authError.value = null;
 
     try {
-      const response = await portalFetch<EmployeeAuthResponse>('/api/employee/register', {
-        method: 'POST',
-        body: {
-          ...payload,
-          hostname: getCurrentHostname(),
-        },
-      });
+      let response: EmployeeAuthResponse;
+      if (payload.resume instanceof File) {
+        const fd = new FormData();
+        fd.append('hostname', getCurrentHostname());
+        Object.entries(payload).forEach(([k, v]) => {
+          if (v === undefined || v === null || v === '') return;
+          if (k === 'resume' && v instanceof File) {
+            fd.append('resume', v);
+          } else if (Array.isArray(v)) {
+            v.forEach((item) => fd.append(`${k}[]`, String(item)));
+          } else if (typeof v === 'boolean') {
+            fd.append(k, v ? '1' : '0');
+          } else {
+            fd.append(k, String(v));
+          }
+        });
+        response = await uploadWithProgress<EmployeeAuthResponse>('/api/employee/register', fd, {
+          onProgress: onUploadProgress,
+        });
+      } else {
+        response = await portalFetch<EmployeeAuthResponse>('/api/employee/register', {
+          method: 'POST',
+          body: {
+            ...payload,
+            hostname: getCurrentHostname(),
+          },
+        });
+      }
 
       if (response.data?.token) {
         token.value = response.data.token;
@@ -153,6 +208,7 @@ export const useEmployeeAuth = () => {
     } catch (error: any) {
       authError.value =
         error?.data?.message ||
+        error?.data?.errors?.resume?.[0] ||
         error?.data?.errors?.email?.[0] ||
         error?.data?.errors?.terms_accepted?.[0] ||
         'Unable to create employee account.';
@@ -258,6 +314,40 @@ export const useEmployeeAuth = () => {
     return response;
   };
 
+  const verifySocialLink = async (payload: {
+    linking_token: string;
+    password?: string;
+    otp?: string;
+    otp_type?: 'email' | 'phone';
+  }) => {
+    loading.value = true;
+    authError.value = null;
+    try {
+      const response = await portalFetch<EmployeeAuthResponse>('/api/auth/social/verify-link', {
+        method: 'POST',
+        body: {
+          ...payload,
+          hostname: getCurrentHostname(),
+        },
+      });
+      if (response.data?.token) {
+        token.value = response.data.token;
+        await fetchEmployee(true);
+      }
+      return response;
+    } catch (error: any) {
+      authError.value = error?.data?.message || 'Unable to verify social account link.';
+      throw error;
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  const setSessionToken = async (newToken: string) => {
+    token.value = newToken;
+    return await fetchEmployee(true);
+  };
+
   const logout = async () => {
     try {
       if (token.value) {
@@ -286,6 +376,8 @@ export const useEmployeeAuth = () => {
     fetchEmployee,
     fetchDashboard,
     switchProfile,
+    verifySocialLink,
+    setSessionToken,
     logout,
     clearSession,
   };

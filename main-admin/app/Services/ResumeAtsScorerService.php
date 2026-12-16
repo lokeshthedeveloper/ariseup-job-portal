@@ -51,7 +51,7 @@ class ResumeAtsScorerService
             $joinedExp = json_encode($experience);
             $hasMetrics = (bool) preg_match('/\d+%|\$\d+|\d+\+?\s*(?:users|clients|projects|team|years|hrs)/i', (string) $joinedExp);
             $ats += $hasMetrics ? 25 : 16;
-            if (!$hasMetrics) {
+            if (! $hasMetrics) {
                 $suggestions[] = 'Include measurable outcomes (numbers, percentages, or scale) in your work experience bullets.';
             }
         } else {
@@ -74,7 +74,7 @@ class ResumeAtsScorerService
             $suggestions[] = 'Add 1–2 notable projects or certifications to demonstrate hands-on expertise.';
         }
 
-        if (count($languages) >= 1 || count($links) >= 1 || !empty($coverLetter)) {
+        if (count($languages) >= 1 || count($links) >= 1 || ! empty($coverLetter)) {
             $ats += 5;
             $complete += 8;
         } else {

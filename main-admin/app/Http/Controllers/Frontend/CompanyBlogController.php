@@ -16,7 +16,7 @@ class CompanyBlogController extends Controller
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $blogs = TenantBlog::query()
             ->where('company_id', $company->id)
@@ -30,7 +30,7 @@ class CompanyBlogController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         return view('company.blogs.form', ['blog' => null, 'company' => $company]);
     }
@@ -38,7 +38,7 @@ class CompanyBlogController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $slug = Str::slug((string) ($request->input('slug') ?: $request->input('title')));
         $request->merge(['slug' => $slug]);
@@ -62,7 +62,7 @@ class CompanyBlogController extends Controller
         ]);
 
         $imagePath = $request->hasFile('featured_image')
-            ? $request->file('featured_image')->store('tenants/' . $company->id . '/blogs', 'public')
+            ? $request->file('featured_image')->store('tenants/'.$company->id.'/blogs', 'public')
             : null;
 
         $actor = CompanyPortalContext::user();
@@ -93,7 +93,7 @@ class CompanyBlogController extends Controller
     public function edit(TenantBlog $blog)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $blog->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $blog->company_id !== (int) $company->id, 404);
 
         return view('company.blogs.form', compact('blog', 'company'));
     }
@@ -101,7 +101,7 @@ class CompanyBlogController extends Controller
     public function update(Request $request, TenantBlog $blog)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $blog->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $blog->company_id !== (int) $company->id, 404);
 
         $slug = Str::slug((string) ($request->input('slug') ?: $request->input('title')));
         $request->merge(['slug' => $slug]);
@@ -129,7 +129,7 @@ class CompanyBlogController extends Controller
             if ($imagePath) {
                 Storage::disk('public')->delete($imagePath);
             }
-            $imagePath = $request->file('featured_image')->store('tenants/' . $company->id . '/blogs', 'public');
+            $imagePath = $request->file('featured_image')->store('tenants/'.$company->id.'/blogs', 'public');
         }
 
         $tags = array_values(array_filter(array_map('trim', explode(',', (string) ($validated['tags_input'] ?? '')))));
@@ -156,7 +156,7 @@ class CompanyBlogController extends Controller
     public function destroy(TenantBlog $blog)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $blog->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $blog->company_id !== (int) $company->id, 404);
 
         $blog->delete();
 

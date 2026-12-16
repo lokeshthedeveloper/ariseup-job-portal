@@ -9,10 +9,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Role extends Model
 {
     public const SCOPE_ADMIN = 'admin';
+
     public const SCOPE_COMPANY_DEFAULT = 'company_default';
+
     public const SCOPE_COMPANY = 'company';
+
     public const SCOPE_EMPLOYER = 'employer';
+
     public const SCOPE_REFERRAL = 'referral';
+
     public const SCOPE_EMPLOYEE = 'employee';
 
     protected $fillable = [

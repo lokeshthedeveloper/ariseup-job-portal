@@ -16,7 +16,6 @@
         />
       </svg>
     </div>
-    <span :class="[titleClass, sizeTokens.titleClass]" :style="titleStyle">{{ brandLabel }}</span>
   </NuxtLink>
 </template>
 

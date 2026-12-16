@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
-    public function __construct(private readonly TenantContext $tenantContext)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenantContext) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -89,7 +87,7 @@ class ProfileController extends Controller
             Storage::disk('public')->delete($employer->logo);
         }
 
-        $path = $request->file('logo')->store('employers/' . $companyId, 'public');
+        $path = $request->file('logo')->store('employers/'.$companyId, 'public');
         $employer->update(['logo' => $path]);
 
         return response()->json([

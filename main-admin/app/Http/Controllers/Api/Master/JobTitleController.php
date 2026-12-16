@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobTitleRequest;
 use App\Http\Requests\UpdateJobTitleRequest;
 use App\Models\JobTitle;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class JobTitleController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -55,7 +56,8 @@ class JobTitleController extends Controller
                 'data' => $jobTitles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching job titles: ' . $e->getMessage());
+            Log::error('Error fetching job titles: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve job titles',
@@ -80,7 +82,8 @@ class JobTitleController extends Controller
                 'data' => $jobTitles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active job titles: ' . $e->getMessage());
+            Log::error('Error fetching active job titles: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active job titles',
@@ -106,7 +109,8 @@ class JobTitleController extends Controller
                 'data' => $jobTitles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching job titles by industry: ' . $e->getMessage());
+            Log::error('Error fetching job titles by industry: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve job titles',
@@ -134,7 +138,8 @@ class JobTitleController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating job title: ' . $e->getMessage());
+            Log::error('Error creating job title: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create job title',
@@ -156,13 +161,14 @@ class JobTitleController extends Controller
                 'message' => 'Job title retrieved successfully',
                 'data' => $jobTitle,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Job title not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching job title: ' . $e->getMessage());
+            Log::error('Error fetching job title: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve job title',
@@ -189,15 +195,17 @@ class JobTitleController extends Controller
                 'message' => 'Job title updated successfully',
                 'data' => $jobTitle->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Job title not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating job title: ' . $e->getMessage());
+            Log::error('Error updating job title: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update job title',
@@ -224,15 +232,17 @@ class JobTitleController extends Controller
                 'message' => 'Job title status updated successfully',
                 'data' => $jobTitle->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Job title not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling job title status: ' . $e->getMessage());
+            Log::error('Error toggling job title status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update job title status',
@@ -258,15 +268,17 @@ class JobTitleController extends Controller
                 'success' => true,
                 'message' => 'Job title deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Job title not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting job title: ' . $e->getMessage());
+            Log::error('Error deleting job title: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete job title',

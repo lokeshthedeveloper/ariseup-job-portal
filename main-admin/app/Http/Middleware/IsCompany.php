@@ -17,8 +17,9 @@ class IsCompany
     {
         if (Auth::guard('company_user')->check()) {
             $staff = Auth::guard('company_user')->user();
-            if (!$staff || !$staff->isActive()) {
+            if (! $staff || ! $staff->isActive()) {
                 Auth::guard('company_user')->logout();
+
                 return redirect()->route('company.login')
                     ->with('error', 'Your company staff account is inactive.');
             }
@@ -30,7 +31,7 @@ class IsCompany
             return $next($request);
         }
 
-        if (!CompanyPortalContext::company()) {
+        if (! CompanyPortalContext::company()) {
             return redirect()->route('company.login')
                 ->with('error', 'Please login to access the company portal.');
         }

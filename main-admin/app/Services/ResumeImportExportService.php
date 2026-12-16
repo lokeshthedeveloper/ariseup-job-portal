@@ -28,13 +28,12 @@ class ResumeImportExportService
         private readonly BillingAndQuotaService $billing,
         private readonly FeatureAuthorizationService $authService,
         private readonly CandidateMembershipService $membershipService,
-    ) {
-    }
+    ) {}
 
     public function authorizeCsvImport(Company $company, mixed $actor = null): void
     {
         $plan = $this->billing->effectivePlanForCompany($company);
-        if ($plan && !$plan->allow_csv_import) {
+        if ($plan && ! $plan->allow_csv_import) {
             throw new QuotaExceededException(
                 'CSV/Excel candidate import is disabled by your current subscription plan.',
                 'CSV_IMPORT_DISABLED',
@@ -43,7 +42,7 @@ class ResumeImportExportService
         }
 
         if ($actor instanceof CompanyUser || ($actor instanceof Employer && $actor->parent_employer_id !== null)) {
-            if (!$this->authService->actorCan($actor, 'employee_management.edit', $company->id)) {
+            if (! $this->authService->actorCan($actor, 'employee_management.edit', $company->id)) {
                 throw new QuotaExceededException(
                     'Your role does not permit candidate imports.',
                     'IMPORT_FORBIDDEN_FOR_ROLE',
@@ -56,7 +55,7 @@ class ResumeImportExportService
     public function authorizeExport(Company $company, mixed $actor = null): void
     {
         $plan = $this->billing->effectivePlanForCompany($company);
-        if ($plan && !$plan->allow_csv_export) {
+        if ($plan && ! $plan->allow_csv_export) {
             throw new QuotaExceededException(
                 'Resume CSV/Excel export is disabled by Super Admin / your current subscription plan.',
                 'EXPORT_DISABLED_BY_PLATFORM',
@@ -64,7 +63,7 @@ class ResumeImportExportService
             );
         }
 
-        if (!$company->allow_candidate_export) {
+        if (! $company->allow_candidate_export) {
             throw new QuotaExceededException(
                 'Candidate export has been disabled at the company level.',
                 'EXPORT_DISABLED_BY_COMPANY',
@@ -73,7 +72,7 @@ class ResumeImportExportService
         }
 
         if ($actor instanceof CompanyUser || ($actor instanceof Employer && $actor->parent_employer_id !== null)) {
-            if (!$this->authService->actorCan($actor, 'employee_management.export', $company->id)) {
+            if (! $this->authService->actorCan($actor, 'employee_management.export', $company->id)) {
                 throw new QuotaExceededException(
                     'Your role does not have permission to export candidates.',
                     'EXPORT_FORBIDDEN_FOR_ROLE',
@@ -152,13 +151,13 @@ class ResumeImportExportService
                     $error = 'Missing required Full name.';
                 } elseif ($email === '' && $phone === '') {
                     $error = 'Either Email or Mobile number is required.';
-                } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    $error = 'Invalid email format: ' . $email;
+                } elseif ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $error = 'Invalid email format: '.$email;
                 }
 
                 $isDuplicate = false;
                 if ($error === null) {
-                    $dedupKey = $email !== '' ? ('e:' . $email) : ('p:' . preg_replace('/\D+/', '', $phone));
+                    $dedupKey = $email !== '' ? ('e:'.$email) : ('p:'.preg_replace('/\D+/', '', $phone));
                     if (isset($seenKeys[$dedupKey]) || $this->candidateAlreadyBelongsToCompany($company->id, $email, $phone)) {
                         $isDuplicate = true;
                         $duplicates++;
@@ -174,7 +173,7 @@ class ResumeImportExportService
                     'import_batch_id' => $batch->id,
                     'company_id' => $company->id,
                     'row_number' => $row['row_number'],
-                    'external_ref' => $email !== '' ? ('csv:' . $email) : null,
+                    'external_ref' => $email !== '' ? ('csv:'.$email) : null,
                     'candidate_name' => $fullName ?: null,
                     'candidate_email' => $email ?: null,
                     'candidate_phone' => $phone ?: null,
@@ -233,7 +232,7 @@ class ResumeImportExportService
     public function retryFailedItems(ImportBatch $batch, array $itemIds = []): ImportBatch
     {
         $query = $batch->items()->where('status', 'failed');
-        if (!empty($itemIds)) {
+        if (! empty($itemIds)) {
             $query->whereIn('id', $itemIds);
         }
 
@@ -241,10 +240,12 @@ class ResumeImportExportService
         foreach ($items as $item) {
             if (empty($item->candidate_name) || (empty($item->candidate_email) && empty($item->candidate_phone))) {
                 $item->increment('retry_count');
+
                 continue;
             }
-            if ($item->candidate_email && !filter_var($item->candidate_email, FILTER_VALIDATE_EMAIL)) {
+            if ($item->candidate_email && ! filter_var($item->candidate_email, FILTER_VALIDATE_EMAIL)) {
                 $item->increment('retry_count');
+
                 continue;
             }
             $item->update([
@@ -309,20 +310,20 @@ class ResumeImportExportService
 
             $employee = DB::transaction(function () use ($company, $item, $email, $phone, $resumeContent) {
                 $lookup = $this->membershipService->findExistingGlobalEmployee($email, $phone ?: null);
-                if (!empty($lookup['conflict'])) {
+                if (! empty($lookup['conflict'])) {
                     throw new \RuntimeException('Email and mobile number resolve to different candidate accounts.');
                 }
                 $existing = $lookup['employee'] ?? null;
 
                 $nameParts = preg_split('/\s+/', trim((string) $item->candidate_name), 2);
-                if (!$existing) {
+                if (! $existing) {
                     $existing = Employee::create([
                         'company_id' => $company->id,
                         'fullname' => trim((string) $item->candidate_name),
                         'first_name' => $nameParts[0] ?? trim((string) $item->candidate_name),
                         'last_name' => $nameParts[1] ?? null,
-                        'email' => $email ?: ('imported-' . Str::random(10) . '@placeholder.local'),
-                        'mobile_number' => $phone ?: ('999' . random_int(1000000, 9999999)),
+                        'email' => $email ?: ('imported-'.Str::random(10).'@placeholder.local'),
+                        'mobile_number' => $phone ?: ('999'.random_int(1000000, 9999999)),
                         'password' => Hash::make(Str::random(24)),
                         'is_active' => true,
                     ]);
@@ -335,7 +336,7 @@ class ResumeImportExportService
                     ],
                     [
                         'account_employee_id' => $existing->id,
-                        'headline' => $item->headline ?: ($item->skills_text ? 'Skills: ' . mb_substr($item->skills_text, 0, 100) : 'Imported Candidate'),
+                        'headline' => $item->headline ?: ($item->skills_text ? 'Skills: '.mb_substr($item->skills_text, 0, 100) : 'Imported Candidate'),
                         'search_skills' => $item->skills_text,
                         'address_line' => $item->location_text,
                         'total_experience_years' => $item->experience_years ?? 0,
@@ -368,7 +369,7 @@ class ResumeImportExportService
                     ],
                     [
                         'employee_profile_id' => $profile->id,
-                        'employee_code' => 'IMP-' . strtoupper(Str::random(6)),
+                        'employee_code' => 'IMP-'.strtoupper(Str::random(6)),
                         'joined_at' => now(),
                         'status' => 1,
                         'approval_status' => CompanyEmployee::APPROVAL_APPROVED,
@@ -378,9 +379,9 @@ class ResumeImportExportService
 
                 if ($resumeContent !== null || $item->resume_storage_path) {
                     $path = $item->resume_storage_path;
-                    if (!$path && $resumeContent !== null) {
+                    if (! $path && $resumeContent !== null) {
                         $filename = basename($item->resume_filename ?: 'resume.txt');
-                        $path = "resumes/imports/{$company->id}/" . Str::uuid() . '_' . $filename;
+                        $path = "resumes/imports/{$company->id}/".Str::uuid().'_'.$filename;
                         Storage::disk('public')->put($path, $resumeContent);
                     }
                     if ($path) {
@@ -459,7 +460,7 @@ class ResumeImportExportService
             ? ($actor->contact_name ?: $actor->name)
             : ($actor->fullname ?? $actor->name ?? 'System User');
 
-        $shouldMask = (bool) $company->mask_exported_contacts && !($actor instanceof Company);
+        $shouldMask = (bool) $company->mask_exported_contacts && ! ($actor instanceof Company);
 
         $log = ExportLog::create([
             'company_id' => $company->id,
@@ -487,11 +488,11 @@ class ResumeImportExportService
             $query = CompanyEmployee::where('company_id', $company->id)
                 ->with(['employee', 'employeeProfile.city:id,name']);
 
-            if (!empty($filters['approval_status'])) {
+            if (! empty($filters['approval_status'])) {
                 $query->where('approval_status', $filters['approval_status']);
             }
-            if (!empty($filters['q'])) {
-                $term = '%' . trim((string) $filters['q']) . '%';
+            if (! empty($filters['q'])) {
+                $term = '%'.trim((string) $filters['q']).'%';
                 $query->whereHas('employee', fn ($q) => $q->where('fullname', 'like', $term)->orWhere('email', 'like', $term));
             }
 
@@ -524,7 +525,7 @@ class ResumeImportExportService
                     }
 
                     $rows[] = [
-                        $emp?->fullname ?? 'Candidate #' . $m->employee_id,
+                        $emp?->fullname ?? 'Candidate #'.$m->employee_id,
                         $email,
                         $phone,
                         $prof?->headline ?? '',
@@ -588,12 +589,12 @@ class ResumeImportExportService
 
     private function maskEmail(string $email): string
     {
-        if (!str_contains($email, '@')) {
+        if (! str_contains($email, '@')) {
             return '***';
         }
         [$local, $domain] = explode('@', $email, 2);
 
-        return substr($local, 0, min(2, strlen($local))) . '***@' . $domain;
+        return substr($local, 0, min(2, strlen($local))).'***@'.$domain;
     }
 
     private function maskPhone(string $phone): string
@@ -603,6 +604,6 @@ class ResumeImportExportService
             return '****';
         }
 
-        return str_repeat('*', max(4, strlen($digits) - 4)) . substr($digits, -4);
+        return str_repeat('*', max(4, strlen($digits) - 4)).substr($digits, -4);
     }
 }

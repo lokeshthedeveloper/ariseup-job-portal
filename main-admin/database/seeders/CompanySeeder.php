@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Company;
 use Illuminate\Database\Seeder;
 
 class CompanySeeder extends Seeder
@@ -56,10 +56,10 @@ class CompanySeeder extends Seeder
         ];
 
         foreach ($companies as $companyData) {
-            \App\Models\Company::updateOrCreate(
+            Company::updateOrCreate(
                 ['name' => $companyData['name']],
                 array_merge($companyData, [
-                    'approval_status' => \App\Models\Company::APPROVAL_APPROVED,
+                    'approval_status' => Company::APPROVAL_APPROVED,
                     'approved_at' => now(),
                 ])
             );

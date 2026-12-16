@@ -126,7 +126,7 @@ class RbacSeeder extends Seeder
         }
 
         if ($superAdminRoleId) {
-            if (!Admin::where('is_super_admin', true)->exists()) {
+            if (! Admin::where('is_super_admin', true)->exists()) {
                 $primary = Admin::where('email', 'admin@ariseup.com')->first() ?? Admin::orderBy('id')->first();
                 $primary?->forceFill(['is_super_admin' => true, 'is_active' => true])->save();
             }
@@ -268,7 +268,7 @@ class RbacSeeder extends Seeder
         // Sync defaults into existing approved companies that do not yet have roles
         $authService = app(FeatureAuthorizationService::class);
         Company::query()->each(function (Company $company) use ($authService) {
-            if (!Role::where('company_id', $company->id)->exists()) {
+            if (! Role::where('company_id', $company->id)->exists()) {
                 $authService->cloneDefaultRolesToCompany($company);
             }
         });

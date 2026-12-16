@@ -219,6 +219,88 @@
                         <option value="network_allowed" @selected(old('candidate_privacy_mode', $company->candidate_privacy_mode) === 'network_allowed')>Network Access Allowed (Subject to Candidate Consent)</option>
                     </select>
                 </div>
+
+                <hr class="my-4">
+
+                <h6 class="fw-semibold text-uppercase text-muted small mb-2">Social Login &amp; Cross-Tenant Discovery Settings</h6>
+                <p class="small text-muted mb-3">
+                    Control which login methods appear on your tenant portal and whether your team can discover and request resumes from external consented candidates. Super Admin global disables cannot be overridden here.
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="enable_google_login" name="enable_google_login" value="1"
+                                @checked(old('enable_google_login', ($globalAuthFlags['google'] ?? true) && ($company->enable_google_login ?? true)))
+                                @disabled(!($globalAuthFlags['google'] ?? true))>
+                            <label class="form-check-label small" for="enable_google_login">
+                                Enable Google Login
+                                @if(!($globalAuthFlags['google'] ?? true))
+                                    <span class="badge bg-secondary ms-1">Disabled by Super Admin</span>
+                                @endif
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="enable_linkedin_login" name="enable_linkedin_login" value="1"
+                                @checked(old('enable_linkedin_login', ($globalAuthFlags['linkedin'] ?? true) && ($company->enable_linkedin_login ?? true)))
+                                @disabled(!($globalAuthFlags['linkedin'] ?? true))>
+                            <label class="form-check-label small" for="enable_linkedin_login">
+                                Enable LinkedIn Login
+                                @if(!($globalAuthFlags['linkedin'] ?? true))
+                                    <span class="badge bg-secondary ms-1">Disabled by Super Admin</span>
+                                @endif
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="enable_email_password_login" name="enable_email_password_login" value="1"
+                                @checked(old('enable_email_password_login', ($globalAuthFlags['email_password'] ?? true) && ($company->enable_email_password_login ?? true)))
+                                @disabled(!($globalAuthFlags['email_password'] ?? true))>
+                            <label class="form-check-label small" for="enable_email_password_login">
+                                Enable Email / Password Login
+                                @if(!($globalAuthFlags['email_password'] ?? true))
+                                    <span class="badge bg-secondary ms-1">Disabled by Super Admin</span>
+                                @endif
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="enable_candidate_discovery" name="enable_candidate_discovery" value="1"
+                                @checked(old('enable_candidate_discovery', ($globalAuthFlags['discovery'] ?? true) && ($company->enable_candidate_discovery ?? true)))
+                                @disabled(!($globalAuthFlags['discovery'] ?? true))>
+                            <label class="form-check-label small" for="enable_candidate_discovery">Enable Cross-Tenant Candidate Discovery</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="allow_resume_access_requests" name="allow_resume_access_requests" value="1"
+                                @checked(old('allow_resume_access_requests', ($globalAuthFlags['discovery'] ?? true) && ($company->allow_resume_access_requests ?? true)))
+                                @disabled(!($globalAuthFlags['discovery'] ?? true))>
+                            <label class="form-check-label small" for="allow_resume_access_requests">Allow Sending Resume Access Requests</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" class="form-check-input" id="allow_candidate_sharing_options" name="allow_candidate_sharing_options" value="1"
+                                @checked(old('allow_candidate_sharing_options', ($globalAuthFlags['discovery'] ?? true) && ($company->allow_candidate_sharing_options ?? false)))
+                                @disabled(!($globalAuthFlags['discovery'] ?? true))>
+                            <label class="form-check-label small" for="allow_candidate_sharing_options">
+                                Give Candidates Resume &amp; Profile Privacy Sharing Options
+                                <span class="d-block text-muted fw-normal" style="font-size: 0.78rem;">
+                                    Default is Private Only. When turned ON, candidates can switch from Private to Discoverable or Selected Companies inside their Profile.
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="resume_access_duration_days" class="form-label small mb-1">Requested Access Duration (Days)</label>
+                        <input type="number" min="1" max="365" class="form-control form-control-sm" id="resume_access_duration_days" name="resume_access_duration_days"
+                            value="{{ old('resume_access_duration_days', $company->resume_access_duration_days ?? 30) }}">
+                    </div>
+                </div>
             </fieldset>
 
             @if($canEditProfile)

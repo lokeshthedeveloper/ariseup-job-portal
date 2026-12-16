@@ -24,17 +24,16 @@ class AuthController extends Controller
         private readonly CompanyResolver $companyResolver,
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function register(Request $request): JsonResponse
     {
         $company = $this->resolveActiveCompany($request);
-        if (!$company) {
+        if (! $company) {
             return response()->json(['success' => false, 'message' => 'Company not found for this domain.'], 404);
         }
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'referral_system')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'referral_system')) {
             return response()->json(['success' => false, 'message' => 'Referral partner program is not enabled on this portal.'], 403);
         }
 
@@ -111,18 +110,18 @@ class AuthController extends Controller
         ]);
 
         $company = $this->resolveActiveCompany($request);
-        if (!$company) {
+        if (! $company) {
             return response()->json(['success' => false, 'message' => 'Company not found for this domain.'], 404);
         }
 
         $email = strtolower(trim($request->string('email')->toString()));
         $partner = ReferralPartner::where('company_id', $company->id)->where('email', $email)->first();
 
-        if (!$partner || !Hash::check($request->string('password')->toString(), $partner->password)) {
+        if (! $partner || ! Hash::check($request->string('password')->toString(), $partner->password)) {
             throw ValidationException::withMessages(['email' => ['Invalid credentials provided.']]);
         }
 
-        if (!$partner->is_active || $partner->approval_status === 'blocked') {
+        if (! $partner->is_active || $partner->approval_status === 'blocked') {
             return response()->json(['success' => false, 'message' => 'Your referral partner account is blocked or inactive.'], 403);
         }
 
@@ -197,7 +196,7 @@ class AuthController extends Controller
     {
         $prefix = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $name) ?: 'REF', 0, 4));
         do {
-            $code = $prefix . '-' . strtoupper(Str::random(5));
+            $code = $prefix.'-'.strtoupper(Str::random(5));
         } while (ReferralPartner::where('company_id', $companyId)->where('referral_code', $code)->exists());
 
         return $code;

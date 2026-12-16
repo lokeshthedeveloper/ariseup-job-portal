@@ -28,14 +28,22 @@ ln -s /var/www/html/storage/app/public /var/www/html/public/storage
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
 
-# Run config/route/view optimization only for the primary php-fpm container in production
+# Run config/route/view optimization only for the primary php-fpm container in production;
+# in non-production (dev) clear stale cached manifests and compiled views on boot.
 if [ "${APP_ENV:-production}" = "production" ] && [ "${1:-php-fpm}" = "php-fpm" ]; then
+    rm -f /var/www/html/public/hot
     if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
         php artisan migrate --force --no-interaction
     fi
     php artisan config:cache --no-interaction || true
     php artisan route:cache --no-interaction || true
     php artisan view:cache --no-interaction || true
+elif [ "${1:-php-fpm}" = "php-fpm" ]; then
+    rm -f /var/www/html/bootstrap/cache/config.php /var/www/html/bootstrap/cache/routes-*.php
+    php artisan view:clear --no-interaction || true
+    if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+        php artisan migrate --force --no-interaction || true
+    fi
 fi
 
 exec "$@"

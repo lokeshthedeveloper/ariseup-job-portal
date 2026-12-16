@@ -13,9 +13,7 @@ use Illuminate\Http\Request;
 
 class SavedJobAndAlertController extends Controller
 {
-    public function __construct(private readonly TenantContext $tenantContext)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenantContext) {}
 
     public function savedJobs(Request $request): JsonResponse
     {
@@ -55,6 +53,7 @@ class SavedJobAndAlertController extends Controller
 
         if ($existing) {
             $existing->delete();
+
             return response()->json([
                 'success' => true,
                 'saved' => false,

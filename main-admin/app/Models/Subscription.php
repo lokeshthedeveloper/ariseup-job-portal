@@ -10,11 +10,17 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class Subscription extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_TRIAL = 'trial';
+
     public const STATUS_PAST_DUE = 'past_due';
+
     public const STATUS_GRACE = 'grace_period';
+
     public const STATUS_PENDING_PAYMENT = 'pending_payment';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_EXPIRED = 'expired';
 
     protected $fillable = [

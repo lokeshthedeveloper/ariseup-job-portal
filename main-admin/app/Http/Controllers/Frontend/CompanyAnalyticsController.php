@@ -20,7 +20,7 @@ class CompanyAnalyticsController extends Controller
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $companyId = $company->id;
 
@@ -61,14 +61,14 @@ class CompanyAnalyticsController extends Controller
     public function exportCsv()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $jobs = JobPosting::where('company_id', $company->id)
             ->withCount('applications as live_applications_count')
             ->orderByDesc('id')
             ->get();
 
-        $filename = "company-analytics-{$company->id}-" . now()->format('Y-m-d') . '.csv';
+        $filename = "company-analytics-{$company->id}-".now()->format('Y-m-d').'.csv';
 
         return response()->stream(function () use ($jobs) {
             $out = fopen('php://output', 'w');

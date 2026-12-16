@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('social_accounts', function (Blueprint $table) {
             try {
                 $table->dropUnique(['provider', 'provider_id']);
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 // Index may already differ across drivers
             }
 
@@ -24,7 +24,7 @@ return new class extends Migration
         Schema::table('social_accounts', function (Blueprint $table) {
             try {
                 $table->dropUnique('social_accounts_company_provider_unique');
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 // Ignore if missing
             }
 

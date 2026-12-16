@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\JobRoleController;
 use App\Http\Controllers\Admin\JobTitleController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\MonitoringController;
+use App\Http\Controllers\Admin\NormalizationController;
 use App\Http\Controllers\Admin\NoticePeriodController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PreferenceController;
@@ -145,6 +146,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('backups/{backup}/download', [OperationsController::class, 'downloadBackup'])->name('backups.download')->middleware('permission:system_operations.manage_backups,admin');
             Route::delete('backups/{backup}', [OperationsController::class, 'destroyBackup'])->name('backups.destroy')->middleware('permission:system_operations.manage_backups,admin');
         });
+
+        // Data Normalization & Merge Management (Education & Skills)
+        Route::prefix('normalization')->name('normalization.')->middleware('permission:master_data.view,admin')->group(function () {
+            Route::get('educations', [NormalizationController::class, 'educations'])->name('educations');
+            Route::post('educations/merge', [NormalizationController::class, 'mergeEducation'])->name('educations.merge')->middleware('permission:master_data.edit,admin');
+            Route::post('educations/{history}/undo', [NormalizationController::class, 'undoEducation'])->name('educations.undo')->middleware('permission:master_data.edit,admin');
+            Route::post('educations/{merge}/reject', [NormalizationController::class, 'rejectEducation'])->name('educations.reject')->middleware('permission:master_data.edit,admin');
+
+            Route::get('skills', [NormalizationController::class, 'skills'])->name('skills');
+            Route::post('skills/merge', [NormalizationController::class, 'mergeSkill'])->name('skills.merge')->middleware('permission:master_data.edit,admin');
+            Route::post('skills/{history}/undo', [NormalizationController::class, 'undoSkill'])->name('skills.undo')->middleware('permission:master_data.edit,admin');
+            Route::post('skills/{merge}/reject', [NormalizationController::class, 'rejectSkill'])->name('skills.reject')->middleware('permission:master_data.edit,admin');
+        });
+
+        // Resume Parser Monitoring & Global Social/Privacy Governance
+        Route::get('parser-monitoring', [NormalizationController::class, 'parserMonitoring'])->name('parser-monitoring.index')->middleware('permission:system_operations.view_activity_logs,admin');
+        Route::post('parser-monitoring/{resume}/retry', [NormalizationController::class, 'retryResumeParse'])->name('parser-monitoring.retry')->middleware('permission:system_operations.view_activity_logs,admin');
+        Route::post('parser-monitoring/retry-failed', [NormalizationController::class, 'retryAllFailed'])->name('parser-monitoring.retry-failed')->middleware('permission:system_operations.view_activity_logs,admin');
+
+        Route::get('privacy-auth', [NormalizationController::class, 'privacyAndAuth'])->name('privacy-auth.index')->middleware('permission:company_management.view,admin');
+        Route::post('privacy-auth', [NormalizationController::class, 'updatePrivacyAndAuth'])->name('privacy-auth.update')->middleware('permission:company_management.edit,admin');
 
         // Platform Cross-Tenant Monitoring
         Route::prefix('monitoring')->name('monitoring.')->group(function () {

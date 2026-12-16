@@ -11,6 +11,7 @@ class Interview extends Model
     use BelongsToCompany;
 
     public const TYPES = ['in_person', 'phone', 'video', 'e_hire_test'];
+
     public const STATUSES = ['scheduled', 'rescheduled', 'accepted', 'declined', 'completed', 'cancelled'];
 
     protected $fillable = [

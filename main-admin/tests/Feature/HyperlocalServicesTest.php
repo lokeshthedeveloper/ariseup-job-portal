@@ -105,7 +105,7 @@ class HyperlocalServicesTest extends TestCase
             ->postJson('/api/employee/login', ['email' => 'ramesh-hl@example.com', 'password' => 'Secret123!'])
             ->assertOk();
         $s1Headers = [
-            'Authorization' => 'Bearer ' . $s1Login->json('data.token'),
+            'Authorization' => 'Bearer '.$s1Login->json('data.token'),
             'X-Portal-Hostname' => 'findjob.local',
         ];
 
@@ -131,7 +131,7 @@ class HyperlocalServicesTest extends TestCase
             ->postJson('/api/employee/login', ['email' => 'suresh-hl@example.com', 'password' => 'Secret123!'])
             ->assertOk();
         $s2Headers = [
-            'Authorization' => 'Bearer ' . $s2Login->json('data.token'),
+            'Authorization' => 'Bearer '.$s2Login->json('data.token'),
             'X-Portal-Hostname' => 'findjob.local',
         ];
 
@@ -178,7 +178,7 @@ class HyperlocalServicesTest extends TestCase
             ->postJson('/api/employer/login', ['email' => 'ananya-hl@example.com', 'password' => 'Secret123!'])
             ->assertOk();
         $pHeaders = [
-            'Authorization' => 'Bearer ' . $pLogin->json('data.token'),
+            'Authorization' => 'Bearer '.$pLogin->json('data.token'),
             'X-Portal-Hostname' => 'findjob.local',
         ];
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSkillCategoryRequest;
 use App\Http\Requests\UpdateSkillCategoryRequest;
 use App\Models\SkillCategory;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,8 @@ class SkillCategoryController extends Controller
                 'data' => $categories,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching skill categories: ' . $e->getMessage());
+            Log::error('Error fetching skill categories: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve skill categories',
@@ -71,7 +73,8 @@ class SkillCategoryController extends Controller
                 'data' => $categories,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active skill categories: ' . $e->getMessage());
+            Log::error('Error fetching active skill categories: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active skill categories',
@@ -99,7 +102,8 @@ class SkillCategoryController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating skill category: ' . $e->getMessage());
+            Log::error('Error creating skill category: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create skill category',
@@ -123,13 +127,14 @@ class SkillCategoryController extends Controller
                 'message' => 'Skill category retrieved successfully',
                 'data' => $category,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Skill category not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching skill category: ' . $e->getMessage());
+            Log::error('Error fetching skill category: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve skill category',
@@ -156,15 +161,17 @@ class SkillCategoryController extends Controller
                 'message' => 'Skill category updated successfully',
                 'data' => $category->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Skill category not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating skill category: ' . $e->getMessage());
+            Log::error('Error updating skill category: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update skill category',
@@ -191,15 +198,17 @@ class SkillCategoryController extends Controller
                 'message' => 'Skill category status updated successfully',
                 'data' => $category->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Skill category not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling skill category status: ' . $e->getMessage());
+            Log::error('Error toggling skill category status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update skill category status',
@@ -234,15 +243,17 @@ class SkillCategoryController extends Controller
                 'success' => true,
                 'message' => 'Skill category deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Skill category not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting skill category: ' . $e->getMessage());
+            Log::error('Error deleting skill category: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete skill category',

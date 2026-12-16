@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Master\CategoryController;
 use App\Http\Controllers\Api\Master\CityController;
 use App\Http\Controllers\Api\Master\CountryController;
@@ -19,6 +18,7 @@ use App\Http\Controllers\Api\Master\SkillController;
 use App\Http\Controllers\Api\Master\SpecializationController;
 use App\Http\Controllers\Api\Master\StateController;
 use App\Http\Controllers\Api\Master\UniversityController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------

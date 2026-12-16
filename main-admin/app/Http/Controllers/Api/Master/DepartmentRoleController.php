@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDepartmentRoleRequest;
 use App\Http\Requests\UpdateDepartmentRoleRequest;
 use App\Models\DepartmentRole;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +55,8 @@ class DepartmentRoleController extends Controller
                 'data' => $departmentRoles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching department roles: ' . $e->getMessage());
+            Log::error('Error fetching department roles: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve department roles',
@@ -84,7 +86,8 @@ class DepartmentRoleController extends Controller
                 'data' => $departmentRoles,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active department roles: ' . $e->getMessage());
+            Log::error('Error fetching active department roles: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active department roles',
@@ -112,7 +115,8 @@ class DepartmentRoleController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating department role: ' . $e->getMessage());
+            Log::error('Error creating department role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create department role',
@@ -134,13 +138,14 @@ class DepartmentRoleController extends Controller
                 'message' => 'Department role retrieved successfully',
                 'data' => $departmentRole,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Department role not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching department role: ' . $e->getMessage());
+            Log::error('Error fetching department role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve department role',
@@ -167,15 +172,17 @@ class DepartmentRoleController extends Controller
                 'message' => 'Department role updated successfully',
                 'data' => $departmentRole->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Department role not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating department role: ' . $e->getMessage());
+            Log::error('Error updating department role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update department role',
@@ -202,15 +209,17 @@ class DepartmentRoleController extends Controller
                 'message' => 'Department role status updated successfully',
                 'data' => $departmentRole->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Department role not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling department role status: ' . $e->getMessage());
+            Log::error('Error toggling department role status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update department role status',
@@ -236,15 +245,17 @@ class DepartmentRoleController extends Controller
                 'success' => true,
                 'message' => 'Department role deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Department role not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting department role: ' . $e->getMessage());
+            Log::error('Error deleting department role: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete department role',

@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('referral_partner_plans')) {
+        if (! Schema::hasTable('referral_partner_plans')) {
             Schema::create('referral_partner_plans', function (Blueprint $table) {
                 $table->id();
                 $table->string('name', 120);
@@ -31,19 +31,19 @@ return new class extends Migration
 
         if (Schema::hasTable('referral_partners')) {
             Schema::table('referral_partners', function (Blueprint $table) {
-                if (!Schema::hasColumn('referral_partners', 'referral_partner_plan_id')) {
+                if (! Schema::hasColumn('referral_partners', 'referral_partner_plan_id')) {
                     $table->foreignId('referral_partner_plan_id')->nullable()->after('approval_status')->constrained('referral_partner_plans')->nullOnDelete();
                 }
-                if (!Schema::hasColumn('referral_partners', 'subscription_status')) {
+                if (! Schema::hasColumn('referral_partners', 'subscription_status')) {
                     $table->string('subscription_status', 30)->default('inactive')->after('referral_partner_plan_id');
                 }
-                if (!Schema::hasColumn('referral_partners', 'subscription_ends_at')) {
+                if (! Schema::hasColumn('referral_partners', 'subscription_ends_at')) {
                     $table->timestamp('subscription_ends_at')->nullable()->after('subscription_status');
                 }
             });
         }
 
-        if (!Schema::hasTable('referral_campaigns')) {
+        if (! Schema::hasTable('referral_campaigns')) {
             Schema::create('referral_campaigns', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -64,7 +64,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('referral_campaign_acceptances')) {
+        if (! Schema::hasTable('referral_campaign_acceptances')) {
             Schema::create('referral_campaign_acceptances', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -81,16 +81,16 @@ return new class extends Migration
 
         if (Schema::hasTable('referrals')) {
             Schema::table('referrals', function (Blueprint $table) {
-                if (!Schema::hasColumn('referrals', 'referral_campaign_id')) {
+                if (! Schema::hasColumn('referrals', 'referral_campaign_id')) {
                     $table->foreignId('referral_campaign_id')->nullable()->after('job_posting_id')->constrained('referral_campaigns')->nullOnDelete();
                 }
-                if (!Schema::hasColumn('referrals', 'attribution_expires_at')) {
+                if (! Schema::hasColumn('referrals', 'attribution_expires_at')) {
                     $table->timestamp('attribution_expires_at')->nullable()->after('journey_stage');
                 }
-                if (!Schema::hasColumn('referrals', 'withdrawn_at')) {
+                if (! Schema::hasColumn('referrals', 'withdrawn_at')) {
                     $table->timestamp('withdrawn_at')->nullable()->after('attribution_expires_at');
                 }
-                if (!Schema::hasColumn('referrals', 'withdrawal_reason')) {
+                if (! Schema::hasColumn('referrals', 'withdrawal_reason')) {
                     $table->text('withdrawal_reason')->nullable()->after('withdrawn_at');
                 }
             });
@@ -98,22 +98,22 @@ return new class extends Migration
 
         if (Schema::hasTable('referral_commissions')) {
             Schema::table('referral_commissions', function (Blueprint $table) {
-                if (!Schema::hasColumn('referral_commissions', 'campaign_budget_id')) {
+                if (! Schema::hasColumn('referral_commissions', 'campaign_budget_id')) {
                     $table->foreignId('campaign_budget_id')->nullable()->after('referral_payout_id')->constrained('campaign_budgets')->nullOnDelete();
                 }
-                if (!Schema::hasColumn('referral_commissions', 'dispute_status')) {
+                if (! Schema::hasColumn('referral_commissions', 'dispute_status')) {
                     $table->string('dispute_status', 30)->nullable()->after('status');
                 }
-                if (!Schema::hasColumn('referral_commissions', 'dispute_reason')) {
+                if (! Schema::hasColumn('referral_commissions', 'dispute_reason')) {
                     $table->text('dispute_reason')->nullable()->after('dispute_status');
                 }
-                if (!Schema::hasColumn('referral_commissions', 'clawback_at')) {
+                if (! Schema::hasColumn('referral_commissions', 'clawback_at')) {
                     $table->timestamp('clawback_at')->nullable()->after('approved_at');
                 }
             });
         }
 
-        if (!Schema::hasTable('referral_attribution_audits')) {
+        if (! Schema::hasTable('referral_attribution_audits')) {
             Schema::create('referral_attribution_audits', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();

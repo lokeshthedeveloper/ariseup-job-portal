@@ -17,9 +17,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private readonly TenantContext $tenantContext)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenantContext) {}
 
     /**
      * Get candidate (employee) dashboard stats and details scoped strictly to the active tenant.

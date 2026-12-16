@@ -26,14 +26,12 @@ use Illuminate\Http\Request;
 
 class CompanyJobController extends Controller
 {
-    public function __construct(private readonly JobPostingService $jobService)
-    {
-    }
+    public function __construct(private readonly JobPostingService $jobService) {}
 
     public function index(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $like = QueryHelper::likeOperator();
         $jobs = JobPosting::query()
@@ -42,7 +40,7 @@ class CompanyJobController extends Controller
             ->when($request->filled('employer_id'), fn ($q) => $q->where('employer_id', (int) $request->input('employer_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
             ->when($request->filled('q'), function ($query) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $query->where(function ($sub) use ($like, $term) {
                     $sub->where('title', $like, $term)
                         ->orWhere('display_company_name', $like, $term)
@@ -64,7 +62,7 @@ class CompanyJobController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         return view('company.jobs.form', array_merge(
             ['job' => null, 'company' => $company],
@@ -75,7 +73,7 @@ class CompanyJobController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate($this->jobService->validationRules());
         $isPremium = in_array($validated['posting_tier'] ?? 'free', ['paid', 'advance', 'e_hire', 'urgent'], true);
@@ -85,7 +83,7 @@ class CompanyJobController extends Controller
         }
 
         $employer = null;
-        if (!empty($validated['employer_id'])) {
+        if (! empty($validated['employer_id'])) {
             $employer = Employer::where('company_id', $company->id)->findOrFail((int) $validated['employer_id']);
         }
 
@@ -106,7 +104,7 @@ class CompanyJobController extends Controller
     public function edit(JobPosting $job)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $job->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $job->company_id !== (int) $company->id, 404);
 
         $job->load(['skills:id', 'languages:id', 'screeningQuestions']);
 
@@ -119,7 +117,7 @@ class CompanyJobController extends Controller
     public function update(Request $request, JobPosting $job)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $job->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $job->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate($this->jobService->validationRules());
         $isPremium = in_array($validated['posting_tier'] ?? 'free', ['paid', 'advance', 'e_hire', 'urgent'], true);
@@ -135,7 +133,7 @@ class CompanyJobController extends Controller
         }
 
         $employer = null;
-        if (!empty($validated['employer_id'])) {
+        if (! empty($validated['employer_id'])) {
             $employer = Employer::where('company_id', $company->id)->findOrFail((int) $validated['employer_id']);
         }
 
@@ -157,16 +155,16 @@ class CompanyJobController extends Controller
     public function toggleStatus(Request $request, JobPosting $job)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $job->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $job->company_id !== (int) $company->id, 404);
 
         $next = $request->input('status');
-        if (!in_array($next, JobPosting::STATUSES, true)) {
+        if (! in_array($next, JobPosting::STATUSES, true)) {
             $next = $job->status === 'active' ? 'inactive' : 'active';
         }
 
         $job->update([
             'status' => $next,
-            'published_at' => $next === 'active' && !$job->published_at ? now() : $job->published_at,
+            'published_at' => $next === 'active' && ! $job->published_at ? now() : $job->published_at,
         ]);
 
         return back()->with('success', 'Job status updated.');
@@ -175,9 +173,9 @@ class CompanyJobController extends Controller
     public function toggleFeatured(JobPosting $job)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $job->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $job->company_id !== (int) $company->id, 404);
 
-        $job->update(['is_featured' => !$job->is_featured]);
+        $job->update(['is_featured' => ! $job->is_featured]);
 
         return back()->with('success', 'Featured status updated.');
     }
@@ -185,7 +183,7 @@ class CompanyJobController extends Controller
     public function destroy(JobPosting $job)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $job->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $job->company_id !== (int) $company->id, 404);
 
         $job->delete();
 

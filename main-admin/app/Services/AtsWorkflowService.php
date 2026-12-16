@@ -31,9 +31,7 @@ class AtsWorkflowService
         ['slug' => 'rejected', 'name' => 'Rejected', 'color' => '#ef4444', 'sort_order' => 11, 'is_terminal' => true],
     ];
 
-    public function __construct(private readonly DocumentExportService $exportService)
-    {
-    }
+    public function __construct(private readonly DocumentExportService $exportService) {}
 
     public function ensureDefaultPipelineForCompany(int $companyId): HiringPipeline
     {
@@ -122,7 +120,7 @@ class AtsWorkflowService
     ): JobApplication {
         $pipeline = $this->ensureDefaultPipelineForCompany($application->company_id);
         $stage = $pipeline->stages->firstWhere('slug', $stageSlug);
-        if (!$stage) {
+        if (! $stage) {
             return $application;
         }
 
@@ -149,10 +147,10 @@ class AtsWorkflowService
                 'meeting_url' => $data['meeting_url'] ?? null,
                 'location_address' => $data['location_address'] ?? null,
                 'status' => 'scheduled',
-                'calendar_ics_uid' => Str::uuid()->toString() . '@portal.local',
+                'calendar_ics_uid' => Str::uuid()->toString().'@portal.local',
             ]);
 
-            $this->moveStageBySlug($application, 'interview_scheduled', $actorType, $actorId, 'Interview scheduled (' . $interview->interview_type . ')');
+            $this->moveStageBySlug($application, 'interview_scheduled', $actorType, $actorId, 'Interview scheduled ('.$interview->interview_type.')');
 
             return $interview->fresh(['jobApplication.jobPosting', 'employee']);
         });
@@ -241,7 +239,7 @@ class AtsWorkflowService
         $start = $interview->scheduled_at->utc()->format('Ymd\THis\Z');
         $end = $interview->scheduled_at->copy()->addMinutes($interview->duration_minutes ?: 45)->utc()->format('Ymd\THis\Z');
         $stamp = now()->utc()->format('Ymd\THis\Z');
-        $summary = 'Interview: ' . ($interview->jobApplication?->jobPosting?->title ?: 'Job Role');
+        $summary = 'Interview: '.($interview->jobApplication?->jobPosting?->title ?: 'Job Role');
         $location = $interview->meeting_url ?: $interview->location_address ?: 'Phone / Remote';
 
         return implode("\r\n", [
@@ -249,12 +247,12 @@ class AtsWorkflowService
             'VERSION:2.0',
             'PRODID:-//JobPortalERP//InterviewScheduler//EN',
             'BEGIN:VEVENT',
-            'UID:' . $interview->calendar_ics_uid,
-            'DTSTAMP:' . $stamp,
-            'DTSTART:' . $start,
-            'DTEND:' . $end,
-            'SUMMARY:' . $this->escapeIcsText($summary),
-            'LOCATION:' . $this->escapeIcsText($location),
+            'UID:'.$interview->calendar_ics_uid,
+            'DTSTAMP:'.$stamp,
+            'DTSTART:'.$start,
+            'DTEND:'.$end,
+            'SUMMARY:'.$this->escapeIcsText($summary),
+            'LOCATION:'.$this->escapeIcsText($location),
             'STATUS:CONFIRMED',
             'END:VEVENT',
             'END:VCALENDAR',

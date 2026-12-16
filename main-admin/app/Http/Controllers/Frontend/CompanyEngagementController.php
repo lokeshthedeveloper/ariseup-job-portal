@@ -16,7 +16,7 @@ class CompanyEngagementController extends Controller
     public function index(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $engagements = JobEngagement::where('company_id', $company->id)
             ->with(['jobPosting:id,title,slug,status,applications_count', 'employer:id,fullname,company_name', 'interviewLimit', 'campaignBudget', 'milestones'])
@@ -37,7 +37,7 @@ class CompanyEngagementController extends Controller
     public function recordPayment(Request $request, JobEngagement $engagement, JobEngagementService $service)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $engagement->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $engagement->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'amount' => 'required|numeric|min:0.01',
@@ -53,7 +53,7 @@ class CompanyEngagementController extends Controller
     public function attachCandidate(Request $request, JobEngagement $engagement, JobEngagementService $service)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $engagement->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $engagement->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'company_employee_id' => 'required|exists:company_employee,id',
@@ -70,7 +70,7 @@ class CompanyEngagementController extends Controller
     public function resolveDispute(Request $request, JobEngagement $engagement, JobEngagementService $service)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $engagement->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $engagement->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate(['resolution_notes' => 'required|string|max:1000']);
         $service->resolveDispute($engagement, $validated['resolution_notes'], CompanyPortalContext::user());

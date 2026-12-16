@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('reward_rules')) {
+        if (! Schema::hasTable('reward_rules')) {
             Schema::create('reward_rules', function (Blueprint $table) {
                 $table->id();
                 $table->string('action_key', 60)->default('cross_company_unlock');
@@ -28,7 +28,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('cross_company_rewards')) {
+        if (! Schema::hasTable('cross_company_rewards')) {
             Schema::create('cross_company_rewards', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();

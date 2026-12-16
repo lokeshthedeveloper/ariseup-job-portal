@@ -19,8 +19,7 @@ class TeamController extends Controller
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -91,7 +90,7 @@ class TeamController extends Controller
         $scopedPerms = array_values(array_intersect($validated['permissions'] ?? [], $allowedPool));
 
         $quota = app(BillingAndQuotaService::class)->canAddSubRecruiter($owner->company()->firstOrFail());
-        if (!$quota['allowed']) {
+        if (! $quota['allowed']) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'SUBSCRIPTION_QUOTA_EXCEEDED',
@@ -155,7 +154,7 @@ class TeamController extends Controller
         $scopedPerms = array_values(array_intersect($validated['permissions'] ?? [], $allowedPool));
 
         $quota = app(BillingAndQuotaService::class)->canAddSubRecruiter($owner->company()->firstOrFail());
-        if (!$quota['allowed']) {
+        if (! $quota['allowed']) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'SUBSCRIPTION_QUOTA_EXCEEDED',
@@ -192,7 +191,7 @@ class TeamController extends Controller
             ->where('parent_employer_id', $owner->id)
             ->findOrFail($memberId);
 
-        $member->update(['is_active' => !$member->is_active]);
+        $member->update(['is_active' => ! $member->is_active]);
 
         return response()->json([
             'success' => true,

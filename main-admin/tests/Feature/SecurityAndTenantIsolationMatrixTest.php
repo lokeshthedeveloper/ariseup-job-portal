@@ -12,14 +12,11 @@ use App\Models\EmployeeProfile;
 use App\Models\ExportLog;
 use App\Models\ImportBatch;
 use App\Models\JobPosting;
-use App\Models\ReferralCampaign;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\Wallet;
 use App\Services\FeatureAuthorizationService;
-use App\Services\JobEngagementService;
 use App\Services\ReferralService;
-use App\Services\ResumeImportExportService;
 use App\Services\WalletLedgerService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,9 +37,9 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
     private function bootTenant(string $name, string $host, bool $allowNetwork = true): array
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@sec.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@sec.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $host,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -67,8 +64,8 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
         ]);
 
         $plan = SubscriptionPlan::create([
-            'name' => 'Sec Plan ' . uniqid(),
-            'slug' => 'sec-plan-' . uniqid(),
+            'name' => 'Sec Plan '.uniqid(),
+            'slug' => 'sec-plan-'.uniqid(),
             'price_monthly' => 999,
             'price_yearly' => 9999,
             'allow_internal_search' => true,
@@ -93,10 +90,10 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
 
         $empRes = $this->withHeaders(['X-Portal-Hostname' => $host])
             ->postJson('/api/employer/register', [
-                'fullname' => $name . ' Recruiter',
+                'fullname' => $name.' Recruiter',
                 'company_name' => $name,
-                'email' => 'rec-' . uniqid() . '@sec.test',
-                'mobile_number' => '98' . random_int(10000000, 99999999),
+                'email' => 'rec-'.uniqid().'@sec.test',
+                'mobile_number' => '98'.random_int(10000000, 99999999),
                 'password' => 'secret123',
                 'password_confirmation' => 'secret123',
                 'terms_accepted' => true,
@@ -143,7 +140,7 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
 
         $jobResA = $this->withHeaders([
             'X-Portal-Hostname' => 'alpha-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenA,
+            'Authorization' => 'Bearer '.$tokenA,
         ])->postJson('/api/employer/jobs', [
             'title' => 'Alpha Private Role',
             'employment_type' => 'full_time',
@@ -186,7 +183,7 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->getJson('/api/employer/wallet')
             ->assertOk()
             ->assertJsonPath('data.company_wallet_summary.total_credits', 0);
@@ -194,14 +191,14 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
         // 2. Recruiter B internal & network searches cannot discover private Candidate A
         $internalB = $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->getJson('/api/employer/candidates/internal?q=Confidential')
             ->assertOk();
         $this->assertEmpty($internalB->json('data.data'));
 
         $networkB = $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->getJson('/api/employer/candidates/network?q=Confidential')
             ->assertOk();
         $this->assertEmpty($networkB->json('data.data'));
@@ -209,26 +206,26 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
         // 3. Recruiter B cannot unlock private Candidate A by forging IDOR ID
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->postJson("/api/employer/candidates/{$membershipA->id}/unlock")
             ->assertStatus(403);
 
         // 4. Recruiter B cannot access/mutate Company A's job engagement, import batch, or export log
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->getJson("/api/employer/jobs/{$jobA->id}/engagement")
             ->assertStatus(404);
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->postJson("/api/employer/imports/{$batchA->id}/confirm")
             ->assertStatus(404);
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenB,
+            'Authorization' => 'Bearer '.$tokenB,
         ])->getJson("/api/employer/exports/{$exportA->id}/download")
             ->assertStatus(404);
 
@@ -247,7 +244,7 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $partnerB->json('data.token'),
+            'Authorization' => 'Bearer '.$partnerB->json('data.token'),
         ])->postJson("/api/referral/campaigns/{$campaignA->id}/accept")
             ->assertStatus(404);
 
@@ -255,7 +252,7 @@ class SecurityAndTenantIsolationMatrixTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'beta-sec.ariseup.in',
-            'Authorization' => 'Bearer ' . $tokenA,
+            'Authorization' => 'Bearer '.$tokenA,
         ])->getJson('/api/employer/wallet')
             ->assertStatus(403);
 

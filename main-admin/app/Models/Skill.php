@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Skill extends Model
 {
@@ -81,7 +81,7 @@ class Skill extends Model
     public function scopeSearch($query, $search)
     {
         return $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
+            ->orWhere('code', 'like', "%{$search}%");
     }
 
     /**
@@ -98,6 +98,7 @@ class Skill extends Model
     public function toggleStatus(): bool
     {
         $this->status = $this->status === 1 ? 0 : 1;
+
         return $this->save();
     }
 

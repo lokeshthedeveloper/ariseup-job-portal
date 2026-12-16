@@ -18,8 +18,7 @@ class CandidateMembershipService
     public function __construct(
         private readonly BillingAndQuotaService $billingService,
         private readonly OtpService $otpService,
-    ) {
-    }
+    ) {}
 
     /**
      * Find an existing global employee account matching either email or mobile number.
@@ -35,7 +34,7 @@ class CandidateMembershipService
 
         $mobileMatch = null;
         $mobileVariants = $this->mobileVariants($mobile);
-        if (!empty($mobileVariants)) {
+        if (! empty($mobileVariants)) {
             $placeholders = implode(', ', array_fill(0, count($mobileVariants), '?'));
             $mobileMatch = Employee::where(function ($q) use ($mobileVariants, $placeholders) {
                 $q->whereIn('mobile_number', $mobileVariants)
@@ -70,7 +69,7 @@ class CandidateMembershipService
         if ($type === 'phone') {
             foreach ($this->mobileVariants($existing->mobile_number) as $candidateIdentifier) {
                 $result = $this->otpService->verify($candidateIdentifier, 'phone', $otp);
-                if (!empty($result['success'])) {
+                if (! empty($result['success'])) {
                     return true;
                 }
             }
@@ -78,7 +77,7 @@ class CandidateMembershipService
             return false;
         }
 
-        if (!$existing->email) {
+        if (! $existing->email) {
             return false;
         }
 
@@ -96,7 +95,7 @@ class CandidateMembershipService
         ?string $headline = null,
         bool $forceTenantScoped = false
     ): EmployeeProfile {
-        if (!$forceTenantScoped && $company->identity_mode !== Company::IDENTITY_MODE_STRICT) {
+        if (! $forceTenantScoped && $company->identity_mode !== Company::IDENTITY_MODE_STRICT) {
             $existingProfile = $employee->profile;
             if ($existingProfile) {
                 return $existingProfile;
@@ -108,10 +107,14 @@ class CandidateMembershipService
             'account_employee_id' => $employee->id,
             'company_id' => ($forceTenantScoped || $company->identity_mode === Company::IDENTITY_MODE_STRICT) ? $company->id : null,
             'headline' => $headline,
+            'privacy_mode' => 'private',
+            'sharing_consent' => false,
+            'notify_on_resume_access' => true,
+            'notify_on_access_requests' => true,
             'is_email_verified' => $employee->email_verified_at !== null,
             'is_mobile_verified' => $employee->phone_verified_at !== null,
             'is_active' => true,
-            'public_slug' => Str::slug($employee->fullname ?: 'candidate') . '-' . Str::lower(Str::random(6)),
+            'public_slug' => Str::slug($employee->fullname ?: 'candidate').'-'.Str::lower(Str::random(6)),
             'qr_code_token' => Str::random(32),
             'profile_completion_score' => 20,
         ]);
@@ -127,7 +130,8 @@ class CandidateMembershipService
         ?bool $forceAutoApprove = null,
         ?Model $actor = null,
         string $profileVisibility = 'public',
-        bool $shareProfileConsent = true
+        bool $shareProfileConsent = false,
+        string $membershipRole = 'candidate'
     ): CompanyEmployee {
         return DB::transaction(function () use (
             $company,
@@ -136,12 +140,13 @@ class CandidateMembershipService
             $forceAutoApprove,
             $actor,
             $profileVisibility,
-            $shareProfileConsent
+            $shareProfileConsent,
+            $membershipRole
         ) {
             /** @var Company $lockedCompany */
             $lockedCompany = Company::whereKey($company->id)->lockForUpdate()->firstOrFail();
 
-            if (!$lockedCompany->allow_multiple_profiles_per_contact) {
+            if (! $lockedCompany->allow_multiple_profiles_per_contact) {
                 $existing = CompanyEmployee::where('company_id', $lockedCompany->id)
                     ->where('employee_id', $employee->id)
                     ->lockForUpdate()
@@ -152,19 +157,20 @@ class CandidateMembershipService
                 }
             }
 
-            $autoApprove = $forceAutoApprove ?? !(bool) $lockedCompany->require_candidate_approval;
+            $autoApprove = $forceAutoApprove ?? ! (bool) $lockedCompany->require_candidate_approval;
             if ($autoApprove) {
                 $this->assertWithinApprovedQuota($lockedCompany);
             }
 
             $baseSlug = Str::slug($profile->headline ?: $employee->fullname ?: 'candidate');
-            $slug = ($baseSlug ?: 'candidate') . '-' . $profile->id;
+            $slug = ($baseSlug ?: 'candidate').'-'.$profile->id;
 
             return CompanyEmployee::create([
                 'company_id' => $lockedCompany->id,
                 'employee_id' => $employee->id,
                 'employee_profile_id' => $profile->id,
-                'employee_code' => 'EMP-' . $lockedCompany->id . '-' . $profile->id,
+                'membership_role' => $membershipRole,
+                'employee_code' => 'EMP-'.$lockedCompany->id.'-'.$profile->id,
                 'public_slug' => $slug,
                 'profile_visibility' => $profileVisibility,
                 'status' => $autoApprove ? CompanyEmployee::STATUS_ACTIVE : CompanyEmployee::STATUS_REVOKED,
@@ -362,7 +368,7 @@ class CandidateMembershipService
     private function revokeTenantTokens(CompanyEmployee $membership): void
     {
         $employee = $membership->employee;
-        if (!$employee) {
+        if (! $employee) {
             return;
         }
 
@@ -396,14 +402,14 @@ class CandidateMembershipService
             $raw,
             preg_replace('/[\s\-\(\)]+/', '', $raw),
             $digits,
-            '+' . $digits,
+            '+'.$digits,
         ];
 
         if (strlen($digits) > 10) {
             $last10 = substr($digits, -10);
             $variants[] = $last10;
-            $variants[] = '+91' . $last10;
-            $variants[] = '91' . $last10;
+            $variants[] = '+91'.$last10;
+            $variants[] = '91'.$last10;
         }
 
         return array_values(array_unique(array_filter($variants)));

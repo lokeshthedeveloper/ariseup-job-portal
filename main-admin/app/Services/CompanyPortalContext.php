@@ -26,12 +26,14 @@ class CompanyPortalContext
         if (Auth::guard('company_user')->check()) {
             /** @var CompanyUser|null $staff */
             $staff = Auth::guard('company_user')->user();
+
             return $staff?->company;
         }
 
         if (Auth::guard('company')->check()) {
             /** @var Company|null $company */
             $company = Auth::guard('company')->user();
+
             return $company;
         }
 

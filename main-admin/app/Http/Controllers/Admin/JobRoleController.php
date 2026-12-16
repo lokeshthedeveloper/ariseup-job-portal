@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\JobRole;
 use App\Models\DepartmentRole;
+use App\Models\JobRole;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,8 @@ class JobRoleController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('description', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('description', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -50,6 +51,7 @@ class JobRoleController extends Controller
     public function create()
     {
         $departmentRoles = DepartmentRole::where('status', 1)->orderBy('role_name')->get();
+
         return view('admin.job-roles.create', compact('departmentRoles'));
     }
 
@@ -76,8 +78,9 @@ class JobRoleController extends Controller
                 ->with('success', 'Job role created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create job role: ' . $e->getMessage());
+                ->with('error', 'Failed to create job role: '.$e->getMessage());
         }
     }
 
@@ -87,6 +90,7 @@ class JobRoleController extends Controller
     public function show(JobRole $jobRole)
     {
         $jobRole->load('departmentRole');
+
         return view('admin.job-roles.show', compact('jobRole'));
     }
 
@@ -96,6 +100,7 @@ class JobRoleController extends Controller
     public function edit(JobRole $jobRole)
     {
         $departmentRoles = DepartmentRole::where('status', 1)->orderBy('role_name')->get();
+
         return view('admin.job-roles.edit', compact('jobRole', 'departmentRoles'));
     }
 
@@ -122,8 +127,9 @@ class JobRoleController extends Controller
                 ->with('success', 'Job role updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update job role: ' . $e->getMessage());
+                ->with('error', 'Failed to update job role: '.$e->getMessage());
         }
     }
 
@@ -134,9 +140,10 @@ class JobRoleController extends Controller
     {
         try {
             $jobRole->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -154,7 +161,8 @@ class JobRoleController extends Controller
                 ->with('success', 'Job role deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete job role: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete job role: '.$e->getMessage());
         }
     }
 }

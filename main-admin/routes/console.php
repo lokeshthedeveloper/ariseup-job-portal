@@ -15,3 +15,7 @@ Schedule::command('credits:process-expiry')
 Schedule::command('subscriptions:process-expiry --grace-days=7')
     ->dailyAt('01:00')
     ->withoutOverlapping();
+
+Schedule::command('permissions:process-expiry')
+    ->hourly()
+    ->withoutOverlapping();

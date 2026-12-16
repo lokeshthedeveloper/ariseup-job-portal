@@ -76,6 +76,19 @@ cat > /etc/nginx/snippets/set-internal-secret.conf <<EOF
 set \$effective_internal_secret "${INTERNAL_SECRET_ESCAPED}";
 EOF
 
+# Toggle Nuxt /_nuxt/* cache headers between production immutable assets and dev hot-reload
+if [ "${NUXT_DEV_MODE:-false}" = "true" ]; then
+    cat > /etc/nginx/snippets/nuxt-cache.conf <<'EOF'
+expires -1;
+add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+EOF
+else
+    cat > /etc/nginx/snippets/nuxt-cache.conf <<'EOF'
+expires 1y;
+add_header Cache-Control "public, max-age=31536000, immutable" always;
+EOF
+fi
+
 # Render default.conf using strictly selected placeholder variable
 envsubst '${PLATFORM_SERVER_NAMES}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
 

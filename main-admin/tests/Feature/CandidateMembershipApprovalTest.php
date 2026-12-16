@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Exceptions\QuotaExceededException;
 use App\Models\Company;
 use App\Models\CompanyEmployee;
+use App\Models\Domain;
 use App\Models\Employee;
 use App\Models\EmployeeProfile;
 use App\Models\Otp;
 use App\Models\SubscriptionPlan;
 use App\Services\CandidateMembershipService;
 use App\Services\FeatureAuthorizationService;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -23,9 +25,9 @@ class CandidateMembershipApprovalTest extends TestCase
     {
         $company = Company::create(array_merge([
             'name' => $name,
-            'email' => str_replace(['.', ' '], '-', strtolower($host)) . '@company.local',
+            'email' => str_replace(['.', ' '], '-', strtolower($host)).'@company.local',
             'password' => Hash::make('Secret@123'),
-            'contact_name' => $name . ' Admin',
+            'contact_name' => $name.' Admin',
             'subdomain' => $host,
             'portal_mode' => Company::PORTAL_MODE_CORPORATE,
             'identity_mode' => Company::IDENTITY_MODE_NETWORK,
@@ -47,7 +49,7 @@ class CandidateMembershipApprovalTest extends TestCase
             'is_verified' => true,
             'verified_at' => now(),
             'ssl_status' => 'active',
-            'status' => \App\Models\Domain::STATUS_ACTIVE,
+            'status' => Domain::STATUS_ACTIVE,
         ]);
 
         return $company;
@@ -113,11 +115,11 @@ class CandidateMembershipApprovalTest extends TestCase
 
     public function test_pending_rejected_and_suspended_memberships_enforce_approval_and_quota(): void
     {
-        $this->seed(\Database\Seeders\RbacSeeder::class);
+        $this->seed(RbacSeeder::class);
 
         $plan = SubscriptionPlan::create([
             'name' => 'Starter 1-Candidate',
-            'slug' => 'starter-1-cand-' . uniqid(),
+            'slug' => 'starter-1-cand-'.uniqid(),
             'tier' => 'basic',
             'target_role' => 'company',
             'price_monthly' => 99,
@@ -193,7 +195,7 @@ class CandidateMembershipApprovalTest extends TestCase
 
     public function test_token_revocation_on_suspend_and_reject_blocks_api_access(): void
     {
-        $this->seed(\Database\Seeders\RbacSeeder::class);
+        $this->seed(RbacSeeder::class);
 
         $company = $this->createVerifiedTenant('Access Guard Corp', 'guard-p1.local', [
             'require_candidate_approval' => false,
@@ -213,7 +215,7 @@ class CandidateMembershipApprovalTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'guard-p1.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->getJson('/api/employee/me')->assertStatus(200);
 
         $membership = CompanyEmployee::where('company_id', $company->id)->firstOrFail();
@@ -224,7 +226,7 @@ class CandidateMembershipApprovalTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'guard-p1.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->getJson('/api/employee/me')->assertStatus(401);
 
         $this->withHeaders(['X-Portal-Hostname' => 'guard-p1.local'])->postJson('/api/employee/login', [

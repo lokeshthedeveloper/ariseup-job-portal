@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSpecializationRequest;
 use App\Http\Requests\UpdateSpecializationRequest;
 use App\Models\Specialization;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class SpecializationController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -55,7 +56,8 @@ class SpecializationController extends Controller
                 'data' => $specializations,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching specializations: ' . $e->getMessage());
+            Log::error('Error fetching specializations: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve specializations',
@@ -80,7 +82,8 @@ class SpecializationController extends Controller
                 'data' => $specializations,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active specializations: ' . $e->getMessage());
+            Log::error('Error fetching active specializations: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active specializations',
@@ -106,7 +109,8 @@ class SpecializationController extends Controller
                 'data' => $specializations,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching specializations by course: ' . $e->getMessage());
+            Log::error('Error fetching specializations by course: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve specializations',
@@ -134,7 +138,8 @@ class SpecializationController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating specialization: ' . $e->getMessage());
+            Log::error('Error creating specialization: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create specialization',
@@ -156,13 +161,14 @@ class SpecializationController extends Controller
                 'message' => 'Specialization retrieved successfully',
                 'data' => $specialization,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Specialization not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching specialization: ' . $e->getMessage());
+            Log::error('Error fetching specialization: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve specialization',
@@ -189,15 +195,17 @@ class SpecializationController extends Controller
                 'message' => 'Specialization updated successfully',
                 'data' => $specialization->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Specialization not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating specialization: ' . $e->getMessage());
+            Log::error('Error updating specialization: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update specialization',
@@ -224,15 +232,17 @@ class SpecializationController extends Controller
                 'message' => 'Specialization status updated successfully',
                 'data' => $specialization->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Specialization not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling specialization status: ' . $e->getMessage());
+            Log::error('Error toggling specialization status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update specialization status',
@@ -258,15 +268,17 @@ class SpecializationController extends Controller
                 'success' => true,
                 'message' => 'Specialization deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Specialization not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting specialization: ' . $e->getMessage());
+            Log::error('Error deleting specialization: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete specialization',

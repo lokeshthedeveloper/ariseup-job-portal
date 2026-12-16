@@ -12,17 +12,15 @@ use Illuminate\Http\Request;
 
 class CompanyPortalPermissionController extends Controller
 {
-    public function __construct(private readonly FeatureAuthorizationService $authService)
-    {
-    }
+    public function __construct(private readonly FeatureAuthorizationService $authService) {}
 
     public function index(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $activeTab = $request->query('role', Role::SCOPE_EMPLOYER);
-        if (!in_array($activeTab, [Role::SCOPE_EMPLOYER, Role::SCOPE_REFERRAL, Role::SCOPE_EMPLOYEE], true)) {
+        if (! in_array($activeTab, [Role::SCOPE_EMPLOYER, Role::SCOPE_REFERRAL, Role::SCOPE_EMPLOYEE], true)) {
             $activeTab = Role::SCOPE_EMPLOYER;
         }
 
@@ -35,8 +33,8 @@ class CompanyPortalPermissionController extends Controller
             ?? Role::create([
                 'company_id' => $company->id,
                 'scope' => $activeTab,
-                'name' => 'Default ' . ucfirst($activeTab) . ' Role',
-                'slug' => 'default-' . $activeTab,
+                'name' => 'Default '.ucfirst($activeTab).' Role',
+                'slug' => 'default-'.$activeTab,
                 'is_system' => true,
                 'is_default' => true,
                 'is_active' => true,
@@ -55,7 +53,7 @@ class CompanyPortalPermissionController extends Controller
     public function update(Request $request, string $scope)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || !in_array($scope, [Role::SCOPE_EMPLOYER, Role::SCOPE_REFERRAL, Role::SCOPE_EMPLOYEE], true), 404);
+        abort_if(! $company || ! in_array($scope, [Role::SCOPE_EMPLOYER, Role::SCOPE_REFERRAL, Role::SCOPE_EMPLOYEE], true), 404);
 
         $validated = $request->validate([
             'permission_ids' => 'array',
@@ -80,7 +78,7 @@ class CompanyPortalPermissionController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => ucfirst($scope) . ' portal permissions updated successfully.',
+            'message' => ucfirst($scope).' portal permissions updated successfully.',
             'data' => $updated,
         ]);
     }

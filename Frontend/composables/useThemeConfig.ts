@@ -312,6 +312,22 @@ export const useThemeConfig = () => {
     return themeConfig.value?.tenant_settings?.home_banner_pattern || 'auto';
   });
 
+  const authSettings = computed(() => {
+    return (
+      themeConfig.value?.auth_settings || {
+        enable_google_login: true,
+        enable_linkedin_login: true,
+        enable_email_password_login: true,
+        global_google_enabled: true,
+        global_linkedin_enabled: true,
+        global_email_password_enabled: true,
+        discovery_globally_enabled: true,
+        company_discovery_enabled: true,
+        allow_candidate_sharing_options: false,
+      }
+    );
+  });
+
   return {
     themeConfig: computed(() => themeConfig.value),
     loading: computed(() => loading.value),
@@ -325,6 +341,7 @@ export const useThemeConfig = () => {
     registrationFormConfig,
     companyName,
     company,
+    authSettings,
     logoSize,
     homeBannerImage,
     homeBannerPattern,

@@ -10,19 +10,19 @@ return new class extends Migration
     {
         if (Schema::hasTable('companies')) {
             Schema::table('companies', function (Blueprint $table) {
-                if (!Schema::hasColumn('companies', 'allow_candidate_export')) {
+                if (! Schema::hasColumn('companies', 'allow_candidate_export')) {
                     $table->boolean('allow_candidate_export')->default(true)->after('candidate_privacy_mode');
                 }
-                if (!Schema::hasColumn('companies', 'mask_exported_contacts')) {
+                if (! Schema::hasColumn('companies', 'mask_exported_contacts')) {
                     $table->boolean('mask_exported_contacts')->default(true)->after('allow_candidate_export');
                 }
-                if (!Schema::hasColumn('companies', 'max_monthly_exports')) {
+                if (! Schema::hasColumn('companies', 'max_monthly_exports')) {
                     $table->unsignedInteger('max_monthly_exports')->nullable()->after('mask_exported_contacts');
                 }
             });
         }
 
-        if (!Schema::hasTable('gmail_connections')) {
+        if (! Schema::hasTable('gmail_connections')) {
             Schema::create('gmail_connections', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -42,7 +42,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('import_batches')) {
+        if (! Schema::hasTable('import_batches')) {
             Schema::create('import_batches', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
@@ -69,7 +69,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('import_items')) {
+        if (! Schema::hasTable('import_items')) {
             Schema::create('import_items', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('import_batch_id')->constrained('import_batches')->cascadeOnDelete();
@@ -98,7 +98,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('export_logs')) {
+        if (! Schema::hasTable('export_logs')) {
             Schema::create('export_logs', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();

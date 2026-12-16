@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class Otp extends Model
 {
@@ -33,7 +33,7 @@ class Otp extends Model
      */
     public function isValid(string $otp): bool
     {
-        return !$this->is_verified && !$this->isExpired() && $this->otp === $otp;
+        return ! $this->is_verified && ! $this->isExpired() && $this->otp === $otp;
     }
 
     /**

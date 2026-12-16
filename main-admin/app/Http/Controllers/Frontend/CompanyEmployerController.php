@@ -18,7 +18,7 @@ class CompanyEmployerController extends Controller
     public function index(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $like = QueryHelper::likeOperator();
         $employers = Employer::query()
@@ -26,7 +26,7 @@ class CompanyEmployerController extends Controller
             ->with(['industry:id,name', 'parentEmployer:id,fullname,company_name'])
             ->withCount('jobPostings')
             ->when($request->filled('q'), function ($query) use ($request, $like) {
-                $term = '%' . trim($request->string('q')->toString()) . '%';
+                $term = '%'.trim($request->string('q')->toString()).'%';
                 $query->where(function ($sub) use ($like, $term) {
                     $sub->where('fullname', $like, $term)
                         ->orWhere('company_name', $like, $term)
@@ -43,7 +43,7 @@ class CompanyEmployerController extends Controller
     public function create()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $industries = Industry::where('status', 1)->orderBy('name')->get(['id', 'name']);
 
@@ -53,7 +53,7 @@ class CompanyEmployerController extends Controller
     public function store(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $email = strtolower(trim($request->string('email')->toString()));
         $request->merge(['email' => $email]);
@@ -76,7 +76,7 @@ class CompanyEmployerController extends Controller
         ]);
 
         $quota = app(BillingAndQuotaService::class)->canAddEmployer($company);
-        if (!$quota['allowed']) {
+        if (! $quota['allowed']) {
             return back()->withInput()->with('error', $quota['reason']);
         }
 
@@ -112,9 +112,9 @@ class CompanyEmployerController extends Controller
     public function verify(Request $request, Employer $employer)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $employer->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $employer->company_id !== (int) $company->id, 404);
 
-        $employer->update(['is_verified' => !$employer->is_verified]);
+        $employer->update(['is_verified' => ! $employer->is_verified]);
 
         return back()->with('success', 'Employer verification status updated.');
     }
@@ -122,9 +122,9 @@ class CompanyEmployerController extends Controller
     public function toggleStatus(Request $request, Employer $employer)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $employer->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $employer->company_id !== (int) $company->id, 404);
 
-        $employer->update(['is_active' => !$employer->is_active]);
+        $employer->update(['is_active' => ! $employer->is_active]);
 
         return back()->with('success', 'Employer active status updated.');
     }

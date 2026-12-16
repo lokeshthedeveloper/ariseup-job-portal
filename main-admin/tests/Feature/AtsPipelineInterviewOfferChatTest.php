@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\Domain;
 use App\Models\JobPosting;
-use App\Services\AtsWorkflowService;
 use App\Services\FeatureAuthorizationService;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,9 +24,9 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain): Company
     {
         $company = Company::create([
-            'contact_name' => $name . ' Owner',
+            'contact_name' => $name.' Owner',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -87,7 +86,7 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
         // Employer A creates job with 1 required screening question
         $jobRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
+            'Authorization' => 'Bearer '.$tokenEmpA,
         ])->postJson('/api/employer/jobs', [
             'title' => 'Staff Frontend Engineer',
             'employment_type' => 'full_time',
@@ -123,16 +122,16 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->postJson('/api/employee/jobs/' . $jobId . '/apply', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->postJson('/api/employee/jobs/'.$jobId.'/apply', [
             'cover_note' => 'Excited to join!',
         ])->assertStatus(422);
 
         // Apply with screening answer succeeds & prevents duplicate
         $appRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->postJson('/api/employee/jobs/' . $jobId . '/apply', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->postJson('/api/employee/jobs/'.$jobId.'/apply', [
             'cover_note' => 'Excited to join!',
             'screening_answers' => ['expected_salary' => '2400000'],
         ])->assertStatus(201);
@@ -142,8 +141,8 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->postJson('/api/employee/jobs/' . $jobId . '/apply', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->postJson('/api/employee/jobs/'.$jobId.'/apply', [
             'screening_answers' => ['expected_salary' => '2400000'],
         ])->assertStatus(422);
 
@@ -151,14 +150,14 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpB,
-        ])->getJson('/api/employer/ats/applications/' . $applicationId)->assertStatus(404);
+            'Authorization' => 'Bearer '.$tokenEmpB,
+        ])->getJson('/api/employer/ats/applications/'.$applicationId)->assertStatus(404);
 
         // Employer A inspects & moves stage to Shortlisted, rates, adds note
         $this->app['auth']->forgetGuards();
         $listRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
+            'Authorization' => 'Bearer '.$tokenEmpA,
         ])->getJson('/api/employer/ats/applications')->assertOk();
 
         $stages = collect($listRes->json('pipeline.stages'));
@@ -166,31 +165,31 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->postJson('/api/employer/ats/applications/' . $applicationId . '/move-stage', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->postJson('/api/employer/ats/applications/'.$applicationId.'/move-stage', [
             'stage_id' => $shortlistedStageId,
             'remarks' => 'Strong portfolio',
         ])->assertOk()->assertJsonPath('data.status', 'shortlisted');
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->patchJson('/api/employer/ats/applications/' . $applicationId . '/rating', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->patchJson('/api/employer/ats/applications/'.$applicationId.'/rating', [
             'rating' => 5,
         ])->assertOk();
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->postJson('/api/employer/ats/applications/' . $applicationId . '/notes', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->postJson('/api/employer/ats/applications/'.$applicationId.'/notes', [
             'note' => 'Top technical depth.',
         ])->assertStatus(201);
 
         // Schedule Interview + ICS export
         $ivRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->postJson('/api/employer/ats/applications/' . $applicationId . '/interviews', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->postJson('/api/employer/ats/applications/'.$applicationId.'/interviews', [
             'interview_type' => 'video',
             'scheduled_at' => now()->addDays(2)->toIso8601String(),
             'meeting_url' => 'https://meet.example.test/room1',
@@ -202,31 +201,31 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->patchJson('/api/employee/interviews/' . $interviewId . '/respond', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->patchJson('/api/employee/interviews/'.$interviewId.'/respond', [
             'status' => 'accepted',
         ])->assertOk();
 
         $icsRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->get('/api/employee/interviews/' . $interviewId . '/ics')->assertOk();
+            'Authorization' => 'Bearer '.$candToken,
+        ])->get('/api/employee/interviews/'.$interviewId.'/ics')->assertOk();
         $this->assertStringContainsString('BEGIN:VCALENDAR', $icsRes->getContent());
 
         // Employer sends feedback & issues Offer Letter PDF
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->postJson('/api/employer/ats/interviews/' . $interviewId . '/feedback', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->postJson('/api/employer/ats/interviews/'.$interviewId.'/feedback', [
             'feedback_notes' => 'Passed system design round.',
             'feedback_rating' => 5,
         ])->assertOk();
 
         $offerRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->postJson('/api/employer/ats/applications/' . $applicationId . '/offers', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->postJson('/api/employer/ats/applications/'.$applicationId.'/offers', [
             'offered_ctc' => 2500000,
             'currency' => 'INR',
             'joining_date' => now()->addMonth()->toDateString(),
@@ -239,20 +238,20 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
         $this->app['auth']->forgetGuards();
         $pdfRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->get('/api/employee/offers/' . $offerId . '/pdf')->assertOk();
+            'Authorization' => 'Bearer '.$candToken,
+        ])->get('/api/employee/offers/'.$offerId.'/pdf')->assertOk();
         $this->assertStringStartsWith('%PDF-1.4', $pdfRes->getContent());
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->patchJson('/api/employee/offers/' . $offerId . '/respond', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->patchJson('/api/employee/offers/'.$offerId.'/respond', [
             'status' => 'accepted',
         ])->assertOk();
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
+            'Authorization' => 'Bearer '.$candToken,
         ])->getJson('/api/employee/applications')
             ->assertOk()
             ->assertJsonPath('data.data.0.status', 'offer_accepted');
@@ -261,7 +260,7 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
         $this->app['auth']->forgetGuards();
         $convRes = $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
+            'Authorization' => 'Bearer '.$tokenEmpA,
         ])->postJson('/api/employer/chat/open', [
             'application_id' => $applicationId,
         ])->assertOk();
@@ -270,22 +269,22 @@ class AtsPipelineInterviewOfferChatTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpA,
-        ])->postJson('/api/employer/chat/conversations/' . $convId . '/messages', [
+            'Authorization' => 'Bearer '.$tokenEmpA,
+        ])->postJson('/api/employer/chat/conversations/'.$convId.'/messages', [
             'body' => 'Looking forward to your joining day!',
         ])->assertStatus(201);
 
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $tokenEmpB,
-        ])->getJson('/api/employer/chat/conversations/' . $convId . '/messages')->assertStatus(404);
+            'Authorization' => 'Bearer '.$tokenEmpB,
+        ])->getJson('/api/employer/chat/conversations/'.$convId.'/messages')->assertStatus(404);
 
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'ats-a.local',
-            'Authorization' => 'Bearer ' . $candToken,
-        ])->postJson('/api/employee/chat/conversations/' . $convId . '/messages', [
+            'Authorization' => 'Bearer '.$candToken,
+        ])->postJson('/api/employee/chat/conversations/'.$convId.'/messages', [
             'body' => 'Thank you! Signed the offer.',
         ])->assertStatus(201);
 

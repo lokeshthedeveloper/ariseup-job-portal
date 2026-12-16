@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Seeker;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\Company;
 use App\Models\ContactInvite;
 use App\Models\Employee;
 use App\Models\HyperlocalJobPick;
@@ -24,8 +25,7 @@ class HyperlocalSeekerController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly HyperlocalService $hyperlocalService,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function profile(Request $request): JsonResponse
     {
@@ -39,7 +39,7 @@ class HyperlocalSeekerController extends Controller
         $profile = SeekerServiceProfile::firstOrCreate(
             ['company_id' => $company->id, 'employee_id' => $employee->id],
             [
-                'qr_code_token' => 'QR-' . strtoupper(Str::random(10)),
+                'qr_code_token' => 'QR-'.strtoupper(Str::random(10)),
                 'preferred_locale' => 'en',
                 'rate_type' => 'daily',
                 'rate_amount' => 500,
@@ -91,7 +91,7 @@ class HyperlocalSeekerController extends Controller
         $profile = SeekerServiceProfile::updateOrCreate(
             ['company_id' => $company->id, 'employee_id' => $employee->id],
             array_merge($validated, [
-                'qr_code_token' => $existing?->qr_code_token ?: ('QR-' . strtoupper(Str::random(10))),
+                'qr_code_token' => $existing?->qr_code_token ?: ('QR-'.strtoupper(Str::random(10))),
                 'is_available_now' => $request->boolean('is_available_now', true),
             ])
         );
@@ -320,20 +320,20 @@ class HyperlocalSeekerController extends Controller
             'contact_name' => $validated['contact_name'],
             'contact_phone' => trim($validated['contact_phone']),
             'channel' => $validated['channel'],
-            'invite_token' => 'INV-' . strtoupper(Str::random(10)),
+            'invite_token' => 'INV-'.strtoupper(Str::random(10)),
             'status' => 'sent',
         ]);
 
         return response()->json(['success' => true, 'data' => $invite], 201);
     }
 
-    private function guard(?\App\Models\Company $company): ?JsonResponse
+    private function guard(?Company $company): ?JsonResponse
     {
-        if (!$company || !$this->hyperlocalService->isHyperlocalEnabled($company)) {
+        if (! $company || ! $this->hyperlocalService->isHyperlocalEnabled($company)) {
             return response()->json(['success' => false, 'message' => 'Hyperlocal mode is disabled on this portal.'], 403);
         }
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'hyperlocal_services')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'hyperlocal_services')) {
             return response()->json(['success' => false, 'message' => 'Hyperlocal feature is locked by portal plan.'], 403);
         }
 

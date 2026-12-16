@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class CourseController extends Controller
             if ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             }
 
@@ -55,7 +56,8 @@ class CourseController extends Controller
                 'data' => $courses,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching courses: ' . $e->getMessage());
+            Log::error('Error fetching courses: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve courses',
@@ -80,7 +82,8 @@ class CourseController extends Controller
                 'data' => $courses,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching active courses: ' . $e->getMessage());
+            Log::error('Error fetching active courses: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve active courses',
@@ -106,7 +109,8 @@ class CourseController extends Controller
                 'data' => $courses,
             ], 200);
         } catch (\Exception $e) {
-            Log::error('Error fetching courses by education: ' . $e->getMessage());
+            Log::error('Error fetching courses by education: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve courses',
@@ -134,7 +138,8 @@ class CourseController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error creating course: ' . $e->getMessage());
+            Log::error('Error creating course: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create course',
@@ -156,13 +161,14 @@ class CourseController extends Controller
                 'message' => 'Course retrieved successfully',
                 'data' => $course,
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Course not found',
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error fetching course: ' . $e->getMessage());
+            Log::error('Error fetching course: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to retrieve course',
@@ -189,15 +195,17 @@ class CourseController extends Controller
                 'message' => 'Course updated successfully',
                 'data' => $course->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Course not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error updating course: ' . $e->getMessage());
+            Log::error('Error updating course: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update course',
@@ -224,15 +232,17 @@ class CourseController extends Controller
                 'message' => 'Course status updated successfully',
                 'data' => $course->fresh(),
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Course not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error toggling course status: ' . $e->getMessage());
+            Log::error('Error toggling course status: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update course status',
@@ -258,15 +268,17 @@ class CourseController extends Controller
                 'success' => true,
                 'message' => 'Course deleted successfully',
             ], 200);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Course not found',
             ], 404);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Error deleting course: ' . $e->getMessage());
+            Log::error('Error deleting course: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete course',

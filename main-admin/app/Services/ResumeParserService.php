@@ -81,7 +81,7 @@ class ResumeParserService
             $lower = strtolower($cleanText);
             foreach ($allSkills as $id => $skillName) {
                 $needle = strtolower((string) $skillName);
-                if ($needle !== '' && preg_match('/(?<![a-z0-9])' . preg_quote($needle, '/') . '(?![a-z0-9])/i', $lower)) {
+                if ($needle !== '' && preg_match('/(?<![a-z0-9])'.preg_quote($needle, '/').'(?![a-z0-9])/i', $lower)) {
                     $detectedSkills[] = [
                         'skill_id' => $id,
                         'skill_name' => $skillName,
@@ -128,7 +128,7 @@ class ResumeParserService
         $length = strlen($binary);
         while (($pos = strpos($binary, "PK\x03\x04", $offset)) !== false && $pos + 30 <= $length) {
             $header = unpack('vversion/vflag/vmethod/vmtime/vmdate/Vcrc/Vcsize/Vusize/vnamelen/vextralen', substr($binary, $pos + 4, 26));
-            if (!$header) {
+            if (! $header) {
                 break;
             }
             $nameStart = $pos + 30;
@@ -141,6 +141,7 @@ class ResumeParserService
                 $xml = $header['method'] === 8 ? @gzinflate($rawData) : $rawData;
                 if ($xml !== false) {
                     $xml = str_replace(['</w:p>', '</w:tr>', '<w:br/>'], "\n", $xml);
+
                     return html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
                 }
             }
@@ -177,7 +178,7 @@ class ResumeParserService
             }
         }
 
-        if (!empty($collected)) {
+        if (! empty($collected)) {
             return implode("\n", $collected);
         }
 

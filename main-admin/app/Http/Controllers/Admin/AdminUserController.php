@@ -82,8 +82,8 @@ class AdminUserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:150',
-            'username' => 'nullable|string|max:100|unique:admins,username,' . $user->id,
-            'email' => 'required|email|max:190|unique:admins,email,' . $user->id,
+            'username' => 'nullable|string|max:100|unique:admins,username,'.$user->id,
+            'email' => 'required|email|max:190|unique:admins,email,'.$user->id,
             'phone' => 'nullable|string|max:30',
             'password' => 'nullable|string|min:8|confirmed',
             'is_super_admin' => 'boolean',
@@ -101,7 +101,7 @@ class AdminUserController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ];
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $payload['password'] = $validated['password'];
         }
 
@@ -119,7 +119,7 @@ class AdminUserController extends Controller
             return back()->with('error', 'You cannot deactivate your own account.');
         }
 
-        $user->update(['is_active' => !$user->is_active]);
+        $user->update(['is_active' => ! $user->is_active]);
 
         return back()->with('success', 'Admin user status updated.');
     }

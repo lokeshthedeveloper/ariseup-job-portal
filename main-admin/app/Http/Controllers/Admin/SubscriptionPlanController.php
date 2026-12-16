@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\Feature;
 use App\Models\SubscriptionPlan;
 use App\Services\BillingAndQuotaService;
+use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ class SubscriptionPlanController extends Controller
     public function create()
     {
         $features = Feature::active()->forCompany()->orderBy('sort_order')->get();
+
         return view('admin.plans.form', ['plan' => null, 'features' => $features]);
     }
 
@@ -51,6 +53,7 @@ class SubscriptionPlanController extends Controller
     {
         abort_if($plan->owner_company_id !== null, 404);
         $features = Feature::active()->forCompany()->orderBy('sort_order')->get();
+
         return view('admin.plans.form', compact('plan', 'features'));
     }
 
@@ -111,7 +114,7 @@ class SubscriptionPlanController extends Controller
 
         $plan = SubscriptionPlan::platform()->findOrFail((int) $validated['plan_id']);
         $bundle = $billingService->assignPlanToCompany($company, $plan, $validated['billing_cycle'], 'admin_assigned');
-        app(\App\Support\CompanyResolver::class)->clearCacheForCompany($company);
+        app(CompanyResolver::class)->clearCacheForCompany($company);
 
         ActivityLog::record('admin.plan.assigned', Auth::guard('admin')->user(), $company, $company->id, [
             'plan' => $plan->name,
@@ -126,10 +129,10 @@ class SubscriptionPlanController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:120',
-            'tier' => 'required|in:' . implode(',', SubscriptionPlan::TIERS),
-            'target_role' => 'required|in:' . implode(',', SubscriptionPlan::TARGET_ROLES),
+            'tier' => 'required|in:'.implode(',', SubscriptionPlan::TIERS),
+            'target_role' => 'required|in:'.implode(',', SubscriptionPlan::TARGET_ROLES),
             'description' => 'nullable|string|max:1000',
-            'billing_interval' => 'nullable|in:' . implode(',', SubscriptionPlan::INTERVALS),
+            'billing_interval' => 'nullable|in:'.implode(',', SubscriptionPlan::INTERVALS),
             'custom_duration_days' => 'nullable|integer|min:1|max:3650',
             'price_monthly' => 'required|numeric|min:0',
             'price_quarterly' => 'nullable|numeric|min:0',
@@ -189,12 +192,13 @@ class SubscriptionPlanController extends Controller
             $slug = "{$base}-{$idx}";
             $idx++;
         }
+
         return $slug;
     }
 
     private function clearCacheForPlanSubscribers(SubscriptionPlan $plan): void
     {
-        $resolver = app(\App\Support\CompanyResolver::class);
+        $resolver = app(CompanyResolver::class);
         Company::where('subscription_plan_id', $plan->id)
             ->each(fn (Company $company) => $resolver->clearCacheForCompany($company));
     }

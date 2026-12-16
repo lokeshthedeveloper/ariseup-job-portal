@@ -15,18 +15,17 @@ class CheckFeaturePermission
     public function __construct(
         private readonly FeatureAuthorizationService $authService,
         private readonly TenantContext $tenantContext,
-    ) {
-    }
+    ) {}
 
     public function handle(Request $request, Closure $next, string $permissionKey, ?string $guardHint = null): Response
     {
         [$actor, $companyId] = $this->resolveActorAndCompany($request, $guardHint);
 
-        if (!$actor) {
+        if (! $actor) {
             return $this->deny($request, 401, 'Authentication required.');
         }
 
-        if (!$this->authService->actorCan($actor, $permissionKey, $companyId)) {
+        if (! $this->authService->actorCan($actor, $permissionKey, $companyId)) {
             return $this->deny($request, 403, 'You do not have permission for this feature/action.');
         }
 
@@ -44,16 +43,19 @@ class CheckFeaturePermission
         if ($guardHint === 'company' || ($guardHint === null && (Auth::guard('company')->check() || Auth::guard('company_user')->check()))) {
             $actor = CompanyPortalContext::user();
             $company = CompanyPortalContext::company();
+
             return [$actor, $company?->id];
         }
 
         if ($guardHint === 'sanctum' && $request->user('sanctum')) {
             $actor = $request->user('sanctum');
+
             return [$actor, $tenantCompanyId ?? ($actor->company_id ?? null)];
         }
 
         if ($request->user()) {
             $actor = $request->user();
+
             return [$actor, $tenantCompanyId ?? ($actor->company_id ?? null)];
         }
 

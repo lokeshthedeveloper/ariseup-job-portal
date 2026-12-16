@@ -7,23 +7,25 @@
       </span>
     </div>
 
-    <div
-      class="p-6 text-center cursor-pointer select-none"
+    <label
+      :for="inputId"
+      class="block p-6 text-center cursor-pointer select-none"
       :class="[
         profile.dropzoneClass,
         isDragging ? 'ring-2 ring-primary-500/40 scale-[1.01]' : '',
         uploading ? 'opacity-70 pointer-events-none' : '',
       ]"
-      @click="openPicker"
       @dragover.prevent="isDragging = true"
       @dragleave.prevent="isDragging = false"
       @drop.prevent="handleDrop"
     >
       <input
+        :id="inputId"
         ref="fileInputRef"
         type="file"
         :accept="accept"
-        class="hidden"
+        class="sr-only"
+        :disabled="uploading"
         @change="handleInputChange"
       />
 
@@ -65,7 +67,7 @@
           {{ uploading ? 'Uploading...' : browseLabel }}
         </span>
       </div>
-    </div>
+    </label>
 
     <!-- Active / Uploaded File Card -->
     <div v-if="uploading || currentFileName" class="p-3.5 space-y-2" :class="profile.subPanelClass">
@@ -136,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
 interface Props {
@@ -182,15 +184,10 @@ const profile = computed(() =>
   getThemeProfile(normalizeThemeSlug(props.themeSlug || activeThemeSlug.value)),
 );
 
+const inputId = `dropzone-file-${useId()}`;
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
 const pendingFileName = ref<string | null>(null);
-
-const openPicker = () => {
-  if (!props.uploading) {
-    fileInputRef.value?.click();
-  }
-};
 
 const emitSelected = (file?: File | null) => {
   if (!file) return;

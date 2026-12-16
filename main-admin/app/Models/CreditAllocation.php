@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class CreditAllocation extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_EXHAUSTED = 'exhausted';
+
     public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_REVOKED = 'revoked';
 
     protected $fillable = [

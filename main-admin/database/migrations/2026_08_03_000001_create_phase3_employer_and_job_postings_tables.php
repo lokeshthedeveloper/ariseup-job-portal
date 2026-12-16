@@ -9,19 +9,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('employers', function (Blueprint $table) {
-            if (!Schema::hasColumn('employers', 'company_name')) {
+            if (! Schema::hasColumn('employers', 'company_name')) {
                 $table->string('company_name')->nullable()->after('fullname');
             }
-            if (!Schema::hasColumn('employers', 'website')) {
+            if (! Schema::hasColumn('employers', 'website')) {
                 $table->string('website')->nullable()->after('address');
             }
-            if (!Schema::hasColumn('employers', 'description')) {
+            if (! Schema::hasColumn('employers', 'description')) {
                 $table->text('description')->nullable()->after('website');
             }
-            if (!Schema::hasColumn('employers', 'role_label')) {
+            if (! Schema::hasColumn('employers', 'role_label')) {
                 $table->string('role_label', 50)->default('owner')->after('parent_employer_id');
             }
-            if (!Schema::hasColumn('employers', 'permissions')) {
+            if (! Schema::hasColumn('employers', 'permissions')) {
                 $table->json('permissions')->nullable()->after('role_label');
             }
         });

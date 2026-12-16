@@ -1,10 +1,13 @@
-# Stage 1: Build production Nuxt 3 SSR + static client assets
-FROM node:20-alpine AS builder
+# Stage 1: Install Linux Node dependencies (also used by docker-compose.dev.yml for fast nuxt dev)
+FROM node:20-alpine AS deps
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
+
+# Stage 2: Build production Nuxt 3 SSR + static client assets
+FROM deps AS builder
 
 COPY . .
 

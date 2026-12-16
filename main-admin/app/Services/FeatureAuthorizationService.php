@@ -56,10 +56,11 @@ class FeatureAuthorizationService
                 if ((bool) $overrides[$feature->id]) {
                     $enabled[] = $feature->key;
                 }
+
                 continue;
             }
 
-            if ($planFeatures !== null && !in_array($feature->key, $planFeatures, true)) {
+            if ($planFeatures !== null && ! in_array($feature->key, $planFeatures, true)) {
                 continue;
             }
 
@@ -89,25 +90,26 @@ class FeatureAuthorizationService
 
     public function actorCan(mixed $actor, string $permissionKey, ?int $companyId = null): bool
     {
-        if (!$actor) {
+        if (! $actor) {
             return false;
         }
 
         $featureKey = explode('.', $permissionKey)[0] ?? '';
 
         if ($companyId !== null && $featureKey !== '') {
-            if (!$this->isFeatureEnabledForCompany($companyId, $featureKey)) {
+            if (! $this->isFeatureEnabledForCompany($companyId, $featureKey)) {
                 return false;
             }
         }
 
         if ($actor instanceof Admin) {
-            if (!$actor->isActive()) {
+            if (! $actor->isActive()) {
                 return false;
             }
             if ($actor->isSuperAdmin()) {
                 return true;
             }
+
             return method_exists($actor, 'hasPermissionKey') && $actor->hasPermissionKey($permissionKey);
         }
 
@@ -116,19 +118,20 @@ class FeatureAuthorizationService
         }
 
         if ($actor instanceof CompanyUser) {
-            if (!$actor->isActive()) {
+            if (! $actor->isActive()) {
                 return false;
             }
             if ($actor->isOwner()) {
                 return true;
             }
+
             return $actor->hasPermissionKey($permissionKey, $companyId ?? $actor->company_id);
         }
 
         if ($actor instanceof Employer) {
             $effectiveCompanyId = $companyId ?? $actor->company_id;
             $allowed = $this->getPermissionKeysForActor($actor, Role::SCOPE_EMPLOYER, $effectiveCompanyId);
-            if (!in_array($permissionKey, $allowed, true)) {
+            if (! in_array($permissionKey, $allowed, true)) {
                 return false;
             }
 
@@ -142,11 +145,13 @@ class FeatureAuthorizationService
 
         if ($actor instanceof Employee) {
             $allowed = $this->getPermissionKeysForActor($actor, Role::SCOPE_EMPLOYEE, $companyId);
+
             return in_array($permissionKey, $allowed, true);
         }
 
         if ($actor instanceof ReferralPartner) {
             $allowed = $this->getPermissionKeysForActor($actor, Role::SCOPE_REFERRAL, $companyId ?? $actor->company_id);
+
             return in_array($permissionKey, $allowed, true);
         }
 
@@ -182,6 +187,7 @@ class FeatureAuthorizationService
             $enabledFeatures = $this->getEnabledFeatureKeysForCompany($companyId);
             $keys = array_values(array_filter($keys, function (string $permKey) use ($enabledFeatures) {
                 $featureKey = explode('.', $permKey)[0] ?? '';
+
                 return in_array($featureKey, $enabledFeatures, true);
             }));
         }
@@ -220,11 +226,11 @@ class FeatureAuthorizationService
                     ->where('slug', $template->slug)
                     ->first();
 
-                if ($existing && !$overwriteExisting) {
+                if ($existing && ! $overwriteExisting) {
                     continue;
                 }
 
-                $role = $existing ?: new Role();
+                $role = $existing ?: new Role;
                 $role->fill([
                     'company_id' => $company->id,
                     'scope' => $targetScope,
@@ -296,7 +302,7 @@ class FeatureAuthorizationService
     ): Role {
         $requestedIds = array_values(array_unique(array_filter(array_map('intval', $permissionIds))));
 
-        if ($enforceCompanyCeilingId !== null && !empty($requestedIds)) {
+        if ($enforceCompanyCeilingId !== null && ! empty($requestedIds)) {
             $allowedIds = $this->filterPermissionIdsForCompany($enforceCompanyCeilingId, $requestedIds);
             if (count($allowedIds) !== count($requestedIds)) {
                 throw ValidationException::withMessages([
@@ -307,10 +313,10 @@ class FeatureAuthorizationService
         }
 
         return DB::transaction(function () use ($role, $attributes, $requestedIds) {
-            $target = $role ?: new Role();
+            $target = $role ?: new Role;
             $slug = Str::slug((string) ($attributes['slug'] ?? $attributes['name'] ?? 'role'));
             if ($slug === '') {
-                $slug = 'role-' . Str::random(6);
+                $slug = 'role-'.Str::random(6);
             }
 
             $target->fill([

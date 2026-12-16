@@ -12,15 +12,14 @@ use App\Models\SubscriptionPlan;
 use App\Services\FeatureAuthorizationService;
 use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CompanyController extends Controller
 {
-    public function __construct(private readonly CompanyResolver $companyResolver)
-    {
-    }
+    public function __construct(private readonly CompanyResolver $companyResolver) {}
 
     public function index(Request $request)
     {
@@ -155,13 +154,13 @@ class CompanyController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'contact_name' => 'nullable|string|max:255',
-            'email' => 'required|email|max:255|unique:companies,email,' . $company->id,
+            'email' => 'required|email|max:255|unique:companies,email,'.$company->id,
             'password' => 'nullable|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
             'company_type' => 'nullable|in:company,consultancy',
             'portal_mode' => 'nullable|in:corporate_erp,hyperlocal_services,hybrid',
             'identity_mode' => 'nullable|in:network_profile,strict_isolated',
-            'subdomain' => 'nullable|string|max:255|unique:companies,subdomain,' . $company->id,
+            'subdomain' => 'nullable|string|max:255|unique:companies,subdomain,'.$company->id,
             'approval_status' => 'nullable|in:pending,approved,rejected,suspended',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'description' => 'nullable|string',
@@ -208,13 +207,13 @@ class CompanyController extends Controller
         $validated['approval_status'] = $approvalStatus;
         $validated['is_active'] = $request->has('is_active') && $approvalStatus === Company::APPROVAL_APPROVED;
 
-        if ($approvalStatus === Company::APPROVAL_APPROVED && !$company->approved_at) {
+        if ($approvalStatus === Company::APPROVAL_APPROVED && ! $company->approved_at) {
             $validated['approved_at'] = now();
             $validated['approved_by'] = Auth::guard('admin')->id();
         }
 
         if ($request->hasFile('logo')) {
-            if ($company->logo && !str_starts_with($company->logo, 'uploads/')) {
+            if ($company->logo && ! str_starts_with($company->logo, 'uploads/')) {
                 Storage::disk('public')->delete($company->logo);
             }
             $validated['logo'] = $request->file('logo')->store('companies/logos', 'public');
@@ -321,6 +320,7 @@ class CompanyController extends Controller
                 CompanyFeatureOverride::where('company_id', $company->id)
                     ->where('feature_id', $feature->id)
                     ->delete();
+
                 continue;
             }
 
@@ -414,13 +414,13 @@ class CompanyController extends Controller
             'status' => $isDevVerified ? Domain::STATUS_ACTIVE : Domain::STATUS_PENDING,
         ]);
 
-        if ($domain->is_primary && !$company->subdomain) {
+        if ($domain->is_primary && ! $company->subdomain) {
             $company->update(['subdomain' => $domain->domain]);
         }
 
         $this->companyResolver->clearCacheForCompany($company, [$domain->domain]);
         try {
-            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+            Artisan::call('domains:provision-ssl');
         } catch (\Throwable) {
         }
 
@@ -459,11 +459,11 @@ class CompanyController extends Controller
 
         $this->companyResolver->clearCacheForCompany($company, [$domain->domain]);
         try {
-            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+            Artisan::call('domains:provision-ssl');
         } catch (\Throwable) {
         }
 
-        if (!$verified) {
+        if (! $verified) {
             return back()->with('error', "DNS record for {$domain->domain} could not be verified yet.");
         }
 
@@ -484,7 +484,7 @@ class CompanyController extends Controller
         $domain->delete();
         $this->companyResolver->clearCacheForCompany($company, [$host]);
         try {
-            \Illuminate\Support\Facades\Artisan::call('domains:provision-ssl');
+            Artisan::call('domains:provision-ssl');
         } catch (\Throwable) {
         }
 
@@ -495,7 +495,7 @@ class CompanyController extends Controller
     {
         $this->companyResolver->clearCacheForCompany($company);
 
-        if ($company->logo && !str_starts_with($company->logo, 'uploads/')) {
+        if ($company->logo && ! str_starts_with($company->logo, 'uploads/')) {
             Storage::disk('public')->delete($company->logo);
         }
 
@@ -515,7 +515,7 @@ class CompanyController extends Controller
 
         foreach ($companies as $company) {
             $this->companyResolver->clearCacheForCompany($company);
-            if ($company->logo && !str_starts_with($company->logo, 'uploads/')) {
+            if ($company->logo && ! str_starts_with($company->logo, 'uploads/')) {
                 Storage::disk('public')->delete($company->logo);
             }
             $company->delete();
@@ -527,7 +527,7 @@ class CompanyController extends Controller
     private function syncPrimaryDomain(Company $company): void
     {
         $host = Domain::normalizeHost($company->subdomain);
-        if (!$host) {
+        if (! $host) {
             return;
         }
 
@@ -545,6 +545,7 @@ class CompanyController extends Controller
                 'status' => $status,
                 'ssl_status' => 'active',
             ]);
+
             return;
         }
 

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('company_selected_components', function (Blueprint $table) {
-            if (!Schema::hasColumn('company_selected_components', 'settings')) {
+            if (! Schema::hasColumn('company_selected_components', 'settings')) {
                 $table->json('settings')->nullable()->after('component_path');
             }
         });

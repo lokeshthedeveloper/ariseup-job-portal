@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class CrossCompanyReward extends Model
 {
     public const STATUS_CREDITED = 'credited';
+
     public const STATUS_CAPPED = 'capped';
 
     protected $fillable = [

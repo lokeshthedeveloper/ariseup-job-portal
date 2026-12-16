@@ -11,6 +11,7 @@ use App\Models\EmployeeOnlineProfile;
 use App\Models\EmployeeProject;
 use App\Models\EmployeeSkill;
 use App\Services\FeatureAuthorizationService;
+use App\Support\MediaUrl;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 
@@ -19,14 +20,13 @@ class PublicProfileController extends Controller
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly FeatureAuthorizationService $authService,
-    ) {
-    }
+    ) {}
 
     public function show(string $slug): JsonResponse
     {
         $company = $this->tenantContext->company();
 
-        if (!$this->authService->isFeatureEnabledForCompany($company->id, 'public_profiles')) {
+        if (! $this->authService->isFeatureEnabledForCompany($company->id, 'public_profiles')) {
             return response()->json(['success' => false, 'message' => 'Public candidate profiles are not enabled on this portal.'], 403);
         }
 
@@ -42,12 +42,12 @@ class PublicProfileController extends Controller
             })
             ->first();
 
-        if (!$membership || !$membership->employee || !$membership->employeeProfile) {
+        if (! $membership || ! $membership->employee || ! $membership->employeeProfile) {
             return response()->json(['success' => false, 'message' => 'Candidate profile not found.'], 404);
         }
 
         $profile = $membership->employeeProfile;
-        if (!$profile->is_public_profile) {
+        if (! $profile->is_public_profile) {
             return response()->json(['success' => false, 'message' => 'This candidate profile is currently not public.'], 404);
         }
 
@@ -55,9 +55,9 @@ class PublicProfileController extends Controller
         $isPrivate = ($profile->profile_visibility ?: $membership->profile_visibility) === 'private';
         $privacy = $profile->public_privacy_settings ?? [];
 
-        $showEmail = !$isPrivate && (bool) ($privacy['show_email'] ?? false);
-        $showPhone = !$isPrivate && (bool) ($privacy['show_phone'] ?? false);
-        $showResume = !$isPrivate && (bool) ($privacy['show_resume_download'] ?? true) && !empty($profile->resume_file_path);
+        $showEmail = ! $isPrivate && (bool) ($privacy['show_email'] ?? false);
+        $showPhone = ! $isPrivate && (bool) ($privacy['show_phone'] ?? false);
+        $showResume = ! $isPrivate && (bool) ($privacy['show_resume_download'] ?? true) && ! empty($profile->resume_file_path);
 
         $scopeFilter = fn ($q) => $q->where('employee_id', $employee->id)
             ->where(fn ($s) => $s->where('employee_profile_id', $profile->id)->orWhereNull('employee_profile_id'));
@@ -82,7 +82,7 @@ class PublicProfileController extends Controller
                 'availability_status' => $profile->availability_status,
                 'email' => $showEmail ? $employee->email : null,
                 'mobile_number' => $showPhone ? $employee->mobile_number : null,
-                'resume_download_url' => $showResume ? \App\Support\MediaUrl::url($profile->resume_file_path) : null,
+                'resume_download_url' => $showResume ? MediaUrl::url($profile->resume_file_path) : null,
                 'show_contact_form' => (bool) ($privacy['show_contact_form'] ?? true),
                 'qr_code_token' => $profile->qr_code_token,
                 'skills' => EmployeeSkill::query()->tap($scopeFilter)->get(['skill_name', 'experience_years']),

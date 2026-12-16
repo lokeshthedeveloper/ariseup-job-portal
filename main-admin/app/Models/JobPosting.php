@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JobPosting extends Model
@@ -17,10 +18,15 @@ class JobPosting extends Model
     use SoftDeletes;
 
     public const POSTING_TIERS = ['free', 'paid', 'advance', 'e_hire', 'urgent'];
+
     public const EMPLOYMENT_TYPES = ['full_time', 'part_time', 'internship', 'walk_in', 'freelancer', 'remote'];
+
     public const WORK_MODES = ['office', 'hybrid', 'remote'];
+
     public const SALARY_TYPES = ['annual', 'monthly', 'daily', 'hourly'];
+
     public const STATUSES = ['draft', 'active', 'inactive', 'closed', 'expired'];
+
     public const VISIBILITIES = ['tenant_only', 'shared_network'];
 
     public const STANDARD_BENEFITS = [
@@ -268,7 +274,7 @@ class JobPosting extends Model
         return $this->hasMany(JobApplication::class);
     }
 
-    public function engagement(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function engagement(): HasOne
     {
         return $this->hasOne(JobEngagement::class);
     }

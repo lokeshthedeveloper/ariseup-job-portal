@@ -5,15 +5,13 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\CompanyEmployee;
 use App\Models\CreditPolicy;
-use App\Models\CreditRule;
 use App\Models\CreditTransaction;
+use App\Models\Domain;
 use App\Models\Employee;
 use App\Models\EmployeeProfile;
 use App\Models\Employer;
-use App\Models\JobPosting;
 use App\Models\ResumeUnlock;
 use App\Models\SubscriptionPlan;
-use App\Models\UsageTransaction;
 use App\Models\Wallet;
 use App\Services\BillingAndQuotaService;
 use App\Services\FeatureAuthorizationService;
@@ -38,9 +36,9 @@ class ResumeSearchAndUnlockTest extends TestCase
     {
         $company = Company::create(array_merge([
             'name' => $name,
-            'email' => str_replace('.', '-', $host) . '@company.local',
+            'email' => str_replace('.', '-', $host).'@company.local',
             'password' => Hash::make('Secret123!'),
-            'contact_name' => $name . ' Admin',
+            'contact_name' => $name.' Admin',
             'subdomain' => $host,
             'approval_status' => Company::APPROVAL_APPROVED,
             'is_active' => true,
@@ -61,7 +59,7 @@ class ResumeSearchAndUnlockTest extends TestCase
             'is_verified' => true,
             'verified_at' => now(),
             'ssl_status' => 'active',
-            'status' => \App\Models\Domain::STATUS_ACTIVE,
+            'status' => Domain::STATUS_ACTIVE,
         ]);
 
         app(FeatureAuthorizationService::class)->cloneDefaultRolesToCompany($company);
@@ -69,12 +67,12 @@ class ResumeSearchAndUnlockTest extends TestCase
         $employer = Employer::create([
             'company_id' => $company->id,
             'role_label' => 'owner',
-            'fullname' => $name . ' HR',
+            'fullname' => $name.' HR',
             'company_name' => $name,
             'company_type' => 'company',
-            'email' => 'hr-' . $host . '@example.com',
+            'email' => 'hr-'.$host.'@example.com',
             'password' => Hash::make('Secret123!'),
-            'mobile_number' => '980000' . rand(1000, 9999),
+            'mobile_number' => '980000'.rand(1000, 9999),
             'is_verified' => true,
             'is_active' => true,
         ]);
@@ -88,7 +86,7 @@ class ResumeSearchAndUnlockTest extends TestCase
             'company_id' => $company->id,
             'fullname' => $name,
             'email' => $email,
-            'mobile_number' => '+9198' . rand(10000000, 99999999),
+            'mobile_number' => '+9198'.rand(10000000, 99999999),
             'password' => Hash::make('Secret123!'),
             'is_active' => true,
         ]);
@@ -97,7 +95,7 @@ class ResumeSearchAndUnlockTest extends TestCase
             'employee_id' => $emp->id,
             'account_employee_id' => $emp->id,
             'company_id' => $company->id,
-            'headline' => 'Senior ' . $skills . ' Engineer',
+            'headline' => 'Senior '.$skills.' Engineer',
             'search_skills' => $skills,
             'total_experience_years' => 5,
             'resume_file_path' => 'resumes/sample.pdf',
@@ -115,7 +113,7 @@ class ResumeSearchAndUnlockTest extends TestCase
             'company_id' => $company->id,
             'employee_id' => $emp->id,
             'employee_profile_id' => $profile->id,
-            'employee_code' => 'EMP-' . $company->id . '-' . $profile->id,
+            'employee_code' => 'EMP-'.$company->id.'-'.$profile->id,
             'status' => CompanyEmployee::STATUS_ACTIVE,
             'approval_status' => CompanyEmployee::APPROVAL_APPROVED,
             'share_profile_consent' => (bool) $profile->sharing_consent && $profile->privacy_mode !== ResumeUnlock::PRIVACY_PRIVATE,
@@ -129,7 +127,7 @@ class ResumeSearchAndUnlockTest extends TestCase
     {
         $networkPlan = SubscriptionPlan::create([
             'name' => 'Network Pro',
-            'slug' => 'net-pro-' . uniqid(),
+            'slug' => 'net-pro-'.uniqid(),
             'tier' => 'enterprise',
             'target_role' => 'company',
             'price_monthly' => 5000,
@@ -167,7 +165,7 @@ class ResumeSearchAndUnlockTest extends TestCase
             ->assertOk();
         $headersB = [
             'X-Portal-Hostname' => 'con-p4.local',
-            'Authorization' => 'Bearer ' . $loginB->json('data.token'),
+            'Authorization' => 'Bearer '.$loginB->json('data.token'),
         ];
 
         // 1. Internal search on Company B returns ONLY Kiran (never Aarav/Meera/Vikram)

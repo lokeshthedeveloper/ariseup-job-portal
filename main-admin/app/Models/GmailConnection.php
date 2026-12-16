@@ -42,7 +42,7 @@ class GmailConnection extends Model
 
     public function decryptAccessToken(): ?string
     {
-        if (!$this->access_token_encrypted) {
+        if (! $this->access_token_encrypted) {
             return null;
         }
 
@@ -51,7 +51,7 @@ class GmailConnection extends Model
 
     public function decryptRefreshToken(): ?string
     {
-        if (!$this->refresh_token_encrypted) {
+        if (! $this->refresh_token_encrypted) {
             return null;
         }
 

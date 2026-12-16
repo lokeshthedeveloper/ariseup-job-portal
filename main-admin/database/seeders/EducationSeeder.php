@@ -37,21 +37,23 @@ class EducationSeeder extends Seeder
     {
         $path = database_path($relativePath);
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             if (isset($this->command)) {
                 $this->command->error("File not found: $path");
             }
+
             return;
         }
 
         $file = fopen($path, 'r');
         $headers = fgetcsv($file);
 
-        if (!$headers) {
+        if (! $headers) {
             if (isset($this->command)) {
                 $this->command->error("CSV file is empty or invalid header format for $table.");
             }
             fclose($file);
+
             return;
         }
 
@@ -83,7 +85,7 @@ class EducationSeeder extends Seeder
             }
         }
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $this->insertNewRows($table, $data);
         }
 
@@ -105,12 +107,12 @@ class EducationSeeder extends Seeder
 
         $newRows = [];
         foreach ($data as $row) {
-            if (!isset($existingIdsMap[$row['id']])) {
+            if (! isset($existingIdsMap[$row['id']])) {
                 $newRows[] = $row;
             }
         }
 
-        if (!empty($newRows)) {
+        if (! empty($newRows)) {
             DB::table($table)->insert($newRows);
         }
     }

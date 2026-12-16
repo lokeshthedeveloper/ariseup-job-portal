@@ -71,6 +71,8 @@
           </div>
         </article>
 
+        <PortalPrivacyPolicyContent v-else-if="isPrivacySlug" />
+
         <ThemeEmptyState
           v-else
           :theme-slug="normalizedSlug"
@@ -87,6 +89,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { setResponseStatus } from 'h3';
+import PortalPrivacyPolicyContent from '~/components/portal/PortalPrivacyPolicyContent.vue';
 import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
 import { getCurrentHostname, portalFetch } from '~/utils/api';
 import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
@@ -140,6 +143,9 @@ interface CmsPagePayload {
 }
 
 const slug = computed(() => String(route.params.slug || ''));
+const isPrivacySlug = computed(() =>
+  ['privacy', 'privacy-policy'].includes(slug.value.toLowerCase()),
+);
 const hostname = getCurrentHostname();
 
 const { data: cmsResult, pending } = await useAsyncData<{ page: CmsPagePayload | null }>(
@@ -162,7 +168,7 @@ const updatedLabel = computed(() =>
   cmsPage.value?.updated_at ? String(cmsPage.value.updated_at).slice(0, 10) : '',
 );
 
-if (import.meta.server && !cmsPage.value) {
+if (import.meta.server && !cmsPage.value && !isPrivacySlug.value) {
   const event = useRequestEvent();
   if (event) {
     setResponseStatus(event, 404);
@@ -174,7 +180,9 @@ useHead({
     cmsPage.value
       ? cmsPage.value.meta_title ||
         `${cmsPage.value.title} - ${company.value?.name || 'Job Portal'}`
-      : `Page Not Found - ${company.value?.name || 'Job Portal'}`,
+      : isPrivacySlug.value
+        ? `Privacy Policy - ${company.value?.name || 'Job Portal'}`
+        : `Page Not Found - ${company.value?.name || 'Job Portal'}`,
   ),
 });
 </script>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,8 +21,8 @@ class DepartmentController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('description', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('description', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -65,8 +66,9 @@ class DepartmentController extends Controller
                 ->with('success', 'Department created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create department: ' . $e->getMessage());
+                ->with('error', 'Failed to create department: '.$e->getMessage());
         }
     }
 
@@ -92,7 +94,7 @@ class DepartmentController extends Controller
     public function update(Request $request, Department $department)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:departments,name,' . $department->id,
+            'name' => 'required|string|max:255|unique:departments,name,'.$department->id,
             'description' => 'nullable|string',
             'status' => 'required|in:0,1',
         ]);
@@ -108,8 +110,9 @@ class DepartmentController extends Controller
                 ->with('success', 'Department updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update department: ' . $e->getMessage());
+                ->with('error', 'Failed to update department: '.$e->getMessage());
         }
     }
 
@@ -120,9 +123,10 @@ class DepartmentController extends Controller
     {
         try {
             $department->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -140,7 +144,8 @@ class DepartmentController extends Controller
                 ->with('success', 'Department deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete department: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete department: '.$e->getMessage());
         }
     }
 }

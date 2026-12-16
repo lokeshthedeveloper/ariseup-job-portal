@@ -37,6 +37,7 @@ abstract class BaseSimpleMasterController extends Controller
     public function create()
     {
         $meta = $this->meta();
+
         return view('admin.simple-master.create', compact('meta'));
     }
 
@@ -48,8 +49,8 @@ abstract class BaseSimpleMasterController extends Controller
 
         $model::create($validated);
 
-        return redirect()->route($meta['routePrefix'] . '.index')
-            ->with('success', $meta['singular'] . ' created successfully.');
+        return redirect()->route($meta['routePrefix'].'.index')
+            ->with('success', $meta['singular'].' created successfully.');
     }
 
     public function edit(int $id)
@@ -70,8 +71,8 @@ abstract class BaseSimpleMasterController extends Controller
 
         $item->update($validated);
 
-        return redirect()->route($meta['routePrefix'] . '.index')
-            ->with('success', $meta['singular'] . ' updated successfully.');
+        return redirect()->route($meta['routePrefix'].'.index')
+            ->with('success', $meta['singular'].' updated successfully.');
     }
 
     public function toggleStatus(int $id)
@@ -90,8 +91,8 @@ abstract class BaseSimpleMasterController extends Controller
         $item = $model::findOrFail($id);
         $item->delete();
 
-        return redirect()->route($meta['routePrefix'] . '.index')
-            ->with('success', $meta['singular'] . ' deleted successfully.');
+        return redirect()->route($meta['routePrefix'].'.index')
+            ->with('success', $meta['singular'].' deleted successfully.');
     }
 
     protected function validationRules(array $meta, ?int $ignoreId = null): array
@@ -100,12 +101,12 @@ abstract class BaseSimpleMasterController extends Controller
         $ignore = $ignoreId ? ",{$ignoreId},id,deleted_at,NULL" : ',NULL,id,deleted_at,NULL';
 
         $rules = [
-            'name' => 'required|string|max:255|unique:' . $table . ',name' . $ignore,
+            'name' => 'required|string|max:255|unique:'.$table.',name'.$ignore,
             'status' => 'required|in:0,1',
         ];
 
         if ($meta['extraField'] === 'code') {
-            $rules['code'] = 'nullable|string|max:20|unique:' . $table . ',code' . $ignore;
+            $rules['code'] = 'nullable|string|max:20|unique:'.$table.',code'.$ignore;
         } elseif ($meta['extraField'] === 'days') {
             $rules['days'] = 'required|integer|min:0|max:365';
         }

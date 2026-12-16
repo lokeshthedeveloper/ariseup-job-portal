@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,8 +21,8 @@ class CountryController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('code', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('code', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -65,8 +66,9 @@ class CountryController extends Controller
                 ->with('success', 'Country created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create country: ' . $e->getMessage());
+                ->with('error', 'Failed to create country: '.$e->getMessage());
         }
     }
 
@@ -92,8 +94,8 @@ class CountryController extends Controller
     public function update(Request $request, Country $country)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:countries,name,' . $country->id,
-            'code' => 'required|string|max:10|unique:countries,code,' . $country->id,
+            'name' => 'required|string|max:255|unique:countries,name,'.$country->id,
+            'code' => 'required|string|max:10|unique:countries,code,'.$country->id,
             'status' => 'required|in:0,1',
         ]);
 
@@ -108,8 +110,9 @@ class CountryController extends Controller
                 ->with('success', 'Country updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update country: ' . $e->getMessage());
+                ->with('error', 'Failed to update country: '.$e->getMessage());
         }
     }
 
@@ -120,9 +123,10 @@ class CountryController extends Controller
     {
         try {
             $country->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -140,7 +144,8 @@ class CountryController extends Controller
                 ->with('success', 'Country deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete country: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete country: '.$e->getMessage());
         }
     }
 }

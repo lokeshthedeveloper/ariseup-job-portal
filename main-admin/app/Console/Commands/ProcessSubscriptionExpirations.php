@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class ProcessSubscriptionExpirations extends Command
 {
     protected $signature = 'subscriptions:process-expiry {--grace-days=7}';
+
     protected $description = 'Transition overdue active subscriptions into grace period or expired status cleanly';
 
     public function handle(BillingAndQuotaService $billingService): int

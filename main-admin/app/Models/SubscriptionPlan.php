@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class SubscriptionPlan extends Model
 {
     public const TIERS = ['basic', 'professional', 'enterprise', 'custom'];
+
     public const TARGET_ROLES = ['company', 'consultancy', 'employer', 'recruiter', 'referral', 'employee', 'company_user'];
+
     public const INTERVALS = ['monthly', 'quarterly', 'yearly', 'custom'];
 
     protected $attributes = [

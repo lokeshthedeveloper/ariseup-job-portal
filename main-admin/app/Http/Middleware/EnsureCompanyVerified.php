@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Company;
+use App\Services\BillingAndQuotaService;
 use App\Services\CompanyPortalContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -13,19 +15,19 @@ class EnsureCompanyVerified
     {
         $company = CompanyPortalContext::company()?->fresh();
 
-        if (!$company) {
+        if (! $company) {
             return $next($request);
         }
 
-        if ($company->approval_status === \App\Models\Company::APPROVAL_SUSPENDED) {
+        if ($company->approval_status === Company::APPROVAL_SUSPENDED) {
             CompanyPortalContext::logoutAll();
 
             return redirect()->route('company.login')
                 ->withErrors(['email' => 'This company portal is suspended. Contact platform support.']);
         }
 
-        $plan = app(\App\Services\BillingAndQuotaService::class)->effectivePlanForCompany($company);
-        if (!$company->allow_company_admin_portal || ($plan && !$plan->allow_company_admin_portal)) {
+        $plan = app(BillingAndQuotaService::class)->effectivePlanForCompany($company);
+        if (! $company->allow_company_admin_portal || ($plan && ! $plan->allow_company_admin_portal)) {
             CompanyPortalContext::logoutAll();
 
             return redirect()->route('company.login')
@@ -35,11 +37,11 @@ class EnsureCompanyVerified
         $emailVerified = $company->email_verified_at !== null;
         $phoneVerified = $company->phone_verified_at !== null;
 
-        if (!$emailVerified || !$phoneVerified) {
+        if (! $emailVerified || ! $phoneVerified) {
             session([
                 'verification_needed' => [
-                    'email' => !$emailVerified,
-                    'phone' => !$phoneVerified,
+                    'email' => ! $emailVerified,
+                    'phone' => ! $phoneVerified,
                 ],
             ]);
 

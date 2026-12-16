@@ -36,9 +36,9 @@ class EmployerAndJobPostingTest extends TestCase
     private function createVerifiedTenant(string $name, string $subdomain): Company
     {
         $company = Company::create([
-            'contact_name' => $name . ' Contact',
+            'contact_name' => $name.' Contact',
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).'@example.test',
             'password' => Hash::make('secret123'),
             'subdomain' => $subdomain,
             'approval_status' => Company::APPROVAL_APPROVED,
@@ -117,7 +117,7 @@ class EmployerAndJobPostingTest extends TestCase
         // Update profile + upload logo
         $this->withHeaders([
             'X-Portal-Hostname' => 'tenanta.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->putJson('/api/employer/profile', [
             'fullname' => 'Priya Sharma',
             'company_name' => 'Acme Hiring Labs',
@@ -130,7 +130,7 @@ class EmployerAndJobPostingTest extends TestCase
 
         $this->withHeaders([
             'X-Portal-Hostname' => 'tenanta.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->post('/api/employer/profile/logo', [
             'logo' => UploadedFile::fake()->image('logo.png', 200, 200),
         ])->assertOk();
@@ -138,7 +138,7 @@ class EmployerAndJobPostingTest extends TestCase
         // Verify jobs metadata endpoint returns PgSQL-compatible lookup lists
         $this->withHeaders([
             'X-Portal-Hostname' => 'tenanta.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->getJson('/api/employer/jobs/meta')
             ->assertOk()
             ->assertJsonPath('data.languages.0.name', 'English')
@@ -151,7 +151,7 @@ class EmployerAndJobPostingTest extends TestCase
 
         $jobRes = $this->withHeaders([
             'X-Portal-Hostname' => 'tenanta.local',
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
         ])->postJson('/api/employer/jobs', [
             'title' => 'Senior Laravel Engineer',
             'display_company_name' => 'Acme Hiring Labs',
@@ -194,7 +194,7 @@ class EmployerAndJobPostingTest extends TestCase
             ->assertJsonPath('data.data.0.slug', $slug);
 
         $this->withHeaders(['X-Portal-Hostname' => 'tenanta.local'])
-            ->getJson('/api/portal/jobs/' . $slug)
+            ->getJson('/api/portal/jobs/'.$slug)
             ->assertOk()
             ->assertJsonPath('data.direct_call.recruiter_phone', '9876500001')
             ->assertJsonCount(1, 'data.screening_questions');
@@ -203,7 +203,7 @@ class EmployerAndJobPostingTest extends TestCase
 
         // Tenant B cannot see Tenant A's job
         $this->withHeaders(['X-Portal-Hostname' => 'tenantb.local'])
-            ->getJson('/api/portal/jobs/' . $slug)
+            ->getJson('/api/portal/jobs/'.$slug)
             ->assertStatus(404);
     }
 
@@ -240,7 +240,7 @@ class EmployerAndJobPostingTest extends TestCase
         // Employer One posts a job
         $jobOneRes = $this->withHeaders([
             'X-Portal-Hostname' => 'compa.local',
-            'Authorization' => 'Bearer ' . $tokenOne,
+            'Authorization' => 'Bearer '.$tokenOne,
         ])->postJson('/api/employer/jobs', [
             'title' => 'Product Designer',
             'employment_type' => 'full_time',
@@ -254,14 +254,14 @@ class EmployerAndJobPostingTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'compa.local',
-            'Authorization' => 'Bearer ' . $tokenTwo,
-        ])->getJson('/api/employer/jobs/' . $jobOneId)->assertStatus(404);
+            'Authorization' => 'Bearer '.$tokenTwo,
+        ])->getJson('/api/employer/jobs/'.$jobOneId)->assertStatus(404);
 
         // Employer One adds a read-only Sub-Recruiter (only job_posting.view)
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'compa.local',
-            'Authorization' => 'Bearer ' . $tokenOne,
+            'Authorization' => 'Bearer '.$tokenOne,
         ])->postJson('/api/employer/team', [
             'fullname' => 'Junior Screener',
             'email' => 'screener@compa.test',
@@ -283,13 +283,13 @@ class EmployerAndJobPostingTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'compa.local',
-            'Authorization' => 'Bearer ' . $subToken,
+            'Authorization' => 'Bearer '.$subToken,
         ])->getJson('/api/employer/jobs')->assertOk()->assertJsonPath('data.data.0.id', $jobOneId);
 
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'compa.local',
-            'Authorization' => 'Bearer ' . $subToken,
+            'Authorization' => 'Bearer '.$subToken,
         ])->postJson('/api/employer/jobs', [
             'title' => 'Blocked Job',
             'employment_type' => 'full_time',
@@ -300,7 +300,7 @@ class EmployerAndJobPostingTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withHeaders([
             'X-Portal-Hostname' => 'compa.local',
-            'Authorization' => 'Bearer ' . $subToken,
+            'Authorization' => 'Bearer '.$subToken,
         ])->getJson('/api/employer/team')->assertStatus(403);
 
         // Company Admin A can view all employers & jobs inside Tenant A, and create direct jobs; Tenant B cannot

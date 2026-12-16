@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Notifications\CompanyResetPassword;
+use App\Support\CompanyResolver;
+use App\Support\MediaUrl;
 use App\Support\Traits\HasFeatureRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,22 +16,27 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use App\Notifications\CompanyResetPassword;
 
 class Company extends Authenticatable
 {
     use HasApiTokens, HasFactory, HasFeatureRoles, Notifiable, SoftDeletes;
 
     public const APPROVAL_PENDING = 'pending';
+
     public const APPROVAL_APPROVED = 'approved';
+
     public const APPROVAL_REJECTED = 'rejected';
+
     public const APPROVAL_SUSPENDED = 'suspended';
 
     public const PORTAL_MODE_CORPORATE = 'corporate_erp';
+
     public const PORTAL_MODE_HYPERLOCAL = 'hyperlocal_services';
+
     public const PORTAL_MODE_HYBRID = 'hybrid';
 
     public const IDENTITY_MODE_NETWORK = 'network_profile';
+
     public const IDENTITY_MODE_STRICT = 'strict_isolated';
 
     protected $attributes = [
@@ -37,6 +45,13 @@ class Company extends Authenticatable
         'allow_custom_domain' => true,
         'allow_company_admin_portal' => true,
         'allow_sub_admin_management' => true,
+        'enable_google_login' => true,
+        'enable_linkedin_login' => true,
+        'enable_email_password_login' => true,
+        'enable_candidate_discovery' => true,
+        'allow_resume_access_requests' => true,
+        'allow_candidate_sharing_options' => false,
+        'resume_access_duration_days' => 30,
     ];
 
     /**
@@ -74,6 +89,13 @@ class Company extends Authenticatable
         'allow_company_admin_portal',
         'allow_sub_admin_management',
         'max_sub_admins',
+        'enable_google_login',
+        'enable_linkedin_login',
+        'enable_email_password_login',
+        'enable_candidate_discovery',
+        'allow_resume_access_requests',
+        'allow_candidate_sharing_options',
+        'resume_access_duration_days',
         'primary_color',
         'secondary_color',
         'social_media_links',
@@ -130,35 +152,51 @@ class Company extends Authenticatable
      * The attributes that should be cast.
      */
     protected $casts = [
-        'email_verified_at'  => 'datetime',
-        'phone_verified_at'  => 'datetime',
-        'approved_at'        => 'datetime',
-        'terms_accepted_at'  => 'datetime',
+        'email_verified_at' => 'datetime',
+        'phone_verified_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'terms_accepted_at' => 'datetime',
         'subscription_ends_at' => 'datetime',
         'subscription_grace_ends_at' => 'datetime',
-        'email_verified'     => 'boolean',
+        'email_verified' => 'boolean',
         'social_media_links' => 'array',
-        'job_categories'     => 'array',
-        'contact_info'       => 'array',
-        'is_active'          => 'boolean',
+        'job_categories' => 'array',
+        'contact_info' => 'array',
+        'is_active' => 'boolean',
         'allow_subdomain_access' => 'boolean',
         'allow_company_subdomain' => 'boolean',
         'allow_custom_domain' => 'boolean',
         'allow_company_admin_portal' => 'boolean',
         'allow_sub_admin_management' => 'boolean',
-        'max_sub_admins'     => 'integer',
+        'enable_google_login' => 'boolean',
+        'enable_linkedin_login' => 'boolean',
+        'enable_email_password_login' => 'boolean',
+        'enable_candidate_discovery' => 'boolean',
+        'allow_resume_access_requests' => 'boolean',
+        'allow_candidate_sharing_options' => 'boolean',
+        'resume_access_duration_days' => 'integer',
+        'max_sub_admins' => 'integer',
         'allow_multiple_profiles_per_contact' => 'boolean',
         'require_candidate_approval' => 'boolean',
         'allow_candidate_export' => 'boolean',
         'mask_exported_contacts' => 'boolean',
         'max_monthly_exports' => 'integer',
-        'share_jobs_pool'    => 'boolean',
+        'share_jobs_pool' => 'boolean',
         'share_candidate_pool' => 'boolean',
         'share_referral_pool' => 'boolean',
         'access_shared_jobs' => 'boolean',
         'access_shared_candidates' => 'boolean',
-        'password'           => 'hashed',
+        'password' => 'hashed',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $company): void {
+            if (class_exists(CompanyResolver::class)) {
+                app(CompanyResolver::class)->clearCacheForCompany($company);
+            }
+        });
+    }
 
     // -------------------------------------------------------------------------
 
@@ -302,6 +340,6 @@ class Company extends Authenticatable
 
     public function getLogoUrlAttribute(): ?string
     {
-        return \App\Support\MediaUrl::url($this->logo);
+        return MediaUrl::url($this->logo);
     }
 }

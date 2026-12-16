@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Skill;
 use App\Models\SkillCategory;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +21,7 @@ class UpdateSkillRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -45,7 +47,7 @@ class UpdateSkillRequest extends FormRequest
                 'exists:skill_categories,id',
                 function ($attribute, $value, $fail) {
                     $category = SkillCategory::find($value);
-                    if ($category && !$category->isActive()) {
+                    if ($category && ! $category->isActive()) {
                         $fail('The selected skill category must be active.');
                     }
                 },
@@ -87,7 +89,7 @@ class UpdateSkillRequest extends FormRequest
 
             // Check for duplicate name within the same category (excluding current skill)
             if ($this->filled('name') && $this->filled('skill_category_id')) {
-                $exists = \App\Models\Skill::where('name', $this->name)
+                $exists = Skill::where('name', $this->name)
                     ->where('skill_category_id', $this->skill_category_id)
                     ->where('id', '!=', $skillId)
                     ->whereNull('deleted_at')

@@ -76,12 +76,20 @@
         </div>
         <div class="col-md-6">
             <h6 class="text-uppercase text-muted small fw-semibold mb-2">Resume &amp; Public URL</h6>
-            @if($canViewResume && $profile?->resume_file_path)
-                <p class="mb-2">
-                    <a href="{{ asset('storage/' . ltrim($profile->resume_file_path, '/')) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
-                        <i class="fa-solid fa-file-arrow-down me-1"></i> Download Resume ({{ $profile->resume_file_name }})
-                    </a>
+            @if($canViewResume && ($latestResume || $profile?->resume_file_path))
+                <p class="mb-2 small">
+                    <span class="badge bg-light text-dark border">{{ $latestResume?->original_filename ?? $profile?->resume_file_name ?? 'Uploaded Resume' }}</span>
+                    @if($latestResume?->parsing_status)
+                        <span class="badge bg-info text-dark ms-1">Parser: {{ $latestResume->parsing_status }}</span>
+                    @endif
                 </p>
+                <div class="border rounded overflow-hidden bg-light mb-2" style="height: 420px;">
+                    <iframe
+                        src="{{ route('company.employees.resume-preview', $membership) }}#toolbar=0"
+                        title="Candidate Resume Preview"
+                        class="w-100 h-100 border-0"
+                    ></iframe>
+                </div>
             @else
                 <p class="text-muted small mb-2">No resume uploaded or resume viewing disabled by permissions.</p>
             @endif

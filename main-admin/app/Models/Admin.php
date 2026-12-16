@@ -6,10 +6,11 @@ use App\Support\Traits\HasFeatureRoles;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class Admin extends Authenticatable
 {
-    use HasFeatureRoles, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFeatureRoles, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.

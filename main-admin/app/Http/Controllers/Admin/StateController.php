@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\State;
 use App\Models\Country;
+use App\Models\State;
+use App\Support\QueryHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -21,8 +22,8 @@ class StateController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', \App\Support\QueryHelper::likeOperator(), "%{$search}%")
-                  ->orWhere('code', \App\Support\QueryHelper::likeOperator(), "%{$search}%");
+                $q->where('name', QueryHelper::likeOperator(), "%{$search}%")
+                    ->orWhere('code', QueryHelper::likeOperator(), "%{$search}%");
             });
         }
 
@@ -50,6 +51,7 @@ class StateController extends Controller
     public function create()
     {
         $countries = Country::where('status', 1)->orderBy('name')->get();
+
         return view('admin.states.create', compact('countries'));
     }
 
@@ -75,8 +77,9 @@ class StateController extends Controller
                 ->with('success', 'State created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to create state: ' . $e->getMessage());
+                ->with('error', 'Failed to create state: '.$e->getMessage());
         }
     }
 
@@ -86,6 +89,7 @@ class StateController extends Controller
     public function show(State $state)
     {
         $state->load('country');
+
         return view('admin.states.show', compact('state'));
     }
 
@@ -95,6 +99,7 @@ class StateController extends Controller
     public function edit(State $state)
     {
         $countries = Country::where('status', 1)->orderBy('name')->get();
+
         return view('admin.states.edit', compact('state', 'countries'));
     }
 
@@ -121,8 +126,9 @@ class StateController extends Controller
                 ->with('success', 'State updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
+
             return back()->withInput()
-                ->with('error', 'Failed to update state: ' . $e->getMessage());
+                ->with('error', 'Failed to update state: '.$e->getMessage());
         }
     }
 
@@ -133,9 +139,10 @@ class StateController extends Controller
     {
         try {
             $state->toggleStatus();
+
             return back()->with('success', 'Status updated successfully.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update status: ' . $e->getMessage());
+            return back()->with('error', 'Failed to update status: '.$e->getMessage());
         }
     }
 
@@ -153,7 +160,8 @@ class StateController extends Controller
                 ->with('success', 'State deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to delete state: ' . $e->getMessage());
+
+            return back()->with('error', 'Failed to delete state: '.$e->getMessage());
         }
     }
 }

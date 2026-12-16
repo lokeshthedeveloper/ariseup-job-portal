@@ -20,12 +20,12 @@ class CompanyReferralController extends Controller
 {
     public function __construct(
         private readonly ReferralService $referralService,
-    ) {
-    }
+    ) {}
+
     public function index()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $partners = ReferralPartner::where('company_id', $company->id)
             ->withCount('referrals')
@@ -38,7 +38,7 @@ class CompanyReferralController extends Controller
     public function updatePartnerStatus(Request $request, ReferralPartner $partner)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $partner->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $partner->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'approval_status' => 'nullable|in:pending,approved,blocked',
@@ -53,7 +53,7 @@ class CompanyReferralController extends Controller
     public function packages()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $packages = ReferralPackage::where('company_id', $company->id)->latest()->get();
         $assignments = ReferralJobAssignment::where('company_id', $company->id)
@@ -87,7 +87,7 @@ class CompanyReferralController extends Controller
     public function storeCampaign(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'job_posting_id' => 'required|exists:job_postings,id',
@@ -122,7 +122,7 @@ class CompanyReferralController extends Controller
     public function withdrawReferral(Request $request, Referral $referral)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $referral->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $referral->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'reason' => 'required|string|max:255',
@@ -136,7 +136,7 @@ class CompanyReferralController extends Controller
     public function reassignReferral(Request $request, Referral $referral)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $referral->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $referral->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'new_partner_id' => 'required|integer|exists:referral_partners,id',
@@ -152,7 +152,7 @@ class CompanyReferralController extends Controller
     public function storePackage(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'name' => 'required|string|max:150',
@@ -174,7 +174,7 @@ class CompanyReferralController extends Controller
     public function assignJob(Request $request)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $validated = $request->validate([
             'referral_package_id' => 'required|exists:referral_packages,id',
@@ -185,7 +185,7 @@ class CompanyReferralController extends Controller
 
         ReferralPackage::where('company_id', $company->id)->findOrFail($validated['referral_package_id']);
         JobPosting::where('company_id', $company->id)->findOrFail($validated['job_posting_id']);
-        if (!empty($validated['referral_partner_id'])) {
+        if (! empty($validated['referral_partner_id'])) {
             ReferralPartner::where('company_id', $company->id)->findOrFail($validated['referral_partner_id']);
         }
 
@@ -203,7 +203,7 @@ class CompanyReferralController extends Controller
     public function payouts()
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company, 403);
+        abort_if(! $company, 403);
 
         $commissions = ReferralCommission::where('company_id', $company->id)
             ->with(['partner:id,fullname,email', 'referral.jobPosting:id,title'])
@@ -223,7 +223,7 @@ class CompanyReferralController extends Controller
     public function approveCommission(ReferralCommission $commission)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $commission->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $commission->company_id !== (int) $company->id, 404);
 
         $commission->update([
             'status' => 'approved',
@@ -236,7 +236,7 @@ class CompanyReferralController extends Controller
     public function processPayout(Request $request, ReferralCommission $commission)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $commission->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $commission->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'payout_method' => 'required|in:bank_transfer,upi,manual',
@@ -260,7 +260,7 @@ class CompanyReferralController extends Controller
     public function clawbackCommission(Request $request, ReferralCommission $commission)
     {
         $company = CompanyPortalContext::company();
-        abort_if(!$company || (int) $commission->company_id !== (int) $company->id, 404);
+        abort_if(! $company || (int) $commission->company_id !== (int) $company->id, 404);
 
         $validated = $request->validate([
             'reason' => 'required|string|max:255',

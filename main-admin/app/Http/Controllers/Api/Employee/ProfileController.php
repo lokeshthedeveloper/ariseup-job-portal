@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\Employee;
 
 use App\Exceptions\QuotaExceededException;
+use App\Exceptions\ResumeParserException;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessResumeParsingJob;
 use App\Models\ActivityLog;
 use App\Models\Company;
 use App\Models\CompanyEmployee;
@@ -23,17 +25,23 @@ use App\Models\Industry;
 use App\Models\JobRole;
 use App\Models\Language;
 use App\Models\NoticePeriod;
+use App\Models\Resume;
+use App\Models\ResumeAccessPermission;
 use App\Models\Skill;
 use App\Services\CandidateMembershipService;
+use App\Services\CandidatePrivacyService;
+use App\Services\ResumeDocumentService;
 use App\Services\ResumeParserService;
 use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProfileController extends Controller
 {
@@ -41,8 +49,9 @@ class ProfileController extends Controller
         private readonly TenantContext $tenantContext,
         private readonly ResumeParserService $parserService,
         private readonly CandidateMembershipService $membershipService,
-    ) {
-    }
+        private readonly ResumeDocumentService $resumeDocumentService,
+        private readonly CandidatePrivacyService $privacyService,
+    ) {}
 
     public function show(Request $request): JsonResponse
     {
@@ -105,10 +114,10 @@ class ProfileController extends Controller
             'public_privacy_settings.show_contact_form' => 'boolean',
         ]);
 
-        if (!empty($validated['first_name']) || !empty($validated['last_name']) || !empty($validated['fullname'])) {
+        if (! empty($validated['first_name']) || ! empty($validated['last_name']) || ! empty($validated['fullname'])) {
             $first = trim((string) ($validated['first_name'] ?? $employee->first_name));
             $last = trim((string) ($validated['last_name'] ?? $employee->last_name));
-            $full = trim((string) ($validated['fullname'] ?? trim($first . ' ' . $last))) ?: $employee->fullname;
+            $full = trim((string) ($validated['fullname'] ?? trim($first.' '.$last))) ?: $employee->fullname;
             $employee->update([
                 'first_name' => $first ?: $employee->first_name,
                 'last_name' => $last ?: $employee->last_name,
@@ -137,7 +146,7 @@ class ProfileController extends Controller
             if (array_key_exists('share_profile_consent', $validated)) {
                 $membershipUpdate['share_profile_consent'] = (bool) $validated['share_profile_consent'];
             }
-            if (!empty($membershipUpdate)) {
+            if (! empty($membershipUpdate)) {
                 $membership->update($membershipUpdate);
             }
         }
@@ -152,53 +161,198 @@ class ProfileController extends Controller
     public function uploadResume(Request $request): JsonResponse
     {
         [$company, $employee, $profile, $membership] = $this->resolveContext($request);
+        $maxKb = (int) config('services.resume_parser.max_file_size_kb', 5120);
 
         $request->validate([
-            'resume' => 'required|file|mimes:pdf,doc,docx,txt|max:5120',
+            'resume' => "required|file|mimes:pdf,doc,docx,txt|max:{$maxKb}",
             'apply_parsed' => 'sometimes|boolean',
         ]);
 
-        if ($profile->resume_file_path) {
-            Storage::disk('public')->delete($profile->resume_file_path);
-        }
-
         $file = $request->file('resume');
-        $path = $file->store('resumes/' . $company->id, 'public');
-        $originalName = $file->getClientOriginalName();
+        $ext = strtolower((string) ($file->getClientOriginalExtension() ?: $file->extension()));
 
-        $parsed = $this->parserService->parseFromStorage($path, $originalName);
-
-        $skillsList = collect($parsed['skills'] ?? [])->pluck('skill_name')->implode(', ');
-        $strengthScore = $this->computeResumeStrength($parsed);
-
-        $profile->update([
-            'resume_file_path' => $path,
-            'resume_file_name' => $originalName,
-            'resume_file_format' => strtolower($file->getClientOriginalExtension()),
-            'parsed_resume_data' => $parsed,
-            'resume_strength_score' => $strengthScore,
-            'search_skills' => $skillsList ?: $profile->search_skills,
-        ]);
-
-        if ($request->boolean('apply_parsed')) {
-            $this->syncParsedDataToProfile($employee, $profile, $parsed);
+        try {
+            $this->resumeDocumentService->validateUploadedFile($file, $ext === 'txt');
+        } catch (ResumeParserException $e) {
+            return response()->json([
+                'success' => false,
+                'error_code' => $e->errorCode,
+                'message' => $e->getMessage(),
+                'errors' => ['resume' => [$e->getMessage()]],
+            ], 422);
         }
 
+        if ($ext === 'txt') {
+            $ingest = $this->resumeDocumentService->ingestUploadedResume(
+                $file,
+                $employee,
+                $profile,
+                $company->id,
+                true,
+                false,
+                false
+            );
+            $resume = $ingest['resume'];
+            $path = $resume->original_path;
+            $rawText = (string) Storage::disk('local')->get($path);
+            $parsed = $this->parserService->extractStructuredFields($rawText, $resume->original_filename ?: $file->getClientOriginalName());
+
+            $skillsList = collect($parsed['skills'] ?? [])->pluck('skill_name')->implode(', ');
+            $strengthScore = $this->computeResumeStrength($parsed);
+
+            $resume->forceFill([
+                'raw_text' => $rawText,
+                'parsed_skills' => collect($parsed['skills'] ?? [])->pluck('skill_name')->values()->all(),
+                'parsed_experience' => $parsed['employer_details'] ?? [],
+                'parsing_status' => Resume::STATUS_COMPLETED,
+                'last_parsed_at' => now(),
+                'ats_score' => $strengthScore,
+            ])->save();
+
+            $profile->update([
+                'parsed_resume_data' => $parsed,
+                'resume_strength_score' => $strengthScore,
+                'search_skills' => $skillsList ?: $profile->search_skills,
+            ]);
+
+            if ($request->boolean('apply_parsed')) {
+                $this->syncParsedDataToProfile($employee, $profile, $parsed);
+            }
+        } else {
+            $ingest = $this->resumeDocumentService->ingestUploadedResume(
+                $file,
+                $employee,
+                $profile,
+                $company->id,
+                false,
+                $request->boolean('apply_parsed', true),
+                true
+            );
+            $resume = $ingest['resume']->fresh();
+            $parsed = $profile->fresh()?->parsed_resume_data ?? [
+                'name' => $resume->parsed_name,
+                'email' => $resume->parsed_email,
+                'phone' => $resume->parsed_phone,
+                'skills' => $resume->parsed_skills ?? [],
+                'experience' => $resume->parsed_experience ?? [],
+                'education' => $resume->parsed_education ?? [],
+            ];
+            $strengthScore = (int) ($resume->ats_score ?: $this->computeResumeStrength([
+                'email' => $resume->parsed_email,
+                'mobile_number' => $resume->parsed_phone,
+                'skills' => $resume->parsed_skills ?? [],
+                'employer_details' => $resume->parsed_experience ?? [],
+            ]));
+
+            $profile->update([
+                'parsed_resume_data' => $parsed,
+                'resume_strength_score' => $strengthScore,
+            ]);
+        }
+
+        $profile = $profile->fresh();
         $profile->profile_completion_score = $profile->calculateCompletionScore();
         $profile->save();
 
-        ActivityLog::record('employee.resume.uploaded', $employee, $profile, $company->id, ['filename' => $originalName], $request);
+        ActivityLog::record('employee.resume.uploaded', $employee, $profile, $company->id, [
+            'filename' => $resume->original_filename,
+            'resume_id' => $resume->id,
+            'parsing_status' => $resume->parsing_status,
+        ], $request);
 
         return response()->json([
             'success' => true,
-            'message' => 'Resume uploaded and parsed successfully.',
+            'message' => match ($resume->parsing_status) {
+                Resume::STATUS_COMPLETED => 'Resume uploaded and parsed successfully.',
+                Resume::STATUS_FAILED, Resume::STATUS_RETRYING => 'Resume uploaded safely. Automated parsing is queued for retry.',
+                default => 'Resume uploaded successfully. Parsing is running in the background.',
+            },
             'data' => [
-                'resume_file_name' => $originalName,
-                'resume_file_url' => \App\Support\MediaUrl::url($path),
+                'resume_id' => $resume->id,
+                'deduplicated' => $ingest['deduplicated'],
+                'resume_file_name' => $resume->original_filename,
+                'resume_preview_endpoint' => "/api/candidate/resumes/{$resume->id}/preview",
+                'parsing_status' => $resume->parsing_status,
+                'parsing_attempts' => $resume->parsing_attempts,
+                'parsing_error' => $resume->parsing_error,
+                'next_retry_at' => $resume->next_retry_at?->toIso8601String(),
                 'parsed_resume_data' => $parsed,
                 'resume_strength_score' => $strengthScore,
                 'profile_completion_score' => $profile->profile_completion_score,
+                'resume' => $this->serializeResumeStatus($resume),
             ],
+        ]);
+    }
+
+    public function parseStatus(Request $request, ?int $id = null): JsonResponse
+    {
+        [, $employee] = $this->resolveContext($request);
+
+        $resume = $id
+            ? Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $employee->id)->where('id', $id)->first()
+            : Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $employee->id)->where('is_uploaded_resume', true)->orderByDesc('id')->first();
+
+        if (! $resume) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'has_resume' => false,
+                    'parsing_status' => null,
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => array_merge(['has_resume' => true], $this->serializeResumeStatus($resume)),
+        ]);
+    }
+
+    public function retryParse(Request $request, ?int $id = null): JsonResponse
+    {
+        [, $employee] = $this->resolveContext($request);
+
+        $resume = $id
+            ? Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $employee->id)->where('id', $id)->firstOrFail()
+            : Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $employee->id)->where('is_uploaded_resume', true)->orderByDesc('id')->firstOrFail();
+
+        $resume->forceFill([
+            'parsing_status' => Resume::STATUS_PENDING,
+            'parsing_error' => null,
+            'next_retry_at' => null,
+        ])->save();
+
+        ProcessResumeParsingJob::dispatch($resume->id, true);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Resume parsing job re-queued.',
+            'data' => $this->serializeResumeStatus($resume->fresh()),
+        ]);
+    }
+
+    public function previewOwnResume(Request $request, ?int $id = null): BinaryFileResponse|JsonResponse
+    {
+        [, $employee] = $this->resolveContext($request);
+
+        $resume = $id
+            ? Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $employee->id)->where('id', $id)->firstOrFail()
+            : Resume::query()->withoutGlobalScope('company_tenant')->where('employee_id', $employee->id)->where('is_uploaded_resume', true)->orderByDesc('id')->firstOrFail();
+
+        $this->resumeDocumentService->generateDerivatives($resume);
+        $path = $this->resumeDocumentService->resolveAbsoluteFilePath($resume->fresh(), 'preview');
+
+        if (! $path || ! is_file($path)) {
+            return response()->json(['success' => false, 'message' => 'Resume preview file not found.'], 404);
+        }
+
+        $safeName = pathinfo($resume->original_filename ?: 'resume.pdf', PATHINFO_FILENAME).'.pdf';
+
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$safeName.'"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
@@ -226,7 +380,7 @@ class ProfileController extends Controller
     {
         [$company, $employee, $profile] = $this->resolveContext($request);
         $meta = $this->sectionConfig($section);
-        abort_if(!$meta, 404);
+        abort_if(! $meta, 404);
 
         $validated = $request->validate($meta['rules']);
         $payload = array_merge($validated, [
@@ -234,21 +388,21 @@ class ProfileController extends Controller
             'employee_profile_id' => $profile->id,
         ]);
 
-        if ($section === 'skills' && empty($payload['skill_name']) && !empty($payload['skill_id'])) {
+        if ($section === 'skills' && empty($payload['skill_name']) && ! empty($payload['skill_id'])) {
             $payload['skill_name'] = Skill::whereKey($payload['skill_id'])->value('name') ?: 'Skill';
         }
-        if ($section === 'languages' && empty($payload['language_name']) && !empty($payload['language_id'])) {
+        if ($section === 'languages' && empty($payload['language_name']) && ! empty($payload['language_id'])) {
             $payload['language_name'] = Language::whereKey($payload['language_id'])->value('name') ?: 'Language';
         }
 
-        /** @var \Illuminate\Database\Eloquent\Model $item */
+        /** @var Model $item */
         $item = $meta['model']::create($payload);
         $profile->profile_completion_score = $profile->calculateCompletionScore();
         $profile->save();
 
         return response()->json([
             'success' => true,
-            'message' => ucfirst(str_replace('-', ' ', $section)) . ' entry added.',
+            'message' => ucfirst(str_replace('-', ' ', $section)).' entry added.',
             'data' => $item,
         ], 201);
     }
@@ -257,7 +411,7 @@ class ProfileController extends Controller
     {
         [$company, $employee, $profile] = $this->resolveContext($request);
         $meta = $this->sectionConfig($section);
-        abort_if(!$meta, 404);
+        abort_if(! $meta, 404);
 
         $item = $this->scopedSectionQuery($meta['model'], $employee->id, $profile->id)
             ->findOrFail($id);
@@ -272,41 +426,143 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function privacySummary(Request $request): JsonResponse
+    {
+        [$company, $employee, $profile, $membership] = $this->resolveContext($request);
+
+        $selectedIds = is_array($profile->selected_discovery_company_ids)
+            ? array_values(array_filter(array_map('intval', $profile->selected_discovery_company_ids)))
+            : [];
+
+        $selectedCompanies = ! empty($selectedIds)
+            ? Company::query()->whereIn('id', $selectedIds)->get(['id', 'name', 'subdomain'])
+            : collect();
+
+        $consents = $employee->privacyConsents()
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get([
+                'id',
+                'consent_type',
+                'consent_value',
+                'consent_version',
+                'selected_company_ids',
+                'granted_at',
+                'withdrawn_at',
+                'created_at',
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'privacy_mode' => $profile->privacy_mode ?? CandidatePrivacyService::MODE_PRIVATE,
+                'sharing_consent' => (bool) $profile->sharing_consent,
+                'selected_discovery_company_ids' => $selectedIds,
+                'selected_companies' => $selectedCompanies,
+                'allow_email_reveal' => (bool) $profile->allow_email_reveal,
+                'allow_mobile_reveal' => (bool) $profile->allow_mobile_reveal,
+                'allow_resume_download' => (bool) $profile->allow_resume_download,
+                'allow_source_company_visibility' => (bool) $profile->allow_source_company_visibility,
+                'notify_on_resume_access' => (bool) ($profile->notify_on_resume_access ?? true),
+                'notify_on_access_requests' => (bool) ($profile->notify_on_access_requests ?? true),
+                'company_allows_sharing_options' => $this->privacyService->companyAllowsSharingOptions($company),
+                'consents' => $consents,
+                'share_profile_consent' => (bool) ($membership?->share_profile_consent ?? false),
+            ],
+        ]);
+    }
+
     public function updatePrivacy(Request $request): JsonResponse
     {
         [$company, $employee, $profile, $membership] = $this->resolveContext($request);
 
         $validated = $request->validate([
-            'sharing_consent' => 'required|boolean',
-            'privacy_mode' => 'required|in:private,network_discoverable,contact_restricted,network_allowed',
+            'sharing_consent' => 'sometimes|boolean',
+            'cross_company_sharing_consent' => 'sometimes|boolean',
+            'privacy_mode' => 'required|in:private,discoverable,discoverable_with_permission,selected_companies,network_discoverable,contact_restricted,network_allowed',
+            'selected_discovery_company_ids' => 'nullable|array',
+            'selected_discovery_company_ids.*' => 'integer|exists:companies,id',
             'allow_email_reveal' => 'sometimes|boolean',
             'allow_mobile_reveal' => 'sometimes|boolean',
             'allow_resume_download' => 'sometimes|boolean',
             'allow_source_company_visibility' => 'sometimes|boolean',
+            'notify_on_resume_access' => 'sometimes|boolean',
+            'notify_on_access_requests' => 'sometimes|boolean',
+            'revoke_existing_permissions' => 'sometimes|boolean',
         ]);
 
-        $profile->update([
-            'sharing_consent' => (bool) $validated['sharing_consent'],
-            'privacy_mode' => $validated['privacy_mode'],
-            'allow_email_reveal' => $validated['allow_email_reveal'] ?? $profile->allow_email_reveal,
-            'allow_mobile_reveal' => $validated['allow_mobile_reveal'] ?? $profile->allow_mobile_reveal,
-            'allow_resume_download' => $validated['allow_resume_download'] ?? $profile->allow_resume_download,
-            'allow_source_company_visibility' => $validated['allow_source_company_visibility'] ?? $profile->allow_source_company_visibility,
-        ]);
+        $canonicalMode = $this->privacyService->normalizeMode(
+            $validated['privacy_mode'],
+            (bool) ($validated['sharing_consent'] ?? false)
+        );
 
-        if ($membership) {
-            $membership->update([
-                'share_profile_consent' => (bool) $validated['sharing_consent']
-                    && $validated['privacy_mode'] !== 'private',
-            ]);
+        if ($canonicalMode !== CandidatePrivacyService::MODE_PRIVATE && ! $this->privacyService->companyAllowsSharingOptions($company)) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'COMPANY_PRIVACY_POLICY_LOCKED',
+                'message' => 'This company enforces Private Only profiles. Cross-company privacy sharing options are currently disabled by company policy.',
+            ], 403);
         }
 
-        ActivityLog::record('employee.privacy.updated', $employee, $profile, $company->id, $validated, $request);
+        if ($validated['privacy_mode'] === 'selected_companies' && empty($validated['selected_discovery_company_ids'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Select at least one company when using Selected Companies privacy mode.',
+                'errors' => ['selected_discovery_company_ids' => ['Please select at least one company.']],
+            ], 422);
+        }
+
+        $updatedProfile = $this->privacyService->applyPrivacyPreferences(
+            $employee,
+            $profile,
+            $membership,
+            $company,
+            $validated,
+            $request
+        );
 
         return response()->json([
             'success' => true,
             'message' => 'Candidate resume sharing and privacy preferences updated.',
-            'data' => $this->buildProfileResponse($company, $employee, $profile->fresh(), $membership?->fresh()),
+            'data' => $this->buildProfileResponse($company, $employee, $updatedProfile, $membership?->fresh()),
+        ]);
+    }
+
+    public function requestAccountDeletion(Request $request): JsonResponse
+    {
+        [$company, $employee, $profile, $membership] = $this->resolveContext($request);
+
+        DB::transaction(function () use ($employee, $profile, $membership, $company, $request) {
+            $this->privacyService->applyPrivacyPreferences(
+                $employee,
+                $profile,
+                $membership,
+                $company,
+                [
+                    'privacy_mode' => CandidatePrivacyService::MODE_PRIVATE,
+                    'sharing_consent' => false,
+                    'revoke_existing_permissions' => true,
+                ],
+                $request
+            );
+
+            $employee->tokens()->delete();
+            $employee->forceFill(['is_active' => false])->save();
+
+            ResumeAccessPermission::query()
+                ->where('candidate_id', $employee->id)
+                ->where('status', ResumeAccessPermission::STATUS_APPROVED)
+                ->update([
+                    'status' => ResumeAccessPermission::STATUS_REVOKED,
+                    'revoked_at' => now(),
+                ]);
+
+            ActivityLog::record('candidate.account_deletion_requested', $employee, $profile, $company->id, [], $request);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Discovery has been disabled, all active resume sharing permissions were revoked, and your deletion request has been recorded.',
         ]);
     }
 
@@ -314,7 +570,7 @@ class ProfileController extends Controller
     {
         [$company, $employee] = $this->resolveContext($request);
 
-        if (!$company->allow_multiple_profiles_per_contact) {
+        if (! $company->allow_multiple_profiles_per_contact) {
             return response()->json([
                 'success' => false,
                 'message' => 'Multiple profiles per contact are not enabled on this portal.',
@@ -328,7 +584,7 @@ class ProfileController extends Controller
 
         try {
             [$profile, $membership] = DB::transaction(function () use ($company, $employee, $validated) {
-                $slug = Str::slug($employee->fullname . '-' . Str::random(5));
+                $slug = Str::slug($employee->fullname.'-'.Str::random(5));
                 $profile = EmployeeProfile::create([
                     'employee_id' => $employee->id,
                     'account_employee_id' => $employee->id,
@@ -383,12 +639,12 @@ class ProfileController extends Controller
             ->first();
 
         $profile = $membership?->employeeProfile ?? $employee->profile;
-        if (!$profile) {
+        if (! $profile) {
             $profile = EmployeeProfile::create([
                 'employee_id' => $employee->id,
                 'account_employee_id' => $employee->id,
                 'company_id' => $company->id,
-                'public_slug' => Str::slug($employee->fullname . '-' . Str::random(4)),
+                'public_slug' => Str::slug($employee->fullname.'-'.Str::random(4)),
                 'qr_code_token' => Str::random(32),
                 'is_active' => true,
             ]);
@@ -423,7 +679,13 @@ class ProfileController extends Controller
                 'public_slug' => $m->public_slug ?? $m->employeeProfile?->public_slug,
             ]);
 
+        $latestResume = $employee->resumes()
+            ->where('is_uploaded_resume', true)
+            ->orderByDesc('id')
+            ->first();
+
         $payload = [
+            'needs_resume_onboarding' => ! $employee->hasUploadedResume(),
             'employee' => [
                 'id' => $employee->id,
                 'fullname' => $employee->fullname,
@@ -433,10 +695,13 @@ class ProfileController extends Controller
                 'mobile_number' => $employee->mobile_number,
             ],
             'profile' => array_merge($profile->toArray(), [
-                'resume_file_url' => \App\Support\MediaUrl::url($profile->resume_file_path),
+                'resume_file_url' => $latestResume
+                    ? "/api/candidate/resumes/{$latestResume->id}/preview"
+                    : null,
                 'public_slug' => $profile->public_slug ?? $membership?->public_slug,
                 'share_profile_consent' => (bool) ($membership?->share_profile_consent ?? false),
             ]),
+            'latest_resume' => $latestResume ? $this->serializeResumeStatus($latestResume) : null,
             'skills' => $this->scopedSectionQuery(EmployeeSkill::class, $employee->id, $profile->id)->get(),
             'educations' => $this->scopedSectionQuery(EmployeeEducation::class, $employee->id, $profile->id)->get(),
             'employments' => $this->scopedSectionQuery(EmployeeEmployment::class, $employee->id, $profile->id)->orderByDesc('start_date')->get(),
@@ -553,19 +818,43 @@ class ProfileController extends Controller
         };
     }
 
+    private function serializeResumeStatus(Resume $resume): array
+    {
+        return [
+            'id' => $resume->id,
+            'original_filename' => $resume->original_filename,
+            'file_type' => $resume->file_type,
+            'file_size' => $resume->file_size,
+            'parsing_status' => $resume->parsing_status,
+            'parsing_attempts' => $resume->parsing_attempts,
+            'last_parsed_at' => $resume->last_parsed_at?->toIso8601String(),
+            'parsing_error' => $resume->parsing_error,
+            'next_retry_at' => $resume->next_retry_at?->toIso8601String(),
+            'parsed_name' => $resume->parsed_name,
+            'parsed_email' => $resume->parsed_email,
+            'parsed_phone' => $resume->parsed_phone,
+            'parsed_skills' => $resume->parsed_skills ?? [],
+            'parsed_experience' => $resume->parsed_experience ?? [],
+            'parsed_education' => $resume->parsed_education ?? [],
+            'parsed_sections' => $resume->parsed_sections ?? [],
+            'raw_text_preview' => $resume->raw_text ? mb_substr($resume->raw_text, 0, 1200) : null,
+            'preview_endpoint' => "/api/candidate/resumes/{$resume->id}/preview",
+        ];
+    }
+
     private function syncParsedDataToProfile(Employee $employee, EmployeeProfile $profile, array $parsed): void
     {
-        if (!empty($parsed['first_name']) || !empty($parsed['last_name'])) {
-            $first = $parsed['first_name'] ?: $employee->first_name;
-            $last = $parsed['last_name'] ?: $employee->last_name;
+        if ((empty($employee->first_name) || empty($employee->last_name)) && (! empty($parsed['first_name']) || ! empty($parsed['last_name']))) {
+            $first = $employee->first_name ?: $parsed['first_name'];
+            $last = $employee->last_name ?: $parsed['last_name'];
             $employee->update([
                 'first_name' => $first,
                 'last_name' => $last,
-                'fullname' => trim($first . ' ' . $last) ?: $employee->fullname,
+                'fullname' => $employee->fullname ?: trim($first.' '.$last),
             ]);
         }
 
-        if (!empty($parsed['address']) && empty($profile->address_line)) {
+        if (! empty($parsed['address']) && empty($profile->address_line)) {
             $profile->address_line = $parsed['address'];
         }
         if (isset($parsed['experience_years']) && $parsed['experience_years'] !== null) {
@@ -587,11 +876,21 @@ class ProfileController extends Controller
     private function computeResumeStrength(array $parsed): int
     {
         $score = 20;
-        if (!empty($parsed['email'])) $score += 15;
-        if (!empty($parsed['mobile_number'])) $score += 15;
-        if (!empty($parsed['experience_years'])) $score += 15;
-        if (count($parsed['skills'] ?? []) >= 3) $score += 20;
-        if (!empty($parsed['employer_details'])) $score += 15;
+        if (! empty($parsed['email'])) {
+            $score += 15;
+        }
+        if (! empty($parsed['mobile_number'])) {
+            $score += 15;
+        }
+        if (! empty($parsed['experience_years'])) {
+            $score += 15;
+        }
+        if (count($parsed['skills'] ?? []) >= 3) {
+            $score += 20;
+        }
+        if (! empty($parsed['employer_details'])) {
+            $score += 15;
+        }
 
         return min(100, $score);
     }

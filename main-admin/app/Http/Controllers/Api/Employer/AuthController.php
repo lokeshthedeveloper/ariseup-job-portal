@@ -25,8 +25,7 @@ class AuthController extends Controller
         private readonly CompanyResolver $companyResolver,
         private readonly TenantContext $tenantContext,
         private readonly OtpService $otpService
-    ) {
-    }
+    ) {}
 
     public function sendOtp(Request $request): JsonResponse
     {
@@ -40,7 +39,7 @@ class AuthController extends Controller
         }
 
         $company = $this->resolveActiveCompany($request);
-        if (!$company) {
+        if (! $company) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'PORTAL_NOT_FOUND',
@@ -59,7 +58,7 @@ class AuthController extends Controller
     public function register(Request $request): JsonResponse
     {
         $company = $this->resolveActiveCompany($request);
-        if (!$company) {
+        if (! $company) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'PORTAL_NOT_FOUND',
@@ -105,7 +104,7 @@ class AuthController extends Controller
         }
 
         $quota = app(BillingAndQuotaService::class)->canAddEmployer($company);
-        if (!$quota['allowed']) {
+        if (! $quota['allowed']) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'SUBSCRIPTION_QUOTA_EXCEEDED',
@@ -122,7 +121,7 @@ class AuthController extends Controller
                 : $email;
 
             $verifyResult = $this->otpService->verify($identifier, $otpType, $request->string('otp')->toString());
-            if (!($verifyResult['success'] ?? false)) {
+            if (! ($verifyResult['success'] ?? false)) {
                 return response()->json([
                     'success' => false,
                     'message' => $verifyResult['message'] ?? 'Invalid or expired verification OTP.',
@@ -195,7 +194,7 @@ class AuthController extends Controller
         }
 
         $company = $this->resolveActiveCompany($request);
-        if (!$company) {
+        if (! $company) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'PORTAL_NOT_FOUND',
@@ -208,13 +207,13 @@ class AuthController extends Controller
             ->where('company_id', $company->id)
             ->first();
 
-        if (!$employer || !Hash::check($request->string('password')->toString(), $employer->password)) {
+        if (! $employer || ! Hash::check($request->string('password')->toString(), $employer->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
-        if (!$employer->is_active) {
+        if (! $employer->is_active) {
             return response()->json([
                 'success' => false,
                 'message' => 'Your employer account is inactive.',
