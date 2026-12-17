@@ -9,8 +9,8 @@
       <EmployeePortalHeader v-if="workspacePersona === 'employee'" />
       <EmployerPortalHeader v-else-if="workspacePersona === 'employer'" />
       <template v-else>
-        <component :is="headerComponent" v-if="headerComponent" />
-        <component :is="navComponent" v-if="navComponent" />
+        <component :is="headerComponent" v-if="headerComponent" data-component="header" />
+        <component :is="navComponent" v-if="navComponent" data-component="navigation" />
       </template>
 
       <div
@@ -22,14 +22,18 @@
             : {}
         "
       >
-        <component :is="sidebarComponent" v-if="sidebarComponent && !isWorkspaceRoute" />
+        <component
+          :is="sidebarComponent"
+          v-if="sidebarComponent && !isWorkspaceRoute"
+          data-component="sidebar"
+        />
 
         <main class="flex-1 min-w-0">
           <slot />
         </main>
       </div>
 
-      <component :is="footerComponent" v-if="footerComponent" />
+      <component :is="footerComponent" v-if="footerComponent" data-component="footer" />
     </div>
   </div>
 </template>

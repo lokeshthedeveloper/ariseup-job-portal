@@ -1,6 +1,7 @@
 <template>
   <section
     v-if="isVisible"
+    data-component="contact-section"
     :class="[
       profile.pageBgClass,
       spacingClass,

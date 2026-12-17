@@ -89,6 +89,7 @@ import { buildThemeCssVariables } from '~/utils/palette';
 import { getFontStylesheetUrl } from '~/utils/themeTokens';
 
 const route = useRoute();
+const router = useRouter();
 const themeConfig = useState<any>('themeConfig');
 const themeErrorCode = useState<string | null>('themeErrorCode', () => null);
 const { applyLivePreviewDraft, isPreviewMode } = useThemeConfig();
@@ -156,13 +157,53 @@ useHead(() => {
   };
 });
 
+const isPreviewSessionActive = () =>
+  isPreviewMode.value || typeof route.query.preview_token === 'string';
+
+const postPreviewToParent = (payload: Record<string, any>) => {
+  if (typeof window === 'undefined' || window.parent === window) return;
+  if (!isPreviewSessionActive()) return;
+  window.parent.postMessage(payload, '*');
+};
+
+const focusPreviewSection = (slug: string) => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (
+    slug === 'header' ||
+    slug === 'navigation' ||
+    slug === 'candidate-header' ||
+    slug === 'employer-header'
+  ) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (slug === 'footer') {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    return;
+  }
+  const safeSlug = slug.replace(/[^a-z0-9_-]/gi, '');
+  if (!safeSlug) return;
+  const target =
+    document.querySelector(`[data-component="${safeSlug}"]`) ||
+    document.querySelector(`[data-component-slug="${safeSlug}"]`) ||
+    document.getElementById(safeSlug);
+  if (target instanceof HTMLElement) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+};
+
 const handlePreviewMessage = async (event: MessageEvent) => {
-  if (!isPreviewMode.value) return;
+  if (!isPreviewSessionActive()) return;
   const payload = event.data;
   if (!payload || typeof payload !== 'object') return;
 
   if (payload.type === 'DEMO_PORTAL_THEME_PREVIEW' && payload.config) {
     applyLivePreviewDraft(payload.config);
+    return;
+  }
+
+  if (payload.type === 'DEMO_PORTAL_FOCUS_COMPONENT' && typeof payload.slug === 'string') {
+    focusPreviewSection(payload.slug);
     return;
   }
 
@@ -180,15 +221,65 @@ const handlePreviewMessage = async (event: MessageEvent) => {
       query.preview_host = route.query.preview_host;
     }
     await navigateTo({ path: payload.path, query });
+    postPreviewToParent({ type: 'DEMO_PORTAL_PREVIEW_READY', path: payload.path });
   }
 };
 
+let unregisterPreviewRouterGuard: (() => void) | null = null;
+
+watch(
+  () => route.path,
+  (newPath) => {
+    postPreviewToParent({ type: 'DEMO_PORTAL_ROUTE_CHANGED', path: newPath });
+  },
+);
+
 onMounted(() => {
   window.addEventListener('message', handlePreviewMessage);
+  unregisterPreviewRouterGuard = router.beforeEach((to, from) => {
+    const token =
+      typeof route.query.preview_token === 'string'
+        ? route.query.preview_token
+        : typeof from.query.preview_token === 'string'
+          ? from.query.preview_token
+          : '';
+    const host =
+      typeof route.query.preview_host === 'string'
+        ? route.query.preview_host
+        : typeof from.query.preview_host === 'string'
+          ? from.query.preview_host
+          : '';
+
+    if (
+      (isPreviewMode.value || Boolean(token)) &&
+      token &&
+      typeof to.query.preview_token !== 'string'
+    ) {
+      return {
+        path: to.path,
+        hash: to.hash,
+        query: {
+          ...to.query,
+          preview_token: token,
+          ...(host && typeof to.query.preview_host !== 'string' ? { preview_host: host } : {}),
+        },
+      };
+    }
+
+    return true;
+  });
+
+  if (isPreviewSessionActive()) {
+    postPreviewToParent({ type: 'DEMO_PORTAL_PREVIEW_READY', path: route.path });
+  }
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('message', handlePreviewMessage);
+  if (unregisterPreviewRouterGuard) {
+    unregisterPreviewRouterGuard();
+    unregisterPreviewRouterGuard = null;
+  }
 });
 
 const { pending, error } = await useAsyncData(

@@ -144,30 +144,44 @@ server {
         fastcgi_pass php_fpm;
     }
 
-    # Route live theme preview iframes (`/?preview_token=...`) to Nuxt SSR
+    # Route live theme preview URLs (`/?preview_token=...` or `/jobs?preview_token=...`, `/pricing?preview_token=...`, etc.) to Nuxt SSR
     location = / {
+        error_page 418 = @nuxt_preview;
         if ($arg_preview_token != "") {
-            rewrite ^ /__nuxt_preview__ last;
+            return 418;
         }
         include /etc/nginx/snippets/security-headers.conf;
         include /etc/nginx/snippets/laravel-fastcgi.conf;
         fastcgi_pass php_fpm;
     }
 
-    location = /__nuxt_preview__ {
+    location ~ ^/(company|admin|auth|sanctum)(?:/|$) {
+        include /etc/nginx/snippets/security-headers.conf;
+        include /etc/nginx/snippets/laravel-fastcgi.conf;
+        fastcgi_pass php_fpm;
+    }
+
+    location @nuxt_preview {
         internal;
-        rewrite ^/__nuxt_preview__ / break;
+        include /etc/nginx/snippets/security-headers.conf;
         proxy_pass http://nuxt_frontend;
         proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
     }
 
-    # All Laravel central routes (/admin/*, /company/*, /blog, /contact, /auth/*, Vite assets)
+    # All Laravel central routes (/admin/*, /company/*, /blog, /contact, /auth/*, Vite assets) unless ?preview_token= is active
     location / {
+        error_page 418 = @nuxt_preview;
+        if ($arg_preview_token != "") {
+            return 418;
+        }
         root /var/www/html/public;
         include /etc/nginx/snippets/security-headers.conf;
         try_files $uri @laravel_platform;

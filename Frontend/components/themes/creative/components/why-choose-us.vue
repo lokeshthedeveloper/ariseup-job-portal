@@ -47,7 +47,12 @@
           <div
             v-for="item in secondaryPillars"
             :key="item.index"
-            class="rounded-[1.75rem] border-2 border-primary-100 bg-gradient-to-r from-primary-50/40 via-white to-secondary-50/40 p-6 flex items-start gap-5 hover:border-secondary-300 hover:shadow-lg transition"
+            class="p-6 flex items-start gap-5 transition"
+            :class="
+              cardStyle && cardStyle !== 'auto'
+                ? getCardVariantClass(cardStyle, 'creative')
+                : 'rounded-[1.75rem] border-2 border-primary-100 bg-gradient-to-r from-primary-50/40 via-white to-secondary-50/40 hover:border-secondary-300 hover:shadow-lg'
+            "
           >
             <div
               class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-600 to-secondary-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md"
@@ -71,7 +76,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import PillarIcon from '~/components/website/shared/PillarIcon.vue';
-import { getSectionSpacingClass } from '~/utils/themeTokens';
+import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   settings,
@@ -84,6 +89,7 @@ const {
   headingStyle,
   subheadingStyle,
   iconLayout,
+  cardStyle,
   spacing,
   sectionHeaderAlignClass,
 } = useComponentSettings('why-choose-us', {

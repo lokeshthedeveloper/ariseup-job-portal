@@ -1,6 +1,7 @@
 <template>
   <section
     v-if="isVisible"
+    data-component="jobs-listing"
     :class="[sectionSurfaceClass, spacingClass, sectionFrameClass]"
     :style="containerStyle"
   >

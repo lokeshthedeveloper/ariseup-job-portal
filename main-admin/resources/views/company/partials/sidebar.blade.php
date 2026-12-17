@@ -226,6 +226,13 @@
                         <span>Theme &amp; Layout</span>
                     </a>
                 </li>
+                <li>
+                    <a href="{{ route('company.website-builder.index') }}"
+                        class="cp-nav-link {{ request()->routeIs('company.website-builder.*') ? 'is-active' : '' }}">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Website Builder</span>
+                    </a>
+                </li>
                 @endcanFeature
                 @canFeature('domain_settings.view')
                 <li>

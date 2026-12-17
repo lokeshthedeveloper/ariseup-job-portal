@@ -9,6 +9,13 @@
     <li class="breadcrumb-item active" aria-current="page">Theme &amp; Component Selection</li>
 @endsection
 
+@section('page-actions')
+    <a href="{{ route('company.website-builder.index') }}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Open Website Builder</span>
+    </a>
+@endsection
+
 @section('content')
     <div id="app">
         <theme-selection

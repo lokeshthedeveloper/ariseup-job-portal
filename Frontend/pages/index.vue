@@ -1,26 +1,41 @@
 <template>
   <NuxtLayout name="theme">
-    <component :is="heroComponent" v-if="showHeroSection" />
+    <component :is="heroComponent" v-if="showHeroSection" data-component="hero-section" />
 
     <component
       :is="bannerComponent"
       v-if="isComponentVisible('banner-with-search-job-form', true)"
+      data-component="banner-with-search-job-form"
     />
 
-    <JobsListingSection v-if="isComponentVisible('jobs-listing', true)" mode="home" />
+    <JobsListingSection
+      v-if="isComponentVisible('jobs-listing', true)"
+      data-component="jobs-listing"
+      mode="home"
+    />
 
-    <component :is="whyChooseUsComponent" v-if="isComponentVisible('why-choose-us', true)" />
+    <component
+      :is="whyChooseUsComponent"
+      v-if="isComponentVisible('why-choose-us', true)"
+      data-component="why-choose-us"
+    />
 
     <component
       :is="featuredCompaniesComponent"
       v-if="isComponentVisible('featured-companies', true)"
+      data-component="featured-companies"
     />
 
-    <component :is="testimonialComponent" v-if="isComponentVisible('testimonial', true)" />
+    <component
+      :is="testimonialComponent"
+      v-if="isComponentVisible('testimonial', true)"
+      data-component="testimonial"
+    />
 
     <component
       :is="readyToGetStartedComponent"
       v-if="isComponentVisible('ready-to-get-started', true)"
+      data-component="ready-to-get-started"
     />
   </NuxtLayout>
 </template>

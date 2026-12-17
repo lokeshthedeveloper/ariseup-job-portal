@@ -25,10 +25,14 @@
         <div
           v-for="(item, idx) in testimonials"
           :key="item.name"
-          class="p-7 rounded-[2rem] bg-white border-2 border-primary-100 shadow-lg flex flex-col justify-between gap-6 relative overflow-hidden transition hover:-translate-y-1"
+          class="p-7 flex flex-col justify-between gap-6 relative overflow-hidden transition hover:-translate-y-1"
           :class="[
+            cardStyle && cardStyle !== 'auto'
+              ? getCardVariantClass(cardStyle, 'creative')
+              : 'rounded-[2rem] bg-white border-2 border-primary-100 shadow-lg',
             layoutMode === 'grid' && idx === 1 ? 'md:translate-y-4 border-secondary-200' : '',
             layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
+            authorLayout === 'side' ? 'sm:flex-row sm:items-start' : '',
           ]"
         >
           <div
@@ -37,7 +41,7 @@
               idx === 1 ? 'from-secondary-500 to-primary-500' : 'from-primary-500 to-secondary-500'
             "
           />
-          <div class="flex items-center gap-3 pt-1">
+          <div v-if="authorLayout !== 'bottom'" class="flex items-center gap-3 pt-1 shrink-0">
             <div
               class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-primary-600 to-secondary-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0"
             >
@@ -53,7 +57,28 @@
             &ldquo;{{ item.quote }}&rdquo;
           </p>
 
-          <div class="flex items-center justify-between pt-3 border-t border-primary-100">
+          <div
+            v-if="authorLayout === 'bottom'"
+            class="flex items-center justify-between gap-3 pt-3 border-t border-primary-100"
+          >
+            <div class="flex items-center gap-2.5">
+              <div
+                class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-secondary-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0"
+              >
+                {{ item.initials }}
+              </div>
+              <div>
+                <h4 class="font-extrabold text-xs text-slate-950">{{ item.name }}</h4>
+                <p class="text-[11px] text-slate-500">{{ item.role }}</p>
+              </div>
+            </div>
+            <RatingStars />
+          </div>
+
+          <div
+            v-else
+            class="flex items-center justify-between pt-3 border-t border-primary-100 shrink-0"
+          >
             <RatingStars />
             <span
               class="text-[11px] font-extrabold uppercase tracking-wider text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full"
@@ -70,7 +95,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import RatingStars from '~/components/website/shared/RatingStars.vue';
-import { getSectionSpacingClass } from '~/utils/themeTokens';
+import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -81,7 +106,9 @@ const {
   sectionFrameClass,
   headingStyle,
   subheadingStyle,
+  cardStyle,
   layoutMode,
+  authorLayout,
   spacing,
   sectionHeaderAlignClass,
 } = useComponentSettings('testimonial', {

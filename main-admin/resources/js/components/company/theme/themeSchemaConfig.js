@@ -499,16 +499,7 @@ const CTRL_BANNER_PATTERN = {
   label: 'Fallback Color Pattern',
   type: 'select',
   default: 'auto',
-  options: [
-    { value: 'auto', label: 'Theme Signature Auto' },
-    { value: 'mesh-glow', label: 'Aurora Mesh Glow' },
-    { value: 'geometric-grid', label: 'Blueprint Grid' },
-    { value: 'diagonal-stripes', label: 'Diagonal Accent' },
-    { value: 'dot-matrix', label: 'Micro Dot Matrix' },
-    { value: 'topographic-waves', label: 'Topographic Waves' },
-    { value: 'duotone-rings', label: 'Concentric Rings' },
-    { value: 'solid-minimal', label: 'Clean Soft Wash' },
-  ],
+  options: HOME_BANNER_PATTERNS.map((p) => ({ value: p.value, label: p.label })),
 };
 
 export const componentStructuralControls = {
@@ -950,67 +941,6 @@ export const componentStructuralControls = {
       type: 'visibility_toggle',
       default: 'auto',
     },
-    {
-      key: 'show_header_card',
-      label: 'Workspace Header Banner',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_sidebar',
-      label: 'Navigation Sidebar / Menu',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    { key: 'show_stats', label: 'KPI Summary Cards', type: 'visibility_toggle', default: 'auto' },
-    {
-      key: 'show_trend_chart',
-      label: '7-Day Activity Trend Graph',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_work_mode_chart',
-      label: 'Work Mode Demand Chart',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_pipeline_funnel',
-      label: 'Application Stage Funnel',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_interviews',
-      label: 'Upcoming Interviews Schedule',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_applications',
-      label: 'My Applications & Offers List',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_recommended_jobs',
-      label: 'Recommended Jobs List',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_identity_card',
-      label: 'Account Details Card',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_toolkit_card',
-      label: 'Career Toolkit Spotlight Card',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
   ],
   'jobs-listing': [
     CTRL_CONTENT_WIDTH,
@@ -1109,67 +1039,6 @@ export const componentStructuralControls = {
       ],
     },
     CTRL_CARD_STYLE,
-    {
-      key: 'show_header_card',
-      label: 'Workspace Header Banner',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_sidebar',
-      label: 'Navigation Sidebar / Menu',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    { key: 'show_stats', label: 'KPI Summary Cards', type: 'visibility_toggle', default: 'auto' },
-    {
-      key: 'show_recent_jobs',
-      label: 'Recent Job Postings Table',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_trend_chart',
-      label: '7-Day Velocity Trend Chart',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_work_mode_chart',
-      label: 'Work Mode Share Chart',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_pipeline_funnel',
-      label: 'ATS Pipeline Stage Funnel',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_interviews',
-      label: 'Upcoming Interviews Schedule',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_pulse',
-      label: 'Hiring Workspace Pulse Card',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_team',
-      label: 'Recruiter Team & Credits Card',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
-    {
-      key: 'show_shortcuts',
-      label: 'Recruitment Shortcuts Card',
-      type: 'visibility_toggle',
-      default: 'auto',
-    },
     {
       key: 'show_header_card',
       label: 'Workspace Header Banner',
@@ -1509,10 +1378,131 @@ export const previewRouteOptions = [
   { label: 'Resume Services (/resume-services)', path: '/resume-services' },
   { label: 'About Us (/about)', path: '/about' },
   { label: 'Contact Page (/contact)', path: '/contact' },
+  { label: 'Privacy Policy (/privacy-policy)', path: '/privacy-policy' },
   { label: 'Candidate Login (/employee/login)', path: '/employee/login' },
   { label: 'Candidate Register (/employee/register)', path: '/employee/register' },
   { label: 'Employer Login (/employer/login)', path: '/employer/login' },
   { label: 'Employer Register (/employer/register)', path: '/employer/register' },
+];
+
+export const GLOBAL_CHROME_SLUGS = ['header', 'navigation', 'sidebar', 'footer'];
+
+export const pageBuilderRoutes = [
+  {
+    path: '/',
+    label: 'Home Landing',
+    group: 'Public Website',
+    description: 'Hero, search categories, open roles, featured employers & testimonials.',
+    componentSlugs: [
+      'hero-section',
+      'hero',
+      'slider',
+      'banner-with-search-job-form',
+      'jobs-listing',
+      'why-choose-us',
+      'featured-companies',
+      'testimonial',
+      'ready-to-get-started',
+    ],
+    mappingKeys: ['job_list'],
+  },
+  {
+    path: '/jobs',
+    label: 'Jobs Directory',
+    group: 'Public Website',
+    description: 'Filterable job board directory, search bar & job showcase cards.',
+    componentSlugs: ['jobs-listing', 'job-details'],
+    mappingKeys: ['job_list', 'job_details'],
+  },
+  {
+    path: '/companies',
+    label: 'Hiring Companies',
+    group: 'Public Website',
+    description: 'Public employer directory & featured companies showcase.',
+    componentSlugs: ['company-listings', 'featured-companies'],
+    mappingKeys: [],
+  },
+  {
+    path: '/pricing',
+    label: 'Pricing Plans',
+    group: 'Public Website',
+    description: 'Employer, candidate & referral subscription packages showcase.',
+    componentSlugs: ['pricing-section'],
+    mappingKeys: ['pricing_list'],
+  },
+  {
+    path: '/blog',
+    label: 'Career Blog',
+    group: 'Public Website',
+    description: 'Published articles listing & career insights layout.',
+    componentSlugs: ['blog-section'],
+    mappingKeys: ['blog_list', 'blog_details'],
+  },
+  {
+    path: '/resume-services',
+    label: 'Resume Services',
+    group: 'Public Website',
+    description: 'Resume writing service catalog & package cards.',
+    componentSlugs: ['resume-services-section'],
+    mappingKeys: ['resume_writing_service'],
+  },
+  {
+    path: '/about',
+    label: 'About Us',
+    group: 'Public Website',
+    description: 'Company overview, mission split section & platform story.',
+    componentSlugs: ['about-section'],
+    mappingKeys: ['pages_details'],
+  },
+  {
+    path: '/contact',
+    label: 'Contact Page',
+    group: 'Public Website',
+    description: 'Contact inquiry form layout & support information panel.',
+    componentSlugs: ['contact-section'],
+    mappingKeys: [],
+  },
+  {
+    path: '/privacy-policy',
+    label: 'Privacy Policy',
+    group: 'Public Website',
+    description: 'Tenant candidate privacy & consent policy overview.',
+    componentSlugs: ['header', 'footer'],
+    mappingKeys: [],
+  },
+  {
+    path: '/employee/login',
+    label: 'Candidate Login',
+    group: 'Auth Portals',
+    description: 'Candidate sign-in card, OTP flow & social auth buttons.',
+    componentSlugs: ['employee-login'],
+    mappingKeys: [],
+  },
+  {
+    path: '/employee/register',
+    label: 'Candidate Register',
+    group: 'Auth Portals',
+    description: 'Candidate onboarding signup fields, resume dropzone & privacy.',
+    componentSlugs: ['employee-registration'],
+    hasRegistrationConfig: true,
+    mappingKeys: [],
+  },
+  {
+    path: '/employer/login',
+    label: 'Employer Login',
+    group: 'Auth Portals',
+    description: 'Recruiter & hiring team login portal layout.',
+    componentSlugs: ['employer-login'],
+    mappingKeys: [],
+  },
+  {
+    path: '/employer/register',
+    label: 'Employer Register',
+    group: 'Auth Portals',
+    description: 'Employer portal registration card & form controls.',
+    componentSlugs: ['employer-registration'],
+    mappingKeys: [],
+  },
 ];
 
 export const pageMappingKeys = [
@@ -1524,3 +1514,166 @@ export const pageMappingKeys = [
   { key: 'pricing_list', label: 'Pricing Showcase' },
   { key: 'resume_writing_service', label: 'Resume Services' },
 ];
+
+const buildSvgWaveUrl = (svg) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+
+export function getPatternPreviewStyle(
+  patternKey,
+  primaryColor = '#2563eb',
+  secondaryColor = '#4f46e5',
+) {
+  const p = primaryColor || '#2563eb';
+  const s = secondaryColor || '#4f46e5';
+
+  switch (patternKey) {
+    case 'silk-sweep':
+    case 'geometric-grid':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M230 0 C252 38 220 70 165 96 L192 96 C246 70 274 38 254 0 Z" fill="${p}" opacity="0.22"/><path d="M256 0 C276 38 248 70 202 96 L224 96 C268 70 294 38 274 0 Z" fill="${s}" opacity="0.58"/><path d="M278 0 C296 38 274 70 238 96" fill="none" stroke="${p}" stroke-width="1.4" opacity="0.85"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'layered-ocean':
+    case 'diagonal-stripes':
+      return {
+        backgroundColor: '#eff6ff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 58 C60 44 114 70 176 56 C236 42 282 64 320 52 L320 96 L0 96 Z" fill="${p}" opacity="0.16"/><path d="M0 70 C65 82 122 56 188 68 C246 80 286 58 320 66 L320 96 L0 96 Z" fill="${s}" opacity="0.34"/><path d="M0 82 C72 68 134 90 202 78 C256 68 292 84 320 76 L320 96 L0 96 Z" fill="${p}" opacity="0.65"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'dual-crest':
+    case 'dot-matrix':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 0 L150 0 C104 20 54 14 0 28 Z" fill="${p}" opacity="0.72"/><path d="M0 0 L108 0 C72 14 38 10 0 18 Z" fill="${s}" opacity="0.55"/><path d="M168 96 L320 96 L320 66 C268 82 218 78 168 96 Z" fill="${s}" opacity="0.72"/><path d="M214 96 L320 96 L320 78 C280 86 246 88 214 96 Z" fill="${p}" opacity="0.82"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'auroral-ribbons':
+    case 'tidal-lines':
+    case 'topographic-waves':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 82 C100 32 215 72 320 18 L320 28 C215 82 100 42 0 92 Z" fill="${p}" opacity="0.55"/><path d="M0 24 C108 68 212 28 320 78 L320 86 C212 36 108 76 0 32 Z" fill="${s}" opacity="0.45"/><path d="M0 58 C110 38 210 66 320 44" fill="none" stroke="${p}" stroke-width="1.2" opacity="0.6"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'pearl-crest':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 0 L84 0 C60 32 60 64 84 96 L0 96 Z" fill="${p}" opacity="0.78"/><path d="M0 0 L56 0 C38 32 38 64 56 96 L0 96 Z" fill="${s}" opacity="0.72"/><path d="M98 0 C74 32 74 64 98 96" fill="none" stroke="${p}" stroke-width="1.2" opacity="0.4"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'floating-bubbles':
+      return {
+        backgroundImage: `linear-gradient(135deg, ${p} 0%, ${s} 100%)`,
+      };
+    case 'fluid-blobs':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 70 C54 46 108 82 166 56 C220 32 270 68 320 48 L320 96 L0 96 Z" fill="${p}" opacity="0.6"/><path d="M0 82 C70 60 142 90 218 70 C266 58 294 74 320 66 L320 96 L0 96 Z" fill="${s}" opacity="0.72"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'spiral-vortex':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g fill="none" transform="translate(220 48)"><path d="M0 0 C8 -8 18 0 14 12 C9 25 -12 24 -22 10 C-34 -8 -18 -34 6 -34 C34 -34 48 -4 38 24 C26 52 -16 56 -44 36 C-72 15 -68 -36 -30 -54" stroke="${p}" stroke-width="1.4" opacity="0.78"/><path d="M-4 2 C2 -4 10 2 6 9 C2 16 -8 15 -14 5 C-22 -8 -8 -24 8 -22 C24 -20 34 2 24 18" stroke="${s}" stroke-width="1.2" opacity="0.65"/></g></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'thin-flow':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g fill="none"><path d="M0 68 C78 44 152 84 236 52 C272 38 298 44 320 34" stroke="${p}" stroke-width="1.4" opacity="0.82"/><path d="M0 75 C82 54 156 88 240 58 C275 46 300 50 320 42" stroke="${s}" stroke-width="1.2" opacity="0.65"/><path d="M0 82 C88 62 162 92 244 65 C278 54 302 58 320 50" stroke="${p}" stroke-width="0.9" opacity="0.45"/><path d="M0 89 C95 72 170 96 250 72 C282 62 304 66 320 59" stroke="${s}" stroke-width="0.8" opacity="0.3"/></g></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'spider-web':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g stroke="${p}" fill="none" stroke-width="0.85" opacity="0.48"><line x1="242" y1="42" x2="110" y2="0"/><line x1="242" y1="42" x2="180" y2="0"/><line x1="242" y1="42" x2="260" y2="0"/><line x1="242" y1="42" x2="320" y2="12"/><line x1="242" y1="42" x2="320" y2="68"/><line x1="242" y1="42" x2="275" y2="96"/><line x1="242" y1="42" x2="175" y2="96"/><line x1="242" y1="42" x2="95" y2="82"/><polygon points="220,26 248,22 268,36 264,56 236,64 214,50" stroke="${s}" opacity="0.65"/><polygon points="194,10 256,4 294,28 286,70 230,84 182,58" opacity="0.45"/></g><circle cx="242" cy="42" r="2.2" fill="${p}" opacity="0.85"/><circle cx="220" cy="26" r="1.6" fill="${s}" opacity="0.75"/><circle cx="268" cy="36" r="1.6" fill="${s}" opacity="0.75"/><circle cx="214" cy="50" r="1.6" fill="${p}" opacity="0.75"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'leaf-waves':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M18 96 C26 54 68 24 128 22 C108 58 68 82 18 96 Z" fill="${p}" opacity="0.24"/><path d="M18 96 C54 68 86 44 128 22" fill="none" stroke="${p}" stroke-width="1" opacity="0.6"/><path d="M225 96 C236 50 274 22 316 14 C306 54 274 82 225 96 Z" fill="${s}" opacity="0.34"/><path d="M225 96 C258 68 286 42 316 14" fill="none" stroke="${s}" stroke-width="1.1" opacity="0.65"/><path d="M254 96 C266 70 292 52 320 44 C312 72 288 88 254 96 Z" fill="${p}" opacity="0.52"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'hover-spotlight':
+      return {
+        backgroundColor: '#0f172a',
+        backgroundImage: `radial-gradient(circle at 30% 45%, ${p}cc 0%, ${s}44 45%, transparent 72%)`,
+      };
+    case 'parallax-waves':
+    case 'prisma-fold':
+      return {
+        backgroundColor: '#f1f5f9',
+        backgroundImage: `linear-gradient(125deg, ${p}25 0%, #ffffff 55%, ${s}25 100%)`,
+      };
+    case 'orbital-bokeh':
+      return {
+        backgroundColor: '#0b1120',
+        backgroundImage: `radial-gradient(circle at 75% 35%, ${s}44 0%, transparent 55%)`,
+      };
+    case 'prism-beams':
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><polygon points="0,96 72,0 104,0 32,96" fill="${p}" opacity="0.24"/><polygon points="108,96 184,0 220,0 144,96" fill="${s}" opacity="0.38"/><polygon points="218,96 292,0 320,0 264,96" fill="${p}" opacity="0.58"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'nordic-chevrons':
+      return {
+        backgroundColor: '#ffffff',
+        backgroundImage: buildSvgWaveUrl(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><polygon points="0,72 80,44 160,72 240,44 320,72 320,82 240,54 160,82 80,54 0,82" fill="${p}" opacity="0.45"/><polygon points="0,84 80,58 160,84 240,58 320,84 320,96 0,96" fill="${s}" opacity="0.65"/></svg>`,
+        ),
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      };
+    case 'duotone-rings':
+      return {
+        backgroundColor: '#0f172a',
+        backgroundImage: `radial-gradient(circle at 20% 50%, ${p}55 0%, transparent 55%), radial-gradient(circle at 80% 30%, ${s}55 0%, transparent 50%), repeating-radial-gradient(circle at 75% 50%, transparent 0, transparent 9px, ${s}33 10px, transparent 11px)`,
+      };
+    case 'solid-minimal':
+      return {
+        backgroundImage: `linear-gradient(135deg, ${p}22 0%, #ffffff 55%, ${s}22 100%)`,
+      };
+    case 'mesh-glow':
+    case 'auto':
+    default:
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage: `radial-gradient(circle at 18% 22%, ${p}50 0%, transparent 50%), radial-gradient(circle at 82% 78%, ${s}50 0%, transparent 52%), linear-gradient(135deg, ${p}12 0%, ${s}18 100%)`,
+      };
+  }
+}

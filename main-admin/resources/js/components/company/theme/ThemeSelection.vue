@@ -1787,245 +1787,24 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
-import { useMutation } from '@tanstack/vue-query';
-import api from '../../../utils/api';
+import { computed, ref } from 'vue';
 import {
   HOME_BANNER_PATTERNS,
   LOGO_SIZE_OPTIONS,
   getComponentSchema,
-  getDefaultSettings,
   getStructuralControls,
   pageMappingKeys,
   previewRouteOptions,
 } from './themeSchemaConfig';
+import { THEME_BUILDER_PROPS, useThemeBuilderState } from './useThemeBuilderState';
 
-const props = defineProps({
-  themes: { type: Array, required: false, default: () => [] },
-  components: { type: Array, required: false, default: () => [] },
-  selectedTheme: { type: [Number, String], default: null },
-  selectedComponents: { type: [Array, Object], default: () => ({}) },
-  componentSettings: { type: [Array, Object], default: () => ({}) },
-  primaryColor: { type: String, default: '#2563eb' },
-  secondaryColor: { type: String, default: '#4f46e5' },
-  tenantSetting: { type: Object, default: () => ({}) },
-  canEdit: { type: Boolean, default: true },
-  canManageForms: { type: Boolean, default: true },
-  faviconPreviewUrl: { type: String, default: '' },
-  faviconUploadUrl: { type: String, default: '' },
-  faviconDeleteUrl: { type: String, default: '' },
-  logoPreviewUrl: { type: String, default: '' },
-  logoUploadUrl: { type: String, default: '' },
-  logoDeleteUrl: { type: String, default: '' },
-  homeBannerPreviewUrl: { type: String, default: '' },
-  homeBannerUploadUrl: { type: String, default: '' },
-  homeBannerDeleteUrl: { type: String, default: '' },
-  previewBaseUrl: { type: String, default: 'http://localhost' },
-  previewTokenUrl: { type: String, default: '' },
-  companyHost: { type: String, default: 'localhost' },
-  companyName: { type: String, default: 'Company Portal' },
-  submitUrl: { type: String, required: true },
-});
+const props = defineProps(THEME_BUILDER_PROPS);
 
 const logoSizeOptions = LOGO_SIZE_OPTIONS;
 const homeBannerPatterns = HOME_BANNER_PATTERNS;
 
-const internalSelectedComponents = ref({});
-const internalComponentSettings = ref({});
 const expandedComponents = ref({});
 const componentSearch = ref('');
-
-const internalPrimaryColor = ref(props.primaryColor || '#2563eb');
-const internalSecondaryColor = ref(props.secondaryColor || '#4f46e5');
-const internalSelectedThemeId = ref(null);
-const internalFontFamily = ref('Plus Jakarta Sans');
-const internalLayoutStructure = ref('default');
-const internalFaviconUrl = ref('');
-const internalLogoUrl = ref('');
-const internalLogoSize = ref('medium');
-const internalHomeBannerUrl = ref('');
-const internalHomeBannerPattern = ref('auto');
-const faviconNotice = ref('');
-
-const buildSvgWaveUrl = (svg) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-
-const getPatternPreviewStyle = (patternKey) => {
-  const p = internalPrimaryColor.value || '#2563eb';
-  const s = internalSecondaryColor.value || '#4f46e5';
-
-  switch (patternKey) {
-    case 'silk-sweep':
-    case 'geometric-grid':
-      return {
-        backgroundColor: '#ffffff',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M230 0 C252 38 220 70 165 96 L192 96 C246 70 274 38 254 0 Z" fill="${p}" opacity="0.22"/><path d="M256 0 C276 38 248 70 202 96 L224 96 C268 70 294 38 274 0 Z" fill="${s}" opacity="0.58"/><path d="M278 0 C296 38 274 70 238 96" fill="none" stroke="${p}" stroke-width="1.4" opacity="0.85"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'layered-ocean':
-    case 'diagonal-stripes':
-      return {
-        backgroundColor: '#eff6ff',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 58 C60 44 114 70 176 56 C236 42 282 64 320 52 L320 96 L0 96 Z" fill="${p}" opacity="0.16"/><path d="M0 70 C65 82 122 56 188 68 C246 80 286 58 320 66 L320 96 L0 96 Z" fill="${s}" opacity="0.34"/><path d="M0 82 C72 68 134 90 202 78 C256 68 292 84 320 76 L320 96 L0 96 Z" fill="${p}" opacity="0.65"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'dual-crest':
-    case 'dot-matrix':
-      return {
-        backgroundColor: '#ffffff',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 0 L150 0 C104 20 54 14 0 28 Z" fill="${p}" opacity="0.72"/><path d="M0 0 L108 0 C72 14 38 10 0 18 Z" fill="${s}" opacity="0.55"/><path d="M168 96 L320 96 L320 66 C268 82 218 78 168 96 Z" fill="${s}" opacity="0.72"/><path d="M214 96 L320 96 L320 78 C280 86 246 88 214 96 Z" fill="${p}" opacity="0.82"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'auroral-ribbons':
-    case 'tidal-lines':
-    case 'topographic-waves':
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 82 C100 32 215 72 320 18 L320 28 C215 82 100 42 0 92 Z" fill="${p}" opacity="0.55"/><path d="M0 24 C108 68 212 28 320 78 L320 86 C212 36 108 76 0 32 Z" fill="${s}" opacity="0.45"/><path d="M0 58 C110 38 210 66 320 44" fill="none" stroke="${p}" stroke-width="1.2" opacity="0.6"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'pearl-crest':
-      return {
-        backgroundColor: '#ffffff',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 0 L84 0 C60 32 60 64 84 96 L0 96 Z" fill="${p}" opacity="0.78"/><path d="M0 0 L56 0 C38 32 38 64 56 96 L0 96 Z" fill="${s}" opacity="0.72"/><path d="M98 0 C74 32 74 64 98 96" fill="none" stroke="${p}" stroke-width="1.2" opacity="0.4"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'floating-bubbles':
-      return {
-        backgroundImage: `linear-gradient(135deg, ${p} 0%, ${s} 100%)`,
-      };
-    case 'fluid-blobs':
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M0 70 C54 46 108 82 166 56 C220 32 270 68 320 48 L320 96 L0 96 Z" fill="${p}" opacity="0.6"/><path d="M0 82 C70 60 142 90 218 70 C266 58 294 74 320 66 L320 96 L0 96 Z" fill="${s}" opacity="0.72"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'spiral-vortex':
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g fill="none" transform="translate(220 48)"><path d="M0 0 C8 -8 18 0 14 12 C9 25 -12 24 -22 10 C-34 -8 -18 -34 6 -34 C34 -34 48 -4 38 24 C26 52 -16 56 -44 36 C-72 15 -68 -36 -30 -54" stroke="${p}" stroke-width="1.4" opacity="0.78"/><path d="M-4 2 C2 -4 10 2 6 9 C2 16 -8 15 -14 5 C-22 -8 -8 -24 8 -22 C24 -20 34 2 24 18" stroke="${s}" stroke-width="1.2" opacity="0.65"/></g></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'thin-flow':
-      return {
-        backgroundColor: '#ffffff',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g fill="none"><path d="M0 68 C78 44 152 84 236 52 C272 38 298 44 320 34" stroke="${p}" stroke-width="1.4" opacity="0.82"/><path d="M0 75 C82 54 156 88 240 58 C275 46 300 50 320 42" stroke="${s}" stroke-width="1.2" opacity="0.65"/><path d="M0 82 C88 62 162 92 244 65 C278 54 302 58 320 50" stroke="${p}" stroke-width="0.9" opacity="0.45"/><path d="M0 89 C95 72 170 96 250 72 C282 62 304 66 320 59" stroke="${s}" stroke-width="0.8" opacity="0.3"/></g></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'spider-web':
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><g stroke="${p}" fill="none" stroke-width="0.85" opacity="0.48"><line x1="242" y1="42" x2="110" y2="0"/><line x1="242" y1="42" x2="180" y2="0"/><line x1="242" y1="42" x2="260" y2="0"/><line x1="242" y1="42" x2="320" y2="12"/><line x1="242" y1="42" x2="320" y2="68"/><line x1="242" y1="42" x2="275" y2="96"/><line x1="242" y1="42" x2="175" y2="96"/><line x1="242" y1="42" x2="95" y2="82"/><polygon points="220,26 248,22 268,36 264,56 236,64 214,50" stroke="${s}" opacity="0.65"/><polygon points="194,10 256,4 294,28 286,70 230,84 182,58" opacity="0.45"/></g><circle cx="242" cy="42" r="2.2" fill="${p}" opacity="0.85"/><circle cx="220" cy="26" r="1.6" fill="${s}" opacity="0.75"/><circle cx="268" cy="36" r="1.6" fill="${s}" opacity="0.75"/><circle cx="214" cy="50" r="1.6" fill="${p}" opacity="0.75"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'leaf-waves':
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><path d="M18 96 C26 54 68 24 128 22 C108 58 68 82 18 96 Z" fill="${p}" opacity="0.24"/><path d="M18 96 C54 68 86 44 128 22" fill="none" stroke="${p}" stroke-width="1" opacity="0.6"/><path d="M225 96 C236 50 274 22 316 14 C306 54 274 82 225 96 Z" fill="${s}" opacity="0.34"/><path d="M225 96 C258 68 286 42 316 14" fill="none" stroke="${s}" stroke-width="1.1" opacity="0.65"/><path d="M254 96 C266 70 292 52 320 44 C312 72 288 88 254 96 Z" fill="${p}" opacity="0.52"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'hover-spotlight':
-      return {
-        backgroundColor: '#0f172a',
-        backgroundImage: `radial-gradient(circle at 30% 45%, ${p}cc 0%, ${s}44 45%, transparent 72%)`,
-      };
-    case 'parallax-waves':
-    case 'prisma-fold':
-      return {
-        backgroundColor: '#f1f5f9',
-        backgroundImage: `linear-gradient(125deg, ${p}25 0%, #ffffff 55%, ${s}25 100%)`,
-      };
-    case 'orbital-bokeh':
-      return {
-        backgroundColor: '#0b1120',
-        backgroundImage: `radial-gradient(circle at 75% 35%, ${s}44 0%, transparent 55%)`,
-      };
-    case 'prism-beams':
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><polygon points="0,96 72,0 104,0 32,96" fill="${p}" opacity="0.24"/><polygon points="108,96 184,0 220,0 144,96" fill="${s}" opacity="0.38"/><polygon points="218,96 292,0 320,0 264,96" fill="${p}" opacity="0.58"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'nordic-chevrons':
-      return {
-        backgroundColor: '#ffffff',
-        backgroundImage: buildSvgWaveUrl(
-          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" preserveAspectRatio="none"><polygon points="0,72 80,44 160,72 240,44 320,72 320,82 240,54 160,82 80,54 0,82" fill="${p}" opacity="0.45"/><polygon points="0,84 80,58 160,84 240,58 320,84 320,96 0,96" fill="${s}" opacity="0.65"/></svg>`,
-        ),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    case 'duotone-rings':
-      return {
-        backgroundColor: '#0f172a',
-        backgroundImage: `radial-gradient(circle at 20% 50%, ${p}55 0%, transparent 55%), radial-gradient(circle at 80% 30%, ${s}55 0%, transparent 50%), repeating-radial-gradient(circle at 75% 50%, transparent 0, transparent 9px, ${s}33 10px, transparent 11px)`,
-      };
-    case 'solid-minimal':
-      return {
-        backgroundImage: `linear-gradient(135deg, ${p}22 0%, #ffffff 55%, ${s}22 100%)`,
-      };
-    case 'mesh-glow':
-    case 'auto':
-    default:
-      return {
-        backgroundColor: '#f8fafc',
-        backgroundImage: `radial-gradient(circle at 18% 22%, ${p}50 0%, transparent 50%), radial-gradient(circle at 82% 78%, ${s}50 0%, transparent 52%), linear-gradient(135deg, ${p}12 0%, ${s}18 100%)`,
-      };
-  }
-};
-
-const internalHeaderConfig = ref({
-  show_employer_menu: true,
-  show_referral_menu: true,
-  sticky_header: true,
-});
-const internalFooterConfig = ref({ tagline: '' });
-const internalRegistrationConfig = ref({
-  show_profile_label: true,
-  show_social_login: false,
-  consent_note: '',
-});
-const internalPageMappings = ref({
-  job_list: 'standard',
-  job_details: 'standard',
-  blog_list: 'cards',
-  blog_details: 'standard',
-  pages_details: 'standard',
-  pricing_list: 'cards',
-  resume_writing_service: 'cards',
-});
 
 // Top-Level Section Accordions & Live Preview State (all collapsed by default)
 const sectionAccordions = ref({
@@ -2040,6 +1819,70 @@ const showLivePreview = computed({
   set: (val) => {
     sectionAccordions.value.preview = Boolean(val);
   },
+});
+
+const {
+  internalSelectedComponents,
+  internalComponentSettings,
+  internalPrimaryColor,
+  internalSecondaryColor,
+  internalSelectedThemeId,
+  internalFontFamily,
+  internalFaviconUrl,
+  internalLogoUrl,
+  internalLogoSize,
+  internalHomeBannerUrl,
+  internalHomeBannerPattern,
+  faviconNotice,
+  internalHeaderConfig,
+  internalFooterConfig,
+  internalRegistrationConfig,
+  internalPageMappings,
+  previewViewport,
+  previewRoute,
+  previewIframeSrc,
+  previewIframeRef,
+  previewError,
+  previewFrameWidthClass,
+  activeBaseThemeName,
+  activePatternLabel,
+  activeColorFields,
+  getColorPickerValue,
+  patternStyleFor: getPatternPreviewStyle,
+  showApplyDefaultsModal,
+  showRevertModal,
+  openApplyDefaultsModal,
+  openRevertModal,
+  confirmApplyDefaults,
+  confirmRevert,
+  resetComponentDefaults,
+  applyToAll,
+  pushPreviewDraft,
+  navigatePreviewRoute,
+  refreshLivePreview,
+  isGeneratingPreview,
+  isUploadingFavicon,
+  isDeletingFavicon,
+  onFaviconSelected,
+  deleteFavicon,
+  isUploadingLogo,
+  isDeletingLogo,
+  onLogoSelected,
+  deleteLogo,
+  isUploadingBanner,
+  isDeletingBanner,
+  onBannerSelected,
+  deleteHomeBanner,
+  isPending,
+  isError,
+  isSuccess,
+  error,
+  dismissAlerts,
+  savePreferences,
+} = useThemeBuilderState(props, {
+  isPreviewOpen: showLivePreview,
+  debounceMs: 160,
+  scrollOnSave: true,
 });
 
 const toggleSectionAccordion = (key) => {
@@ -2075,29 +1918,6 @@ const collapseAllSections = () => {
   };
 };
 
-const activeBaseThemeName = computed(() => {
-  const match = getThemeById(internalSelectedThemeId.value);
-  return match ? match.name : 'None / Custom';
-});
-
-const activePatternLabel = computed(() => {
-  const match = homeBannerPatterns.find((p) => p.value === internalHomeBannerPattern.value);
-  return match ? match.label : internalHomeBannerPattern.value;
-});
-const previewViewport = ref('desktop');
-const previewRoute = ref('/');
-const previewIframeSrc = ref('');
-const previewIframeRef = ref(null);
-const previewError = ref('');
-const previewCompanyData = ref(null);
-const previewEnabledFeatures = ref([]);
-
-const previewFrameWidthClass = computed(() => {
-  if (previewViewport.value === 'mobile') return 'w-[390px] max-w-full';
-  if (previewViewport.value === 'tablet') return 'w-[768px] max-w-full';
-  return 'w-full';
-});
-
 const filteredComponents = computed(() => {
   const q = componentSearch.value.trim().toLowerCase();
   if (!q) return props.components;
@@ -2112,550 +1932,7 @@ const filteredComponents = computed(() => {
   );
 });
 
-const activeColorFields = (slug) => {
-  const schema = getComponentSchema(slug);
-  const fields = [
-    { key: 'bg_color', label: 'Background', fallback: '#ffffff' },
-    { key: 'text_color', label: 'Body Text', fallback: '#334155' },
-  ];
-  if (schema.has_heading)
-    fields.push({ key: 'heading_color', label: 'Heading', fallback: '#0f172a' });
-  if (schema.has_subheading)
-    fields.push({ key: 'subheading_color', label: 'Subtitle', fallback: '#475569' });
-  if (schema.has_button) {
-    fields.push({ key: 'button_bg_color', label: 'Button BG', fallback: '#2563eb' });
-    fields.push({ key: 'button_text_color', label: 'Button Text', fallback: '#ffffff' });
-  }
-  if (schema.has_link_color)
-    fields.push({ key: 'link_color', label: 'Links', fallback: '#2563eb' });
-  return fields;
-};
-
-const getThemeById = (themeId) => {
-  if (!themeId) return null;
-  return props.themes.find((t) => Number(t.id) === Number(themeId)) || null;
-};
-
-const getColorPickerValue = (val, fallback = '#ffffff') => {
-  if (
-    val &&
-    typeof val === 'string' &&
-    val.startsWith('#') &&
-    (val.length === 7 || val.length === 4)
-  ) {
-    if (val.length === 4) return `#${val[1]}${val[1]}${val[2]}${val[2]}${val[3]}${val[3]}`;
-    return val;
-  }
-  return fallback;
-};
-
 const toggleAccordion = (componentId) => {
   expandedComponents.value[componentId] = !expandedComponents.value[componentId];
-};
-
-// Modals & Full Snapshot
-const showApplyDefaultsModal = ref(false);
-const showRevertModal = ref(false);
-const lastSavedSnapshot = ref(null);
-
-const takeSnapshot = () => {
-  lastSavedSnapshot.value = JSON.parse(
-    JSON.stringify({
-      themeId: internalSelectedThemeId.value,
-      primaryColor: internalPrimaryColor.value,
-      secondaryColor: internalSecondaryColor.value,
-      logoSize: internalLogoSize.value,
-      homeBannerPattern: internalHomeBannerPattern.value,
-      fontFamily: internalFontFamily.value,
-      layoutStructure: internalLayoutStructure.value,
-      headerConfig: internalHeaderConfig.value,
-      footerConfig: internalFooterConfig.value,
-      registrationConfig: internalRegistrationConfig.value,
-      pageMappings: internalPageMappings.value,
-      selectedComponents: internalSelectedComponents.value,
-      componentSettings: internalComponentSettings.value,
-    }),
-  );
-};
-
-const confirmRevert = () => {
-  if (lastSavedSnapshot.value) {
-    const snap = JSON.parse(JSON.stringify(lastSavedSnapshot.value));
-    internalSelectedThemeId.value = snap.themeId;
-    internalPrimaryColor.value = snap.primaryColor;
-    internalSecondaryColor.value = snap.secondaryColor;
-    internalLogoSize.value = snap.logoSize || 'medium';
-    internalHomeBannerPattern.value = snap.homeBannerPattern || 'auto';
-    internalFontFamily.value = snap.fontFamily;
-    internalLayoutStructure.value = snap.layoutStructure;
-    internalHeaderConfig.value = snap.headerConfig;
-    internalFooterConfig.value = snap.footerConfig;
-    internalRegistrationConfig.value = snap.registrationConfig;
-    internalPageMappings.value = snap.pageMappings;
-    internalSelectedComponents.value = snap.selectedComponents;
-    internalComponentSettings.value = snap.componentSettings;
-  }
-  showRevertModal.value = false;
-};
-
-const openApplyDefaultsModal = () => {
-  showApplyDefaultsModal.value = true;
-};
-
-const openRevertModal = () => {
-  showRevertModal.value = true;
-};
-
-const resetComponentDefaults = (component) => {
-  internalComponentSettings.value[component.id] = getDefaultSettings(component.slug);
-};
-
-const confirmApplyDefaults = () => {
-  props.components.forEach((c) => {
-    resetComponentDefaults(c);
-  });
-  showApplyDefaultsModal.value = false;
-};
-
-const applyToAll = (themeId) => {
-  if (!props.canEdit) return;
-  internalSelectedThemeId.value = themeId;
-  props.components.forEach((c) => {
-    internalSelectedComponents.value[c.id] = themeId;
-  });
-};
-
-const buildDraftRequestPayload = () => {
-  const componentsPayload = {};
-  const settingsPayload = {};
-
-  props.components.forEach((c) => {
-    const themeId = internalSelectedComponents.value[c.id];
-    componentsPayload[c.id] = themeId !== null && themeId !== undefined ? Number(themeId) : null;
-    if (internalComponentSettings.value[c.id]) {
-      settingsPayload[c.id] = internalComponentSettings.value[c.id];
-    }
-  });
-
-  const payload = {
-    theme_id: internalSelectedThemeId.value ? Number(internalSelectedThemeId.value) : null,
-    primary_color: internalPrimaryColor.value,
-    secondary_color: internalSecondaryColor.value,
-    logo_size: internalLogoSize.value,
-    home_banner_pattern: internalHomeBannerPattern.value,
-    font_family: internalFontFamily.value,
-    layout_structure: internalLayoutStructure.value,
-    header_config: internalHeaderConfig.value,
-    footer_config: internalFooterConfig.value,
-    theme_page_mappings: internalPageMappings.value,
-    components: componentsPayload,
-    component_settings: settingsPayload,
-  };
-
-  if (props.canManageForms) {
-    payload.registration_form_config = internalRegistrationConfig.value;
-  }
-
-  return payload;
-};
-
-const buildLivePreviewConfigObject = () => {
-  const baseTheme = getThemeById(internalSelectedThemeId.value) || {
-    id: 0,
-    name: 'Default Theme',
-    slug: 'default-theme',
-  };
-
-  const componentsMap = {};
-  props.components.forEach((c) => {
-    const selectedId = internalSelectedComponents.value[c.id];
-    const overrideTheme = selectedId ? getThemeById(selectedId) : null;
-    const effectiveSlug = overrideTheme?.slug || baseTheme.slug || 'default-theme';
-
-    componentsMap[c.slug] = {
-      id: c.id,
-      slug: c.slug,
-      name: c.name,
-      theme_id: selectedId ?? null,
-      theme_slug: effectiveSlug,
-      component_path: `${effectiveSlug}.components.${c.slug}`,
-      settings: { ...(internalComponentSettings.value[c.id] || {}) },
-    };
-  });
-
-  return {
-    company: {
-      ...(previewCompanyData.value || {}),
-      name: previewCompanyData.value?.name || props.companyName,
-      logo_url: internalLogoUrl.value || null,
-      subdomain: previewCompanyData.value?.subdomain || props.companyHost,
-      primary_color: internalPrimaryColor.value || '#2563eb',
-      secondary_color: internalSecondaryColor.value || '#4f46e5',
-    },
-    tenant_settings: {
-      favicon_path: internalFaviconUrl.value || null,
-      logo_size: internalLogoSize.value || 'medium',
-      home_banner_image: internalHomeBannerUrl.value || null,
-      home_banner_pattern: internalHomeBannerPattern.value || 'auto',
-      font_family: internalFontFamily.value,
-      layout_structure: internalLayoutStructure.value,
-      header_config: { ...internalHeaderConfig.value },
-      footer_config: { ...internalFooterConfig.value },
-      registration_form_config: { ...internalRegistrationConfig.value },
-      theme_page_mappings: { ...internalPageMappings.value },
-    },
-    enabled_features: previewEnabledFeatures.value,
-    theme: {
-      id: baseTheme.id,
-      name: baseTheme.name,
-      slug: baseTheme.slug,
-    },
-    components: componentsMap,
-    is_preview: true,
-    cached_at: new Date().toISOString(),
-  };
-};
-
-const pushPreviewDraft = () => {
-  if (!previewIframeRef.value?.contentWindow) return;
-  previewIframeRef.value.contentWindow.postMessage(
-    {
-      type: 'DEMO_PORTAL_THEME_PREVIEW',
-      config: buildLivePreviewConfigObject(),
-    },
-    '*',
-  );
-};
-
-const navigatePreviewRoute = () => {
-  if (!previewIframeRef.value?.contentWindow) return;
-  previewIframeRef.value.contentWindow.postMessage(
-    {
-      type: 'DEMO_PORTAL_NAVIGATE',
-      path: previewRoute.value,
-    },
-    '*',
-  );
-};
-
-const { isPending: isGeneratingPreview, mutate: refreshLivePreview } = useMutation({
-  mutationFn: async () => {
-    if (!props.previewTokenUrl) return null;
-    const response = await api.post(props.previewTokenUrl, buildDraftRequestPayload());
-    return response.data;
-  },
-  onSuccess: async (data) => {
-    previewError.value = '';
-    if (data?.preview_token) {
-      try {
-        const res = await api.get(`/api/company/config/preview/${data.preview_token}`);
-        if (res?.data?.data) {
-          previewCompanyData.value = res.data.data.company || null;
-          previewEnabledFeatures.value = res.data.data.enabled_features || [];
-        }
-      } catch {
-        // Optional hydration
-      }
-      const base = (props.previewBaseUrl || 'http://localhost').replace(/\/$/, '');
-      const routePath = previewRoute.value === '/' ? '' : previewRoute.value;
-      const hostParam = props.companyHost
-        ? `&preview_host=${encodeURIComponent(props.companyHost)}`
-        : '';
-      previewIframeSrc.value = `${base}${routePath}?preview_token=${encodeURIComponent(data.preview_token)}${hostParam}`;
-    }
-  },
-  onError: (err) => {
-    previewError.value =
-      err?.response?.data?.message || 'Unable to generate preview token right now.';
-  },
-});
-
-let previewTimer = null;
-watch(
-  [
-    internalSelectedThemeId,
-    internalPrimaryColor,
-    internalSecondaryColor,
-    internalLogoUrl,
-    internalLogoSize,
-    internalHomeBannerUrl,
-    internalHomeBannerPattern,
-    internalFontFamily,
-    internalLayoutStructure,
-    internalFaviconUrl,
-    internalHeaderConfig,
-    internalFooterConfig,
-    internalRegistrationConfig,
-    internalPageMappings,
-    internalSelectedComponents,
-    internalComponentSettings,
-  ],
-  () => {
-    if (!showLivePreview.value || !previewIframeSrc.value) return;
-    clearTimeout(previewTimer);
-    previewTimer = setTimeout(pushPreviewDraft, 160);
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  internalSelectedThemeId.value = props.selectedTheme ? Number(props.selectedTheme) : null;
-  internalFontFamily.value = props.tenantSetting?.font_family || 'Plus Jakarta Sans';
-  internalLayoutStructure.value = 'default';
-  internalFaviconUrl.value = props.faviconPreviewUrl || '';
-  internalLogoUrl.value = props.logoPreviewUrl || '';
-  internalLogoSize.value = props.tenantSetting?.logo_size || 'medium';
-  internalHomeBannerUrl.value = props.homeBannerPreviewUrl || '';
-  internalHomeBannerPattern.value = props.tenantSetting?.home_banner_pattern || 'auto';
-
-  if (props.tenantSetting?.header_config && typeof props.tenantSetting.header_config === 'object') {
-    internalHeaderConfig.value = {
-      ...internalHeaderConfig.value,
-      ...props.tenantSetting.header_config,
-    };
-  }
-  if (props.tenantSetting?.footer_config && typeof props.tenantSetting.footer_config === 'object') {
-    internalFooterConfig.value = {
-      ...internalFooterConfig.value,
-      ...props.tenantSetting.footer_config,
-    };
-  }
-  if (
-    props.tenantSetting?.registration_form_config &&
-    typeof props.tenantSetting.registration_form_config === 'object'
-  ) {
-    internalRegistrationConfig.value = {
-      ...internalRegistrationConfig.value,
-      ...props.tenantSetting.registration_form_config,
-    };
-  }
-  if (
-    props.tenantSetting?.theme_page_mappings &&
-    typeof props.tenantSetting.theme_page_mappings === 'object'
-  ) {
-    internalPageMappings.value = {
-      ...internalPageMappings.value,
-      ...props.tenantSetting.theme_page_mappings,
-    };
-  }
-
-  props.components.forEach((c) => {
-    internalSelectedComponents.value[c.id] = null;
-    expandedComponents.value[c.id] = false;
-
-    const saved =
-      props.componentSettings && !Array.isArray(props.componentSettings)
-        ? props.componentSettings[c.id]
-        : null;
-    const defaults = getDefaultSettings(c.slug);
-
-    internalComponentSettings.value[c.id] = {
-      ...defaults,
-      ...(saved && typeof saved === 'object' ? saved : {}),
-    };
-  });
-
-  // Keep Header component sticky_header & global header_config.sticky_header synchronized
-  const headerComp = props.components.find((c) => c.slug === 'header');
-  if (headerComp && internalComponentSettings.value[headerComp.id]) {
-    const initialSticky =
-      props.tenantSetting?.header_config?.sticky_header !== false &&
-      internalComponentSettings.value[headerComp.id].sticky_header !== false;
-    internalHeaderConfig.value.sticky_header = initialSticky;
-    internalComponentSettings.value[headerComp.id].sticky_header = initialSticky;
-  }
-
-  if (props.selectedComponents && !Array.isArray(props.selectedComponents)) {
-    for (const [componentId, themeId] of Object.entries(props.selectedComponents)) {
-      internalSelectedComponents.value[componentId] = themeId !== null ? Number(themeId) : null;
-    }
-  }
-
-  takeSnapshot();
-  if (props.previewTokenUrl) {
-    refreshLivePreview();
-  }
-});
-
-const headerComponentObj = computed(() => props.components.find((c) => c.slug === 'header'));
-watch(
-  () => internalHeaderConfig.value.sticky_header,
-  (val) => {
-    const comp = headerComponentObj.value;
-    if (
-      comp &&
-      internalComponentSettings.value[comp.id] &&
-      internalComponentSettings.value[comp.id].sticky_header !== Boolean(val)
-    ) {
-      internalComponentSettings.value[comp.id].sticky_header = Boolean(val);
-    }
-  },
-);
-watch(
-  () => {
-    const comp = headerComponentObj.value;
-    return comp ? internalComponentSettings.value[comp.id]?.sticky_header : undefined;
-  },
-  (val) => {
-    if (typeof val === 'boolean' && internalHeaderConfig.value.sticky_header !== val) {
-      internalHeaderConfig.value.sticky_header = val;
-    }
-  },
-);
-
-// Favicon Upload & Delete
-const { isPending: isUploadingFavicon, mutate: uploadFavicon } = useMutation({
-  mutationFn: async (file) => {
-    const formData = new FormData();
-    formData.append('favicon', file);
-    const response = await api.post(props.faviconUploadUrl, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  },
-  onSuccess: (data) => {
-    if (data?.favicon_url) {
-      internalFaviconUrl.value = data.favicon_url;
-    }
-    faviconNotice.value = data?.message || 'Favicon updated successfully.';
-  },
-  onError: (err) => {
-    faviconNotice.value = err?.response?.data?.message || 'Failed to upload favicon.';
-  },
-});
-
-const { isPending: isDeletingFavicon, mutate: deleteFavicon } = useMutation({
-  mutationFn: async () => {
-    const response = await api.delete(props.faviconDeleteUrl);
-    return response.data;
-  },
-  onSuccess: (data) => {
-    internalFaviconUrl.value = '';
-    faviconNotice.value = data?.message || 'Favicon removed.';
-  },
-  onError: (err) => {
-    faviconNotice.value = err?.response?.data?.message || 'Failed to remove favicon.';
-  },
-});
-
-const onFaviconSelected = (event) => {
-  const file = event.target?.files?.[0];
-  if (file && props.faviconUploadUrl) {
-    uploadFavicon(file);
-  }
-  if (event?.target) event.target.value = '';
-};
-
-// Company Logo Upload & Delete
-const { isPending: isUploadingLogo, mutate: uploadLogo } = useMutation({
-  mutationFn: async (file) => {
-    const formData = new FormData();
-    formData.append('logo', file);
-    const response = await api.post(props.logoUploadUrl, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  },
-  onSuccess: (data) => {
-    if (data?.logo_url) {
-      internalLogoUrl.value = data.logo_url;
-    }
-    faviconNotice.value = data?.message || 'Company logo updated successfully.';
-  },
-  onError: (err) => {
-    faviconNotice.value = err?.response?.data?.message || 'Failed to upload company logo.';
-  },
-});
-
-const { isPending: isDeletingLogo, mutate: deleteLogo } = useMutation({
-  mutationFn: async () => {
-    const response = await api.delete(props.logoDeleteUrl);
-    return response.data;
-  },
-  onSuccess: (data) => {
-    internalLogoUrl.value = '';
-    faviconNotice.value = data?.message || 'Company logo removed.';
-  },
-  onError: (err) => {
-    faviconNotice.value = err?.response?.data?.message || 'Failed to remove company logo.';
-  },
-});
-
-const onLogoSelected = (event) => {
-  const file = event.target?.files?.[0];
-  if (file && props.logoUploadUrl) {
-    uploadLogo(file);
-  }
-  if (event?.target) event.target.value = '';
-};
-
-// Home Banner Image Upload & Delete
-const { isPending: isUploadingBanner, mutate: uploadBanner } = useMutation({
-  mutationFn: async (file) => {
-    const formData = new FormData();
-    formData.append('banner', file);
-    const response = await api.post(props.homeBannerUploadUrl, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  },
-  onSuccess: (data) => {
-    if (data?.home_banner_url) {
-      internalHomeBannerUrl.value = data.home_banner_url;
-    }
-    faviconNotice.value = data?.message || 'Home banner image updated successfully.';
-  },
-  onError: (err) => {
-    faviconNotice.value = err?.response?.data?.message || 'Failed to upload home banner.';
-  },
-});
-
-const { isPending: isDeletingBanner, mutate: deleteHomeBanner } = useMutation({
-  mutationFn: async () => {
-    const response = await api.delete(props.homeBannerDeleteUrl);
-    return response.data;
-  },
-  onSuccess: (data) => {
-    internalHomeBannerUrl.value = '';
-    faviconNotice.value = data?.message || 'Home banner image removed — using color pattern.';
-  },
-  onError: (err) => {
-    faviconNotice.value = err?.response?.data?.message || 'Failed to remove home banner.';
-  },
-});
-
-const onBannerSelected = (event) => {
-  const file = event.target?.files?.[0];
-  if (file && props.homeBannerUploadUrl) {
-    uploadBanner(file);
-  }
-  if (event?.target) event.target.value = '';
-};
-
-// Save Configuration Mutation
-const { isPending, isError, isSuccess, error, mutate, reset } = useMutation({
-  mutationFn: async (payload) => {
-    const response = await api.put(props.submitUrl, payload);
-    return response.data;
-  },
-  onSuccess: () => {
-    takeSnapshot();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => {
-      reset();
-    }, 5000);
-  },
-  onError: () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  },
-});
-
-const dismissAlerts = () => {
-  reset();
-};
-
-const savePreferences = () => {
-  if (!props.canEdit) return;
-  mutate(buildDraftRequestPayload());
 };
 </script>

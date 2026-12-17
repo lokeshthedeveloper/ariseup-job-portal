@@ -839,4 +839,65 @@ class CmsContentAndThemeTest extends TestCase
                 ->assertJsonPath('data.tenant_settings.font_family', $font);
         }
     }
+
+    public function test_website_builder_page_renders_with_rbac_enforcement(): void
+    {
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+        $company = $this->createVerifiedTenant('Builder Corp', 'builder-ui.local');
+
+        $this->actingAs($company, 'company')
+            ->get(route('company.website-builder.index'))
+            ->assertOk()
+            ->assertSee('<website-builder', false);
+
+        $viewerRole = Role::create([
+            'company_id' => $company->id,
+            'scope' => Role::SCOPE_COMPANY,
+            'name' => 'Theme Viewer',
+            'slug' => 'theme-viewer',
+            'is_active' => true,
+        ]);
+        $viewPermIds = Permission::whereIn('key', ['theme_branding.view'])->pluck('id')->all();
+        $viewerRole->permissions()->sync($viewPermIds);
+
+        $viewerStaff = CompanyUser::create([
+            'company_id' => $company->id,
+            'name' => 'Builder Viewer',
+            'email' => 'viewer@builder-ui.test',
+            'password' => Hash::make('secret123'),
+            'is_owner' => false,
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $viewerStaff->assignRoles([$viewerRole->id], $company->id);
+
+        $this->actingAs($viewerStaff, 'company_user')
+            ->get(route('company.website-builder.index'))
+            ->assertOk()
+            ->assertSee('<website-builder', false);
+
+        $restrictedRole = Role::create([
+            'company_id' => $company->id,
+            'scope' => Role::SCOPE_COMPANY,
+            'name' => 'Restricted Staff',
+            'slug' => 'restricted-staff',
+            'is_active' => true,
+        ]);
+        $restrictedRole->permissions()->sync([]);
+
+        $restrictedStaff = CompanyUser::create([
+            'company_id' => $company->id,
+            'name' => 'Restricted User',
+            'email' => 'restricted@builder-ui.test',
+            'password' => Hash::make('secret123'),
+            'is_owner' => false,
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ]);
+        $restrictedStaff->assignRoles([$restrictedRole->id], $company->id);
+
+        $this->actingAs($restrictedStaff, 'company_user')
+            ->get(route('company.website-builder.index'))
+            ->assertStatus(403);
+    }
 }

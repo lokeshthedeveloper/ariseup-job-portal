@@ -86,6 +86,7 @@ Route::prefix('company')->name('company.')->group(function () {
         // Theme Management
         Route::middleware('permission:theme_branding.view,company')->group(function () {
             Route::get('/theme', [CompanyThemeController::class, 'index'])->name('theme.index');
+            Route::get('/website-builder', [CompanyThemeController::class, 'builder'])->name('website-builder.index');
             Route::put('/theme', [CompanyThemeController::class, 'update'])->name('theme.update')->middleware('permission:theme_branding.edit,company');
             Route::post('/theme/preview-token', [CompanyThemeController::class, 'createPreviewToken'])->name('theme.preview-token')->middleware('permission:theme_branding.edit,company');
             Route::post('/theme/favicon', [CompanyThemeController::class, 'uploadFavicon'])->name('theme.favicon')->middleware('permission:theme_branding.edit,company');

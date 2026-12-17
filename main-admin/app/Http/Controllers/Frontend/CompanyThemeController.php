@@ -25,15 +25,47 @@ class CompanyThemeController extends Controller
 {
     public function index(FeatureAuthorizationService $authService)
     {
-        $company = CompanyPortalContext::company();
+        $viewData = $this->buildThemeViewData($authService);
 
-        if (! $company) {
+        if (! $viewData) {
             if (request()->expectsJson()) {
                 return response()->json(['success' => false, 'message' => 'Company profile not found.'], 403);
             }
 
             return redirect()->route('company.dashboard')
                 ->with('error', 'Company profile not found.');
+        }
+
+        return view('company.theme.index', $viewData);
+    }
+
+    public function builder(FeatureAuthorizationService $authService)
+    {
+        $viewData = $this->buildThemeViewData($authService);
+
+        if (! $viewData) {
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Company profile not found.'], 403);
+            }
+
+            return redirect()->route('company.dashboard')
+                ->with('error', 'Company profile not found.');
+        }
+
+        return view('company.theme.builder', $viewData);
+    }
+
+    /**
+     * Load shared theme, component, branding, and permission data for both Theme Selection & Website Builder views.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function buildThemeViewData(FeatureAuthorizationService $authService): ?array
+    {
+        $company = CompanyPortalContext::company();
+
+        if (! $company) {
+            return null;
         }
 
         $themes = Theme::where('status', true)->orderBy('id')->get();
@@ -83,7 +115,7 @@ class CompanyThemeController extends Controller
 
         $previewBaseUrl = rtrim((string) config('app.frontend_url', 'http://localhost'), '/');
 
-        return view('company.theme.index', compact(
+        return compact(
             'themes',
             'components',
             'selectedTheme',
@@ -97,7 +129,7 @@ class CompanyThemeController extends Controller
             'canEdit',
             'canManageForms',
             'previewBaseUrl'
-        ));
+        );
     }
 
     public function update(Request $request, FeatureAuthorizationService $authService)

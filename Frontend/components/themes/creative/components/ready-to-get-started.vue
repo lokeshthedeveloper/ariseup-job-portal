@@ -9,7 +9,10 @@
       <div
         class="bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 rounded-[2.5rem] p-8 md:p-12 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
       >
-        <div class="lg:col-span-7 space-y-4">
+        <div
+          class="lg:col-span-7 space-y-4"
+          :class="alignment === 'center' ? 'text-center lg:col-span-12' : 'text-left'"
+        >
           <span
             class="inline-block px-4 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider text-white"
           >
@@ -20,6 +23,7 @@
           </h2>
           <p
             class="text-base md:text-lg text-white/85 leading-relaxed max-w-xl"
+            :class="alignment === 'center' ? 'mx-auto' : ''"
             :style="subheadingStyle"
           >
             {{ subheadingText }}
@@ -27,7 +31,10 @@
         </div>
 
         <!-- Floating Right Action Stack -->
-        <div class="lg:col-span-5 bg-white text-slate-900 rounded-3xl p-6 space-y-3 shadow-xl">
+        <div
+          class="bg-white text-slate-900 rounded-3xl p-6 space-y-3 shadow-xl"
+          :class="alignment === 'center' ? 'lg:col-span-6 lg:col-start-4' : 'lg:col-span-5'"
+        >
           <NuxtLink
             :to="primaryCtaTo"
             class="w-full px-6 py-3.5 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 text-white font-extrabold text-sm flex items-center justify-between hover:opacity-95 transition shadow-md"
@@ -65,6 +72,7 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  alignment,
   spacing,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Turn Ambition Into Action',
