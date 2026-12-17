@@ -33,7 +33,10 @@
             layoutMode === 'grid' && idx === 1 ? 'md:translate-y-4 border-secondary-200' : '',
             layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
             authorLayout === 'side' ? 'sm:flex-row sm:items-start' : '',
+            cardVariantOverrideClass,
+            cardFrameClass,
           ]"
+          :style="cardSurfaceStyle"
         >
           <div
             class="h-1.5 absolute top-0 inset-x-0 bg-gradient-to-r"
@@ -111,6 +114,9 @@ const {
   authorLayout,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Stories Worth Sharing',
   subheading_text: 'Real journeys from makers and teams hiring on our network.',

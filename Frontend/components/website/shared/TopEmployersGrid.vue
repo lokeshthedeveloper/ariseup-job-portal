@@ -87,7 +87,8 @@
             :key="emp.id"
             :to="`/jobs?employer_id=${emp.id}`"
             class="snap-start shrink-0 group transition-all"
-            :class="[sliderCardWidthClass, sliderCardShellClass]"
+            :class="[sliderCardWidthClass, sliderCardShellClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <!-- Light Theme & Tinted Centered Showcase Anatomy -->
             <template
@@ -227,6 +228,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group bg-white hover:bg-primary-50/40 p-5 flex items-center justify-between gap-4 border-l-4 border-l-transparent hover:border-l-primary-700 transition"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <div class="flex items-center gap-3.5 min-w-0">
           <img
@@ -266,6 +269,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group bg-white border-4 border-slate-950 p-5 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition flex items-center justify-between gap-4"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <div class="flex items-center gap-3.5 min-w-0">
           <img
@@ -304,6 +309,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group bg-white border border-stone-200 rounded-lg p-6 shadow-sm hover:shadow-md hover:border-primary-700 transition text-center flex flex-col items-center gap-3"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <img
           v-if="emp.logo_url"
@@ -340,6 +347,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-primary-400 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition relative overflow-hidden"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <div class="flex items-center gap-4 min-w-0">
           <img
@@ -391,6 +400,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-white to-primary-50/50 border-2 border-primary-100 hover:border-secondary-400 p-6 shadow-md hover:-translate-y-1 hover:shadow-xl transition flex flex-col justify-between gap-5"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <div
           class="h-1.5 absolute top-0 inset-x-0 bg-gradient-to-r from-primary-500 via-secondary-500 to-primary-600"
@@ -438,6 +449,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group rounded-2xl bg-zinc-50 hover:bg-white border border-zinc-200 hover:border-zinc-950 p-6 transition flex flex-col justify-between gap-6"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <div class="flex items-start justify-between gap-3">
           <img
@@ -485,6 +498,8 @@
         :key="emp.id"
         :to="`/jobs?employer_id=${emp.id}`"
         class="group rounded-r-xl bg-white border border-slate-200 border-l-4 border-l-primary-600 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4"
+        :class="cardFrameClass"
+        :style="cardSurfaceStyle"
       >
         <div class="flex items-center gap-3.5 min-w-0">
           <img
@@ -527,7 +542,8 @@
           :key="emp.id"
           :to="`/jobs?employer_id=${emp.id}`"
           class="transition-all group"
-          :class="compactTileClass"
+          :class="[compactTileClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <template v-if="normalizedSlug === 'light-theme'">
             <div class="flex flex-col items-center text-center justify-between gap-4 h-full">
@@ -650,6 +666,8 @@ const props = withDefaults(
     themeSlug?: string;
     columns?: string | number;
     cardStyle?: string;
+    cardSurfaceStyle?: Record<string, string>;
+    cardFrameClass?: string;
     showBadges?: boolean;
     showIndustryPills?: boolean;
     enableSlider?: boolean;
@@ -660,6 +678,8 @@ const props = withDefaults(
     themeSlug: 'default-theme',
     columns: '4',
     cardStyle: '',
+    cardSurfaceStyle: () => ({}),
+    cardFrameClass: '',
     showBadges: true,
     showIndustryPills: true,
     enableSlider: false,

@@ -21,12 +21,15 @@
     />
     <div :class="['relative z-10', containerClass]">
       <div
-        class="rounded-[2.5rem] p-8 md:p-14 border-2 shadow-2xl relative overflow-hidden"
+        class="rounded-[2.5rem] p-8 md:p-14 border-2 shadow-2xl relative overflow-hidden transition-all"
         :class="[
           bannerAppearance.isDarkSurface
             ? 'bg-slate-950/60 border-white/20 backdrop-blur-md text-white'
             : 'bg-gradient-to-br from-primary-700/90 via-secondary-700/90 to-slate-900/95 border-primary-500/20 text-white',
+          cardVariantOverrideClass,
+          cardFrameClass,
         ]"
+        :style="cardSurfaceStyle"
       >
         <PortalHeroPatternLayer
           :pattern="bannerAppearance.resolvedPattern"
@@ -130,6 +133,9 @@ const {
   bannerAppearance,
   showTrendingTags,
   isDirectHeroOverlay,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('hero-section', {
   heading_text: 'Work Where Your Ambition Thrives',
   subheading_text:

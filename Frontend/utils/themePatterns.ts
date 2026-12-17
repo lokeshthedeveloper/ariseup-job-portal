@@ -328,6 +328,7 @@ const buildDistinctSvgPattern = (
 
 export interface HomeBannerStyleInput {
   bannerImageUrl?: string | null;
+  bannerImageFit?: string | null;
   pattern?: string | null;
   themeSlug?: string;
   primaryColor?: string | null;
@@ -337,6 +338,7 @@ export interface HomeBannerStyleInput {
 
 export const buildHomeBannerAppearance = ({
   bannerImageUrl,
+  bannerImageFit,
   pattern,
   themeSlug = 'default-theme',
   primaryColor,
@@ -354,7 +356,7 @@ export const buildHomeBannerAppearance = ({
   const resolvedPattern =
     rawNormalized === 'auto' ? getDefaultPatternForTheme(themeSlug) : rawNormalized;
 
-  if (customBgColor && customBgColor.trim()) {
+  if (customBgColor && customBgColor.trim() && !(bannerImageUrl && bannerImageUrl.trim())) {
     const trimmed = customBgColor.trim();
     const detectedDark = isColorDark(trimmed);
     return {
@@ -369,11 +371,20 @@ export const buildHomeBannerAppearance = ({
   }
 
   if (bannerImageUrl && bannerImageUrl.trim()) {
+    const isContain = bannerImageFit === 'contain';
+    const baseBg =
+      customBgColor && customBgColor.trim()
+        ? customBgColor.trim()
+        : themeSlug === 'light-theme' || themeSlug === 'default-theme'
+          ? '#0f172a'
+          : '#020617';
     return {
       style: {
-        backgroundImage: `linear-gradient(105deg, rgba(15, 23, 42, 0.84) 0%, ${hexToRgba(primary, 0.52)} 55%, rgba(15, 23, 42, 0.72) 100%), url("${bannerImageUrl.trim()}")`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundColor: baseBg,
+        backgroundImage: `linear-gradient(105deg, rgba(15, 23, 42, ${isContain ? 0.55 : 0.84}) 0%, ${hexToRgba(primary, isContain ? 0.35 : 0.52)} 55%, rgba(15, 23, 42, ${isContain ? 0.55 : 0.72}) 100%), url("${bannerImageUrl.trim()}")`,
+        backgroundSize: isContain ? 'contain' : 'cover',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center center',
       },
       hasBannerImage: true,
       isDarkSurface: true,

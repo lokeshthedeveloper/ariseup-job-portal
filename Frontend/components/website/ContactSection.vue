@@ -41,6 +41,7 @@
         <div
           class="p-7 md:p-8 space-y-5"
           :class="[cardClass, formLayout === 'centered' ? '' : 'lg:col-span-7']"
+          :style="cardSurfaceStyle"
         >
           <div class="space-y-1">
             <h2 class="text-xl" :class="profile.headingClass">Send a Message</h2>
@@ -155,7 +156,7 @@
 
         <!-- Right Contact Links & Partner Employers Stack (Matching Screenshot 6) -->
         <div v-if="formLayout !== 'centered'" class="lg:col-span-5 space-y-5">
-          <div class="p-6 md:p-7 space-y-5" :class="cardClass">
+          <div class="p-6 md:p-7 space-y-5" :class="cardClass" :style="cardSurfaceStyle">
             <h2 class="text-xl" :class="profile.headingClass">Contact Links</h2>
 
             <div class="space-y-4 divide-y" :class="profile.dividerClass">
@@ -228,7 +229,12 @@
             </div>
           </div>
 
-          <div v-if="partnerCompanies.length > 0" class="p-6 space-y-3" :class="cardClass">
+          <div
+            v-if="partnerCompanies.length > 0"
+            class="p-6 space-y-3"
+            :class="cardClass"
+            :style="cardSurfaceStyle"
+          >
             <p class="text-xs font-bold uppercase tracking-wider" :class="profile.mutedTextClass">
               Hiring Partners on {{ company?.name || 'Portal' }}
             </p>
@@ -272,6 +278,7 @@ const {
   buttonStyle,
   profile,
   cardClass,
+  cardSurfaceStyle,
   buttonClass,
   containerClass,
   sectionFrameClass,

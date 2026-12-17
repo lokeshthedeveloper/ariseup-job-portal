@@ -92,6 +92,8 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group rounded-xl bg-slate-950/85 border border-slate-800 hover:border-primary-400 p-4 flex items-center justify-between gap-3 transition"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center gap-3 min-w-0">
             <span
@@ -117,6 +119,8 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group inline-flex items-center gap-3 rounded-full bg-white border border-sky-100 px-5 py-2.5 shadow-2xs hover:shadow-md hover:border-primary-300 transition"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <span class="w-2.5 h-2.5 rounded-full bg-primary-500 group-hover:scale-125 transition" />
           <span class="text-sm font-semibold text-slate-800 group-hover:text-primary-700">
@@ -140,6 +144,8 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group bg-white hover:bg-primary-50/40 p-5 flex items-center justify-between gap-4 border-l-4 border-l-transparent hover:border-l-primary-700 transition"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="min-w-0">
             <span class="block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
@@ -168,13 +174,15 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group p-5 transition-all flex flex-col justify-between gap-4 relative overflow-hidden"
-          :class="
+          :class="[
             idx < 2
               ? idx === 0
                 ? 'lg:col-span-6 rounded-[1.75rem] bg-gradient-to-br from-primary-600 to-secondary-600 text-white shadow-lg hover:-translate-y-0.5'
                 : 'lg:col-span-6 rounded-[1.75rem] bg-gradient-to-br from-slate-900 to-primary-800 text-white shadow-lg hover:-translate-y-0.5'
-              : 'lg:col-span-3 rounded-3xl bg-white border-2 border-primary-100 hover:border-primary-400 hover:-translate-y-0.5'
-          "
+              : 'lg:col-span-3 rounded-3xl bg-white border-2 border-primary-100 hover:border-primary-400 hover:-translate-y-0.5',
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center justify-between gap-2">
             <span
@@ -221,11 +229,13 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group border-4 border-slate-950 p-5 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition flex flex-col justify-between gap-4"
-          :class="
+          :class="[
             idx === 0
               ? 'bg-amber-300 text-slate-950 hover:bg-slate-950 hover:text-amber-300'
-              : 'bg-white text-slate-950 hover:bg-slate-950 hover:text-white'
-          "
+              : 'bg-white text-slate-950 hover:bg-slate-950 hover:text-white',
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-black uppercase tracking-widest opacity-60">
@@ -254,6 +264,8 @@
             :key="cat.id"
             :to="`/jobs?industry_id=${cat.id}`"
             class="group relative rounded-lg bg-white border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-primary-700 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4 overflow-hidden"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div
               class="absolute inset-x-0 top-0 h-0.5 bg-stone-200 group-hover:bg-primary-700 transition-colors"
@@ -356,6 +368,8 @@
             :key="cat.id"
             :to="`/jobs?industry_id=${cat.id}`"
             class="group flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 hover:bg-white border border-zinc-200/80 hover:border-zinc-950 px-4 py-3.5 transition"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div class="flex items-center gap-3 min-w-0">
               <span
@@ -384,6 +398,8 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group bg-white border border-slate-200 border-l-4 border-l-primary-600 rounded-r-xl p-5 shadow-xs hover:shadow-md flex items-center justify-between gap-4 transition"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="min-w-0">
             <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
@@ -409,7 +425,8 @@
           :key="cat.id"
           :to="`/jobs?industry_id=${cat.id}`"
           class="group p-5 transition-all flex flex-col justify-between gap-4"
-          :class="getCategoryCardClass(idx)"
+          :class="[getCategoryCardClass(idx), cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-start justify-between gap-3">
             <div
@@ -459,7 +476,8 @@
         :key="qf.to"
         :to="qf.to"
         class="p-4 flex items-center justify-between gap-2 transition"
-        :class="[cardClass, profile.cardHoverClass]"
+        :class="[cardClass, profile.cardHoverClass, cardFrameClass]"
+        :style="cardSurfaceStyle"
       >
         <span class="text-sm font-bold" :class="profile.headingClass">{{ qf.label }}</span>
         <span class="text-xs font-semibold text-primary-600">&rarr;</span>
@@ -482,6 +500,8 @@ const props = withDefaults(
     headingStyle?: Record<string, string>;
     subheadingStyle?: Record<string, string>;
     cardStyle?: string;
+    cardSurfaceStyle?: Record<string, string>;
+    cardFrameClass?: string;
     highlightFirstCard?: boolean;
     textAlignment?: '' | 'left' | 'center';
   }>(),
@@ -494,6 +514,8 @@ const props = withDefaults(
     headingStyle: () => ({}),
     subheadingStyle: () => ({}),
     cardStyle: '',
+    cardSurfaceStyle: () => ({}),
+    cardFrameClass: '',
     highlightFirstCard: true,
     textAlignment: '',
   },

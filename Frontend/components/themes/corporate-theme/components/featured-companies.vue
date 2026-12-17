@@ -35,6 +35,8 @@
         theme-slug="corporate-theme"
         :columns="columns || '4'"
         :card-style="cardStyle"
+        :card-surface-style="cardSurfaceStyle"
+        :card-frame-class="cardFrameClass"
         :show-badges="showBadges"
         :show-industry-pills="showIndustryPills"
         :enable-slider="enableSlider"
@@ -67,6 +69,8 @@ const {
   spacing,
   logoSizeTokens,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Approved Hiring Employers',
   subheading_text: 'Verified corporate entities and partner departments.',

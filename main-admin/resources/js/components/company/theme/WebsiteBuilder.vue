@@ -838,127 +838,24 @@
                   </div>
                 </div>
 
-                <!-- Structural Layout Dropdowns -->
-                <div
-                  v-if="selectedStyleControls.length > 0"
-                  class="pt-3 border-t border-slate-100 space-y-3"
-                >
-                  <span
-                    class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400"
-                  >
-                    Layout &amp; Structure
-                  </span>
-                  <div v-for="ctrl in selectedStyleControls" :key="ctrl.key" class="space-y-1">
-                    <label class="block text-xs font-bold text-slate-700">{{ ctrl.label }}</label>
-                    <select
-                      v-model="internalComponentSettings[selectedComponent.id][ctrl.key]"
-                      :disabled="!canEdit"
-                      class="w-full px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    >
-                      <option
-                        v-for="opt in ctrl.options"
-                        :key="String(opt.value)"
-                        :value="opt.value"
-                      >
-                        {{ opt.label }}
-                      </option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Color Overrides -->
-                <div class="pt-3 border-t border-slate-100 space-y-2.5">
-                  <span
-                    class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400"
-                  >
-                    Section Colors (Blank = Theme Auto)
-                  </span>
-
-                  <div class="grid grid-cols-2 gap-2.5">
-                    <div
-                      v-for="colorField in activeColorFields(selectedComponent.slug)"
-                      :key="colorField.key"
-                      class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1.5"
-                    >
-                      <div class="flex items-center justify-between gap-1">
-                        <label class="text-[11px] font-bold text-slate-700 truncate">
-                          {{ colorField.label }}
-                        </label>
-                        <button
-                          v-if="
-                            internalComponentSettings[selectedComponent.id][colorField.key] &&
-                            canEdit
-                          "
-                          type="button"
-                          class="border-0 bg-transparent text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer p-0"
-                          @click="
-                            internalComponentSettings[selectedComponent.id][colorField.key] = ''
-                          "
-                        >
-                          Clear
-                        </button>
-                      </div>
-                      <div class="flex items-center gap-1.5">
-                        <input
-                          v-model="internalComponentSettings[selectedComponent.id][colorField.key]"
-                          type="text"
-                          placeholder="Auto"
-                          :disabled="!canEdit"
-                          class="w-full px-2 py-1 text-[11px] font-mono bg-white border border-slate-300 rounded"
-                        />
-                        <div
-                          class="relative w-6 h-6 rounded border border-slate-300 shrink-0 overflow-hidden"
-                        >
-                          <input
-                            type="color"
-                            :disabled="!canEdit"
-                            :value="
-                              getColorPickerValue(
-                                internalComponentSettings[selectedComponent.id][colorField.key],
-                                colorField.fallback,
-                              )
-                            "
-                            class="absolute -top-2 -left-2 w-10 h-10 cursor-pointer border-0 p-0"
-                            @input="
-                              internalComponentSettings[selectedComponent.id][colorField.key] =
-                                $event.target.value
-                            "
-                          />
-                        </div>
-                      </div>
-                      <button
-                        v-if="
-                          selectedComponent.slug === 'header' &&
-                          colorField.key === 'bg_color' &&
-                          canEdit
-                        "
-                        type="button"
-                        class="w-full text-[10px] font-semibold py-0.5 rounded border transition cursor-pointer"
-                        :class="
-                          String(
-                            internalComponentSettings[selectedComponent.id][colorField.key] || '',
-                          )
-                            .trim()
-                            .toLowerCase() === 'transparent'
-                            ? 'bg-indigo-600 text-white border-indigo-600'
-                            : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'
-                        "
-                        @click="
-                          internalComponentSettings[selectedComponent.id][colorField.key] =
-                            String(
-                              internalComponentSettings[selectedComponent.id][colorField.key] || '',
-                            )
-                              .trim()
-                              .toLowerCase() === 'transparent'
-                              ? ''
-                              : 'transparent'
-                        "
-                      >
-                        Transparent (Hero Overlay)
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <ComponentStyleControls
+                  :component="selectedComponent"
+                  :settings="internalComponentSettings[selectedComponent.id]"
+                  :controls="selectedStyleControls"
+                  :color-fields="activeColorFields(selectedComponent.slug)"
+                  :get-color-picker-value="getColorPickerValue"
+                  :can-edit="canEdit"
+                  :section-image-upload-url="sectionImageUploadUrl"
+                  :uploading-image="uploadingSectionImageId === selectedComponent.id"
+                  :compact="true"
+                  @update-setting="
+                    (key, val) => {
+                      internalComponentSettings[selectedComponent.id][key] = val;
+                    }
+                  "
+                  @upload-image="onSectionImageSelected(selectedComponent.id, $event)"
+                  @clear-image="clearSectionImage(selectedComponent.id)"
+                />
               </div>
             </div>
           </template>
@@ -1074,11 +971,13 @@
                 :disabled="!canEdit"
                 class="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-                <option value="Inter">Inter</option>
-                <option value="Poppins">Poppins</option>
-                <option value="Roboto">Roboto</option>
-                <option value="Merriweather">Merriweather</option>
+                <option
+                  v-for="fontOpt in portalFontOptions"
+                  :key="fontOpt.value"
+                  :value="fontOpt.value"
+                >
+                  {{ fontOpt.label }}
+                </option>
               </select>
             </div>
 
@@ -1485,16 +1384,20 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import ComponentStyleControls from './ComponentStyleControls.vue';
 import {
   GLOBAL_CHROME_SLUGS,
   HOME_BANNER_PATTERNS,
   LOGO_SIZE_OPTIONS,
+  SECTION_FONT_FAMILY_OPTIONS,
   getComponentSchema,
   getStructuralControls,
   pageBuilderRoutes,
   pageMappingKeys,
 } from './themeSchemaConfig';
 import { THEME_BUILDER_PROPS, useThemeBuilderState } from './useThemeBuilderState';
+
+const portalFontOptions = SECTION_FONT_FAMILY_OPTIONS.filter((opt) => Boolean(opt.value));
 
 const props = defineProps({
   ...THEME_BUILDER_PROPS,
@@ -1578,6 +1481,9 @@ const {
   isDeletingBanner,
   onBannerSelected,
   deleteHomeBanner,
+  uploadingSectionImageId,
+  onSectionImageSelected,
+  clearSectionImage,
   isPending,
   isError,
   isSuccess,

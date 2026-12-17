@@ -29,6 +29,8 @@
           v-for="item in visiblePillars"
           :key="item.index"
           class="py-6 px-6 md:px-10 grid grid-cols-1 md:grid-cols-12 gap-4 items-baseline"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <div class="md:col-span-5 flex items-baseline gap-4">
             <span class="font-serif italic text-2xl font-bold text-primary-700 shrink-0">
@@ -65,6 +67,9 @@ const {
   spacing,
   isHeaderCentered,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Our Guiding Principles',
   subheading_text: 'Thoughtful matching anchored in transparency and mutual respect.',

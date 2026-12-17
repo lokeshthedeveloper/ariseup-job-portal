@@ -1,13 +1,21 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-white text-slate-800"
+    class="bg-white text-slate-800 relative overflow-hidden"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <SectionMediaSlot
+      v-if="sectionImageUrl && sectionImageSize === 'backdrop'"
+      variant="backdrop"
+      :src="sectionImageUrl"
+      size="cover"
+    />
+    <div :class="[containerClass, 'relative z-10']">
       <div
         class="max-w-4xl mx-auto bg-gradient-to-br from-sky-50 via-white to-rose-50/70 border border-sky-100 rounded-[2.5rem] p-8 md:p-14 text-center space-y-6 shadow-xs"
+        :class="[cardVariantOverrideClass, cardFrameClass]"
+        :style="cardSurfaceStyle"
       >
         <div class="inline-flex flex-wrap items-center justify-center gap-2">
           <span
@@ -52,11 +60,19 @@
           </NuxtLink>
         </div>
       </div>
+      <SectionMediaSlot
+        v-if="sectionImageUrl && sectionImageSize !== 'backdrop'"
+        variant="banner"
+        :src="sectionImageUrl"
+        :size="sectionImageSize"
+        :alt="headingText"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 import { computed } from 'vue';
 import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
@@ -74,6 +90,11 @@ const {
   buttonStyle,
   spacing,
   buttonStyleVariant,
+  sectionImageUrl,
+  sectionImageSize,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Ready When You Are',
   subheading_text: 'Set up your saved profile or invite your hiring team in minutes.',

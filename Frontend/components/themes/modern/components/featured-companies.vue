@@ -39,6 +39,8 @@
             theme-slug="modern"
             :columns="columns || '2'"
             :card-style="cardStyle"
+            :card-surface-style="cardSurfaceStyle"
+            :card-frame-class="cardFrameClass"
             :show-badges="showBadges"
             :show-industry-pills="showIndustryPills"
             :enable-slider="enableSlider"
@@ -73,6 +75,8 @@ const {
   spacing,
   logoSizeTokens,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers Hiring Now',
   subheading_text: 'Fast-growing product companies and enterprise teams.',

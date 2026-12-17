@@ -406,6 +406,7 @@
                   ? 'pb-6 border-b border-zinc-200'
                   : 'p-6 md:p-8 ' + cardClass
               "
+              :style="normalizedSlug === 'modern' ? {} : cardSurfaceStyle"
             >
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="flex items-center gap-4">
@@ -497,7 +498,11 @@
 
             <!-- Section Content Container (Unified Classic Broadsheet / Minimal Modern Stream / Carded Themes) -->
             <div :class="detailBodyWrapperClass">
-              <div class="space-y-2.5" :class="detailSectionBoxClass">
+              <div
+                class="space-y-2.5"
+                :class="[detailSectionBoxClass, cardFrameClass]"
+                :style="cardSurfaceStyle"
+              >
                 <h2 class="text-lg" :class="detailHeadingClass">Job Description</h2>
                 <div
                   class="text-sm leading-relaxed whitespace-pre-line"
@@ -507,7 +512,12 @@
                 </div>
               </div>
 
-              <div v-if="job.responsibilities" class="space-y-2.5" :class="detailSectionBoxClass">
+              <div
+                v-if="job.responsibilities"
+                class="space-y-2.5"
+                :class="[detailSectionBoxClass, cardFrameClass]"
+                :style="cardSurfaceStyle"
+              >
                 <h2 class="text-lg" :class="detailHeadingClass">Key Responsibilities</h2>
                 <div
                   class="text-sm leading-relaxed whitespace-pre-line"
@@ -517,7 +527,12 @@
                 </div>
               </div>
 
-              <div v-if="job.eligibility" class="space-y-2.5" :class="detailSectionBoxClass">
+              <div
+                v-if="job.eligibility"
+                class="space-y-2.5"
+                :class="[detailSectionBoxClass, cardFrameClass]"
+                :style="cardSurfaceStyle"
+              >
                 <h2 class="text-lg" :class="detailHeadingClass">Eligibility &amp; Requirements</h2>
                 <div
                   class="text-sm leading-relaxed whitespace-pre-line"
@@ -530,7 +545,8 @@
               <div
                 v-if="job.skills && job.skills.length > 0"
                 class="space-y-3"
-                :class="detailSectionBoxClass"
+                :class="[detailSectionBoxClass, cardFrameClass]"
+                :style="cardSurfaceStyle"
               >
                 <h3 class="text-base font-bold" :class="detailHeadingClass">Required Skills</h3>
                 <div class="flex flex-wrap gap-2">
@@ -548,7 +564,8 @@
               <div
                 v-if="job.benefits && job.benefits.length > 0"
                 class="space-y-3"
-                :class="detailSectionBoxClass"
+                :class="[detailSectionBoxClass, cardFrameClass]"
+                :style="cardSurfaceStyle"
               >
                 <h3 class="text-base font-bold" :class="detailHeadingClass">
                   Perks &amp; Benefits
@@ -567,7 +584,8 @@
               <div
                 v-if="job.screening_questions && job.screening_questions.length > 0"
                 class="space-y-3"
-                :class="detailSectionBoxClass"
+                :class="[detailSectionBoxClass, cardFrameClass]"
+                :style="cardSurfaceStyle"
               >
                 <h2 class="text-lg" :class="detailHeadingClass">
                   Screening Questions Asked Upon Application
@@ -597,7 +615,11 @@
             class="lg:col-span-4 space-y-6 lg:sticky lg:top-24"
             :class="sidebarOrderClass"
           >
-            <div class="p-6 space-y-4" :class="sidebarPanelClass">
+            <div
+              class="p-6 space-y-4"
+              :class="[sidebarPanelClass, cardFrameClass]"
+              :style="cardSurfaceStyle"
+            >
               <h3 class="text-lg" :class="detailHeadingClass">Interested in this role?</h3>
               <p class="text-xs" :class="profile.mutedTextClass">
                 {{ job.vacancies }} opening(s) &bull; {{ job.views_count }} views
@@ -739,7 +761,12 @@
               </p>
             </div>
 
-            <div v-if="job.employer" class="p-6 space-y-2" :class="sidebarPanelClass">
+            <div
+              v-if="job.employer"
+              class="p-6 space-y-2"
+              :class="[sidebarPanelClass, cardFrameClass]"
+              :style="cardSurfaceStyle"
+            >
               <h3 class="text-sm font-bold uppercase tracking-wider" :class="detailHeadingClass">
                 About {{ job.employer.company_name }}
               </h3>
@@ -802,6 +829,8 @@ const {
   themeSlug,
   profile,
   cardClass,
+  cardSurfaceStyle,
+  cardFrameClass,
   inputClass,
   selectClass,
   textareaClass,

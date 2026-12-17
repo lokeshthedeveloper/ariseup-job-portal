@@ -30,7 +30,10 @@
           :class="[
             getCardVariantClass(cardStyle, 'default-theme'),
             iconLayout === 'left' ? 'flex items-start gap-4' : '',
+            cardVariantOverrideClass,
+            cardFrameClass,
           ]"
+          :style="cardSurfaceStyle"
         >
           <div
             class="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 font-bold flex items-center justify-center shrink-0"
@@ -74,6 +77,9 @@ const {
   cardStyle,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Why Choose Us?',
   subheading_text: 'We provide a simplified, transparent, and direct job searching experience.',

@@ -76,6 +76,7 @@
               cardClass,
               plan.is_popular ? 'ring-2 ring-primary-600 shadow-lg' : profile.cardHoverClass,
             ]"
+            :style="cardSurfaceStyle"
           >
             <div class="space-y-5">
               <div class="flex items-center justify-between gap-2">
@@ -169,6 +170,7 @@ const {
   themeSlug,
   profile,
   cardClass,
+  cardSurfaceStyle,
   buttonClass,
   containerClass,
   sectionFrameClass,

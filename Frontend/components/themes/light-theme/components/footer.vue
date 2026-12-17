@@ -1,12 +1,14 @@
 <template>
   <footer
     v-if="isVisible"
-    class="border-t py-14"
-    :class="
+    class="border-t"
+    :class="[
       customBgIsDark
         ? 'bg-slate-950 border-slate-800 text-slate-300'
-        : 'bg-white border-slate-100 text-slate-600'
-    "
+        : 'bg-white border-slate-100 text-slate-600',
+      getSectionSpacingClass(spacing),
+      sectionFrameClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="containerClass">
@@ -86,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 import { computed } from 'vue';
 
 const {
@@ -101,6 +104,8 @@ const {
   showFooterLogo,
   showSocialLinks,
   logoSize,
+  sectionFrameClass,
+  spacing,
 } = useComponentSettings('footer', {
   heading_text: 'Company Portal',
   subheading_text: 'A calm, straightforward space for your next career step.',

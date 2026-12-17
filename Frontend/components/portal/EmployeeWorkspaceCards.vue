@@ -1,5 +1,10 @@
 <template>
-  <section v-if="mode === 'workspace'" class="p-6 space-y-6" :class="cardClass">
+  <section
+    v-if="mode === 'workspace'"
+    class="p-6 space-y-6"
+    :class="cardClass"
+    :style="cardSurfaceStyle"
+  >
     <!-- Panel 1: Main Career Applications, Interviews, Offers & Recommended Jobs -->
     <div
       class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b"
@@ -221,7 +226,12 @@
     </div>
   </section>
 
-  <section v-else-if="mode === 'identity'" class="p-6 space-y-5 h-fit" :class="cardClass">
+  <section
+    v-else-if="mode === 'identity'"
+    class="p-6 space-y-5 h-fit"
+    :class="cardClass"
+    :style="cardSurfaceStyle"
+  >
     <!-- Panel 2: Account Identity Card -->
     <div class="border-b pb-3" :class="profile.dividerClass">
       <p :class="profile.kickerClass">Portal Identity</p>
@@ -372,5 +382,6 @@ defineEmits<{
   logout: [];
 }>();
 
-const { profile, cardClass, buttonClass } = useResolvedSectionTheme('employee-dashboard');
+const { profile, cardClass, cardSurfaceStyle, buttonClass } =
+  useResolvedSectionTheme('employee-dashboard');
 </script>

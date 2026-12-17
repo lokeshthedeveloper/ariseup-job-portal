@@ -16,7 +16,12 @@ export function useResolvedSectionTheme(slug: string, defaults: ComponentDefault
   const profile = computed(() => getThemeProfile(themeSlug.value));
 
   const cardClass = computed(() =>
-    getCardVariantClass(componentSettings.cardStyle.value, themeSlug.value),
+    [
+      getCardVariantClass(componentSettings.cardStyle.value, themeSlug.value),
+      componentSettings.cardFrameClass.value,
+    ]
+      .filter(Boolean)
+      .join(' '),
   );
 
   const inputClass = computed(() =>

@@ -7,7 +7,7 @@
       getHeroPaddingClass(sectionHeight),
       sectionFrameClass,
     ]"
-    :style="isDirectHeroOverlay ? bannerAppearance.style : {}"
+    :style="isDirectHeroOverlay ? bannerAppearance.style : frameStyle"
   >
     <PortalHeroPatternLayer
       v-if="isDirectHeroOverlay"
@@ -22,7 +22,7 @@
     />
     <div :class="containerClass">
       <div
-        class="rounded-[2rem] p-8 md:p-12 lg:p-14 border shadow-xl shadow-zinc-200/40 relative overflow-hidden"
+        class="rounded-[2rem] p-8 md:p-12 lg:p-14 border shadow-xl shadow-zinc-200/40 relative overflow-hidden transition-all"
         :class="[
           bannerAppearance.isDarkSurface
             ? isDirectHeroOverlay
@@ -31,8 +31,14 @@
             : isDirectHeroOverlay
               ? 'bg-white/65 border-zinc-200/80 backdrop-blur-md text-zinc-900'
               : 'border-zinc-200/80 text-zinc-900',
+          cardVariantOverrideClass,
+          cardFrameClass,
         ]"
-        :style="isDirectHeroOverlay ? {} : bannerAppearance.style"
+        :style="
+          isDirectHeroOverlay
+            ? cardSurfaceStyle
+            : { ...bannerAppearance.surfaceStyle, ...cardSurfaceStyle }
+        "
       >
         <PortalHeroPatternLayer
           v-if="!isDirectHeroOverlay"
@@ -158,9 +164,13 @@ const {
   sectionFrameClass,
   sectionHeight,
   buttonStyleVariant,
+  frameStyle,
   bannerAppearance,
   showTrendingTags,
   isDirectHeroOverlay,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('hero-section', {
   heading_text: 'Faster Path to Your Next Role',
   subheading_text: 'Clean search, verified hiring teams, and transparent application tracking.',

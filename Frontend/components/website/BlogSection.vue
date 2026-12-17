@@ -78,6 +78,7 @@
             :to="`/blog/${post.slug}`"
             class="overflow-hidden flex flex-col justify-between group"
             :class="[cardClass, profile.cardHoverClass]"
+            :style="cardSurfaceStyle"
           >
             <div>
               <div class="h-48 overflow-hidden bg-current/5">
@@ -163,6 +164,7 @@ const {
   themeSlug,
   profile,
   cardClass,
+  cardSurfaceStyle,
   containerClass,
   sectionFrameClass,
   spacingClass,

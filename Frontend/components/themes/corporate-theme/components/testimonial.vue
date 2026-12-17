@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div
         class="border-b-2 border-slate-900 pb-5 mb-0 flex gap-4"
         :class="
@@ -42,9 +42,12 @@
           v-for="(item, idx) in testimonials"
           :key="item.name"
           class="bg-slate-50 border-t-4 border-t-slate-900 p-7 flex flex-col justify-between gap-6"
-          :class="
-            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
-          "
+          :class="[
+            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
+            cardVariantOverrideClass,
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
         >
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
@@ -92,6 +95,9 @@ const {
   layoutMode,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Verified Hiring Outcomes',
   subheading_text: 'Feedback from enterprise employers and placed professionals.',

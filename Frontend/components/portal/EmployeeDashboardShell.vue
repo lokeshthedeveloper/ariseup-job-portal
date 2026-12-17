@@ -1,7 +1,13 @@
 <template>
   <section
     v-if="isVisible"
-    :class="[profile.pageBgClass, 'py-6 md:py-8 min-h-[78vh]', profile.fontClass]"
+    :class="[
+      profile.pageBgClass,
+      dashboardSpacingClass,
+      sectionFrameClass,
+      'min-h-[78vh]',
+      profile.fontClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-6']">
@@ -10,6 +16,8 @@
         <div
           v-if="showHeaderCard"
           class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 p-6 md:p-7 text-white shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="space-y-1">
             <span
@@ -45,6 +53,8 @@
         <div
           v-if="showHeaderCard"
           class="bg-slate-950 text-white border-4 border-slate-950 p-6 md:p-7 shadow-[8px_8px_0px_0px_rgb(var(--color-primary-600))] flex flex-col lg:flex-row lg:items-end justify-between gap-4"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div>
             <span
@@ -80,6 +90,8 @@
         <div
           v-if="showHeaderCard"
           class="bg-white border border-slate-300 border-t-4 border-t-primary-700 rounded-xs p-6 flex flex-wrap items-center justify-between gap-4"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary-700">
@@ -112,6 +124,8 @@
         <div
           v-if="showHeaderCard"
           class="bg-white/85 backdrop-blur-xl border border-white ring-1 ring-slate-200/70 rounded-3xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="space-y-1">
             <span :class="profile.kickerClass">{{
@@ -144,6 +158,8 @@
           <div
             v-if="effectiveMode === 'obsidian-command'"
             class="relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 p-6 md:p-7 shadow-2xl"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div
               class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-primary-600/20 blur-3xl"
@@ -183,6 +199,8 @@
           <div
             v-else-if="effectiveMode === 'editorial-masthead'"
             class="bg-stone-900 text-stone-50 border-b-4 border-primary-700 rounded-md p-6 md:p-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div>
               <p class="text-xs font-serif italic text-primary-300">
@@ -209,6 +227,8 @@
           <div
             v-else-if="effectiveMode === 'compact-rail'"
             class="bg-white border border-zinc-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div class="space-y-0.5">
               <span :class="profile.kickerClass">{{
@@ -235,6 +255,8 @@
           <div
             v-else-if="effectiveMode === 'executive-dock'"
             class="bg-white border border-slate-200 border-l-4 border-l-primary-600 rounded-lg p-6 shadow-xs flex flex-wrap items-center justify-between gap-4"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div>
               <span :class="profile.kickerClass">{{
@@ -265,6 +287,8 @@
           <div
             v-else
             class="rounded-2xl bg-gradient-to-r from-primary-700 via-primary-800 to-secondary-800 p-6 sm:p-7 text-white shadow-lg flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
+            :class="cardFrameClass"
+            :style="cardSurfaceStyle"
           >
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
@@ -294,6 +318,7 @@
         <slot
           :profile="profile"
           :card-class="cardClass"
+          :card-surface-style="cardSurfaceStyle"
           :input-class="profile.inputClass"
           :select-class="profile.selectClass"
           :textarea-class="profile.textareaClass"
@@ -338,15 +363,19 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const {
+  settings,
   isVisible,
   headingText,
   subheadingText,
   containerStyle,
   containerClass,
+  sectionFrameClass,
   headingStyle,
   subheadingStyle,
   resolvedThemeSlug,
   cardStyle,
+  cardSurfaceStyle,
+  cardFrameClass,
   navStyle,
   sidebarPosition,
   isSectionShown,
@@ -359,11 +388,22 @@ const showHeaderCard = computed(
   () => props.showWelcomeCard && isSectionShown('show_header_card', true),
 );
 
+const dashboardSpacingClass = computed(() => {
+  const s = settings.value?.spacing;
+  if (s === 'compact') return 'py-3 md:py-4';
+  if (s === 'spacious') return 'py-14 md:py-20';
+  return 'py-6 md:py-8';
+});
+
 const effectiveSlug = computed(() =>
   normalizeThemeSlug(props.themeSlug || resolvedThemeSlug.value),
 );
 const profile = computed(() => getThemeProfile(effectiveSlug.value));
-const cardClass = computed(() => getCardVariantClass(cardStyle.value, effectiveSlug.value));
+const cardClass = computed(() =>
+  [getCardVariantClass(cardStyle.value, effectiveSlug.value), cardFrameClass.value]
+    .filter(Boolean)
+    .join(' '),
+);
 
 const effectiveMode = computed(() => {
   if (navStyle.value === 'tabs' || sidebarPosition.value === 'top') {

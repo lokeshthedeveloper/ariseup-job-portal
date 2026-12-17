@@ -30,9 +30,12 @@
           v-for="item in testimonials"
           :key="item.name"
           class="p-7 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-col justify-between gap-5"
-          :class="
-            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
-          "
+          :class="[
+            layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
+            cardVariantOverrideClass,
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
         >
           <RatingStars />
           <p class="text-slate-300 text-sm leading-relaxed" :style="subheadingStyle">
@@ -57,6 +60,8 @@
         <div
           v-if="leadQuote"
           class="lg:col-span-6 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-950 to-primary-950/50 border border-slate-800 p-8 md:p-10 flex flex-col justify-between gap-8"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
@@ -92,6 +97,8 @@
             v-for="item in secondaryQuotes"
             :key="item.name"
             class="flex-1 rounded-2xl bg-slate-950/80 border border-slate-800 p-6 flex flex-col sm:flex-row sm:items-start gap-4"
+            :class="[cardVariantOverrideClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <div
               class="w-11 h-11 rounded-xl bg-primary-500/15 border border-primary-500/30 text-primary-300 font-bold text-sm flex items-center justify-center shrink-0"
@@ -134,6 +141,9 @@ const {
   layoutMode,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Trusted by Builders & Recruiters',
   subheading_text: 'Feedback from teams and specialists hired through the platform.',

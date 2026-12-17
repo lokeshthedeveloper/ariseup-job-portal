@@ -95,6 +95,8 @@ Route::prefix('company')->name('company.')->group(function () {
             Route::delete('/theme/logo', [CompanyThemeController::class, 'deleteLogo'])->name('theme.logo.delete')->middleware('permission:theme_branding.edit,company');
             Route::post('/theme/banner', [CompanyThemeController::class, 'uploadHomeBanner'])->name('theme.banner')->middleware('permission:theme_branding.edit,company');
             Route::delete('/theme/banner', [CompanyThemeController::class, 'deleteHomeBanner'])->name('theme.banner.delete')->middleware('permission:theme_branding.edit,company');
+            Route::post('/theme/section-image', [CompanyThemeController::class, 'uploadSectionImage'])->name('theme.section-image')->middleware('permission:theme_branding.edit,company');
+            Route::delete('/theme/section-image', [CompanyThemeController::class, 'deleteSectionImage'])->name('theme.section-image.delete')->middleware('permission:theme_branding.edit,company');
         });
 
         // CMS Pages, Blogs, Pricing & Resume Writing Services

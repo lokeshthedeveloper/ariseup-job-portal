@@ -24,6 +24,8 @@
         theme-slug="creative"
         :columns="columns || '4'"
         :card-style="cardStyle"
+        :card-surface-style="cardSurfaceStyle"
+        :card-frame-class="cardFrameClass"
         :show-badges="showBadges"
         :show-industry-pills="showIndustryPills"
         :enable-slider="enableSlider"
@@ -65,6 +67,8 @@ const {
   spacing,
   logoSizeTokens,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers Hiring',
   subheading_text: 'Design studios, product engineering teams, and scaling ventures.',

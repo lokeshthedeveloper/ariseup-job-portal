@@ -63,6 +63,39 @@ export const STRUCTURAL_FIELD_KEYS = [
   'show_pulse',
   'show_team',
   'show_shortcuts',
+  'font_family',
+  'heading_font_size',
+  'heading_weight',
+  'body_font_size',
+  'border_width',
+  'border_style',
+  'border_color',
+  'border_radius',
+  'section_image',
+  'section_image_size',
+  'section_image_fit',
+  'card_layout',
+  'card_width',
+  'card_padding',
+  'card_shadow',
+  'card_bg_color',
+  'card_border_color',
+  'card_border_width',
+  'card_border_style',
+  'card_border_radius',
+];
+
+export const SECTION_FONT_FAMILY_OPTIONS = [
+  { value: '', label: 'Inherit Portal Font' },
+  { value: 'Plus Jakarta Sans', label: 'Plus Jakarta Sans' },
+  { value: 'Inter', label: 'Inter' },
+  { value: 'Poppins', label: 'Poppins' },
+  { value: 'Roboto', label: 'Roboto' },
+  { value: 'DM Sans', label: 'DM Sans' },
+  { value: 'Outfit', label: 'Outfit' },
+  { value: 'Merriweather', label: 'Merriweather (Serif)' },
+  { value: 'Playfair Display', label: 'Playfair Display (Serif)' },
+  { value: 'Lora', label: 'Lora (Serif)' },
 ];
 
 export const LOGO_SIZE_OPTIONS = [
@@ -220,6 +253,12 @@ export const componentFeatureSchemas = {
     has_subheading: true,
     has_button: true,
     has_secondary_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'Hero Banner Image Override',
+    section_image_hint:
+      'Optional section-specific hero background photo (overrides global home banner).',
     heading_label: 'Hero Headline',
     subheading_label: 'Hero Subtitle',
     button_label: 'Primary CTA Text',
@@ -230,6 +269,12 @@ export const componentFeatureSchemas = {
     has_subheading: true,
     has_button: true,
     has_secondary_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'Hero Banner Image Override',
+    section_image_hint:
+      'Optional section-specific hero background photo (overrides global home banner).',
     heading_label: 'Hero Headline',
     subheading_label: 'Hero Subtitle',
     button_label: 'Primary CTA Text',
@@ -240,6 +285,10 @@ export const componentFeatureSchemas = {
     has_subheading: true,
     has_button: false,
     has_search_inputs: false,
+    has_cards: true,
+    has_section_image: true,
+    section_image_label: 'Section Backdrop Image',
+    section_image_hint: 'Optional subtle backdrop image behind the categories section.',
     heading_label: 'Categories Heading Text',
     subheading_label: 'Categories Subtitle',
   },
@@ -247,6 +296,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: false,
+    has_cards: true,
     heading_label: 'Section Heading Text',
     subheading_label: 'Section Description Text',
   },
@@ -254,6 +304,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: false,
+    has_cards: true,
     heading_label: 'Testimonials Heading Text',
     subheading_label: 'Testimonials Subheading Text',
   },
@@ -262,6 +313,11 @@ export const componentFeatureSchemas = {
     has_subheading: true,
     has_button: true,
     has_secondary_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'CTA Visual / Backdrop Image',
+    section_image_hint: 'Optional image displayed beside the CTA block or as a subtle backdrop.',
     heading_label: 'Callout Title',
     subheading_label: 'Callout Description',
     button_label: 'Primary CTA Button Text',
@@ -271,6 +327,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: false,
+    has_cards: true,
     heading_label: 'Section Title',
     subheading_label: 'Section Subtitle',
   },
@@ -278,6 +335,11 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'Auth Workspace Showcase Image',
+    section_image_hint: 'Displayed in the side info panel when two-column layout is enabled.',
     heading_label: 'Candidate Login Heading',
     subheading_label: 'Candidate Login Subtitle',
     button_label: 'Sign In Button Text',
@@ -286,6 +348,11 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'Auth Workspace Showcase Image',
+    section_image_hint: 'Displayed in the side info panel when two-column layout is enabled.',
     heading_label: 'Candidate Registration Heading',
     subheading_label: 'Candidate Registration Subtitle',
     button_label: 'Create Account Button Text',
@@ -294,6 +361,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: false,
+    has_cards: true,
     heading_label: 'Dashboard Header Title',
     subheading_label: 'Dashboard Header Subtitle',
   },
@@ -301,6 +369,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
     heading_label: 'Jobs Directory Heading',
     subheading_label: 'Jobs Directory Subtitle',
     button_label: 'Search Submit Text',
@@ -309,12 +378,15 @@ export const componentFeatureSchemas = {
     has_heading: false,
     has_subheading: false,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
     button_label: 'Apply Action Button Text',
   },
   'company-listings': {
     has_heading: true,
     has_subheading: true,
     has_button: false,
+    has_cards: true,
     heading_label: 'Company Directory Heading',
     subheading_label: 'Company Directory Subtitle',
   },
@@ -322,12 +394,18 @@ export const componentFeatureSchemas = {
     has_heading: false,
     has_subheading: false,
     has_button: true,
+    has_cards: true,
     button_label: 'Resume Download Button',
   },
   'employer-login': {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'Employer Portal Showcase Image',
+    section_image_hint: 'Displayed in the side portal info panel when split layout is active.',
     heading_label: 'Employer Login Heading',
     subheading_label: 'Employer Login Subtitle',
     button_label: 'Employer Sign In Button',
@@ -336,6 +414,11 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'Employer Onboarding Image',
+    section_image_hint: 'Displayed in the side portal info panel when split layout is active.',
     heading_label: 'Employer Registration Heading',
     subheading_label: 'Employer Registration Subtitle',
     button_label: 'Employer Register Button',
@@ -344,12 +427,14 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: false,
     has_button: false,
+    has_cards: true,
     heading_label: 'Employer Workspace Label',
   },
   'pricing-section': {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
     heading_label: 'Pricing Page Heading',
     subheading_label: 'Pricing Page Subtitle',
     button_label: 'Plan Select Button Text',
@@ -358,6 +443,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: false,
+    has_cards: true,
     heading_label: 'Blog Index Heading',
     subheading_label: 'Blog Index Subtitle',
   },
@@ -365,6 +451,11 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
+    has_section_image: true,
+    section_image_label: 'About Feature Image Override',
+    section_image_hint: 'Optional photo shown in the About page visual column.',
     heading_label: 'About Page Heading',
     subheading_label: 'About Page Subtitle',
     button_label: 'About Primary CTA',
@@ -373,6 +464,8 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
+    has_showcase_card: true,
     heading_label: 'Contact Page Heading',
     subheading_label: 'Contact Page Subtitle',
     button_label: 'Submit Form Button Text',
@@ -381,6 +474,7 @@ export const componentFeatureSchemas = {
     has_heading: true,
     has_subheading: true,
     has_button: true,
+    has_cards: true,
     heading_label: 'Resume Services Heading',
     subheading_label: 'Resume Services Subtitle',
     button_label: 'Order Package Button Text',
@@ -416,8 +510,9 @@ const CTRL_INPUT_STYLE = {
 
 const CTRL_CARD_STYLE = {
   key: 'card_style',
-  label: 'Card Appearance',
+  label: 'Card Surface Variant',
   type: 'select',
+  group: 'card',
   default: '',
   options: [
     { value: '', label: 'Theme Default' },
@@ -425,6 +520,112 @@ const CTRL_CARD_STYLE = {
     { value: 'bordered', label: 'Crisp Bordered' },
     { value: 'flat', label: 'Flat Subtle' },
     { value: 'glass', label: 'Translucent Glass' },
+  ],
+};
+
+const CTRL_CARD_LAYOUT = {
+  key: 'card_layout',
+  label: 'Card Layout Mode',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'framed', label: 'Centered Floating Card' },
+    { value: 'wide-card', label: 'Full-Span Card' },
+    { value: 'split-card', label: 'Split Two-Column Card' },
+    { value: 'open', label: 'Open Canvas (No Card)' },
+  ],
+};
+
+const CTRL_CARD_WIDTH = {
+  key: 'card_width',
+  label: 'Card Width Constraint',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'full', label: 'Full Container (100%)' },
+    { value: 'wide', label: 'Wide Card (1152px)' },
+    { value: 'medium', label: 'Focused Center (896px)' },
+    { value: 'compact', label: 'Compact Center (672px)' },
+  ],
+};
+
+const CTRL_CARD_PADDING = {
+  key: 'card_padding',
+  label: 'Card Inner Padding',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'compact', label: 'Compact' },
+    { value: 'standard', label: 'Standard' },
+    { value: 'spacious', label: 'Spacious' },
+  ],
+};
+
+const CTRL_CARD_SHADOW = {
+  key: 'card_shadow',
+  label: 'Card Elevation Shadow',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'none', label: 'None (Flat)' },
+    { value: 'sm', label: 'Subtle (SM)' },
+    { value: 'md', label: 'Balanced (MD)' },
+    { value: 'lg', label: 'Elevated (LG)' },
+    { value: 'xl', label: 'Deep Floating (XL)' },
+  ],
+};
+
+const CTRL_CARD_BORDER_WIDTH = {
+  key: 'card_border_width',
+  label: 'Card Border Width',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '0px', label: 'None (0px)' },
+    { value: '1px', label: 'Thin (1px)' },
+    { value: '2px', label: 'Medium (2px)' },
+    { value: '4px', label: 'Thick (4px)' },
+  ],
+};
+
+const CTRL_CARD_BORDER_STYLE = {
+  key: 'card_border_style',
+  label: 'Card Border Style',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'solid', label: 'Solid Line' },
+    { value: 'dashed', label: 'Dashed' },
+    { value: 'dotted', label: 'Dotted' },
+    { value: 'double', label: 'Double Line' },
+  ],
+};
+
+const CTRL_CARD_BORDER_RADIUS = {
+  key: 'card_border_radius',
+  label: 'Card Corner Radius',
+  type: 'select',
+  group: 'card',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '0px', label: 'Sharp (0px)' },
+    { value: '12px', label: 'Medium (12px)' },
+    { value: '20px', label: 'Rounded (20px)' },
+    { value: '32px', label: 'Soft XL (32px)' },
+    { value: '44px', label: 'Pill Card (44px)' },
   ],
 };
 
@@ -498,8 +699,159 @@ const CTRL_BANNER_PATTERN = {
   key: 'banner_pattern',
   label: 'Fallback Color Pattern',
   type: 'select',
+  group: 'media',
   default: 'auto',
   options: HOME_BANNER_PATTERNS.map((p) => ({ value: p.value, label: p.label })),
+};
+
+const CTRL_FONT_FAMILY = {
+  key: 'font_family',
+  label: 'Section Font Family',
+  type: 'select',
+  group: 'typography',
+  default: '',
+  options: SECTION_FONT_FAMILY_OPTIONS,
+};
+
+const CTRL_HEADING_FONT_SIZE = {
+  key: 'heading_font_size',
+  label: 'Heading Font Size',
+  type: 'select',
+  group: 'typography',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '18px', label: 'XS (18px)' },
+    { value: '22px', label: 'SM (22px)' },
+    { value: '26px', label: 'MD (26px)' },
+    { value: '30px', label: 'LG (30px)' },
+    { value: '36px', label: 'XL (36px)' },
+    { value: '44px', label: '2XL (44px)' },
+    { value: '52px', label: 'Display (52px)' },
+    { value: '64px', label: 'Hero (64px)' },
+  ],
+};
+
+const CTRL_HEADING_WEIGHT = {
+  key: 'heading_weight',
+  label: 'Heading Weight',
+  type: 'select',
+  group: 'typography',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '500', label: 'Medium (500)' },
+    { value: '600', label: 'Semibold (600)' },
+    { value: '700', label: 'Bold (700)' },
+    { value: '800', label: 'Extra Bold (800)' },
+    { value: '900', label: 'Black (900)' },
+  ],
+};
+
+const CTRL_BODY_FONT_SIZE = {
+  key: 'body_font_size',
+  label: 'Body / Subtitle Font Size',
+  type: 'select',
+  group: 'typography',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '12px', label: 'XS (12px)' },
+    { value: '13px', label: 'SM (13px)' },
+    { value: '14px', label: 'Standard (14px)' },
+    { value: '16px', label: 'Base (16px)' },
+    { value: '18px', label: 'Large (18px)' },
+    { value: '20px', label: 'Lead (20px)' },
+  ],
+};
+
+const CTRL_BORDER_WIDTH = {
+  key: 'border_width',
+  label: 'Border Width',
+  type: 'select',
+  group: 'border',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '0px', label: 'None (0px)' },
+    { value: '1px', label: 'Thin (1px)' },
+    { value: '2px', label: 'Medium (2px)' },
+    { value: '4px', label: 'Thick (4px)' },
+    { value: '6px', label: 'Heavy (6px)' },
+  ],
+};
+
+const CTRL_BORDER_STYLE = {
+  key: 'border_style',
+  label: 'Border Style',
+  type: 'select',
+  group: 'border',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: 'solid', label: 'Solid Line' },
+    { value: 'dashed', label: 'Dashed' },
+    { value: 'dotted', label: 'Dotted' },
+    { value: 'double', label: 'Double Line' },
+  ],
+};
+
+const CTRL_BORDER_RADIUS = {
+  key: 'border_radius',
+  label: 'Corner Radius',
+  type: 'select',
+  group: 'border',
+  default: '',
+  options: [
+    { value: '', label: 'Theme Default' },
+    { value: '0px', label: 'Sharp (0px)' },
+    { value: '8px', label: 'Subtle (8px)' },
+    { value: '16px', label: 'Rounded (16px)' },
+    { value: '24px', label: 'Soft (24px)' },
+    { value: '32px', label: 'Pill / Deep (32px)' },
+  ],
+};
+
+const CTRL_BANNER_IMAGE_SIZE = {
+  key: 'section_image_size',
+  label: 'Image Fit Mode',
+  type: 'select',
+  group: 'media',
+  default: '',
+  options: [
+    { value: '', label: 'Auto Cover' },
+    { value: 'cover', label: 'Cover Fill' },
+    { value: 'contain', label: 'Fit Inside (Contain)' },
+  ],
+};
+
+const CTRL_MEDIA_IMAGE_SIZE = {
+  key: 'section_image_size',
+  label: 'Image Display Size',
+  type: 'select',
+  group: 'media',
+  default: '',
+  options: [
+    { value: '', label: 'Auto' },
+    { value: 'sm', label: 'Small (160px)' },
+    { value: 'md', label: 'Medium (240px)' },
+    { value: 'lg', label: 'Large (340px)' },
+    { value: 'full', label: 'Full Frame' },
+  ],
+};
+
+const CTRL_CTA_IMAGE_SIZE = {
+  key: 'section_image_size',
+  label: 'Image Size & Placement',
+  type: 'select',
+  group: 'media',
+  default: '',
+  options: [
+    { value: '', label: 'Side Visual (Medium)' },
+    { value: 'sm', label: 'Side Visual (Small)' },
+    { value: 'lg', label: 'Side Visual (Large)' },
+    { value: 'backdrop', label: 'Full Section Backdrop' },
+  ],
 };
 
 export const componentStructuralControls = {
@@ -578,6 +930,7 @@ export const componentStructuralControls = {
     },
     { key: 'show_footer_logo', label: 'Show Footer Logo', type: 'checkbox', default: true },
     CTRL_LOGO_SIZE,
+    CTRL_SPACING,
     { key: 'show_social_links', label: 'Show Social Icons', type: 'checkbox', default: true },
   ],
   sidebar: [
@@ -843,6 +1196,7 @@ export const componentStructuralControls = {
     CTRL_CARD_STYLE,
     CTRL_INPUT_STYLE,
     CTRL_BUTTON_STYLE,
+    CTRL_SPACING,
   ],
   'employee-dashboard': [
     CTRL_CONTENT_WIDTH,
@@ -880,6 +1234,7 @@ export const componentStructuralControls = {
       ],
     },
     CTRL_CARD_STYLE,
+    CTRL_SPACING,
     {
       key: 'show_header_card',
       label: 'Workspace Header Banner',
@@ -1039,6 +1394,7 @@ export const componentStructuralControls = {
       ],
     },
     CTRL_CARD_STYLE,
+    CTRL_SPACING,
     {
       key: 'show_header_card',
       label: 'Workspace Header Banner',
@@ -1194,14 +1550,60 @@ export const getComponentSchema = (slug) => {
 };
 
 export const getStructuralControls = (slug) => {
-  return (
-    componentStructuralControls[slug] || [
-      CTRL_CONTENT_WIDTH,
-      CTRL_TEXT_ALIGNMENT,
-      CTRL_CARD_STYLE,
-      CTRL_SPACING,
-    ]
-  );
+  const base = componentStructuralControls[slug] || [
+    CTRL_CONTENT_WIDTH,
+    CTRL_TEXT_ALIGNMENT,
+    CTRL_CARD_STYLE,
+    CTRL_SPACING,
+  ];
+  const schema = getComponentSchema(slug);
+  const resolved = [...base];
+  const existingKeys = new Set(resolved.map((c) => c.key));
+
+  const appendIfMissing = (ctrl) => {
+    if (!existingKeys.has(ctrl.key)) {
+      resolved.push(ctrl);
+      existingKeys.add(ctrl.key);
+    }
+  };
+
+  if (schema.has_section_image) {
+    if (slug === 'hero-section' || slug === 'hero' || slug === 'banner-with-search-job-form') {
+      appendIfMissing(CTRL_BANNER_IMAGE_SIZE);
+    } else if (slug === 'ready-to-get-started') {
+      appendIfMissing(CTRL_CTA_IMAGE_SIZE);
+    } else {
+      appendIfMissing(CTRL_MEDIA_IMAGE_SIZE);
+    }
+  }
+
+  appendIfMissing(CTRL_FONT_FAMILY);
+  if (schema.has_heading || slug === 'candidate-profile' || slug === 'job-details') {
+    appendIfMissing(CTRL_HEADING_FONT_SIZE);
+    appendIfMissing(CTRL_HEADING_WEIGHT);
+  }
+  if (slug !== 'navigation') {
+    appendIfMissing(CTRL_BODY_FONT_SIZE);
+  }
+
+  appendIfMissing(CTRL_BORDER_WIDTH);
+  appendIfMissing(CTRL_BORDER_STYLE);
+  appendIfMissing(CTRL_BORDER_RADIUS);
+
+  if (schema.has_cards) {
+    if (schema.has_showcase_card) {
+      appendIfMissing(CTRL_CARD_LAYOUT);
+      appendIfMissing(CTRL_CARD_WIDTH);
+    }
+    appendIfMissing(CTRL_CARD_STYLE);
+    appendIfMissing(CTRL_CARD_PADDING);
+    appendIfMissing(CTRL_CARD_SHADOW);
+    appendIfMissing(CTRL_CARD_BORDER_WIDTH);
+    appendIfMissing(CTRL_CARD_BORDER_STYLE);
+    appendIfMissing(CTRL_CARD_BORDER_RADIUS);
+  }
+
+  return resolved;
 };
 
 export const defaultComponentSettings = {
@@ -1359,6 +1761,25 @@ export function getDefaultSettings(slug) {
     button_bg_color: '',
     button_text_color: '',
     link_color: '',
+    border_color: '',
+    font_family: '',
+    heading_font_size: '',
+    heading_weight: '',
+    body_font_size: '',
+    border_width: '',
+    border_style: '',
+    border_radius: '',
+    card_layout: '',
+    card_width: '',
+    card_padding: '',
+    card_shadow: '',
+    card_bg_color: '',
+    card_border_color: '',
+    card_border_width: '',
+    card_border_style: '',
+    card_border_radius: '',
+    section_image: '',
+    section_image_size: '',
   };
 
   for (const ctrl of getStructuralControls(slug)) {

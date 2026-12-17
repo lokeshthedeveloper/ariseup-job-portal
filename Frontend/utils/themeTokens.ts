@@ -1043,28 +1043,59 @@ export function getCardVariantClass(
   return profile.cardClass;
 }
 
-export function getFontStylesheetUrl(fontFamily?: string | null): string {
-  const font = (fontFamily || 'Plus Jakarta Sans').trim();
+const FONT_GOOGLE_SPECS: Record<string, string> = {
+  'Plus Jakarta Sans': 'Plus Jakarta Sans:wght@400;500;600;700;800',
+  Inter: 'Inter:wght@400;500;600;700;800',
+  Poppins: 'Poppins:wght@400;500;600;700;800',
+  Roboto: 'Roboto:wght@400;500;700;900',
+  'DM Sans': 'DM Sans:wght@400;500;600;700;800',
+  Outfit: 'Outfit:wght@400;500;600;700;800',
+  Merriweather: 'Merriweather:ital,wght@0,400;0,700;1,400',
+  'Playfair Display': 'Playfair Display:ital,wght@0,600;0,700;1,600',
+  Lora: 'Lora:ital,wght@0,400;0,600;0,700;1,400',
+};
+
+const SERIF_FONT_SET = new Set(['Merriweather', 'Playfair Display', 'Lora']);
+
+export function resolveCssFontFamily(fontFamily?: string | null): string {
+  const clean = String(fontFamily || '')
+    .replace(/["\\;\n\r{}]/g, '')
+    .trim();
+  if (!clean) return '';
+  if (SERIF_FONT_SET.has(clean)) {
+    return `"${clean}", Georgia, Cambria, serif`;
+  }
+  return `"${clean}", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif`;
+}
+
+export function getFontStylesheetUrl(fontFamilies?: string | string[] | null): string {
+  const inputList = Array.isArray(fontFamilies)
+    ? fontFamilies
+    : fontFamilies
+      ? [fontFamilies]
+      : ['Plus Jakarta Sans'];
+
   const families = new Set<string>([
-    'Plus Jakarta Sans:wght@400;500;600;700;800',
-    'Inter:wght@400;500;600;700;800',
-    'Poppins:wght@400;500;600;700;800',
-    'Roboto:wght@400;500;700;900',
-    'Merriweather:ital,wght@0,400;0,700;1,400',
-    'Playfair Display:ital,wght@0,600;0,700;1,600',
+    FONT_GOOGLE_SPECS['Plus Jakarta Sans'],
+    FONT_GOOGLE_SPECS.Inter,
+    FONT_GOOGLE_SPECS.Poppins,
+    FONT_GOOGLE_SPECS.Roboto,
+    FONT_GOOGLE_SPECS['DM Sans'],
+    FONT_GOOGLE_SPECS.Outfit,
+    FONT_GOOGLE_SPECS.Merriweather,
+    FONT_GOOGLE_SPECS['Playfair Display'],
+    FONT_GOOGLE_SPECS.Lora,
   ]);
 
-  const knownKeys = new Set([
-    'Plus Jakarta Sans',
-    'Inter',
-    'Poppins',
-    'Roboto',
-    'Merriweather',
-    'Playfair Display',
-  ]);
-
-  if (!knownKeys.has(font) && font.length > 0 && font.length <= 60) {
-    families.add(`${encodeURIComponent(font).replace(/%20/g, '+')}:wght@400;500;600;700`);
+  for (const rawFont of inputList) {
+    const font = String(rawFont || '').trim();
+    if (!font) continue;
+    const knownSpec = FONT_GOOGLE_SPECS[font];
+    if (knownSpec) {
+      families.add(knownSpec);
+    } else if (font.length <= 60) {
+      families.add(`${encodeURIComponent(font).replace(/%20/g, '+')}:wght@400;500;600;700`);
+    }
   }
 
   const query = Array.from(families)
@@ -1072,6 +1103,27 @@ export function getFontStylesheetUrl(fontFamily?: string | null): string {
     .join('&');
 
   return `https://fonts.googleapis.com/css2?${query}&display=swap`;
+}
+
+export function getSectionImageClass(
+  size?: string | null,
+  variant: 'media' | 'auth' = 'media',
+): string {
+  if (size === 'sm')
+    return variant === 'auth'
+      ? 'h-32 sm:h-40 w-full object-cover'
+      : 'h-44 md:h-48 w-full object-cover';
+  if (size === 'md')
+    return variant === 'auth'
+      ? 'h-44 sm:h-52 w-full object-cover'
+      : 'h-56 md:h-64 w-full object-cover';
+  if (size === 'lg')
+    return variant === 'auth'
+      ? 'h-60 sm:h-72 w-full object-cover'
+      : 'h-72 md:h-96 w-full object-cover';
+  if (size === 'full') return 'w-full h-auto max-h-[34rem] object-cover';
+  if (size === 'contain') return 'w-full max-h-80 object-contain';
+  return variant === 'auth' ? 'h-44 sm:h-52 w-full object-cover' : 'w-full max-h-80 object-cover';
 }
 
 export function getHeaderPaddingClass(height?: string | null): string {

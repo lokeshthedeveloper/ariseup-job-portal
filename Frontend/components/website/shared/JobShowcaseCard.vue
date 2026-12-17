@@ -3,6 +3,8 @@
     v-if="normalizedSlug === 'bold'"
     :to="`/jobs/${job.slug}`"
     class="group bg-white border-4 border-slate-950 rounded-none shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition flex flex-col justify-between overflow-hidden h-full"
+    :class="cardFrameClass"
+    :style="cardSurfaceStyle"
   >
     <!-- 1. BOLD THEME: Neo-brutalist black-bordered ticket card -->
     <div
@@ -95,7 +97,8 @@
     v-else-if="normalizedSlug === 'dark-theme'"
     :to="`/jobs/${job.slug}`"
     class="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-primary-400 hover:shadow-xl hover:shadow-primary-500/10 transition flex flex-col justify-between overflow-hidden h-full"
-    :class="explicitCardOverride"
+    :class="[explicitCardOverride, cardFrameClass]"
+    :style="cardSurfaceStyle"
   >
     <!-- 2. DARK THEME: Cyber-slate telemetry card with dark terminal header strip -->
     <div
@@ -193,7 +196,9 @@
         : 'border border-slate-300 border-t-4 border-t-primary-700 shadow-xs',
       explicitCardOverride,
       layout === 'compact' ? 'p-4' : 'p-5',
+      cardFrameClass,
     ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 3. CORPORATE THEME: Seamless requisition ledger cell -->
     <div class="space-y-3.5">
@@ -283,7 +288,9 @@
         : 'rounded-[1.75rem] bg-white border-2 border-primary-100 hover:border-primary-400 shadow-sm hover:shadow-xl hover:-translate-y-0.5',
       !featuredSpotlight && explicitCardOverride ? explicitCardOverride : '',
       !featuredSpotlight ? (layout === 'compact' ? 'p-4' : 'p-6') : '',
+      cardFrameClass,
     ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 4. CREATIVE THEME: Gradient Spotlight Banner OR Vibrant Bento Tile -->
     <div
@@ -425,11 +432,13 @@
     v-else-if="normalizedSlug === 'classic'"
     :to="`/jobs/${job.slug}`"
     class="group transition-all flex justify-between gap-4"
-    :class="
+    :class="[
       sheetRow
         ? 'p-5 md:px-7 bg-white hover:bg-stone-50/90 flex-col md:flex-row md:items-center'
-        : 'relative rounded-lg bg-white border border-stone-200 hover:border-primary-700 shadow-sm hover:shadow-md flex-col p-6 h-full'
-    "
+        : 'relative rounded-lg bg-white border border-stone-200 hover:border-primary-700 shadow-sm hover:shadow-md flex-col p-6 h-full',
+      cardFrameClass,
+    ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 5. CLASSIC THEME: Broadsheet Ledger Row (non-slider) OR Editorial Card (slider) -->
     <div class="flex items-start gap-4 min-w-0 flex-1">
@@ -502,7 +511,9 @@
     :class="[
       compactHorizontal ? 'flex-col md:flex-row md:items-center px-6 py-4' : 'flex-col p-6 h-full',
       explicitCardOverride,
+      cardFrameClass,
     ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 6. LIGHT THEME: Floating Pastel Horizontal Pill Strip (non-slider) OR Capsule Card (slider) -->
     <div class="flex items-center gap-4 min-w-0 flex-1">
@@ -576,7 +587,9 @@
     :class="[
       compactHorizontal ? 'flex-col sm:flex-row sm:items-center p-5' : 'flex-col p-5',
       explicitCardOverride,
+      cardFrameClass,
     ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 7. MODERN THEME: Crisp horizontal monochrome zinc strip inside 4/8 split or slider -->
     <div class="flex items-start gap-3.5 min-w-0 flex-1">
@@ -661,7 +674,9 @@
     :class="[
       compactHorizontal ? 'flex-col md:flex-row md:items-center p-5' : 'flex-col p-5',
       explicitCardOverride,
+      cardFrameClass,
     ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 8. PROFESSIONAL THEME: Executive left-accented horizontal dossier row / card -->
     <div class="flex items-start gap-3.5 min-w-0 flex-1">
@@ -734,7 +749,9 @@
         ? 'flex-col md:flex-row md:items-center p-5 sm:p-6'
         : 'flex-col p-5 sm:p-6',
       explicitCardOverride,
+      cardFrameClass,
     ]"
+    :style="cardSurfaceStyle"
   >
     <!-- 9. DEFAULT THEME: Signature Jobtex card (switches cleanly to horizontal spotlight when 1 item) -->
     <div class="flex items-start gap-3.5 min-w-0 flex-1">
@@ -843,6 +860,8 @@ const props = withDefaults(
     themeSlug?: string;
     layout?: 'grid' | 'list' | 'compact' | string;
     cardStyle?: string;
+    cardSurfaceStyle?: Record<string, string>;
+    cardFrameClass?: string;
     showBadges?: boolean;
     featuredSpotlight?: boolean;
     matrixCell?: boolean;
@@ -854,6 +873,8 @@ const props = withDefaults(
     themeSlug: 'default-theme',
     layout: 'grid',
     cardStyle: '',
+    cardSurfaceStyle: () => ({}),
+    cardFrameClass: '',
     showBadges: true,
     featuredSpotlight: false,
     matrixCell: false,

@@ -25,6 +25,8 @@
         <div
           v-if="leadPillar"
           class="lg:col-span-5 rounded-[2rem] bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 text-white p-8 flex flex-col justify-between gap-6 shadow-xl"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <div
             class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-xs text-white font-extrabold flex items-center justify-center"
@@ -48,11 +50,14 @@
             v-for="item in secondaryPillars"
             :key="item.index"
             class="p-6 flex items-start gap-5 transition"
-            :class="
+            :class="[
               cardStyle && cardStyle !== 'auto'
                 ? getCardVariantClass(cardStyle, 'creative')
-                : 'rounded-[1.75rem] border-2 border-primary-100 bg-gradient-to-r from-primary-50/40 via-white to-secondary-50/40 hover:border-secondary-300 hover:shadow-lg'
-            "
+                : 'rounded-[1.75rem] border-2 border-primary-100 bg-gradient-to-r from-primary-50/40 via-white to-secondary-50/40 hover:border-secondary-300 hover:shadow-lg',
+              cardVariantOverrideClass,
+              cardFrameClass,
+            ]"
+            :style="cardSurfaceStyle"
           >
             <div
               class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-600 to-secondary-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-md"
@@ -92,6 +97,9 @@ const {
   cardStyle,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Built to Stand Out',
   subheading_text: 'Expressive candidate profiles paired with responsive recruiter pipelines.',

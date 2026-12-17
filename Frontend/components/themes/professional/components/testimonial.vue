@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div
           class="lg:col-span-4 bg-slate-900 text-white rounded-lg border-t-4 border-t-primary-500 p-8 shadow-md space-y-4"
@@ -34,9 +34,12 @@
             v-for="item in testimonials"
             :key="item.name"
             class="bg-white border border-slate-200 border-l-4 border-l-primary-600 rounded-r-lg p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5"
-            :class="
-              layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : ''
-            "
+            :class="[
+              layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
+              cardVariantOverrideClass,
+              cardFrameClass,
+            ]"
+            :style="cardSurfaceStyle"
           >
             <div class="space-y-2 flex-1">
               <RatingStars />
@@ -80,6 +83,9 @@ const {
   layoutMode,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Client & Candidate Endorsements',
   subheading_text: 'Proven satisfaction across executive placements and direct hiring.',

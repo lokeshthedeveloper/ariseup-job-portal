@@ -511,6 +511,63 @@ class CompanyThemeController extends Controller
         ]);
     }
 
+    public function uploadSectionImage(Request $request)
+    {
+        $company = CompanyPortalContext::company();
+        if (! $company) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:4096'],
+            'old_path' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $sectionPrefix = 'tenants/'.$company->id.'/sections/';
+        $oldPath = (string) $request->input('old_path', '');
+        if ($oldPath !== '') {
+            $normalizedOld = ltrim(preg_replace('/^\/?storage\//', '', trim($oldPath)) ?? '', '/');
+            if (str_starts_with($normalizedOld, $sectionPrefix) && ! str_contains($normalizedOld, '..')) {
+                Storage::disk('public')->delete($normalizedOld);
+            }
+        }
+
+        $path = $request->file('image')->store('tenants/'.$company->id.'/sections', 'public');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Section image uploaded successfully.',
+            'section_image_url' => MediaUrl::url($path),
+            'storage_path' => $path,
+        ]);
+    }
+
+    public function deleteSectionImage(Request $request)
+    {
+        $company = CompanyPortalContext::company();
+        if (! $company) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'path' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $sectionPrefix = 'tenants/'.$company->id.'/sections/';
+        $rawPath = (string) $request->input('path', '');
+        if ($rawPath !== '') {
+            $normalized = ltrim(preg_replace('/^\/?storage\//', '', trim($rawPath)) ?? '', '/');
+            if (str_starts_with($normalized, $sectionPrefix) && ! str_contains($normalized, '..')) {
+                Storage::disk('public')->delete($normalized);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Section image removed.',
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -557,6 +614,26 @@ class CompanyThemeController extends Controller
             'button_bg_color',
             'button_text_color',
             'link_color',
+            'border_color',
+            'font_family',
+            'heading_font_size',
+            'heading_weight',
+            'body_font_size',
+            'border_width',
+            'border_style',
+            'border_radius',
+            'card_layout',
+            'card_width',
+            'card_padding',
+            'card_shadow',
+            'card_bg_color',
+            'card_border_color',
+            'card_border_width',
+            'card_border_style',
+            'card_border_radius',
+            'section_image',
+            'section_image_size',
+            'section_image_fit',
             'logo_alignment',
             'header_height',
             'nav_position',
@@ -676,8 +753,69 @@ class CompanyThemeController extends Controller
                 $clean[$key] = filter_var($val, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $val;
             } elseif (is_string($val)) {
                 $trimmed = mb_substr(trim($val), 0, 500);
-                if ($key === 'bg_color' && strtolower($trimmed) === 'transparent') {
+                if (in_array($key, ['bg_color', 'border_color', 'card_bg_color', 'card_border_color'], true) && strtolower($trimmed) === 'transparent') {
                     $clean[$key] = 'transparent';
+                } elseif ($key === 'font_family') {
+                    $safeFont = trim((string) preg_replace('/[^a-zA-Z0-9\s\-]/', '', $trimmed));
+                    $clean[$key] = mb_substr($safeFont, 0, 100);
+                } elseif (in_array($key, ['heading_font_size', 'body_font_size'], true)) {
+                    $clean[$key] = preg_match('/^\d{1,3}(\.\d+)?(px|rem|em)$/i', $trimmed)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'heading_weight') {
+                    $clean[$key] = in_array($trimmed, ['400', '500', '600', '700', '800', '900'], true)
+                        ? $trimmed
+                        : '';
+                } elseif (in_array($key, ['border_width', 'card_border_width'], true)) {
+                    if ($trimmed === '') {
+                        $clean[$key] = '';
+                    } elseif (preg_match('/^(\d{1,2})(px)?$/i', $trimmed, $m)) {
+                        $clean[$key] = min(24, (int) $m[1]).'px';
+                    } else {
+                        $clean[$key] = '';
+                    }
+                } elseif (in_array($key, ['border_style', 'card_border_style'], true)) {
+                    $clean[$key] = in_array(strtolower($trimmed), ['solid', 'dashed', 'dotted', 'double', 'none'], true)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif (in_array($key, ['border_radius', 'card_border_radius'], true)) {
+                    $clean[$key] = preg_match('/^\d{1,3}px$/i', $trimmed)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'card_shadow') {
+                    $clean[$key] = in_array(strtolower($trimmed), ['none', 'sm', 'md', 'lg', 'xl'], true)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'card_padding') {
+                    $clean[$key] = in_array(strtolower($trimmed), ['compact', 'standard', 'spacious'], true)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'card_width') {
+                    $clean[$key] = in_array(strtolower($trimmed), ['full', 'wide', 'medium', 'compact'], true)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'card_layout') {
+                    $clean[$key] = in_array(strtolower($trimmed), ['framed', 'wide-card', 'split-card', 'open'], true)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'section_image') {
+                    if (
+                        $trimmed === ''
+                        || preg_match('/^(javascript|data|vbscript):/i', $trimmed)
+                        || preg_match('/[<>"\'`;{}]/', $trimmed)
+                    ) {
+                        $clean[$key] = '';
+                    } else {
+                        $clean[$key] = $trimmed;
+                    }
+                } elseif ($key === 'section_image_size') {
+                    $clean[$key] = in_array(strtolower($trimmed), ['sm', 'md', 'lg', 'full', 'cover', 'contain', 'backdrop'], true)
+                        ? strtolower($trimmed)
+                        : '';
+                } elseif ($key === 'section_image_fit') {
+                    $clean[$key] = in_array(strtolower($trimmed), ['cover', 'contain'], true)
+                        ? strtolower($trimmed)
+                        : '';
                 } else {
                     $clean[$key] = $trimmed;
                 }

@@ -1,12 +1,14 @@
 <template>
   <footer
     v-if="isVisible"
-    class="py-16 relative overflow-hidden"
-    :class="
+    class="relative overflow-hidden"
+    :class="[
       customBgIsLight
         ? 'bg-gradient-to-br from-primary-50 via-white to-secondary-50 text-slate-800'
-        : 'bg-gradient-to-br from-slate-900 via-primary-950 to-slate-950 text-slate-200'
-    "
+        : 'bg-gradient-to-br from-slate-900 via-primary-950 to-slate-950 text-slate-200',
+      getSectionSpacingClass(spacing),
+      sectionFrameClass,
+    ]"
     :style="containerStyle"
   >
     <div
@@ -154,6 +156,7 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 const {
   isVisible,
   headingText,
@@ -168,6 +171,8 @@ const {
   showFooterLogo,
   showSocialLinks,
   logoSize,
+  sectionFrameClass,
+  spacing,
 } = useComponentSettings('footer', {
   heading_text: 'Creative Portal',
   subheading_text: 'Where inventive talent meets visionary teams.',

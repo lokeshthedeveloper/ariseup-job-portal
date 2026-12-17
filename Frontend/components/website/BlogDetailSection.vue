@@ -50,7 +50,9 @@
             <h1 class="text-2xl font-extrabold text-zinc-950 leading-tight" :style="headingStyle">
               {{ post.title }}
             </h1>
-            <p v-if="post.excerpt" class="text-sm text-zinc-600">{{ post.excerpt }}</p>
+            <p v-if="post.excerpt" class="text-sm text-zinc-600" :style="subheadingStyle">
+              {{ post.excerpt }}
+            </p>
             <div class="pt-4 border-t border-zinc-200 text-xs text-zinc-500 space-y-1">
               <p class="font-bold text-zinc-800">By {{ post.author_name }}</p>
               <p v-if="post.published_at">{{ formattedDate }}</p>
@@ -203,7 +205,12 @@
         </article>
 
         <!-- REMAINING 5 THEMES: Tailored Shell Frames -->
-        <article v-else class="overflow-hidden" :class="articleShellClass">
+        <article
+          v-else
+          class="overflow-hidden"
+          :class="[articleShellClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
+        >
           <img
             v-if="post.featured_image"
             :src="post.featured_image"
@@ -292,6 +299,8 @@ const {
   themeSlug,
   profile,
   cardClass,
+  cardSurfaceStyle,
+  cardFrameClass,
   containerClass,
   sectionFrameClass,
   spacingClass,

@@ -18,8 +18,14 @@
     <div :class="['relative z-10', containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div
-          class="lg:col-span-8 bg-white/95 backdrop-blur-sm border border-slate-300 border-t-4 border-t-primary-700 p-8 md:p-10 flex flex-col justify-between space-y-6"
-          :class="isHeaderCentered(false) ? 'text-center' : 'text-left'"
+          class="bg-white/95 backdrop-blur-sm border border-slate-300 border-t-4 border-t-primary-700 p-8 md:p-10 flex flex-col justify-between space-y-6 transition-all"
+          :class="[
+            cardLayout === 'wide-card' || cardWidth === 'full' ? 'lg:col-span-12' : 'lg:col-span-8',
+            isHeaderCentered(false) ? 'text-center' : 'text-left',
+            cardVariantOverrideClass,
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
         >
           <div class="space-y-4">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-primary-700">
@@ -122,6 +128,11 @@ const {
   showTrendingTags,
   showSecondaryCta,
   isDirectHeroOverlay,
+  cardLayout,
+  cardWidth,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('hero-section', {
   heading_text: 'Enterprise Talent Acquisition Without Friction',
   subheading_text:

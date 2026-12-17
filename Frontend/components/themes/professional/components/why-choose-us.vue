@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div
           class="lg:col-span-4 bg-slate-900 text-white rounded-lg p-8 border-t-4 border-t-primary-500 shadow-lg space-y-4"
@@ -27,6 +27,8 @@
             v-for="item in visiblePillars"
             :key="item.index"
             class="bg-white border border-slate-200 border-l-4 border-l-primary-600 rounded-lg p-6 shadow-xs hover:shadow-md transition flex items-start gap-4"
+            :class="[cardVariantOverrideClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <span
               class="w-10 h-10 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0"
@@ -65,6 +67,9 @@ const {
   iconLayout,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Precision Talent Acquisition',
   subheading_text: 'Designed for accountability, compliance, and speed from shortlist to hire.',

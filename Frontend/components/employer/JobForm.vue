@@ -3,7 +3,11 @@
     <ThemeAlertBanner variant="error" :message="errorMessage" />
 
     <!-- Top Flotta Action Header -->
-    <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3" :class="cardClass">
+    <div
+      class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+      :class="cardClass"
+      :style="cardSurfaceStyle"
+    >
       <div class="min-w-0">
         <h2 class="text-base sm:text-lg truncate" :class="profile.headingClass">
           {{ form.title || 'New Job Requisition' }}
@@ -36,7 +40,7 @@
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
       <div class="xl:col-span-8 space-y-6">
         <!-- Section 1: Core Info -->
-        <div class="p-6 space-y-4" :class="cardClass">
+        <div class="p-6 space-y-4" :class="cardClass" :style="cardSurfaceStyle">
           <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
             1. Core Role &amp; Engagement Model
           </h3>
@@ -201,7 +205,7 @@
         </div>
 
         <!-- Section 2: Location -->
-        <div class="p-6 space-y-4" :class="cardClass">
+        <div class="p-6 space-y-4" :class="cardClass" :style="cardSurfaceStyle">
           <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
             2. Work Location
           </h3>
@@ -279,7 +283,7 @@
         </div>
 
         <!-- Section 3: Experience, Salary & Benefits -->
-        <div class="p-6 space-y-4" :class="cardClass">
+        <div class="p-6 space-y-4" :class="cardClass" :style="cardSurfaceStyle">
           <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
             3. Experience, Compensation &amp; Perks
           </h3>
@@ -398,7 +402,7 @@
         </div>
 
         <!-- Section 4: Qualifications, Role & Skills -->
-        <div class="p-6 space-y-4" :class="cardClass">
+        <div class="p-6 space-y-4" :class="cardClass" :style="cardSurfaceStyle">
           <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
             4. Category, Qualifications &amp; Skills
           </h3>
@@ -527,7 +531,7 @@
         </div>
 
         <!-- Section 5: Description, Direct Call & Screening Questions -->
-        <div class="p-6 space-y-5" :class="cardClass">
+        <div class="p-6 space-y-5" :class="cardClass" :style="cardSurfaceStyle">
           <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
             5. Job Description, Direct Call &amp; Screening
           </h3>
@@ -682,7 +686,7 @@
             : ''
         "
       >
-        <div class="p-6 space-y-4" :class="cardClass">
+        <div class="p-6 space-y-4" :class="cardClass" :style="cardSurfaceStyle">
           <h3 class="text-base border-b pb-3" :class="[profile.headingClass, profile.dividerClass]">
             Publishing Settings
           </h3>
@@ -788,8 +792,15 @@ import { onMounted, reactive, ref, watch } from 'vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
 import { portalFetch } from '~/utils/api';
 
-const { profile, cardClass, inputClass, selectClass, textareaClass, buttonClass } =
-  useResolvedSectionTheme('employer-dashboard');
+const {
+  profile,
+  cardClass,
+  cardSurfaceStyle,
+  inputClass,
+  selectClass,
+  textareaClass,
+  buttonClass,
+} = useResolvedSectionTheme('employer-dashboard');
 
 const props = defineProps({
   meta: {

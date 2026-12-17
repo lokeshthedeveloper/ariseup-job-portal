@@ -16,7 +16,12 @@
           <div class="h-28 bg-current opacity-10 rounded" />
         </div>
 
-        <div v-else-if="profile" class="overflow-hidden" :class="[cardClass, wrapperClasses]">
+        <div
+          v-else-if="profile"
+          class="overflow-hidden"
+          :class="[cardClass, wrapperClasses]"
+          :style="cardSurfaceStyle"
+        >
           <div class="p-8 border-b" :class="[themeProfile.dividerClass, headerClasses]">
             <div class="flex flex-wrap items-start justify-between gap-4">
               <div class="space-y-2">
@@ -295,6 +300,7 @@ const {
   themeSlug: resolvedThemeSlug,
   profile: themeProfile,
   cardClass,
+  cardSurfaceStyle,
   buttonClass,
   containerClass,
   sectionFrameClass,

@@ -26,21 +26,22 @@
         </p>
       </div>
 
-      <div class="p-8 space-y-6" :class="cardClass">
+      <div class="p-8 space-y-6" :class="cardClass" :style="cardSurfaceStyle">
         <div
           class="grid gap-8 items-start"
           :class="
-            cmsPage?.featured_image && (mediaPosition === 'left' || mediaPosition === 'right')
+            effectiveAboutImage && (mediaPosition === 'left' || mediaPosition === 'right')
               ? 'grid-cols-1 lg:grid-cols-12'
               : 'grid-cols-1'
           "
         >
           <img
-            v-if="cmsPage?.featured_image && mediaPosition !== 'none'"
-            :src="cmsPage.featured_image"
-            :alt="cmsPage.title"
-            class="w-full max-h-80 object-cover rounded-xl"
+            v-if="effectiveAboutImage && mediaPosition !== 'none'"
+            :src="effectiveAboutImage"
+            :alt="cmsPage?.title || company?.name || 'About image'"
+            class="rounded-xl border border-black/10"
             :class="[
+              getSectionImageClass(sectionImageSize, 'media'),
               mediaPosition === 'left' || mediaPosition === 'right' ? 'lg:col-span-5' : '',
               mediaPosition === 'right' ? 'lg:order-2' : '',
             ]"
@@ -48,7 +49,7 @@
 
           <div
             :class="[
-              cmsPage?.featured_image && (mediaPosition === 'left' || mediaPosition === 'right')
+              effectiveAboutImage && (mediaPosition === 'left' || mediaPosition === 'right')
                 ? 'lg:col-span-7'
                 : '',
             ]"
@@ -98,7 +99,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { getCurrentHostname, portalFetch } from '~/utils/api';
+import { getSectionImageClass } from '~/utils/themeTokens';
 
 const { company } = useThemeConfig();
 
@@ -111,8 +114,11 @@ const {
   headingStyle,
   subheadingStyle,
   buttonStyle,
+  sectionImageUrl,
+  sectionImageSize,
   profile,
   cardClass,
+  cardSurfaceStyle,
   buttonClass,
   containerClass,
   sectionFrameClass,
@@ -157,5 +163,9 @@ const { data: cmsPage, pending } = await useAsyncData<CmsPagePayload>(
       return emptyPage;
     }
   },
+);
+
+const effectiveAboutImage = computed(
+  () => sectionImageUrl.value || cmsPage.value?.featured_image || '',
 );
 </script>

@@ -73,6 +73,7 @@
           :key="emp.id"
           class="flex flex-col justify-between gap-4 transition-all"
           :class="companyDirectoryCardClass"
+          :style="cardSurfaceStyle"
         >
           <template v-if="normalizedSlug === 'light-theme'">
             <div class="flex flex-col items-center text-center justify-between gap-4 h-full">
@@ -195,6 +196,7 @@ const {
   themeSlug,
   profile,
   cardClass,
+  cardSurfaceStyle,
   containerClass,
   sectionFrameClass,
   spacingClass,

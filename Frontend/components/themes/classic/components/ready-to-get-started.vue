@@ -1,13 +1,23 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-stone-900 text-stone-100 border-y-4 border-primary-700"
+    class="bg-stone-900 text-stone-100 border-y-4 border-primary-700 relative overflow-hidden"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <SectionMediaSlot
+      v-if="sectionImageUrl && sectionImageSize === 'backdrop'"
+      variant="backdrop"
+      :src="sectionImageUrl"
+      size="cover"
+    />
+    <div :class="[containerClass, 'relative z-10']">
       <!-- Framed Editorial Proclamation Card -->
-      <div class="border border-stone-700 p-8 md:p-14 text-center max-w-4xl mx-auto space-y-6">
+      <div
+        class="border border-stone-700 p-8 md:p-14 text-center max-w-4xl mx-auto space-y-6"
+        :class="[cardVariantOverrideClass, cardFrameClass]"
+        :style="cardSurfaceStyle"
+      >
         <p class="text-xs italic text-primary-300">Invitation to the Portal</p>
         <h2 class="text-3xl md:text-4xl font-serif font-bold text-stone-50" :style="headingStyle">
           {{ headingText }}
@@ -37,11 +47,19 @@
           </NuxtLink>
         </div>
       </div>
+      <SectionMediaSlot
+        v-if="sectionImageUrl && sectionImageSize !== 'backdrop'"
+        variant="banner"
+        :src="sectionImageUrl"
+        :size="sectionImageSize"
+        :alt="headingText"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 import { computed } from 'vue';
 import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
@@ -59,6 +77,11 @@ const {
   buttonStyle,
   spacing,
   buttonStyleVariant,
+  sectionImageUrl,
+  sectionImageSize,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Begin Your Next Tenure',
   subheading_text: 'Join distinguished candidates and verified hiring institutions.',

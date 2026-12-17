@@ -46,6 +46,8 @@
         theme-slug="bold"
         :columns="columns || '4'"
         :card-style="cardStyle"
+        :card-surface-style="cardSurfaceStyle"
+        :card-frame-class="cardFrameClass"
         :show-badges="showBadges"
         :show-industry-pills="showIndustryPills"
         :enable-slider="enableSlider"
@@ -78,6 +80,8 @@ const {
   spacing,
   logoSizeTokens,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers',
   subheading_text: 'Organizations hiring directly through this portal.',

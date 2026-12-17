@@ -28,6 +28,8 @@ export const THEME_BUILDER_PROPS = {
   homeBannerPreviewUrl: { type: String, default: '' },
   homeBannerUploadUrl: { type: String, default: '' },
   homeBannerDeleteUrl: { type: String, default: '' },
+  sectionImageUploadUrl: { type: String, default: '' },
+  sectionImageDeleteUrl: { type: String, default: '' },
   previewBaseUrl: { type: String, default: 'http://localhost' },
   previewTokenUrl: { type: String, default: '' },
   companyHost: { type: String, default: 'localhost' },
@@ -132,6 +134,11 @@ export function useThemeBuilderState(props, options = {}) {
     }
     if (schema.has_link_color)
       fields.push({ key: 'link_color', label: 'Links', fallback: '#2563eb' });
+    fields.push({ key: 'border_color', label: 'Border', fallback: '#cbd5e1' });
+    if (schema.has_cards) {
+      fields.push({ key: 'card_bg_color', label: 'Card BG', fallback: '#ffffff' });
+      fields.push({ key: 'card_border_color', label: 'Card Border', fallback: '#e2e8f0' });
+    }
     return fields;
   };
 
@@ -691,6 +698,53 @@ export function useThemeBuilderState(props, options = {}) {
     if (event?.target) event.target.value = '';
   };
 
+  const uploadingSectionImageId = ref(null);
+
+  const onSectionImageSelected = async (componentId, event) => {
+    const file = event?.target?.files?.[0];
+    if (event?.target) event.target.value = '';
+    if (!file || !props.sectionImageUploadUrl || !props.canEdit) return;
+    if (!internalComponentSettings.value[componentId]) return;
+
+    uploadingSectionImageId.value = componentId;
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('component_id', String(componentId));
+      const existingPath = internalComponentSettings.value[componentId].section_image || '';
+      if (existingPath) {
+        formData.append('old_path', existingPath);
+      }
+      const response = await api.post(props.sectionImageUploadUrl, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (response?.data?.section_image_url) {
+        internalComponentSettings.value[componentId].section_image =
+          response.data.section_image_url;
+        faviconNotice.value = response.data.message || 'Section image updated cleanly.';
+      }
+    } catch (err) {
+      faviconNotice.value = err?.response?.data?.message || 'Failed to upload section image.';
+    } finally {
+      uploadingSectionImageId.value = null;
+    }
+  };
+
+  const clearSectionImage = async (componentId) => {
+    if (!props.canEdit || !internalComponentSettings.value[componentId]) return;
+    const current = internalComponentSettings.value[componentId].section_image || '';
+    internalComponentSettings.value[componentId].section_image = '';
+    if (current && props.sectionImageDeleteUrl) {
+      try {
+        await api.delete(props.sectionImageDeleteUrl, {
+          data: { path: current },
+        });
+      } catch {
+        // Non-blocking cleanup failure; local draft is already cleared
+      }
+    }
+  };
+
   const { isPending, isError, isSuccess, error, mutate, reset } = useMutation({
     mutationFn: async (payload) => {
       const response = await api.put(props.submitUrl, payload);
@@ -777,6 +831,9 @@ export function useThemeBuilderState(props, options = {}) {
     isDeletingBanner,
     onBannerSelected,
     deleteHomeBanner,
+    uploadingSectionImageId,
+    onSectionImageSelected,
+    clearSectionImage,
     isPending,
     isError,
     isSuccess,

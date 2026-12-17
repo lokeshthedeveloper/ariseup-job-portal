@@ -1,14 +1,22 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-white text-white"
+    class="bg-white text-white relative overflow-hidden"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <SectionMediaSlot
+      v-if="sectionImageUrl && sectionImageSize === 'backdrop'"
+      variant="backdrop"
+      :src="sectionImageUrl"
+      size="cover"
+    />
+    <div :class="[containerClass, 'relative z-10']">
       <!-- Sleek Horizontal App Dock Bar -->
       <div
         class="bg-zinc-950 rounded-3xl p-8 md:p-10 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        :class="[cardVariantOverrideClass, cardFrameClass]"
+        :style="cardSurfaceStyle"
       >
         <div class="space-y-2 max-w-xl">
           <span
@@ -44,11 +52,19 @@
           </NuxtLink>
         </div>
       </div>
+      <SectionMediaSlot
+        v-if="sectionImageUrl && sectionImageSize !== 'backdrop'"
+        variant="banner"
+        :src="sectionImageUrl"
+        :size="sectionImageSize"
+        :alt="headingText"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 import { computed } from 'vue';
 import { getButtonVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
@@ -66,6 +82,11 @@ const {
   buttonStyle,
   spacing,
   buttonStyleVariant,
+  sectionImageUrl,
+  sectionImageSize,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Ready to Move Faster?',
   subheading_text: 'Sign up once, apply seamlessly, or launch your team hiring workflow.',

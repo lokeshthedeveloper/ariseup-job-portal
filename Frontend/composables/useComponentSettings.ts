@@ -1,6 +1,7 @@
 import { computed } from 'vue';
 import { useThemeConfig } from './useThemeConfig';
 import type { ComponentSettings, SectionWidthPreset } from '~/types/theme';
+import { resolveStorageUrl } from '~/utils/api';
 import {
   buildHomeBannerAppearance,
   buildTransparentHeaderAppearance,
@@ -8,7 +9,12 @@ import {
   isColorDark,
   type LogoSize,
 } from '~/utils/themePatterns';
-import { getLayoutContainerClass, getSectionFrameClass } from '~/utils/themeTokens';
+import {
+  getCardVariantClass,
+  getLayoutContainerClass,
+  getSectionFrameClass,
+  resolveCssFontFamily,
+} from '~/utils/themeTokens';
 
 export interface ComponentDefaults {
   heading_text?: string;
@@ -145,6 +151,209 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const buttonBgColor = computed<string>(() => nonEmpty(rawSettings.value?.button_bg_color));
   const buttonTextColor = computed<string>(() => nonEmpty(rawSettings.value?.button_text_color));
   const linkColor = computed<string>(() => nonEmpty(rawSettings.value?.link_color));
+  const borderColor = computed<string>(() => nonEmpty(rawSettings.value?.border_color));
+  const borderWidth = computed<string>(() => nonEmpty(rawSettings.value?.border_width));
+  const borderStyle = computed<string>(() => nonEmpty(rawSettings.value?.border_style));
+  const borderRadius = computed<string>(() => nonEmpty(rawSettings.value?.border_radius));
+  const cardLayout = computed<'' | 'framed' | 'wide-card' | 'split-card' | 'open'>(
+    () => (nonEmpty(rawSettings.value?.card_layout) as any) || '',
+  );
+  const cardWidth = computed<'' | 'full' | 'wide' | 'medium' | 'compact'>(
+    () => (nonEmpty(rawSettings.value?.card_width) as any) || '',
+  );
+  const cardPadding = computed<'' | 'compact' | 'standard' | 'spacious'>(
+    () => (nonEmpty(rawSettings.value?.card_padding) as any) || '',
+  );
+  const cardShadow = computed<'' | 'none' | 'sm' | 'md' | 'lg' | 'xl'>(
+    () => (nonEmpty(rawSettings.value?.card_shadow) as any) || '',
+  );
+  const cardBgColor = computed<string>(() => nonEmpty(rawSettings.value?.card_bg_color));
+  const cardBorderColor = computed<string>(() => nonEmpty(rawSettings.value?.card_border_color));
+  const cardBorderWidth = computed<string>(() => nonEmpty(rawSettings.value?.card_border_width));
+  const cardBorderStyle = computed<string>(() => nonEmpty(rawSettings.value?.card_border_style));
+  const cardBorderRadius = computed<string>(() => nonEmpty(rawSettings.value?.card_border_radius));
+  const cardBgIsDark = computed<boolean | null>(() => {
+    if (!cardBgColor.value || cardBgColor.value.toLowerCase() === 'transparent') return null;
+    return isColorDark(cardBgColor.value);
+  });
+  const sectionFontFamily = computed<string>(() => nonEmpty(rawSettings.value?.font_family));
+  const resolvedFontStack = computed<string>(() => resolveCssFontFamily(sectionFontFamily.value));
+  const headingFontSize = computed<string>(() => nonEmpty(rawSettings.value?.heading_font_size));
+  const headingWeight = computed<string>(() => nonEmpty(rawSettings.value?.heading_weight));
+  const bodyFontSize = computed<string>(() => nonEmpty(rawSettings.value?.body_font_size));
+  const sectionImageRaw = computed<string>(() => nonEmpty(rawSettings.value?.section_image));
+  const sectionImageUrl = computed<string>(() => {
+    if (!sectionImageRaw.value) return '';
+    return resolveStorageUrl(sectionImageRaw.value) || sectionImageRaw.value;
+  });
+  const sectionImageSize = computed<string>(() => nonEmpty(rawSettings.value?.section_image_size));
+
+  const frameStyle = computed<Record<string, string>>(() => {
+    const style: Record<string, string> = {};
+    if (resolvedFontStack.value) {
+      style.fontFamily = resolvedFontStack.value;
+    }
+    if (bodyFontSize.value) {
+      style.fontSize = bodyFontSize.value;
+    }
+    if (borderWidth.value === '0px') {
+      style.borderWidth = '0px';
+      style.borderStyle = 'none';
+    } else if (borderWidth.value) {
+      style.borderWidth = borderWidth.value;
+      style.borderStyle = borderStyle.value || 'solid';
+    } else if (borderStyle.value === 'none') {
+      style.borderStyle = 'none';
+    } else if (borderStyle.value) {
+      style.borderStyle = borderStyle.value;
+      style.borderWidth = '1px';
+    }
+    if (borderColor.value) {
+      style.borderColor = borderColor.value;
+    }
+    if (borderRadius.value) {
+      style.borderRadius = borderRadius.value;
+      if (borderRadius.value !== '0px') {
+        style.overflow = 'hidden';
+      }
+    }
+    return style;
+  });
+
+  const hasCustomCardOverride = computed<boolean>(() =>
+    Boolean(
+      cardLayout.value ||
+      cardWidth.value ||
+      rawSettings.value?.card_style ||
+      cardPadding.value ||
+      cardShadow.value ||
+      cardBgColor.value ||
+      cardBorderColor.value ||
+      cardBorderWidth.value ||
+      cardBorderStyle.value ||
+      cardBorderRadius.value,
+    ),
+  );
+
+  const cardSurfaceStyle = computed<Record<string, string>>(() => {
+    if (cardLayout.value === 'open') return {};
+    const style: Record<string, string> = {};
+    if (cardBgColor.value) {
+      style.background = cardBgColor.value;
+      if (!cardBgColor.value.includes('gradient')) {
+        style.backgroundImage = 'none';
+      }
+      if (cardBgIsDark.value !== null && !textColor.value) {
+        style.color = cardBgIsDark.value ? '#f8fafc' : '#0f172a';
+      }
+    }
+    if (cardBorderWidth.value === '0px') {
+      style.borderWidth = '0px';
+      style.borderStyle = 'none';
+    } else if (cardBorderWidth.value) {
+      style.borderWidth = cardBorderWidth.value;
+      style.borderStyle = cardBorderStyle.value || 'solid';
+    } else if (cardBorderStyle.value === 'none') {
+      style.borderStyle = 'none';
+    } else if (cardBorderStyle.value) {
+      style.borderStyle = cardBorderStyle.value;
+      style.borderWidth = '1px';
+    }
+    if (cardBorderColor.value) {
+      style.borderColor = cardBorderColor.value;
+      if (!cardBorderWidth.value && !cardBorderStyle.value && cardLayout.value === 'framed') {
+        style.borderWidth = '1px';
+        style.borderStyle = 'solid';
+      }
+    }
+    if (cardBorderRadius.value) {
+      style.borderRadius = cardBorderRadius.value;
+      if (cardBorderRadius.value !== '0px') {
+        style.overflow = 'hidden';
+      }
+    }
+    if (cardShadow.value) {
+      const shadows: Record<string, string> = {
+        none: 'none',
+        sm: '0 1px 3px 0 rgba(15, 23, 42, 0.08)',
+        md: '0 6px 16px -2px rgba(15, 23, 42, 0.1), 0 2px 6px -2px rgba(15, 23, 42, 0.06)',
+        lg: '0 14px 32px -4px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.08)',
+        xl: '0 24px 50px -8px rgba(15, 23, 42, 0.22)',
+      };
+      if (shadows[cardShadow.value]) {
+        style.boxShadow = shadows[cardShadow.value];
+      }
+    }
+    return style;
+  });
+
+  const cardFrameClass = computed<string>(() => {
+    if (cardLayout.value === 'open') {
+      return '!bg-transparent !border-0 !shadow-none !backdrop-blur-none !p-0';
+    }
+    const classes: string[] = [];
+    if (cardPadding.value === 'compact') classes.push('!p-5 md:!p-6');
+    else if (cardPadding.value === 'standard') classes.push('!p-7 md:!p-10');
+    else if (cardPadding.value === 'spacious') classes.push('!p-10 md:!p-14');
+
+    if (cardWidth.value === 'full' || cardLayout.value === 'wide-card') {
+      classes.push('w-full max-w-none');
+    } else if (cardWidth.value === 'wide') {
+      classes.push('w-full max-w-6xl mx-auto');
+    } else if (cardWidth.value === 'medium') {
+      classes.push('w-full max-w-4xl mx-auto');
+    } else if (cardWidth.value === 'compact') {
+      classes.push('w-full max-w-2xl mx-auto');
+    }
+    return classes.join(' ');
+  });
+
+  const cardVariantOverrideClass = computed<string>(() => {
+    const raw = nonEmpty(rawSettings.value?.card_style);
+    if (!raw || cardLayout.value === 'open') return '';
+    return getCardVariantClass(raw, resolvedThemeSlug.value);
+  });
+
+  const getShowcaseCardClass = (isDarkSurface: boolean): string => {
+    if (cardLayout.value === 'open') {
+      return '!bg-transparent !border-0 !shadow-none !backdrop-blur-none !p-0';
+    }
+    if (!hasCustomCardOverride.value) return '';
+    const classes: string[] = ['relative overflow-hidden transition-all'];
+    if (cardVariantOverrideClass.value) {
+      classes.push(cardVariantOverrideClass.value);
+    } else if (!cardBgColor.value) {
+      classes.push(
+        isDarkSurface
+          ? 'rounded-[2rem] bg-slate-950/65 border border-white/15 backdrop-blur-md shadow-2xl'
+          : 'rounded-[2rem] bg-white/85 border border-slate-200/80 backdrop-blur-md shadow-xl text-slate-900',
+      );
+    } else {
+      classes.push('rounded-[2rem] border shadow-lg');
+    }
+    if (!cardPadding.value) {
+      classes.push('p-8 md:p-12');
+    }
+    if (cardFrameClass.value) {
+      classes.push(cardFrameClass.value);
+    }
+    return classes.join(' ');
+  };
+
+  const heroCardIsDark = computed<boolean>(() => {
+    if (cardLayout.value === 'open') return bannerAppearance.value.isDarkSurface;
+    if (cardBgIsDark.value !== null) return cardBgIsDark.value;
+    if (cardVariantOverrideClass.value) {
+      if (cardVariantOverrideClass.value.includes('bg-white')) return false;
+      if (
+        cardVariantOverrideClass.value.includes('bg-slate-9') ||
+        cardVariantOverrideClass.value.includes('bg-zinc-9')
+      ) {
+        return true;
+      }
+    }
+    return bannerAppearance.value.isDarkSurface;
+  });
 
   const isTransparentHeader = computed<boolean>(
     () => slug === 'header' && bgColor.value.toLowerCase() === 'transparent',
@@ -192,8 +401,13 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     const effectivePattern =
       heroPattern && heroPattern !== 'auto' ? heroPattern : homeBannerPattern.value || 'auto';
 
+    const heroBannerOverride = nonEmpty(heroSettings?.section_image);
+    const effectiveHeroBanner = heroBannerOverride
+      ? resolveStorageUrl(heroBannerOverride) || heroBannerOverride
+      : homeBannerImage.value;
+
     return buildTransparentHeaderAppearance({
-      bannerImageUrl: homeBannerImage.value,
+      bannerImageUrl: effectiveHeroBanner,
       pattern: effectivePattern,
       themeSlug: heroThemeSlug,
       primaryColor: primaryColor.value,
@@ -215,7 +429,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   });
 
   const containerStyle = computed(() => {
-    const style: Record<string, string> = {};
+    const style: Record<string, string> = { ...frameStyle.value };
     if (slug === 'header' && isDirectHeroOverlay.value && !isHeaderScrolled.value) {
       style.background = 'transparent';
       style.backgroundColor = 'transparent';
@@ -240,6 +454,9 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
   const headingStyle = computed(() => {
     const style: Record<string, string> = {};
     if (headingColor.value) style.color = headingColor.value;
+    if (resolvedFontStack.value) style.fontFamily = resolvedFontStack.value;
+    if (headingFontSize.value) style.fontSize = headingFontSize.value;
+    if (headingWeight.value) style.fontWeight = headingWeight.value;
     return style;
   });
 
@@ -250,12 +467,15 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     } else if (textColor.value) {
       style.color = textColor.value;
     }
+    if (resolvedFontStack.value) style.fontFamily = resolvedFontStack.value;
+    if (bodyFontSize.value) style.fontSize = bodyFontSize.value;
     return style;
   });
 
   const linkStyle = computed(() => {
     const style: Record<string, string> = {};
     if (linkColor.value) style.color = linkColor.value;
+    if (bodyFontSize.value) style.fontSize = bodyFontSize.value;
     return style;
   });
 
@@ -404,16 +624,26 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     if (raw && raw !== 'auto') return raw;
     return homeBannerPattern.value || 'auto';
   });
-  const bannerAppearance = computed(() =>
-    buildHomeBannerAppearance({
-      bannerImageUrl: homeBannerImage.value,
+  const bannerAppearance = computed(() => {
+    const base = buildHomeBannerAppearance({
+      bannerImageUrl: sectionImageUrl.value || homeBannerImage.value,
+      bannerImageFit: sectionImageSize.value,
       pattern: bannerPattern.value,
       themeSlug: resolvedThemeSlug.value,
       primaryColor: primaryColor.value,
       secondaryColor: secondaryColor.value,
       customBgColor: bgColor.value,
-    }),
-  );
+    });
+    return {
+      ...base,
+      surfaceStyle: base.style,
+      style: {
+        ...frameStyle.value,
+        ...(textColor.value ? { color: textColor.value } : {}),
+        ...base.style,
+      },
+    };
+  });
   const showCategoriesGrid = computed<boolean>(
     () => rawSettings.value?.show_categories_grid !== false,
   );
@@ -465,6 +695,33 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     buttonBgColor,
     buttonTextColor,
     linkColor,
+    borderColor,
+    borderWidth,
+    borderStyle,
+    borderRadius,
+    sectionFontFamily,
+    headingFontSize,
+    headingWeight,
+    bodyFontSize,
+    sectionImageUrl,
+    sectionImageSize,
+    frameStyle,
+    cardLayout,
+    cardWidth,
+    cardPadding,
+    cardShadow,
+    cardBgColor,
+    cardBorderColor,
+    cardBorderWidth,
+    cardBorderStyle,
+    cardBorderRadius,
+    cardBgIsDark,
+    hasCustomCardOverride,
+    cardSurfaceStyle,
+    cardFrameClass,
+    cardVariantOverrideClass,
+    getShowcaseCardClass,
+    heroCardIsDark,
     containerStyle,
     headingStyle,
     subheadingStyle,

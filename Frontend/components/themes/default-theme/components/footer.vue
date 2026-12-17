@@ -1,12 +1,14 @@
 <template>
   <footer
     v-if="isVisible"
-    class="py-12 border-t transition-colors"
-    :class="
+    class="border-t transition-colors"
+    :class="[
       customBgIsDark
         ? 'bg-slate-950 border-slate-800 text-slate-300'
-        : 'bg-slate-50 border-slate-200 text-slate-700'
-    "
+        : 'bg-slate-50 border-slate-200 text-slate-700',
+      getSectionSpacingClass(spacing),
+      sectionFrameClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="containerClass">
@@ -108,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { getFooterGridClass } from '~/utils/themeTokens';
+import { getFooterGridClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -125,6 +127,8 @@ const {
   showFooterLogo,
   showSocialLinks,
   logoSize,
+  sectionFrameClass,
+  spacing,
 } = useComponentSettings('footer', {
   heading_text: 'Company Portal',
   subheading_text: 'Your trusted partner in finding the perfect career opportunity.',

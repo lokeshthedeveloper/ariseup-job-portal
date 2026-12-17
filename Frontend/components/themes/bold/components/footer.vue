@@ -1,8 +1,12 @@
 <template>
   <footer
     v-if="isVisible"
-    class="border-t-8 border-primary-600 py-14"
-    :class="customBgIsLight ? 'bg-amber-50 text-slate-950' : 'bg-slate-950 text-white'"
+    class="border-t-8 border-primary-600"
+    :class="[
+      customBgIsLight ? 'bg-amber-50 text-slate-950' : 'bg-slate-950 text-white',
+      getSectionSpacingClass(spacing),
+      sectionFrameClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-10']">
@@ -147,6 +151,7 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 const {
   isVisible,
   headingText,
@@ -162,6 +167,8 @@ const {
   showFooterLogo,
   showSocialLinks,
   logoSize,
+  sectionFrameClass,
+  spacing,
 } = useComponentSettings('footer', {
   heading_text: 'Bold Careers',
   subheading_text: 'Direct jobs, zero gatekeeping, and rapid feedback.',

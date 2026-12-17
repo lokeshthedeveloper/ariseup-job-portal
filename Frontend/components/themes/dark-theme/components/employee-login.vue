@@ -1,8 +1,8 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-slate-950 text-slate-100 py-14 relative overflow-hidden"
-    :class="sectionFrameClass"
+    class="bg-slate-950 text-slate-100 relative overflow-hidden"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
     <div
@@ -24,7 +24,15 @@
             {{ subheadingText || subtitle }}
           </p>
         </div>
-        <div class="p-6 md:p-8" :class="getCardVariantClass(cardStyle, 'dark-theme')">
+        <div
+          class="p-6 md:p-8"
+          :class="[
+            getCardVariantClass(cardStyle, 'dark-theme'),
+            cardVariantOverrideClass,
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
+        >
           <slot />
         </div>
       </div>
@@ -42,6 +50,13 @@
           <p class="text-base text-slate-300 leading-relaxed" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
+          <SectionMediaSlot
+            v-if="sectionImageUrl"
+            variant="auth"
+            :src="sectionImageUrl"
+            :size="sectionImageSize"
+            :alt="company?.name || 'Candidate Portal'"
+          />
           <div class="p-5" :class="getCardVariantClass(cardStyle, 'dark-theme')">
             <p class="text-xs uppercase tracking-widest text-slate-400">Active Tenant</p>
             <p class="mt-1.5 text-lg font-bold text-white">{{ company?.name || 'Your Portal' }}</p>
@@ -56,8 +71,11 @@
             class="w-full p-6 md:p-8"
             :class="[
               getCardVariantClass(cardStyle, 'dark-theme'),
-              formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg',
+              cardWidth ? '' : formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg',
+              cardVariantOverrideClass,
+              cardFrameClass,
             ]"
+            :style="cardSurfaceStyle"
           >
             <slot />
           </div>
@@ -68,7 +86,8 @@
 </template>
 
 <script setup lang="ts">
-import { getCardVariantClass } from '~/utils/themeTokens';
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
+import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -83,6 +102,13 @@ const {
   formLayout,
   cardStyle,
   mediaPosition,
+  spacing,
+  sectionImageUrl,
+  sectionImageSize,
+  cardWidth,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('employee-login', {
   heading_text: 'Sign In to Workspace',
   subheading_text: 'Authenticate cleanly on your company domain.',

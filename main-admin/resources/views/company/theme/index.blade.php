@@ -36,6 +36,8 @@
             home-banner-preview-url="{{ $homeBannerPreviewUrl ?? '' }}"
             home-banner-upload-url="{{ route('company.theme.banner') }}"
             home-banner-delete-url="{{ route('company.theme.banner.delete') }}"
+            section-image-upload-url="{{ route('company.theme.section-image') }}"
+            section-image-delete-url="{{ route('company.theme.section-image.delete') }}"
             preview-base-url="{{ $previewBaseUrl ?? 'http://localhost' }}"
             preview-token-url="{{ route('company.theme.preview-token') }}"
             company-host="{{ $company->subdomain ?? 'localhost' }}"

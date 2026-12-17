@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Left Brutalist Manifesto Poster -->
         <div
@@ -34,6 +34,8 @@
             v-for="item in visiblePillars"
             :key="item.index"
             class="bg-slate-900 border-4 border-white p-6 shadow-[6px_6px_0px_0px_rgb(var(--color-primary-600))] flex items-center gap-5"
+            :class="[cardVariantOverrideClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <span
               class="inline-flex w-14 h-14 bg-primary-600 text-white border-2 border-white font-black text-xl items-center justify-center shrink-0"
@@ -71,6 +73,9 @@ const {
   subheadingStyle,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Why Top Talent Chooses Us',
   subheading_text: 'Zero gatekeeping. Direct company openings and rapid feedback.',

@@ -1,8 +1,8 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-gradient-to-br from-primary-50/80 via-white to-secondary-50/80 text-slate-900 py-14"
-    :class="sectionFrameClass"
+    class="bg-gradient-to-br from-primary-50/80 via-white to-secondary-50/80 text-slate-900"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
     <div
@@ -20,7 +20,15 @@
             {{ subheadingText || subtitle }}
           </p>
         </div>
-        <div class="p-6 md:p-8" :class="getCardVariantClass(cardStyle, 'creative')">
+        <div
+          class="p-6 md:p-8"
+          :class="[
+            getCardVariantClass(cardStyle, 'creative'),
+            cardVariantOverrideClass,
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
+        >
           <slot />
         </div>
       </div>
@@ -38,6 +46,13 @@
           <p class="text-base text-slate-600 leading-relaxed" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
+          <SectionMediaSlot
+            v-if="sectionImageUrl"
+            variant="auth"
+            :src="sectionImageUrl"
+            :size="sectionImageSize"
+            :alt="company?.name || 'Candidate Portal'"
+          />
           <div
             class="rounded-3xl bg-gradient-to-tr from-primary-600 to-secondary-600 p-6 text-white shadow-xl"
           >
@@ -54,8 +69,11 @@
             class="w-full p-6 md:p-8"
             :class="[
               getCardVariantClass(cardStyle, 'creative'),
-              formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg',
+              cardWidth ? '' : formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg',
+              cardVariantOverrideClass,
+              cardFrameClass,
             ]"
+            :style="cardSurfaceStyle"
           >
             <slot />
           </div>
@@ -66,7 +84,8 @@
 </template>
 
 <script setup lang="ts">
-import { getCardVariantClass } from '~/utils/themeTokens';
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
+import { getCardVariantClass, getSectionSpacingClass } from '~/utils/themeTokens';
 
 const {
   isVisible,
@@ -81,6 +100,13 @@ const {
   formLayout,
   cardStyle,
   mediaPosition,
+  spacing,
+  sectionImageUrl,
+  sectionImageSize,
+  cardWidth,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('employee-login', {
   heading_text: 'Enter Your Talent Studio',
   subheading_text:

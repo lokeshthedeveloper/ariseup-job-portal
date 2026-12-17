@@ -1,8 +1,8 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-amber-50/40 text-slate-950 border-b-4 border-slate-950 py-14"
-    :class="sectionFrameClass"
+    class="bg-amber-50/40 text-slate-950 border-b-4 border-slate-950"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
     <div
@@ -22,6 +22,8 @@
         </div>
         <div
           class="bg-white border-4 border-slate-950 p-6 md:p-8 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)]"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <slot />
         </div>
@@ -46,6 +48,13 @@
           <p class="text-base font-medium text-slate-800" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
+          <SectionMediaSlot
+            v-if="sectionImageUrl"
+            variant="auth"
+            :src="sectionImageUrl"
+            :size="sectionImageSize"
+            :alt="company?.name || 'Candidate Portal'"
+          />
           <div
             class="bg-amber-300 border-4 border-slate-950 p-5 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)]"
           >
@@ -62,7 +71,12 @@
         >
           <div
             class="w-full bg-white border-4 border-slate-950 p-6 md:p-8 shadow-[8px_8px_0px_0px_rgb(var(--color-primary-600))]"
-            :class="formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl'"
+            :class="[
+              cardWidth ? '' : formLayout === 'wide' ? 'max-w-2xl' : 'max-w-xl',
+              cardVariantOverrideClass,
+              cardFrameClass,
+            ]"
+            :style="cardSurfaceStyle"
           >
             <slot />
           </div>
@@ -73,6 +87,8 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 const {
   isVisible,
   headingText,
@@ -85,6 +101,13 @@ const {
   subheadingStyle,
   formLayout,
   mediaPosition,
+  spacing,
+  sectionImageUrl,
+  sectionImageSize,
+  cardWidth,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('employee-registration', {
   heading_text: 'Build Your Profile',
   subheading_text: 'Apply straight to verified employers.',

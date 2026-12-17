@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div
           class="lg:col-span-4 lg:sticky lg:top-24 space-y-3"
@@ -40,11 +40,14 @@
             v-for="item in testimonials"
             :key="item.name"
             class="p-6 md:p-7 space-y-4"
-            :class="
+            :class="[
               layoutMode === 'featured_slider'
                 ? 'min-w-[300px] sm:min-w-[360px] snap-start rounded-2xl border border-zinc-200 bg-white'
-                : ''
-            "
+                : '',
+              cardVariantOverrideClass,
+              cardFrameClass,
+            ]"
+            :style="cardSurfaceStyle"
           >
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -86,6 +89,9 @@ const {
   layoutMode,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Loved by Modern Teams',
   subheading_text: 'Why candidates and recruiters move faster with our workflow.',

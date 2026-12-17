@@ -1,12 +1,14 @@
 <template>
   <footer
     v-if="isVisible"
-    class="border-t py-10"
-    :class="
+    class="border-t"
+    :class="[
       customBgIsDark
         ? 'bg-zinc-950 border-zinc-800 text-zinc-300'
-        : 'bg-white border-zinc-200/80 text-zinc-600'
-    "
+        : 'bg-white border-zinc-200/80 text-zinc-600',
+      getSectionSpacingClass(spacing),
+      sectionFrameClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-6']">
@@ -85,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 const {
   isVisible,
   headingText,
@@ -97,6 +100,8 @@ const {
   showFooterLogo,
   showSocialLinks,
   logoSize,
+  sectionFrameClass,
+  spacing,
 } = useComponentSettings('footer', {
   heading_text: 'Modern Talent',
   subheading_text: 'Streamlined hiring workflows for modern companies and candidates.',

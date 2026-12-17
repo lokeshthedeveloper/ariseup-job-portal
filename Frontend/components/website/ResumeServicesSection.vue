@@ -61,6 +61,7 @@
             :key="service.id"
             class="p-8 flex flex-col justify-between gap-6"
             :class="[cardClass, profile.cardHoverClass]"
+            :style="cardSurfaceStyle"
           >
             <div class="space-y-4">
               <span
@@ -124,6 +125,7 @@
           v-if="selectedService"
           class="p-8 ring-2 ring-primary-500/40 space-y-5"
           :class="cardClass"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-start justify-between gap-4">
             <div>
@@ -208,7 +210,7 @@
           </form>
         </div>
 
-        <div v-if="token" class="p-8 space-y-4" :class="cardClass">
+        <div v-if="token" class="p-8 space-y-4" :class="cardClass" :style="cardSurfaceStyle">
           <h2 class="text-xl" :class="profile.headingClass">Your Resume Service Orders</h2>
           <p v-if="ordersLoading" class="text-sm" :class="profile.mutedTextClass">
             Loading your orders...
@@ -289,6 +291,7 @@ const {
   themeSlug,
   profile,
   cardClass,
+  cardSurfaceStyle,
   textareaClass,
   buttonClass,
   containerClass,

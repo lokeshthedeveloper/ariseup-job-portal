@@ -35,7 +35,10 @@
           :class="[
             idx % 2 === 0 ? 'bg-sky-50/70 border-sky-100' : 'bg-rose-50/60 border-rose-100',
             layoutMode === 'featured_slider' ? 'min-w-[320px] sm:min-w-[440px] snap-start' : '',
+            cardVariantOverrideClass,
+            cardFrameClass,
           ]"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center gap-4 shrink-0 sm:w-56">
             <div
@@ -78,6 +81,9 @@ const {
   layoutMode,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Member Perspectives',
   subheading_text: 'Calm, respectful hiring stories from across the network.',

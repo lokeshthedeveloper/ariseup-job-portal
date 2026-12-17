@@ -1,13 +1,21 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-white text-white"
+    class="bg-white text-white relative overflow-hidden"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <SectionMediaSlot
+      v-if="sectionImageUrl && sectionImageSize === 'backdrop'"
+      variant="backdrop"
+      :src="sectionImageUrl"
+      size="cover"
+    />
+    <div :class="[containerClass, 'relative z-10']">
       <div
         class="bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 rounded-[2.5rem] p-8 md:p-12 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+        :class="[cardVariantOverrideClass, cardFrameClass]"
+        :style="cardSurfaceStyle"
       >
         <div
           class="lg:col-span-7 space-y-4"
@@ -52,11 +60,19 @@
           </NuxtLink>
         </div>
       </div>
+      <SectionMediaSlot
+        v-if="sectionImageUrl && sectionImageSize !== 'backdrop'"
+        variant="banner"
+        :src="sectionImageUrl"
+        :size="sectionImageSize"
+        :alt="headingText"
+      />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 import { computed } from 'vue';
 import { getSectionSpacingClass } from '~/utils/themeTokens';
 
@@ -74,6 +90,11 @@ const {
   buttonStyle,
   alignment,
   spacing,
+  sectionImageUrl,
+  sectionImageSize,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('ready-to-get-started', {
   heading_text: 'Turn Ambition Into Action',
   subheading_text:

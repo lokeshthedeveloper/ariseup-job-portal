@@ -1,8 +1,8 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-slate-50 text-slate-900 py-14"
-    :class="sectionFrameClass"
+    class="bg-slate-50 text-slate-900"
+    :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
     <div
@@ -20,7 +20,11 @@
             {{ subheadingText || subtitle }}
           </p>
         </div>
-        <div class="bg-white border border-slate-200 rounded-lg p-6 md:p-8 shadow-md">
+        <div
+          class="bg-white border border-slate-200 rounded-lg p-6 md:p-8 shadow-md"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
+        >
           <slot />
         </div>
       </div>
@@ -39,6 +43,13 @@
           <p class="text-sm text-slate-300 leading-relaxed" :style="subheadingStyle">
             {{ subheadingText || subtitle }}
           </p>
+          <SectionMediaSlot
+            v-if="sectionImageUrl"
+            variant="auth"
+            :src="sectionImageUrl"
+            :size="sectionImageSize"
+            :alt="company?.name || 'Candidate Portal'"
+          />
           <div class="pt-4 border-t border-slate-800">
             <p class="text-xs text-slate-400">Active Organization</p>
             <p class="mt-1 text-base font-bold text-white">{{ company?.name || 'Your Portal' }}</p>
@@ -51,7 +62,12 @@
         >
           <div
             class="w-full bg-white border border-slate-200 rounded-lg p-6 md:p-8 shadow-md"
-            :class="formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg'"
+            :class="[
+              cardWidth ? '' : formLayout === 'wide' ? 'max-w-2xl' : 'max-w-lg',
+              cardVariantOverrideClass,
+              cardFrameClass,
+            ]"
+            :style="cardSurfaceStyle"
           >
             <slot />
           </div>
@@ -62,6 +78,8 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 const {
   isVisible,
   headingText,
@@ -74,6 +92,13 @@ const {
   subheadingStyle,
   formLayout,
   mediaPosition,
+  spacing,
+  sectionImageUrl,
+  sectionImageSize,
+  cardWidth,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('employee-login', {
   heading_text: 'Candidate Workspace Login',
   subheading_text: 'Access saved applications, interviews, and offers.',

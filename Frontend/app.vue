@@ -120,13 +120,18 @@ useHead(() => {
     portalMode === 'corporate_erp' ? 'en' : config?.tenant_settings?.default_locale || 'en';
   const rawFont = String(config?.tenant_settings?.font_family || 'Plus Jakarta Sans').trim();
   const fontFamily = rawFont.replace(/["\\;\n\r{}]/g, '') || 'Plus Jakarta Sans';
-  const isSerifFont = fontFamily.toLowerCase() === 'merriweather';
+  const isSerifFont = ['merriweather', 'playfair display', 'lora'].includes(
+    fontFamily.toLowerCase(),
+  );
   const faviconHref = config?.tenant_settings?.favicon_path || '/favicon.ico';
-  const fontStylesheetHref = getFontStylesheetUrl(fontFamily);
+  const componentFonts = Object.values(config?.components || {})
+    .map((entry: any) => String(entry?.settings?.font_family || '').trim())
+    .filter(Boolean);
+  const fontStylesheetHref = getFontStylesheetUrl([fontFamily, ...componentFonts]);
 
   const sansStack = `"${fontFamily}", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
   const serifStack = isSerifFont
-    ? '"Merriweather", "Playfair Display", Georgia, Cambria, serif'
+    ? `"${fontFamily}", "Merriweather", "Playfair Display", Georgia, Cambria, serif`
     : '"Playfair Display", Georgia, Cambria, serif';
 
   let css = ':root {\n';

@@ -22,6 +22,8 @@
         theme-slug="light-theme"
         :columns="columns || '4'"
         :card-style="cardStyle"
+        :card-surface-style="cardSurfaceStyle"
+        :card-frame-class="cardFrameClass"
         :show-badges="showBadges"
         :show-industry-pills="showIndustryPills"
         :enable-slider="enableSlider"
@@ -54,6 +56,8 @@ const {
   spacing,
   logoSizeTokens,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Employers',
   subheading_text: 'Vetted companies actively building teams across roles.',

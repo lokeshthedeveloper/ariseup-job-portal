@@ -22,9 +22,11 @@
         "
         :class="[
           'mx-auto space-y-6',
-          componentSlug === 'employer-registration' || formLayout === 'wide'
-            ? 'max-w-2xl'
-            : 'max-w-md',
+          cardWidth
+            ? ''
+            : componentSlug === 'employer-registration' || formLayout === 'wide'
+              ? 'max-w-2xl'
+              : 'max-w-md',
         ]"
       >
         <div class="text-center space-y-2">
@@ -38,7 +40,7 @@
             {{ subheadingText || subtitle }}
           </p>
         </div>
-        <div class="p-6 md:p-8" :class="cardClass">
+        <div class="p-6 md:p-8" :class="cardClass" :style="cardSurfaceStyle">
           <slot
             :profile="profile"
             :input-class="inputClass"
@@ -69,6 +71,13 @@
           </p>
 
           <!-- Theme-Distinct Side Info Block -->
+          <SectionMediaSlot
+            v-if="sectionImageUrl"
+            variant="auth"
+            :src="sectionImageUrl"
+            :size="sectionImageSize"
+            :alt="company?.name || 'Employer Portal'"
+          />
           <div
             v-if="profile.slug === 'bold'"
             class="bg-amber-300 border-4 border-slate-950 p-5 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)]"
@@ -87,7 +96,7 @@
             </p>
             <p class="mt-1 text-xl font-extrabold">{{ company?.name || 'Your Portal' }}</p>
           </div>
-          <div v-else class="p-5" :class="cardClass">
+          <div v-else class="p-5" :class="cardClass" :style="cardSurfaceStyle">
             <p
               class="text-xs font-semibold uppercase tracking-wider"
               :class="profile.mutedTextClass"
@@ -108,10 +117,13 @@
             class="w-full p-6 md:p-8"
             :class="[
               cardClass,
-              componentSlug === 'employer-registration' || formLayout === 'wide'
-                ? 'max-w-2xl'
-                : 'max-w-lg',
+              cardWidth
+                ? ''
+                : componentSlug === 'employer-registration' || formLayout === 'wide'
+                  ? 'max-w-2xl'
+                  : 'max-w-lg',
             ]"
+            :style="cardSurfaceStyle"
           >
             <slot
               :profile="profile"
@@ -129,6 +141,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import SectionMediaSlot from '~/components/website/shared/SectionMediaSlot.vue';
 
 interface Props {
   componentSlug: 'employer-login' | 'employer-registration';
@@ -147,8 +160,12 @@ const {
   containerStyle,
   headingStyle,
   subheadingStyle,
+  sectionImageUrl,
+  sectionImageSize,
   profile,
   cardClass,
+  cardWidth,
+  cardSurfaceStyle,
   inputClass,
   selectClass,
   buttonClass,

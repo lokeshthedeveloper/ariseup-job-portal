@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div
           class="lg:col-span-4 lg:sticky lg:top-24 space-y-3"
@@ -35,6 +35,8 @@
             v-for="item in visiblePillars"
             :key="item.index"
             class="p-6 md:p-7 hover:bg-white transition flex items-start justify-between gap-5"
+            :class="[cardVariantOverrideClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <div class="flex items-start gap-4">
               <span
@@ -76,6 +78,9 @@ const {
   iconLayout,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Built Like a Modern Product',
   subheading_text: 'Fast search, unified applications, and crisp status clarity.',

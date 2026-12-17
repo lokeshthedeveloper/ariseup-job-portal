@@ -155,12 +155,16 @@ class ThemeConfigBuilderService
                         : (json_decode((string) $savedRow->settings, true) ?: null);
                 }
 
+                if (is_array($decodedSettings) && ! empty($decodedSettings['section_image'])) {
+                    $decodedSettings['section_image'] = MediaUrl::url((string) $decodedSettings['section_image']) ?? '';
+                }
+
                 // When previewing ?theme=<slug> in dev mode, avoid leaking saved flat colors
                 // from the DB theme onto contrasting dark/light theme templates.
                 if (! empty($draft['_is_dev_theme_override']) && is_array($decodedSettings)) {
                     $keepTransparentHeader = $component->slug === 'header'
                         && strtolower((string) ($decodedSettings['bg_color'] ?? '')) === 'transparent';
-                    foreach (['bg_color', 'text_color', 'heading_color', 'subheading_color', 'button_bg_color', 'button_text_color', 'link_color'] as $colorKey) {
+                    foreach (['bg_color', 'text_color', 'heading_color', 'subheading_color', 'button_bg_color', 'button_text_color', 'link_color', 'border_color', 'card_bg_color', 'card_border_color'] as $colorKey) {
                         if ($colorKey === 'bg_color' && $keepTransparentHeader) {
                             continue;
                         }

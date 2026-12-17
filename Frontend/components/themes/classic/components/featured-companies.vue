@@ -25,6 +25,8 @@
         theme-slug="classic"
         :columns="columns || '4'"
         :card-style="cardStyle"
+        :card-surface-style="cardSurfaceStyle"
+        :card-frame-class="cardFrameClass"
         :show-badges="showBadges"
         :show-industry-pills="showIndustryPills"
         :enable-slider="enableSlider"
@@ -67,6 +69,8 @@ const {
   logoSizeTokens,
   isHeaderCentered,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
 } = useComponentSettings('featured-companies', {
   heading_text: 'Top Hiring Employers',
   subheading_text: 'Respected organizations expanding across functions.',

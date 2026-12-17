@@ -5,7 +5,7 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div
         class="flex gap-4 border-b-2 border-slate-900 pb-5 mb-0"
         :class="
@@ -36,6 +36,8 @@
           v-for="item in visiblePillars"
           :key="item.index"
           class="bg-white p-7 flex flex-col justify-between gap-5 border-t-4 border-t-primary-700"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">
@@ -80,6 +82,9 @@ const {
   iconLayout,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Corporate Recruitment Framework',
   subheading_text: 'Consistent evaluation, transparent tracking, and verified company records.',

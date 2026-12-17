@@ -1,7 +1,13 @@
 <template>
   <section
     v-if="isVisible"
-    :class="[profile.pageBgClass, 'py-6 md:py-8 min-h-[78vh]', profile.fontClass]"
+    :class="[
+      profile.pageBgClass,
+      dashboardSpacingClass,
+      sectionFrameClass,
+      'min-h-[78vh]',
+      profile.fontClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="[containerClass, 'space-y-6']">
@@ -10,6 +16,8 @@
         <div
           v-if="showHeaderCard"
           class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 text-white p-6 md:p-8 shadow-xl"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
@@ -62,6 +70,8 @@
         <div
           v-if="showHeaderCard"
           class="bg-amber-300 border-4 border-slate-950 p-6 shadow-[8px_8px_0px_0px_rgba(15,23,42,1)]"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-0">
@@ -110,6 +120,8 @@
         <div
           v-if="showHeaderCard"
           class="bg-white border border-slate-300 border-t-4 border-t-primary-700 rounded-xs p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center gap-4 min-w-0">
             <img
@@ -154,6 +166,8 @@
         <div
           v-if="showHeaderCard"
           class="bg-white/85 backdrop-blur-xl border border-white ring-1 ring-slate-200/70 rounded-3xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4"
+          :class="cardFrameClass"
+          :style="cardSurfaceStyle"
         >
           <div class="flex items-center gap-4 min-w-0">
             <img
@@ -196,6 +210,7 @@
           v-if="showHeaderCard"
           class="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 relative overflow-hidden"
           :class="headerBannerClass"
+          :style="cardSurfaceStyle"
         >
           <div
             v-if="effectiveMode === 'obsidian-command'"
@@ -253,6 +268,7 @@
         <slot
           :profile="profile"
           :card-class="cardClass"
+          :card-surface-style="cardSurfaceStyle"
           :input-class="inputClass"
           :select-class="selectClass"
           :textarea-class="textareaClass"
@@ -277,6 +293,7 @@ const props = defineProps<Props>();
 const { employer } = useEmployerAuth();
 
 const {
+  settings,
   isVisible,
   headingText,
   containerStyle,
@@ -284,11 +301,14 @@ const {
   subheadingStyle,
   profile,
   cardClass,
+  cardSurfaceStyle,
+  cardFrameClass,
   inputClass,
   selectClass,
   textareaClass,
   buttonClass,
   containerClass,
+  sectionFrameClass,
   sidebarPosition,
   navStyle,
   isDark,
@@ -298,6 +318,13 @@ const {
 });
 
 const showHeaderCard = computed(() => isSectionShown('show_header_card', true));
+
+const dashboardSpacingClass = computed(() => {
+  const s = settings.value?.spacing;
+  if (s === 'compact') return 'py-3 md:py-4';
+  if (s === 'spacious') return 'py-14 md:py-20';
+  return 'py-6 md:py-8';
+});
 
 const effectiveMode = computed(() => {
   if (navStyle.value === 'tabs' || sidebarPosition.value === 'top') {

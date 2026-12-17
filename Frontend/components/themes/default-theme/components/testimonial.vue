@@ -24,7 +24,10 @@
             getCardVariantClass(cardStyle, 'default-theme'),
             layoutMode === 'featured_slider' ? 'min-w-[300px] sm:min-w-[360px] snap-start' : '',
             authorLayout === 'side' ? 'sm:flex-row sm:items-start' : '',
+            cardVariantOverrideClass,
+            cardFrameClass,
           ]"
+          :style="cardSurfaceStyle"
         >
           <div
             v-if="authorLayout === 'top_badge'"
@@ -87,6 +90,9 @@ const {
   authorLayout,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'What Our Users Say',
   subheading_text: 'Real experiences from candidates and hiring managers across the portal.',

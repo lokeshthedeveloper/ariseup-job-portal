@@ -153,6 +153,8 @@
                   :theme-slug="normalizedSlug"
                   layout="grid"
                   :card-style="cardStyle"
+                  :card-surface-style="cardSurfaceStyle"
+                  :card-frame-class="cardFrameClass"
                   :show-badges="showBadges"
                 />
               </div>
@@ -186,6 +188,8 @@
               :theme-slug="normalizedSlug"
               :layout="effectiveLayout"
               :card-style="cardStyle"
+              :card-surface-style="cardSurfaceStyle"
+              :card-frame-class="cardFrameClass"
               :show-badges="showBadges"
               :compact-horizontal="normalizedSlug === 'modern'"
             />
@@ -399,7 +403,7 @@
         </div>
 
         <!-- Directory Toolbar (/jobs route) -->
-        <div v-else class="p-6 md:p-7 space-y-5" :class="cardClass">
+        <div v-else class="p-6 md:p-7 space-y-5" :class="cardClass" :style="cardSurfaceStyle">
           <div
             class="flex gap-3"
             :class="
@@ -546,6 +550,7 @@
             v-if="mode === 'directory' && filterPosition === 'left'"
             class="p-5 space-y-4 h-fit"
             :class="cardClass"
+            :style="cardSurfaceStyle"
           >
             <p class="text-xs font-bold uppercase tracking-wider" :class="profile.mutedTextClass">
               Refine Search
@@ -637,6 +642,8 @@
                     :theme-slug="normalizedSlug"
                     layout="grid"
                     :card-style="cardStyle"
+                    :card-surface-style="cardSurfaceStyle"
+                    :card-frame-class="cardFrameClass"
                     :show-badges="showBadges"
                   />
                 </div>
@@ -671,6 +678,8 @@
                   :theme-slug="normalizedSlug"
                   :layout="effectiveLayout"
                   :card-style="cardStyle"
+                  :card-surface-style="cardSurfaceStyle"
+                  :card-frame-class="cardFrameClass"
                   :show-badges="showBadges"
                   :featured-spotlight="
                     normalizedSlug === 'creative' && idx === 0 && displayedJobs.length >= 2
@@ -740,6 +749,8 @@ const {
   profile,
   cardClass,
   cardStyle,
+  cardSurfaceStyle,
+  cardFrameClass,
   inputClass,
   selectClass,
   buttonClass,

@@ -5,14 +5,16 @@
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
-    <div :class="containerClass">
+    <div :class="[containerClass]">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <!-- Left Spotlight Lead Card -->
         <div
           v-if="leadPillar"
           class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-primary-950/60 border border-slate-800 p-8 flex flex-col justify-between gap-8 relative overflow-hidden"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
-          <div class="space-y-4" :class="isHeaderCentered(false) ? 'text-center' : 'text-left'">
+          <div class="space-y-4" :class="[isHeaderCentered(false) ? 'text-center' : 'text-left']">
             <span
               class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-primary-300 bg-primary-500/10 border border-primary-500/30 px-3 py-1 rounded-full"
             >
@@ -50,6 +52,8 @@
             v-for="item in secondaryPillars"
             :key="item.index"
             class="flex-1 rounded-2xl p-6 bg-slate-900/80 border border-slate-800 hover:border-primary-500/60 transition flex items-start gap-5"
+            :class="[cardVariantOverrideClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <div
               class="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-primary-300 font-mono text-sm font-bold flex items-center justify-center shrink-0"
@@ -93,6 +97,9 @@ const {
   iconLayout,
   spacing,
   isHeaderCentered,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Engineered for Modern Hiring',
   subheading_text: 'Clear workflows built for serious candidates and fast-moving teams.',

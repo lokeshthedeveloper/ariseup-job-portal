@@ -26,11 +26,14 @@
           v-for="(item, idx) in visiblePillars"
           :key="item.index"
           class="rounded-[2rem] border p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5 transition hover:shadow-md"
-          :class="
+          :class="[
             idx % 2 === 0
               ? 'bg-white border-sky-100 hover:border-sky-200'
-              : 'bg-rose-50/60 border-rose-100 hover:border-rose-200'
-          "
+              : 'bg-rose-50/60 border-rose-100 hover:border-rose-200',
+            cardVariantOverrideClass,
+            cardFrameClass,
+          ]"
+          :style="cardSurfaceStyle"
         >
           <div
             class="w-14 h-14 rounded-full bg-white border border-slate-200/80 text-primary-600 font-semibold text-sm flex items-center justify-center shrink-0 shadow-2xs"
@@ -73,6 +76,9 @@ const {
   iconLayout,
   spacing,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('why-choose-us', {
   heading_text: 'Designed Around Clarity',
   subheading_text: 'Everything candidates and hiring teams need without visual clutter.',

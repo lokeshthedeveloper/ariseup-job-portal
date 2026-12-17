@@ -1,8 +1,12 @@
 <template>
   <footer
     v-if="isVisible"
-    class="border-t-4 border-t-primary-700 py-12"
-    :class="customBgIsLight ? 'bg-slate-100 text-slate-700' : 'bg-slate-900 text-slate-300'"
+    class="border-t-4 border-t-primary-700"
+    :class="[
+      customBgIsLight ? 'bg-slate-100 text-slate-700' : 'bg-slate-900 text-slate-300',
+      getSectionSpacingClass(spacing),
+      sectionFrameClass,
+    ]"
     :style="containerStyle"
   >
     <div :class="containerClass">
@@ -154,6 +158,7 @@
 </template>
 
 <script setup lang="ts">
+import { getSectionSpacingClass } from '~/utils/themeTokens';
 const {
   isVisible,
   headingText,
@@ -169,6 +174,8 @@ const {
   showFooterLogo,
   showSocialLinks,
   logoSize,
+  sectionFrameClass,
+  spacing,
 } = useComponentSettings('footer', {
   heading_text: 'Corporate Portal',
   subheading_text: 'Structured recruitment solutions for verified organizations.',

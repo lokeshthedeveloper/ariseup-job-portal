@@ -900,4 +900,159 @@ class CmsContentAndThemeTest extends TestCase
             ->get(route('company.website-builder.index'))
             ->assertStatus(403);
     }
+
+    public function test_section_typography_border_and_image_upload_persist_and_enforce_isolation(): void
+    {
+        Storage::fake('public');
+        $this->seed([ThemeSeeder::class, ComponentSeeder::class]);
+
+        $tenantA = $this->createVerifiedTenant('Design Alpha', 'design-alpha.local');
+        $tenantB = $this->createVerifiedTenant('Design Beta', 'design-beta.local');
+
+        $heroComponent = Component::where('slug', 'hero-section')->firstOrFail();
+        $aboutComponent = Component::where('slug', 'about-section')->firstOrFail();
+
+        // Tenant A uploads a section image
+        $fileA1 = UploadedFile::fake()->image('hero-bg-v1.jpg', 1200, 600);
+        $uploadRes1 = $this->actingAs($tenantA, 'company')
+            ->postJson(route('company.theme.section-image'), [
+                'image' => $fileA1,
+                'component_id' => $heroComponent->id,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $firstUrl = (string) $uploadRes1->json('section_image_url');
+        $firstPath = (string) $uploadRes1->json('storage_path');
+        $this->assertStringStartsWith('/storage/tenants/'.$tenantA->id.'/sections/', $firstUrl);
+        Storage::disk('public')->assertExists($firstPath);
+
+        // Tenant A uploads replacement passing old_path -> old file deleted cleanly
+        $fileA2 = UploadedFile::fake()->image('hero-bg-v2.jpg', 1200, 600);
+        $uploadRes2 = $this->actingAs($tenantA, 'company')
+            ->postJson(route('company.theme.section-image'), [
+                'image' => $fileA2,
+                'component_id' => $heroComponent->id,
+                'old_path' => $firstUrl,
+            ])
+            ->assertOk();
+
+        $secondUrl = (string) $uploadRes2->json('section_image_url');
+        $secondPath = (string) $uploadRes2->json('storage_path');
+        Storage::disk('public')->assertMissing($firstPath);
+        Storage::disk('public')->assertExists($secondPath);
+
+        // Tenant B cannot delete Tenant A's file
+        $this->actingAs($tenantB, 'company')
+            ->deleteJson(route('company.theme.section-image.delete'), ['path' => $secondUrl])
+            ->assertOk();
+        Storage::disk('public')->assertExists($secondPath);
+
+        // Tenant A saves typography, border, and section image settings + invalid values get sanitized
+        $this->actingAs($tenantA, 'company')
+            ->putJson(route('company.theme.update'), [
+                'component_settings' => [
+                    $heroComponent->id => [
+                        'font_family' => 'Playfair Display',
+                        'heading_font_size' => '52px',
+                        'heading_weight' => '800',
+                        'body_font_size' => '18px',
+                        'border_width' => '2px',
+                        'border_style' => 'solid',
+                        'border_color' => '#2563eb',
+                        'border_radius' => '24px',
+                        'card_layout' => 'framed',
+                        'card_width' => 'medium',
+                        'card_padding' => 'spacious',
+                        'card_shadow' => 'lg',
+                        'card_bg_color' => '#ffffff',
+                        'card_border_color' => '#cbd5e1',
+                        'card_border_width' => '1px',
+                        'card_border_style' => 'solid',
+                        'card_border_radius' => '32px',
+                        'section_image' => $secondUrl,
+                        'section_image_size' => 'cover',
+                    ],
+                    $aboutComponent->id => [
+                        'font_family' => 'Lora<script>',
+                        'heading_font_size' => 'javascript:alert(1)',
+                        'heading_weight' => '999',
+                        'border_width' => 'invalid',
+                        'card_layout' => 'evil-layout',
+                        'card_width' => 'invalid-width',
+                        'card_shadow' => 'giant',
+                        'section_image' => 'javascript:alert(1)',
+                        'section_image_size' => 'lg',
+                    ],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $config = $this->postJson('/api/company/config', ['hostname' => 'design-alpha.local'])
+            ->assertOk();
+
+        $config->assertJsonPath('data.components.hero-section.settings.font_family', 'Playfair Display');
+        $config->assertJsonPath('data.components.hero-section.settings.heading_font_size', '52px');
+        $config->assertJsonPath('data.components.hero-section.settings.heading_weight', '800');
+        $config->assertJsonPath('data.components.hero-section.settings.body_font_size', '18px');
+        $config->assertJsonPath('data.components.hero-section.settings.border_width', '2px');
+        $config->assertJsonPath('data.components.hero-section.settings.border_style', 'solid');
+        $config->assertJsonPath('data.components.hero-section.settings.border_color', '#2563eb');
+        $config->assertJsonPath('data.components.hero-section.settings.border_radius', '24px');
+        $config->assertJsonPath('data.components.hero-section.settings.card_layout', 'framed');
+        $config->assertJsonPath('data.components.hero-section.settings.card_width', 'medium');
+        $config->assertJsonPath('data.components.hero-section.settings.card_padding', 'spacious');
+        $config->assertJsonPath('data.components.hero-section.settings.card_shadow', 'lg');
+        $config->assertJsonPath('data.components.hero-section.settings.card_bg_color', '#ffffff');
+        $config->assertJsonPath('data.components.hero-section.settings.card_border_color', '#cbd5e1');
+        $config->assertJsonPath('data.components.hero-section.settings.card_border_width', '1px');
+        $config->assertJsonPath('data.components.hero-section.settings.card_border_style', 'solid');
+        $config->assertJsonPath('data.components.hero-section.settings.card_border_radius', '32px');
+        $config->assertJsonPath('data.components.hero-section.settings.section_image', $secondUrl);
+        $config->assertJsonPath('data.components.hero-section.settings.section_image_size', 'cover');
+
+        // Sanitized values on about-section
+        $config->assertJsonPath('data.components.about-section.settings.font_family', 'Lorascript');
+        $config->assertJsonPath('data.components.about-section.settings.heading_font_size', '');
+        $config->assertJsonPath('data.components.about-section.settings.heading_weight', '');
+        $config->assertJsonPath('data.components.about-section.settings.border_width', '');
+        $config->assertJsonPath('data.components.about-section.settings.card_layout', '');
+        $config->assertJsonPath('data.components.about-section.settings.card_width', '');
+        $config->assertJsonPath('data.components.about-section.settings.card_shadow', '');
+        $config->assertJsonPath('data.components.about-section.settings.section_image', '');
+        $config->assertJsonPath('data.components.about-section.settings.section_image_size', 'lg');
+
+        // Live preview token carries unsaved typography, border & inner card overrides cleanly
+        $previewTokenRes = $this->actingAs($tenantA, 'company')
+            ->postJson(route('company.theme.preview-token'), [
+                'component_settings' => [
+                    $heroComponent->id => [
+                        'font_family' => 'Outfit',
+                        'border_width' => '4px',
+                        'border_radius' => '16px',
+                        'border_color' => '#0f172a',
+                        'card_layout' => 'split-card',
+                        'card_bg_color' => '#f8fafc',
+                    ],
+                ],
+            ])
+            ->assertOk();
+
+        $token = (string) $previewTokenRes->json('preview_token');
+        $this->getJson('/api/company/config/preview/'.$token)
+            ->assertOk()
+            ->assertJsonPath('data.is_preview', true)
+            ->assertJsonPath('data.components.hero-section.settings.font_family', 'Outfit')
+            ->assertJsonPath('data.components.hero-section.settings.border_width', '4px')
+            ->assertJsonPath('data.components.hero-section.settings.border_radius', '16px')
+            ->assertJsonPath('data.components.hero-section.settings.card_layout', 'split-card')
+            ->assertJsonPath('data.components.hero-section.settings.card_bg_color', '#f8fafc');
+
+        // Tenant A deletes their section image
+        $this->actingAs($tenantA, 'company')
+            ->deleteJson(route('company.theme.section-image.delete'), ['path' => $secondUrl])
+            ->assertOk();
+        Storage::disk('public')->assertMissing($secondPath);
+    }
 }

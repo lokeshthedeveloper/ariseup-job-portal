@@ -29,6 +29,8 @@
           v-for="item in testimonials"
           :key="item.name"
           class="min-w-[300px] sm:min-w-[360px] snap-start bg-white border border-stone-200 rounded-lg p-7 text-center space-y-4"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
         >
           <RatingStars />
           <p class="text-stone-700 font-serif italic text-sm leading-relaxed">
@@ -42,7 +44,12 @@
       </div>
 
       <div v-else class="max-w-4xl mx-auto bg-white border border-stone-200 rounded-lg shadow-sm">
-        <div v-if="leadQuote" class="p-8 md:p-12 text-center space-y-5 border-b border-stone-200">
+        <div
+          v-if="leadQuote"
+          class="p-8 md:p-12 text-center space-y-5 border-b border-stone-200"
+          :class="[cardVariantOverrideClass, cardFrameClass]"
+          :style="cardSurfaceStyle"
+        >
           <div class="flex justify-center"><RatingStars /></div>
           <blockquote
             class="text-xl md:text-2xl font-serif italic text-stone-900 leading-relaxed max-w-2xl mx-auto"
@@ -66,6 +73,8 @@
             v-for="item in secondaryQuotes"
             :key="item.name"
             class="p-7 flex flex-col justify-between gap-4"
+            :class="[cardVariantOverrideClass, cardFrameClass]"
+            :style="cardSurfaceStyle"
           >
             <p
               class="text-sm font-serif italic text-stone-700 leading-relaxed"
@@ -105,6 +114,9 @@ const {
   spacing,
   isHeaderCentered,
   sectionHeaderAlignClass,
+  cardSurfaceStyle,
+  cardFrameClass,
+  cardVariantOverrideClass,
 } = useComponentSettings('testimonial', {
   heading_text: 'Words From Our Community',
   subheading_text: 'Reflections from placed talent and hiring leaders.',
