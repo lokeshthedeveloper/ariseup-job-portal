@@ -2,7 +2,7 @@
   <div>
     <!-- Global Loader - Shows until theme config is loaded -->
     <div
-      v-if="pending"
+      v-if="pending && !themeConfig"
       class="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-secondary-50"
     >
       <div class="text-center">

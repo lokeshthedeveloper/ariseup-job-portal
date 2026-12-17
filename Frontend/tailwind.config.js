@@ -9,6 +9,8 @@ export default {
     './layouts/**/*.vue',
     './pages/**/*.vue',
     './plugins/**/*.{js,ts}',
+    './composables/**/*.{js,ts}',
+    './utils/**/*.{js,ts}',
     './app.vue',
   ],
   theme: {
@@ -64,6 +66,16 @@ export default {
           'Times',
           'serif',
         ],
+      },
+      borderRadius: {
+        xs: '0.125rem',
+      },
+      boxShadow: {
+        '2xs': '0 1px 1px 0 rgb(0 0 0 / 0.04)',
+        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+      },
+      backdropBlur: {
+        xs: '2px',
       },
     },
   },

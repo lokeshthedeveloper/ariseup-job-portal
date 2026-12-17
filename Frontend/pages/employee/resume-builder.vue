@@ -1,10 +1,12 @@
 <template>
   <NuxtLayout name="theme">
-    <PortalWorkspaceShell
-      persona="employee"
+    <component
+      :is="dashboardLayout"
+      :company="employee?.company || company"
+      :employee="employee"
       kicker="ATS Studio"
-      title="Resume Builder"
-      subtitle="Craft multiple targeted ATS-ready resumes, inspect scores, and export PDF or DOCX."
+      page-title="Resume Builder"
+      page-subtitle="Craft multiple targeted ATS-ready resumes, inspect scores, and export PDF or DOCX."
     >
       <template #header-actions>
         <NuxtLink
@@ -37,25 +39,294 @@
           action-to="/employee/dashboard"
         />
 
-        <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left Sidebar: Saved Resumes & Create -->
-          <div class="lg:col-span-4 space-y-5">
-            <div class="p-5 space-y-4" :class="cardClass">
-              <h2 class="text-base" :class="profile.headingClass">
-                My Resumes ({{ resumes.length }})
-              </h2>
-              <form class="space-y-2.5" @submit.prevent="createResume">
+        <div v-else class="space-y-6">
+          <ThemeAlertBanner variant="success" :message="statusMsg" />
+
+          <!-- =================================================================
+               CONCEPT 1: MODERN — 3-Pane Toolbelt (Left Versions | Center Editor | Right Live Paper & ATS)
+               ================================================================= -->
+          <template v-if="uiProfile.slug === 'modern'">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-3">
+                <ResumeEditorPanels
+                  v-model:new-title="newTitle"
+                  v-model:new-template-slug="newTemplateSlug"
+                  panel="library"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :templates="templates"
+                  :resumes="resumes"
+                  :active-resume="activeResume"
+                  :creating="creating"
+                  @create="createResume"
+                  @select="selectResume"
+                />
+              </div>
+
+              <div class="lg:col-span-5">
+                <ThemeEmptyState
+                  v-if="!activeResume"
+                  icon="document"
+                  title="Select or create a resume"
+                  description="Auto-populates skills, experience, education, and projects from your profile."
+                />
+                <ResumeEditorPanels
+                  v-else
+                  panel="editor"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :templates="templates"
+                  :active-resume="activeResume"
+                  :edit-form="editForm"
+                  :saving="saving"
+                  :can-export-pdf="can('resume_builder.export_pdf')"
+                  :can-export-docx="can('resume_builder.export_docx')"
+                  @save="saveActiveResume"
+                  @move-section="moveSection"
+                  @update-skills="updateSkillsList"
+                  @export="downloadExport"
+                />
+              </div>
+
+              <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+                <ResumeEditorPanels
+                  panel="ats"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :active-resume="activeResume"
+                />
+                <ResumePaperPreview
+                  v-if="activeResume"
+                  :theme-slug="uiProfile.slug"
+                  :title="editForm.title"
+                  :template-slug="editForm.template_slug"
+                  :employee="employee"
+                  :section-order="editForm.layout_config.section_order"
+                  :visible-sections="editForm.layout_config.visible_sections"
+                  :sections-data="editForm.sections_data"
+                  :cover-letter-text="editForm.cover_letter_text"
+                />
+              </div>
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT 2: CREATIVE — Visual Template Gallery + Pill Focus Tabs
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'creative'">
+            <div class="p-4 sm:p-5 space-y-3" :class="cardClass">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2
+                  class="text-xs font-extrabold uppercase tracking-wider"
+                  :class="profile.headingClass"
+                >
+                  1. Pick Visual Template Style &amp; Workspace Focus
+                </h2>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    v-for="tab in ['editor', 'preview', 'library']"
+                    :key="tab"
+                    type="button"
+                    class="px-4 py-1.5 text-xs font-bold capitalize rounded-full cursor-pointer transition"
+                    :class="creativeStage === tab ? primaryBtnClass : outlineBtnClass"
+                    @click="creativeStage = tab"
+                  >
+                    {{
+                      tab === 'library'
+                        ? `Saved (${resumes.length})`
+                        : tab === 'preview'
+                          ? 'Live Sheet'
+                          : 'Studio Editor'
+                    }}
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button
+                  v-for="tpl in templates"
+                  :key="tpl.slug"
+                  type="button"
+                  class="px-4 py-2 text-xs font-bold rounded-2xl border-2 transition cursor-pointer"
+                  :class="
+                    (activeResume ? editForm.template_slug : newTemplateSlug) === tpl.slug
+                      ? 'border-primary-600 bg-primary-50 text-primary-800'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-primary-300'
+                  "
+                  @click="pickCreativeTemplate(tpl.slug)"
+                >
+                  {{ tpl.name }}
+                </button>
+              </div>
+            </div>
+
+            <div v-if="creativeStage === 'library'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-6">
+                <ResumeEditorPanels
+                  v-model:new-title="newTitle"
+                  v-model:new-template-slug="newTemplateSlug"
+                  panel="library"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :templates="templates"
+                  :resumes="resumes"
+                  :active-resume="activeResume"
+                  :creating="creating"
+                  @create="createResume"
+                  @select="selectResume"
+                />
+              </div>
+              <div class="lg:col-span-6">
+                <ResumeEditorPanels
+                  panel="ats"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :active-resume="activeResume"
+                />
+              </div>
+            </div>
+
+            <div v-else-if="creativeStage === 'preview' && activeResume" class="max-w-4xl mx-auto">
+              <ResumePaperPreview
+                :theme-slug="uiProfile.slug"
+                :title="editForm.title"
+                :template-slug="editForm.template_slug"
+                :employee="employee"
+                :section-order="editForm.layout_config.section_order"
+                :visible-sections="editForm.layout_config.visible_sections"
+                :sections-data="editForm.sections_data"
+                :cover-letter-text="editForm.cover_letter_text"
+              />
+            </div>
+
+            <div v-else class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div class="xl:col-span-7">
+                <ThemeEmptyState
+                  v-if="!activeResume"
+                  icon="document"
+                  title="Create your first stylized resume"
+                  description="Switch to Saved to pick or create a resume."
+                  action-label="Open Resume Library"
+                  @action="creativeStage = 'library'"
+                />
+                <ResumeEditorPanels
+                  v-else
+                  panel="editor"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :templates="templates"
+                  :active-resume="activeResume"
+                  :edit-form="editForm"
+                  :saving="saving"
+                  :can-export-pdf="can('resume_builder.export_pdf')"
+                  :can-export-docx="can('resume_builder.export_docx')"
+                  @save="saveActiveResume"
+                  @move-section="moveSection"
+                  @update-skills="updateSkillsList"
+                  @export="downloadExport"
+                />
+              </div>
+              <div class="xl:col-span-5 space-y-5">
+                <ResumeEditorPanels
+                  panel="ats"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :active-resume="activeResume"
+                />
+                <ResumePaperPreview
+                  v-if="activeResume"
+                  :theme-slug="uiProfile.slug"
+                  :title="editForm.title"
+                  :template-slug="editForm.template_slug"
+                  :employee="employee"
+                  :section-order="editForm.layout_config.section_order"
+                  :visible-sections="editForm.layout_config.visible_sections"
+                  :sections-data="editForm.sections_data"
+                  :cover-letter-text="editForm.cover_letter_text"
+                />
+              </div>
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT 3: CORPORATE & CLASSIC — Top Horizontal Editions Strip + Tabular / Editorial 50/50 Split
+               ================================================================= -->
+          <template v-else-if="['corporate-theme', 'classic'].includes(uiProfile.slug)">
+            <div
+              class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4"
+              :class="cardClass"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class="text-xs font-bold uppercase tracking-wider"
+                  :class="profile.mutedTextClass"
+                >
+                  Editions:
+                </span>
+                <button
+                  v-for="r in resumes"
+                  :key="r.id"
+                  type="button"
+                  class="px-3 py-1.5 text-xs border cursor-pointer"
+                  :class="activeResume?.id === r.id ? profile.tabActiveClass : subPanelClass"
+                  @click="selectResume(r.id)"
+                >
+                  {{ r.title }} (ATS {{ r.ats_score }}%)
+                </button>
+              </div>
+              <form class="flex flex-wrap gap-2" @submit.prevent="createResume">
                 <input
                   v-model="newTitle"
                   type="text"
                   required
-                  placeholder="New resume title..."
-                  class="w-full px-3 py-2 text-sm"
+                  placeholder="New edition title..."
+                  class="px-3 py-1.5 text-xs w-44"
                   :class="inputClass"
                 />
                 <select
                   v-model="newTemplateSlug"
-                  class="w-full px-3 py-2 text-sm"
+                  class="px-2.5 py-1.5 text-xs"
                   :class="selectClass"
                 >
                   <option v-for="t in templates" :key="t.slug" :value="t.slug">{{ t.name }}</option>
@@ -63,226 +334,212 @@
                 <button
                   type="submit"
                   :disabled="creating"
-                  class="w-full py-2.5 text-sm"
+                  class="px-3.5 py-1.5 text-xs"
                   :class="primaryBtnClass"
                 >
-                  {{ creating ? 'Creating...' : '+ Create From Profile' }}
+                  + Create Edition
                 </button>
               </form>
-
-              <div class="space-y-2 pt-3 border-t" :class="profile.dividerClass">
-                <button
-                  v-for="r in resumes"
-                  :key="r.id"
-                  type="button"
-                  class="w-full text-left p-3 border transition cursor-pointer"
-                  :class="activeResume?.id === r.id ? profile.tabActiveClass : subPanelClass"
-                  @click="selectResume(r.id)"
-                >
-                  <div class="font-semibold text-sm">{{ r.title }}</div>
-                  <div class="text-xs opacity-80 flex items-center justify-between mt-1">
-                    <span>ATS {{ r.ats_score }}/100 &bull; v{{ r.version_number }}</span>
-                    <span class="capitalize">{{ r.template_slug.replace(/_/g, ' ') }}</span>
-                  </div>
-                </button>
-              </div>
             </div>
-
-            <!-- ATS Score & AI Suggestions -->
-            <div v-if="activeResume" class="p-5 space-y-3" :class="cardClass">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase" :class="profile.mutedTextClass">
-                  ATS Compatibility
-                </span>
-                <span
-                  class="text-lg font-extrabold"
-                  :class="profile.isDark ? 'text-primary-400' : 'text-primary-600'"
-                >
-                  {{ activeResume.ats_score }} / 100
-                </span>
-              </div>
-              <div class="flex items-center justify-between text-xs" :class="profile.bodyTextClass">
-                <span>Completeness</span>
-                <strong>{{ activeResume.completeness_score }}%</strong>
-              </div>
-              <div
-                v-if="activeResume.ai_suggestions && activeResume.ai_suggestions.length > 0"
-                class="pt-2 border-t space-y-1.5"
-                :class="profile.dividerClass"
-              >
-                <p class="text-xs font-bold" :class="profile.headingClass">
-                  Improvement Suggestions:
-                </p>
-                <ul class="space-y-1 text-xs" :class="profile.mutedTextClass">
-                  <li v-for="(sug, idx) in activeResume.ai_suggestions" :key="idx">
-                    &bull; {{ sug }}
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Panel: Editor & Live Export -->
-          <div class="lg:col-span-8 space-y-4">
-            <ThemeAlertBanner variant="success" :message="statusMsg" />
 
             <ThemeEmptyState
               v-if="!activeResume"
               icon="document"
-              title="Select or create a resume to edit"
-              description="Creating a resume automatically imports your Skills, Experience, Education, and Projects."
+              title="No active resume edition"
+              description="Create an edition above to begin authoring and inspecting typeset output."
             />
 
-            <div v-else class="p-6 space-y-6" :class="cardClass">
-              <div
-                class="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
-                :class="profile.dividerClass"
-              >
-                <div class="flex flex-wrap items-center gap-2">
-                  <input
-                    v-model="editForm.title"
-                    type="text"
-                    class="px-3 py-1.5 font-bold text-sm"
-                    :class="inputClass"
-                  />
-                  <select
-                    v-model="editForm.template_slug"
-                    class="px-3 py-1.5 text-xs"
-                    :class="selectClass"
-                  >
-                    <option v-for="t in templates" :key="t.slug" :value="t.slug">
-                      {{ t.name }}
-                    </option>
-                  </select>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    :disabled="saving"
-                    class="px-4 py-2 text-xs"
-                    :class="primaryBtnClass"
-                    @click="saveActiveResume"
-                  >
-                    {{ saving ? 'Saving...' : `Save (v${activeResume.version_number})` }}
-                  </button>
-                  <button
-                    v-if="can('resume_builder.export_pdf')"
-                    type="button"
-                    class="px-3 py-2 text-xs"
-                    :class="profile.secondaryBtnClass"
-                    @click="downloadExport('pdf')"
-                  >
-                    Export PDF
-                  </button>
-                  <button
-                    v-if="can('resume_builder.export_docx')"
-                    type="button"
-                    class="px-3 py-2 text-xs"
-                    :class="outlineBtnClass"
-                    @click="downloadExport('docx')"
-                  >
-                    Export DOCX
-                  </button>
-                </div>
+            <div v-else class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div class="xl:col-span-6 space-y-5">
+                <ResumeEditorPanels
+                  panel="editor"
+                  :layout-list-variant="uiProfile.slug === 'corporate-theme' ? 'table' : 'chips'"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :templates="templates"
+                  :active-resume="activeResume"
+                  :edit-form="editForm"
+                  :saving="saving"
+                  :can-export-pdf="can('resume_builder.export_pdf')"
+                  :can-export-docx="can('resume_builder.export_docx')"
+                  @save="saveActiveResume"
+                  @move-section="moveSection"
+                  @update-skills="updateSkillsList"
+                  @export="downloadExport"
+                />
+                <ResumeEditorPanels
+                  panel="ats"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :active-resume="activeResume"
+                />
               </div>
 
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
-                    Professional Summary
-                  </label>
-                  <textarea
-                    v-model="editForm.sections_data.summary"
-                    rows="3"
-                    class="w-full px-3 py-2 text-sm"
-                    :class="textareaClass"
-                  />
-                </div>
+              <div class="xl:col-span-6 lg:sticky lg:top-28">
+                <ResumePaperPreview
+                  :theme-slug="uiProfile.slug"
+                  :title="editForm.title"
+                  :template-slug="editForm.template_slug"
+                  :employee="employee"
+                  :section-order="editForm.layout_config.section_order"
+                  :visible-sections="editForm.layout_config.visible_sections"
+                  :sections-data="editForm.sections_data"
+                  :cover-letter-text="editForm.cover_letter_text"
+                />
+              </div>
+            </div>
+          </template>
 
-                <div>
-                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
-                    Skills (comma separated)
-                  </label>
-                  <input
-                    v-model="skillsText"
-                    type="text"
-                    class="w-full px-3 py-2 text-sm"
-                    :class="inputClass"
-                  />
-                </div>
+          <!-- =================================================================
+               CONCEPT 4: DARK, BOLD, LIGHT, PROFESSIONAL, DEFAULT
+               - Dark / Bold / Light / Professional render Live Paper Preview RIGHT beside Editor
+               ================================================================= -->
+          <template v-else>
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <!-- Left Dock: Resume Library & ATS Diagnostics -->
+              <div class="xl:col-span-4 space-y-5">
+                <ResumeEditorPanels
+                  v-model:new-title="newTitle"
+                  v-model:new-template-slug="newTemplateSlug"
+                  panel="library"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :templates="templates"
+                  :resumes="resumes"
+                  :active-resume="activeResume"
+                  :creating="creating"
+                  @create="createResume"
+                  @select="selectResume"
+                />
+                <ResumeEditorPanels
+                  panel="ats"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :active-resume="activeResume"
+                />
+              </div>
 
-                <div>
-                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
-                    Section Visibility &amp; Order
-                  </label>
-                  <div class="flex flex-wrap gap-2">
-                    <div
-                      v-for="(sec, idx) in editForm.layout_config.section_order"
-                      :key="sec"
-                      class="flex items-center gap-1.5 px-2.5 py-1 text-xs"
-                      :class="subPanelClass"
-                    >
-                      <input
-                        v-model="editForm.layout_config.visible_sections"
-                        type="checkbox"
-                        :value="sec"
-                        :class="profile.checkboxClass"
-                      />
-                      <span class="capitalize font-medium">{{
-                        String(sec).replace(/_/g, ' ')
-                      }}</span>
+              <!-- Right Workspace: Editor + Side-by-Side or Toggleable Live Paper Preview -->
+              <div class="xl:col-span-8 space-y-5">
+                <ThemeEmptyState
+                  v-if="!activeResume"
+                  icon="document"
+                  title="Select or create a resume to edit"
+                  description="Creating a resume automatically imports your Skills, Experience, Education, and Projects."
+                />
+                <template v-else>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-2">
                       <button
                         type="button"
-                        class="opacity-70 hover:opacity-100 cursor-pointer"
-                        @click="moveSection(idx, -1)"
+                        class="px-4 py-1.5 text-xs font-bold cursor-pointer"
+                        :class="!showPaperSplit ? primaryBtnClass : outlineBtnClass"
+                        @click="showPaperSplit = false"
                       >
-                        &uarr;
+                        Full-Width Editor
                       </button>
                       <button
                         type="button"
-                        class="opacity-70 hover:opacity-100 cursor-pointer"
-                        @click="moveSection(idx, 1)"
+                        class="px-4 py-1.5 text-xs font-bold cursor-pointer"
+                        :class="showPaperSplit ? primaryBtnClass : outlineBtnClass"
+                        @click="showPaperSplit = true"
                       >
-                        &darr;
+                        Live Paper Preview
                       </button>
                     </div>
                   </div>
-                </div>
 
-                <div>
-                  <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass">
-                    Cover Letter
-                  </label>
-                  <textarea
-                    v-model="editForm.cover_letter_text"
-                    rows="4"
-                    placeholder="Optional tailored cover letter..."
-                    class="w-full px-3 py-2 text-sm"
-                    :class="textareaClass"
-                  />
-                </div>
+                  <div
+                    :class="
+                      showPaperSplit
+                        ? 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start'
+                        : 'space-y-5'
+                    "
+                  >
+                    <div :class="showPaperSplit ? 'lg:col-span-6' : ''">
+                      <ResumeEditorPanels
+                        panel="editor"
+                        :theme-profile="profile"
+                        :card-class="cardClass"
+                        :sub-panel-class="subPanelClass"
+                        :input-class="inputClass"
+                        :select-class="selectClass"
+                        :textarea-class="textareaClass"
+                        :primary-btn-class="primaryBtnClass"
+                        :outline-btn-class="outlineBtnClass"
+                        :templates="templates"
+                        :active-resume="activeResume"
+                        :edit-form="editForm"
+                        :saving="saving"
+                        :can-export-pdf="can('resume_builder.export_pdf')"
+                        :can-export-docx="can('resume_builder.export_docx')"
+                        @save="saveActiveResume"
+                        @move-section="moveSection"
+                        @update-skills="updateSkillsList"
+                        @export="downloadExport"
+                      />
+                    </div>
+                    <div :class="showPaperSplit ? 'lg:col-span-6' : ''">
+                      <ResumePaperPreview
+                        :theme-slug="uiProfile.slug"
+                        :title="editForm.title"
+                        :template-slug="editForm.template_slug"
+                        :employee="employee"
+                        :section-order="editForm.layout_config.section_order"
+                        :visible-sections="editForm.layout_config.visible_sections"
+                        :sections-data="editForm.sections_data"
+                        :cover-letter-text="editForm.cover_letter_text"
+                      />
+                    </div>
+                  </div>
+                </template>
               </div>
             </div>
-          </div>
+          </template>
         </div>
       </template>
-    </PortalWorkspaceShell>
+    </component>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import ResumePaperPreview from '~/components/portal/ResumePaperPreview.vue';
+import ResumeEditorPanels from '~/components/portal/resume/ResumeEditorPanels.vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
-import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
 import ThemeEmptyState from '~/components/website/shared/ThemeEmptyState.vue';
 import { usePermissions } from '~/composables/usePermissions';
 import { portalBlobFetch, portalFetch } from '~/utils/api';
-import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
-const { company, themeSlug } = useThemeConfig();
-const { token } = useEmployeeAuth();
+const { company, resolveThemeComponent } = useThemeConfig();
+const { token, employee, fetchEmployee } = useEmployeeAuth();
 const { hasFeature, can } = usePermissions();
-const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
+const { profile: uiProfile } = useResolvedSectionTheme('employee-dashboard');
+const dashboardLayout = computed(() => resolveThemeComponent('employee-dashboard'));
 
 definePageMeta({
   layout: false,
@@ -293,6 +550,9 @@ const builderEnabled = computed(() => hasFeature('resume_builder'));
 const templates = ref<Array<Record<string, any>>>([]);
 const resumes = ref<Array<Record<string, any>>>([]);
 const activeResume = ref<Record<string, any> | null>(null);
+
+const creativeStage = ref<'editor' | 'preview' | 'library'>('editor');
+const showPaperSplit = ref(uiProfile.value.slug !== 'default-theme');
 
 const newTitle = ref('My Targeted Resume');
 const newTemplateSlug = ref('professional');
@@ -317,15 +577,13 @@ const editForm = reactive({
   },
 });
 
-const skillsText = computed({
-  get: () => (editForm.sections_data.skills || []).join(', '),
-  set: (val: string) => {
-    editForm.sections_data.skills = val
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  },
-});
+const pickCreativeTemplate = (slug: string) => {
+  if (activeResume.value) {
+    editForm.template_slug = slug;
+  } else {
+    newTemplateSlug.value = slug;
+  }
+};
 
 const hydrateEditor = (r: Record<string, any>) => {
   activeResume.value = r;
@@ -374,7 +632,10 @@ const loadAll = async () => {
 
 const selectResume = async (id: number) => {
   const res = await portalFetch<any>(`/api/employee/resumes/${id}`, { token: token.value });
-  if (res?.data) hydrateEditor(res.data);
+  if (res?.data) {
+    hydrateEditor(res.data);
+    creativeStage.value = 'editor';
+  }
 };
 
 const createResume = async () => {
@@ -390,6 +651,7 @@ const createResume = async () => {
       hydrateEditor(res.data);
       await loadAll();
       statusMsg.value = 'Resume created and scored.';
+      creativeStage.value = 'editor';
     }
   } finally {
     creating.value = false;
@@ -425,6 +687,10 @@ const moveSection = (index: number, delta: number) => {
   editForm.layout_config.section_order = arr;
 };
 
+const updateSkillsList = (skills: string[]) => {
+  editForm.sections_data.skills = skills;
+};
+
 const downloadExport = async (format: 'pdf' | 'docx') => {
   if (!activeResume.value || !token.value) return;
   const resp = await portalBlobFetch(
@@ -443,7 +709,12 @@ const downloadExport = async (format: 'pdf' | 'docx') => {
   URL.revokeObjectURL(url);
 };
 
-onMounted(loadAll);
+onMounted(() => {
+  if (!employee.value) {
+    fetchEmployee().catch(() => {});
+  }
+  loadAll();
+});
 
 useHead({
   title: computed(() => `Resume Builder - ${company.value?.name || 'Job Portal'}`),

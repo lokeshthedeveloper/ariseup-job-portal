@@ -1,31 +1,14 @@
 <template>
   <NuxtLayout name="theme">
-    <PortalWorkspaceShell
-      persona="employee"
+    <component
+      :is="dashboardLayout"
+      :company="employee?.company || company"
+      :employee="candidateEmployee || employee"
+      :show-welcome-card="false"
       kicker="Candidate Identity"
-      title="Candidate Profile"
-      :subtitle="`Profile Completeness: ${profile?.profile_completion_score ?? 0}%`"
+      page-title="Candidate Profile"
+      :page-subtitle="`Profile Completeness: ${profile?.profile_completion_score ?? 0}%`"
     >
-      <template #header-actions>
-        <div class="flex flex-wrap gap-2">
-          <NuxtLink
-            v-if="profile?.public_slug && profile?.is_public_profile"
-            :to="`/@${profile.public_slug}`"
-            class="px-4 py-2 text-xs font-mono"
-            :class="uiProfile.outlineBtnClass"
-          >
-            /@{{ profile.public_slug }}
-          </NuxtLink>
-          <NuxtLink
-            to="/employee/resume-builder"
-            class="px-4 py-2 text-sm"
-            :class="uiProfile.primaryBtnClass"
-          >
-            Resume Builder
-          </NuxtLink>
-        </div>
-      </template>
-
       <template
         #default="{
           profile: themeProfile,
@@ -38,1190 +21,1336 @@
           subPanelClass,
         }"
       >
-        <ThemeAlertBanner variant="success" :message="statusMsg" />
-        <ThemeAlertBanner variant="error" :message="errorMsg" />
+        <div class="space-y-6">
+          <ThemeAlertBanner variant="success" :message="statusMsg" />
+          <ThemeAlertBanner variant="error" :message="errorMsg" />
 
-        <!-- Multi-Profile Switcher & Secondary Profile Creator -->
-        <div
-          v-if="allowMultipleProfiles"
-          class="p-5 flex flex-wrap items-center justify-between gap-4"
-          :class="cardClass"
-        >
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold uppercase" :class="themeProfile.mutedTextClass">
-              Active Profile:
-            </span>
-            <button
-              v-for="ap in availableProfiles"
-              :key="ap.employee_profile_id"
-              type="button"
-              class="px-3 py-1.5 text-xs border cursor-pointer"
-              :class="
-                ap.employee_profile_id === profile?.id
-                  ? themeProfile.tabActiveClass
-                  : themeProfile.tabInactiveClass
-              "
-              @click="handleSwitchProfile(ap.employee_profile_id)"
-            >
-              {{ ap.headline }} ({{ ap.employee_code }})
-            </button>
-          </div>
-          <form class="flex gap-2" @submit.prevent="createSecondary">
-            <input
-              v-model="newProfileHeadline"
-              type="text"
-              required
-              placeholder="New profile headline..."
-              class="px-3 py-1.5 text-xs"
-              :class="inputClass"
-            />
-            <button type="submit" class="px-3 py-1.5 text-xs" :class="primaryBtnClass">
-              + Add Profile
-            </button>
-          </form>
-        </div>
-
-        <ThemeTabs v-model="activeTab" :items="tabItems" />
-
-        <!-- Tab 1: Basic Info -->
-        <form
-          v-if="activeTab === 'basic'"
-          class="p-6 md:p-8 space-y-5"
-          :class="cardClass"
-          @submit.prevent="saveBasicProfile"
-        >
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >First Name *</label
-              >
-              <input
-                v-model="basicForm.first_name"
-                type="text"
-                required
-                class="w-full px-3 py-2.5 text-sm"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Last Name</label
-              >
-              <input
-                v-model="basicForm.last_name"
-                type="text"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Mobile Number *</label
-              >
-              <input
-                v-model="basicForm.mobile_number"
-                type="tel"
-                required
-                class="w-full px-3 py-2.5 text-sm"
-                :class="inputClass"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-              >Professional Headline</label
-            >
-            <input
-              v-model="basicForm.headline"
-              type="text"
-              placeholder="e.g. Full-Stack Laravel & Vue Engineer (5 yrs)"
-              class="w-full px-3 py-2.5 text-sm"
-              :class="inputClass"
-            />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-              >Career Summary</label
-            >
-            <textarea
-              v-model="basicForm.summary"
-              rows="4"
-              placeholder="Summarize your experience, strengths, and achievements..."
-              class="w-full px-3 py-2.5 text-sm"
-              :class="textareaClass"
-            />
-          </div>
-
-          <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Exp (Years)</label
-              >
-              <input
-                v-model.number="basicForm.total_experience_years"
-                type="number"
-                min="0"
-                max="50"
-                class="w-full px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Exp (Months)</label
-              >
-              <input
-                v-model.number="basicForm.total_experience_months"
-                type="number"
-                min="0"
-                max="11"
-                class="w-full px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Current CTC</label
-              >
-              <input
-                v-model.number="basicForm.current_ctc"
-                type="number"
-                min="0"
-                class="w-full px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Expected CTC</label
-              >
-              <input
-                v-model.number="basicForm.expected_ctc"
-                type="number"
-                min="0"
-                class="w-full px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Notice Period</label
-              >
-              <select
-                v-model="basicForm.notice_period_id"
-                class="w-full px-3 py-2 text-sm"
-                :class="selectClass"
-              >
-                <option :value="null">Select</option>
-                <option v-for="np in meta.notice_periods || []" :key="np.id" :value="np.id">
-                  {{ np.name }}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Industry</label
-              >
-              <select
-                v-model="basicForm.industry_id"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="selectClass"
-              >
-                <option :value="null">Select Industry</option>
-                <option v-for="ind in meta.industries || []" :key="ind.id" :value="ind.id">
-                  {{ ind.name }}
-                </option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Department</label
-              >
-              <select
-                v-model="basicForm.department_id"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="selectClass"
-              >
-                <option :value="null">Select Department</option>
-                <option v-for="dept in meta.departments || []" :key="dept.id" :value="dept.id">
-                  {{ dept.name }}
-                </option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Availability</label
-              >
-              <select
-                v-model="basicForm.availability_status"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="selectClass"
-              >
-                <option value="immediately_available">Immediately Available</option>
-                <option value="actively_looking">Actively Looking</option>
-                <option value="open_to_offers">Open to Offers</option>
-                <option value="not_looking">Not Looking</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >Country</label
-              >
-              <select
-                v-model="basicForm.country_id"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="selectClass"
-                @change="onCountryChange"
-              >
-                <option :value="null">Select Country</option>
-                <option v-for="c in meta.countries || []" :key="c.id" :value="c.id">
-                  {{ c.name }}
-                </option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >State</label
-              >
-              <select
-                v-model="basicForm.state_id"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="selectClass"
-                @change="onStateChange"
-              >
-                <option :value="null">Select State</option>
-                <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                >City</label
-              >
-              <select
-                v-model="basicForm.city_id"
-                class="w-full px-3 py-2.5 text-sm"
-                :class="selectClass"
-              >
-                <option :value="null">Select City</option>
-                <option v-for="ct in cities" :key="ct.id" :value="ct.id">{{ ct.name }}</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-              >Address</label
-            >
-            <input
-              v-model="basicForm.address_line"
-              type="text"
-              class="w-full px-3 py-2.5 text-sm"
-              :class="inputClass"
-            />
-          </div>
-
-          <button
-            type="submit"
-            :disabled="saving"
-            class="px-6 py-2.5 text-sm disabled:opacity-60"
-            :class="primaryBtnClass"
-          >
-            {{ saving ? 'Saving...' : 'Save Profile Details' }}
-          </button>
-        </form>
-
-        <!-- Tab 2: Resume Upload & Auto-Parser -->
-        <div v-if="activeTab === 'resume'" class="p-6 md:p-8 space-y-6" :class="cardClass">
+          <!-- Multi-Profile Switcher (Only when enabled for company) -->
           <div
-            class="flex flex-wrap items-center justify-between gap-4 border-b pb-4"
-            :class="themeProfile.dividerClass"
+            v-if="allowMultipleProfiles"
+            class="p-5 flex flex-wrap items-center justify-between gap-4"
+            :class="cardClass"
           >
-            <div>
-              <h2 class="text-lg" :class="themeProfile.headingClass">
-                Upload &amp; Auto-Parse Resume
-              </h2>
-              <p class="text-xs" :class="themeProfile.mutedTextClass">
-                Supports PDF, DOCX, DOC, or TXT up to 5 MB. Extracted skills and contact metadata
-                can auto-fill your profile.
-              </p>
-            </div>
-            <div
-              v-if="profile?.resume_strength_score !== undefined"
-              class="min-w-[160px] space-y-1"
-            >
-              <div class="flex items-center justify-between text-xs">
-                <span :class="themeProfile.mutedTextClass">Resume Strength</span>
-                <strong :class="themeProfile.headingClass">
-                  {{ profile?.resume_strength_score || 0 }}/100
-                </strong>
-              </div>
-              <div
-                class="h-2 w-full rounded-full overflow-hidden"
-                :class="themeProfile.isDark ? 'bg-slate-800' : 'bg-slate-100'"
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase" :class="themeProfile.mutedTextClass">
+                Active Profile:
+              </span>
+              <button
+                v-for="ap in availableProfiles"
+                :key="ap.employee_profile_id"
+                type="button"
+                class="px-3 py-1.5 text-xs border cursor-pointer"
+                :class="
+                  ap.employee_profile_id === profile?.id
+                    ? themeProfile.tabActiveClass
+                    : themeProfile.tabInactiveClass
+                "
+                @click="handleSwitchProfile(ap.employee_profile_id)"
               >
-                <div
-                  class="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                  :style="{
-                    width: `${Math.min(100, Number(profile?.resume_strength_score || 0))}%`,
-                  }"
-                />
-              </div>
+                {{ ap.headline }} ({{ ap.employee_code }})
+              </button>
             </div>
+            <form class="flex gap-2" @submit.prevent="createSecondary">
+              <input
+                v-model="newProfileHeadline"
+                type="text"
+                required
+                placeholder="New profile headline..."
+                class="px-3 py-1.5 text-xs"
+                :class="inputClass"
+              />
+              <button type="submit" class="px-3 py-1.5 text-xs" :class="primaryBtnClass">
+                + Add Profile
+              </button>
+            </form>
           </div>
 
-          <ThemeFileDropzone
-            label="Resume Document"
-            subtitle="Only .pdf, .doc, .docx, and .txt files"
-            max-size-hint="Max 5 MB"
-            accept=".pdf,.doc,.docx,.txt"
-            action-label="Click to upload or drag & drop your resume"
-            browse-label="Choose Resume File"
-            uploading-label="Uploading & auto-parsing resume..."
-            :uploading="uploadingResume"
-            :current-file-name="profile?.resume_file_name || null"
-            :current-file-url="profile?.resume_file_url || null"
-            :file-meta-text="`Strength Score: ${profile?.resume_strength_score || 0}/100`"
-            @select="handleResumeFile"
+          <!-- Top Candidate Hero (Adapts architecture per theme: Classic Masthead, Corporate HRIS Bar, Bold Poster, Dark HUD, or Circular Ring) -->
+          <CandidateProfileHeroCard
+            :theme-slug="uiProfile.slug"
+            :employee="candidateEmployee || employee"
+            :profile="profile"
+            :company-name="(employee?.company || company)?.name || ''"
+            :latest-organization="latestEmploymentOrg"
+            @edit-basic="jumpToSection('basic')"
           />
 
-          <div v-if="profile?.parsed_resume_data" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm uppercase tracking-wider" :class="themeProfile.headingClass">
-                Auto-Extracted Resume Data
-              </h3>
-              <button
-                type="button"
-                class="px-4 py-2 text-xs"
-                :class="primaryBtnClass"
-                @click="applyParsed"
-              >
-                Apply Extracted Fields &amp; Skills to Profile
-              </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs p-4" :class="subPanelClass">
-              <div>
-                <span class="block" :class="themeProfile.mutedTextClass">Detected Name</span>
-                <strong :class="themeProfile.headingClass">
-                  {{ profile.parsed_resume_data.first_name || '—' }}
-                  {{ profile.parsed_resume_data.last_name || '' }}
-                </strong>
-              </div>
-              <div>
-                <span class="block" :class="themeProfile.mutedTextClass">Detected Email</span>
-                <strong :class="themeProfile.headingClass">{{
-                  profile.parsed_resume_data.email || '—'
-                }}</strong>
-              </div>
-              <div>
-                <span class="block" :class="themeProfile.mutedTextClass">Detected Phone</span>
-                <strong :class="themeProfile.headingClass">{{
-                  profile.parsed_resume_data.mobile_number || '—'
-                }}</strong>
-              </div>
-              <div>
-                <span class="block" :class="themeProfile.mutedTextClass">Detected Experience</span>
-                <strong :class="themeProfile.headingClass"
-                  >{{ profile.parsed_resume_data.experience_years ?? '—' }} years</strong
-                >
-              </div>
-              <div class="md:col-span-2">
-                <span class="block" :class="themeProfile.mutedTextClass">Detected Skills</span>
-                <strong :class="themeProfile.headingClass">
-                  {{
-                    (profile.parsed_resume_data.skills || [])
-                      .map((s: any) => s.skill_name)
-                      .join(', ') || 'None matched'
-                  }}
-                </strong>
-              </div>
-            </div>
-          </div>
-        </div>
+          <!-- =================================================================
+               CONCEPT A: DEFAULT THEME — Guided 5-Step Wizard + Sticky Readiness Assistant
+               ================================================================= -->
+          <template v-if="uiProfile.slug === 'default-theme'">
+            <CandidateQuickLinksRail
+              :theme-slug="uiProfile.slug"
+              :items="stepperItems"
+              :active-id="activeStep"
+              variant="stepper"
+              @select="selectWizardStep"
+            />
 
-        <!-- Tab 3: Skills, Education, Experience, Projects, Languages, Links -->
-        <div v-if="activeTab === 'sections'" class="space-y-6">
-          <div class="p-6 space-y-4" :class="cardClass">
-            <h2 class="text-base" :class="themeProfile.headingClass">Skills</h2>
-            <form class="flex flex-wrap gap-2" @submit.prevent="addSkill">
-              <input
-                v-model="skillForm.skill_name"
-                type="text"
-                required
-                placeholder="Skill name (e.g. Laravel, React)"
-                class="flex-1 min-w-[180px] px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <input
-                v-model.number="skillForm.experience_years"
-                type="number"
-                min="0"
-                max="40"
-                placeholder="Years"
-                class="w-24 px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
-                + Add Skill
-              </button>
-            </form>
-            <div class="flex flex-wrap gap-2">
-              <span
-                v-for="sk in sections.skills"
-                :key="sk.id"
-                class="inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold"
-                :class="themeProfile.badgeClass"
-              >
-                {{ sk.skill_name }} ({{ sk.experience_years }}y)
-                <button
-                  type="button"
-                  class="text-rose-500 hover:text-rose-600 cursor-pointer"
-                  @click="deleteSection('skills', sk.id)"
-                >
-                  &times;
-                </button>
-              </span>
-            </div>
-          </div>
-
-          <div class="p-6 space-y-4" :class="cardClass">
-            <h2 class="text-base" :class="themeProfile.headingClass">Work Experience</h2>
-            <form class="grid grid-cols-1 md:grid-cols-4 gap-2" @submit.prevent="addEmployment">
-              <input
-                v-model="empForm.organization_name"
-                type="text"
-                required
-                placeholder="Company Name"
-                class="px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <input
-                v-model="empForm.designation_name"
-                type="text"
-                required
-                placeholder="Job Title"
-                class="px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <input
-                v-model="empForm.start_date"
-                type="date"
-                class="px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
-                + Add Experience
-              </button>
-            </form>
-            <div class="space-y-2">
-              <div
-                v-for="emp in sections.employments"
-                :key="emp.id"
-                class="p-3 flex items-center justify-between text-sm"
-                :class="subPanelClass"
-              >
-                <div>
-                  <strong :class="themeProfile.headingClass">{{ emp.designation_name }}</strong> at
-                  {{ emp.organization_name }}
-                </div>
-                <button
-                  type="button"
-                  class="text-xs text-rose-500 hover:underline cursor-pointer"
-                  @click="deleteSection('employments', emp.id)"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-6 space-y-4" :class="cardClass">
-            <h2 class="text-base" :class="themeProfile.headingClass">Education</h2>
-            <form class="grid grid-cols-1 md:grid-cols-4 gap-2" @submit.prevent="addEducation">
-              <input
-                v-model="eduForm.course_name"
-                type="text"
-                required
-                placeholder="Degree / Course (e.g. B.Tech)"
-                class="px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <input
-                v-model="eduForm.institute_name"
-                type="text"
-                required
-                placeholder="University / Institute"
-                class="px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <input
-                v-model.number="eduForm.completion_year"
-                type="number"
-                min="1970"
-                max="2035"
-                placeholder="Passing Year"
-                class="px-3 py-2 text-sm"
-                :class="inputClass"
-              />
-              <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
-                + Add Education
-              </button>
-            </form>
-            <div class="space-y-2">
-              <div
-                v-for="ed in sections.educations"
-                :key="ed.id"
-                class="p-3 flex items-center justify-between text-sm"
-                :class="subPanelClass"
-              >
-                <div>
-                  <strong :class="themeProfile.headingClass">{{ ed.course_name }}</strong> &mdash;
-                  {{ ed.institute_name }} ({{ ed.completion_year || '—' }})
-                </div>
-                <button
-                  type="button"
-                  class="text-xs text-rose-500 hover:underline cursor-pointer"
-                  @click="deleteSection('educations', ed.id)"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="p-6 space-y-4" :class="cardClass">
-              <h2 class="text-base" :class="themeProfile.headingClass">Projects</h2>
-              <form class="space-y-2" @submit.prevent="addProject">
-                <input
-                  v-model="projForm.project_title"
-                  type="text"
-                  required
-                  placeholder="Project Title"
-                  class="w-full px-3 py-2 text-sm"
-                  :class="inputClass"
-                />
-                <input
-                  v-model="projForm.technologies_used"
-                  type="text"
-                  placeholder="Tech Stack"
-                  class="w-full px-3 py-2 text-sm"
-                  :class="inputClass"
-                />
-                <button type="submit" class="px-4 py-2 text-sm" :class="primaryBtnClass">
-                  + Add Project
-                </button>
-              </form>
-              <div
-                v-for="pr in sections.projects"
-                :key="pr.id"
-                class="p-2.5 flex justify-between text-xs"
-                :class="subPanelClass"
-              >
-                <span
-                  ><strong :class="themeProfile.headingClass">{{ pr.project_title }}</strong></span
-                >
-                <button
-                  type="button"
-                  class="text-rose-500 hover:underline cursor-pointer"
-                  @click="deleteSection('projects', pr.id)"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-
-            <div class="p-6 space-y-4" :class="cardClass">
-              <h2 class="text-base" :class="themeProfile.headingClass">
-                Online Profiles &amp; Links
-              </h2>
-              <form class="flex gap-2" @submit.prevent="addOnlineLink">
-                <input
-                  v-model="linkForm.platform"
-                  type="text"
-                  required
-                  placeholder="GitHub / LinkedIn"
-                  class="w-32 px-3 py-2 text-sm"
-                  :class="inputClass"
-                />
-                <input
-                  v-model="linkForm.url"
-                  type="url"
-                  required
-                  placeholder="https://..."
-                  class="flex-1 px-3 py-2 text-sm"
-                  :class="inputClass"
-                />
-                <button type="submit" class="px-3 py-2 text-xs" :class="primaryBtnClass">
-                  + Link
-                </button>
-              </form>
-              <div
-                v-for="lk in sections.online_profiles"
-                :key="lk.id"
-                class="p-2 flex justify-between text-xs"
-                :class="subPanelClass"
-              >
-                <span class="truncate"
-                  ><strong :class="themeProfile.headingClass">{{ lk.platform }}</strong
-                  >: {{ lk.url }}</span
-                >
-                <button
-                  type="button"
-                  class="text-rose-500 hover:underline cursor-pointer shrink-0 ml-2"
-                  @click="deleteSection('online-profiles', lk.id)"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="p-6 space-y-4" :class="cardClass">
-              <h2 class="text-base" :class="themeProfile.headingClass">Languages Known</h2>
-              <form class="space-y-2" @submit.prevent="addLanguage">
-                <div class="flex gap-2">
-                  <input
-                    v-model="langForm.language_name"
-                    type="text"
-                    required
-                    placeholder="Language (e.g. English, Hindi)"
-                    class="flex-1 px-3 py-2 text-sm"
-                    :class="inputClass"
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-8 space-y-6">
+                <template v-if="activeStep === 'step-docs'">
+                  <ProfileResumeSection
+                    :profile="profile"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :primary-btn-class="primaryBtnClass"
+                    :uploading="uploadingResume"
+                    eyebrow="Step 1 of 5 • Resume & Auto-Parse"
+                    @upload="handleResumeFile"
+                    @apply-parsed="applyParsed"
                   />
-                  <select
-                    v-model="langForm.proficiency"
-                    class="px-3 py-2 text-sm"
-                    :class="selectClass"
-                  >
-                    <option value="Fluent">Fluent</option>
-                    <option value="Native">Native</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Basic">Basic</option>
-                  </select>
-                </div>
-                <div class="flex items-center gap-4 text-xs" :class="themeProfile.bodyTextClass">
-                  <label class="flex items-center gap-1"
-                    ><input
-                      v-model="langForm.can_read"
-                      type="checkbox"
-                      :class="themeProfile.checkboxClass"
-                    />
-                    Read</label
-                  >
-                  <label class="flex items-center gap-1"
-                    ><input
-                      v-model="langForm.can_write"
-                      type="checkbox"
-                      :class="themeProfile.checkboxClass"
-                    />
-                    Write</label
-                  >
-                  <label class="flex items-center gap-1"
-                    ><input
-                      v-model="langForm.can_speak"
-                      type="checkbox"
-                      :class="themeProfile.checkboxClass"
-                    />
-                    Speak</label
-                  >
+                  <ProfileHeadlineSection
+                    :basic-form="basicForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :input-class="inputClass"
+                    :textarea-class="textareaClass"
+                    :primary-btn-class="primaryBtnClass"
+                    :outline-btn-class="outlineBtnClass"
+                    :saving="saving"
+                    eyebrow="Step 1 of 5 • Professional Pitch"
+                    @save="saveBasicProfile"
+                  />
+                </template>
+
+                <template v-else-if="activeStep === 'step-career'">
+                  <ProfileCareerSections
+                    section="skills"
+                    :items="sections.skills"
+                    :form-state="skillForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    eyebrow="Step 2 of 5 • Core Stack"
+                    @add-skill="addSkill"
+                    @delete-item="deleteSection"
+                  />
+                  <ProfileCareerSections
+                    section="employments"
+                    :items="sections.employments"
+                    :form-state="empForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    eyebrow="Step 2 of 5 • Work History"
+                    @add-employment="addEmployment"
+                    @delete-item="deleteSection"
+                  />
+                </template>
+
+                <template v-else-if="activeStep === 'step-academic'">
+                  <ProfileCareerSections
+                    section="educations"
+                    :items="sections.educations"
+                    :form-state="eduForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    eyebrow="Step 3 of 5 • Education"
+                    @add-education="addEducation"
+                    @delete-item="deleteSection"
+                  />
+                  <ProfileCareerSections
+                    section="projects"
+                    :items="sections.projects"
+                    :form-state="projForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    eyebrow="Step 3 of 5 • Portfolio Works"
+                    @add-project="addProject"
+                    @delete-item="deleteSection"
+                  />
+                  <ProfileAccomplishmentsSection
+                    :online-profiles="sections.online_profiles"
+                    :languages="sections.languages"
+                    :location-preferences="sections.location_preferences"
+                    :link-form="linkForm"
+                    :lang-form="langForm"
+                    :loc-pref-form="locPrefForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :select-class="selectClass"
+                    :primary-btn-class="primaryBtnClass"
+                    eyebrow="Step 3 of 5 • Links & Preferences"
+                    @add-link="addOnlineLink"
+                    @add-language="addLanguage"
+                    @add-location="addLocationPref"
+                    @delete-item="deleteSection"
+                  />
+                </template>
+
+                <template v-else-if="activeStep === 'step-basic'">
+                  <ProfileBasicFormSection
+                    :basic-form="basicForm"
+                    :meta="meta"
+                    :states="states"
+                    :cities="cities"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :input-class="inputClass"
+                    :select-class="selectClass"
+                    :textarea-class="textareaClass"
+                    :primary-btn-class="primaryBtnClass"
+                    :saving="saving"
+                    eyebrow="Step 4 of 5 • Identity & CTC"
+                    @save="saveBasicProfile"
+                    @country-change="onCountryChange"
+                    @state-change="onStateChange"
+                  />
+                </template>
+
+                <template v-else>
+                  <ProfilePrivacyPublicSections
+                    section="privacy"
+                    :privacy-form="privacyForm"
+                    :public-form="publicForm"
+                    :company-allows-sharing-options="companyAllowsSharingOptions"
+                    :discoverable-companies="discoverableCompanies"
+                    :shared-requests="sharedRequests"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :select-class="selectClass"
+                    :primary-btn-class="primaryBtnClass"
+                    :outline-btn-class="outlineBtnClass"
+                    :saving="saving"
+                    eyebrow="Step 5 of 5 • Privacy Governance"
+                    @save-privacy="savePrivacySettings"
+                  />
+                  <ProfilePrivacyPublicSections
+                    section="public"
+                    :privacy-form="privacyForm"
+                    :public-form="publicForm"
+                    :company-allows-sharing-options="companyAllowsSharingOptions"
+                    :discoverable-companies="discoverableCompanies"
+                    :shared-requests="sharedRequests"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :select-class="selectClass"
+                    :primary-btn-class="primaryBtnClass"
+                    :outline-btn-class="outlineBtnClass"
+                    :saving="saving"
+                    eyebrow="Step 5 of 5 • Portfolio Handle"
+                    @save-public="savePublicSettings"
+                    @respond-shared="respondShared"
+                  />
+                </template>
+
+                <!-- Wizard Pagination Footer -->
+                <div class="p-4 flex items-center justify-between" :class="cardClass">
                   <button
-                    type="submit"
-                    class="ml-auto px-3 py-1.5 text-xs"
-                    :class="primaryBtnClass"
+                    type="button"
+                    :disabled="currentStepIndex === 0"
+                    class="px-4 py-2 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                    :class="outlineBtnClass"
+                    @click="stepBy(-1)"
                   >
-                    + Add Language
+                    &larr; Previous Step
+                  </button>
+                  <span class="text-xs font-medium" :class="themeProfile.mutedTextClass">
+                    Stage {{ currentStepIndex + 1 }} of {{ stepperItems.length }}
+                  </span>
+                  <button
+                    type="button"
+                    :disabled="currentStepIndex === stepperItems.length - 1"
+                    class="px-4 py-2 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                    :class="primaryBtnClass"
+                    @click="stepBy(1)"
+                  >
+                    Next Step &rarr;
                   </button>
                 </div>
-              </form>
-              <div
-                v-for="lg in sections.languages"
-                :key="lg.id"
-                class="p-2.5 flex justify-between text-xs"
-                :class="subPanelClass"
+              </div>
+
+              <!-- Sticky Profile Readiness Checklist Assistant -->
+              <aside
+                class="lg:col-span-4 lg:sticky lg:top-[calc(var(--portal-hero-header-h,120px)+1rem)] space-y-4"
               >
-                <span
-                  ><strong :class="themeProfile.headingClass">{{ lg.language_name }}</strong> ({{
-                    lg.proficiency || 'Fluent'
-                  }})</span
-                >
-                <button
-                  type="button"
-                  class="text-rose-500 hover:underline cursor-pointer"
-                  @click="deleteSection('languages', lg.id)"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-
-            <div class="p-6 space-y-4" :class="cardClass">
-              <h2 class="text-base" :class="themeProfile.headingClass">Preferred Work Locations</h2>
-              <form class="flex gap-2" @submit.prevent="addLocationPref">
-                <input
-                  v-model="locPrefForm.city_name"
-                  type="text"
-                  required
-                  placeholder="Preferred City (e.g. Bengaluru, Remote)"
-                  class="flex-1 px-3 py-2 text-sm"
-                  :class="inputClass"
-                />
-                <button type="submit" class="px-4 py-2 text-xs" :class="primaryBtnClass">
-                  + Add City
-                </button>
-              </form>
-              <div
-                v-for="lp in sections.location_preferences"
-                :key="lp.id"
-                class="p-2.5 flex justify-between text-xs"
-                :class="subPanelClass"
-              >
-                <span
-                  ><strong :class="themeProfile.headingClass">{{ lp.city_name }}</strong></span
-                >
-                <button
-                  type="button"
-                  class="text-rose-500 hover:underline cursor-pointer"
-                  @click="deleteSection('location-preferences', lp.id)"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 4: Public @Profile & Privacy -->
-        <div v-if="activeTab === 'public'" class="space-y-6">
-          <form
-            class="p-6 md:p-8 space-y-5"
-            :class="cardClass"
-            @submit.prevent="savePublicSettings"
-          >
-            <h2 class="text-lg" :class="themeProfile.headingClass">
-              Public Candidate Portfolio (`/@username`)
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass">
-                  Public Handle Slug (lowercase, hyphens)
-                </label>
-                <div class="flex items-center">
-                  <span class="px-3 py-2 border border-r-0 text-sm" :class="subPanelClass">/@</span>
-                  <input
-                    v-model="publicForm.public_slug"
-                    type="text"
-                    pattern="[a-z0-9-]+"
-                    required
-                    class="w-full px-3 py-2 text-sm"
-                    :class="inputClass"
-                  />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                  >Visibility Mode</label
-                >
-                <select
-                  v-model="publicForm.profile_visibility"
-                  class="w-full px-3 py-2 text-sm"
-                  :class="selectClass"
-                >
-                  <option value="public">Public (Visible to Visitors &amp; Recruiters)</option>
-                  <option value="private">Private (Contact Masked / Request-to-Contact)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
-                  >Portfolio Layout</label
-                >
-                <select
-                  v-model="publicForm.public_layout"
-                  class="w-full px-3 py-2 text-sm"
-                  :class="selectClass"
-                >
-                  <option value="classic">Classic Editorial</option>
-                  <option value="modern">Modern Gradient</option>
-                  <option value="minimal">Minimalist Clean</option>
-                  <option value="creative">Creative Accent</option>
-                </select>
-              </div>
-            </div>
-
-            <div
-              class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm"
-              :class="themeProfile.bodyTextClass"
-            >
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="publicForm.is_public_profile"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Enable public URL at /@{{ publicForm.public_slug }}</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="publicForm.public_privacy_settings.show_email"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Show email address publicly</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="publicForm.public_privacy_settings.show_phone"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Show mobile number publicly</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="publicForm.public_privacy_settings.show_resume_download"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>Allow direct resume PDF download on public page</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer sm:col-span-2">
-                <input
-                  v-model="publicForm.share_profile_consent"
-                  type="checkbox"
-                  :class="themeProfile.checkboxClass"
-                />
-                <span>
-                  Opt in to share anonymized skills/headline with verified partner employers (PII
-                  hidden until approved)
-                </span>
-              </label>
-            </div>
-
-            <div
-              v-if="sharedRequests.length > 0"
-              class="pt-4 border-t space-y-2"
-              :class="themeProfile.dividerClass"
-            >
-              <h3 class="text-sm font-bold" :class="themeProfile.headingClass">
-                Partner Employer Contact Access Requests
-              </h3>
-              <div
-                v-for="sr in sharedRequests"
-                :key="sr.id"
-                class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
-                :class="subPanelClass"
-              >
-                <div>
-                  <strong :class="themeProfile.headingClass">{{
-                    sr.requesting_company?.name
-                  }}</strong>
-                  <span v-if="sr.requesting_employer?.company_name">
-                    ({{ sr.requesting_employer.company_name }})</span
-                  >
-                  <p v-if="sr.message" class="mt-0.5" :class="themeProfile.mutedTextClass">
-                    {{ sr.message }}
-                  </p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <ThemeStatusBadge
-                    v-if="sr.status !== 'pending'"
-                    :label="sr.status"
-                    :tone="sr.status === 'approved' ? 'success' : 'neutral'"
-                  />
-                  <template v-else>
-                    <button
-                      type="button"
-                      class="px-3 py-1 text-xs"
-                      :class="primaryBtnClass"
-                      @click="respondShared(sr.id, 'approved')"
-                    >
-                      Approve Contact
-                    </button>
-                    <button
-                      type="button"
-                      class="px-3 py-1 text-xs"
-                      :class="outlineBtnClass"
-                      @click="respondShared(sr.id, 'declined')"
-                    >
-                      Decline
-                    </button>
-                  </template>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="submit"
-                :disabled="saving"
-                class="px-6 py-2.5 text-sm"
-                :class="primaryBtnClass"
-              >
-                Save Public Profile Settings
-              </button>
-              <NuxtLink
-                v-if="publicForm.is_public_profile && publicForm.public_slug"
-                :to="`/@${publicForm.public_slug}`"
-                class="px-5 py-2.5 text-sm"
-                :class="outlineBtnClass"
-              >
-                Open Live /@{{ publicForm.public_slug }} &rarr;
-              </NuxtLink>
-            </div>
-          </form>
-
-          <!-- Resume & Profile Privacy -->
-          <div class="p-6 md:p-8 space-y-5" :class="cardClass">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 class="text-base font-bold" :class="themeProfile.headingClass">
-                  Resume &amp; Profile Privacy
-                </h3>
-                <p class="text-xs mt-0.5" :class="themeProfile.mutedTextClass">
-                  Choose who can discover your profile. Private is enabled by default.
-                </p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-xs">
-                <NuxtLink
-                  to="/privacy-policy"
-                  class="font-semibold underline text-primary-600 hover:text-primary-700"
-                >
-                  Privacy &amp; Policy
-                </NuxtLink>
-                <NuxtLink
-                  to="/employee/resume-sharing"
-                  class="px-3 py-1.5 font-semibold"
-                  :class="outlineBtnClass"
-                >
-                  Access Requests &amp; Audit
-                </NuxtLink>
-              </div>
-            </div>
-
-            <div
-              v-if="!companyAllowsSharingOptions"
-              class="p-4 border rounded-xl space-y-2 text-sm"
-              :class="[subPanelClass, themeProfile.dividerClass]"
-            >
-              <div class="flex items-start gap-2.5">
-                <input
-                  type="radio"
-                  name="profile_privacy_mode"
-                  value="private"
-                  checked
-                  disabled
-                  class="mt-1 accent-primary-600"
-                />
-                <div>
-                  <strong :class="themeProfile.headingClass"
-                    >A. Private (Default &mdash; Company Policy)</strong
-                  >
-                  <p class="text-xs mt-1" :class="themeProfile.mutedTextClass">
-                    Only companies where you apply can access the relevant application information
-                    and resume. Your company policy keeps profiles Private Only, so cross-company
-                    discovery options are currently disabled.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <template v-else>
-              <div class="space-y-3 text-sm">
-                <label
-                  class="flex items-start gap-2.5 cursor-pointer"
-                  :class="themeProfile.bodyTextClass"
-                >
-                  <input
-                    v-model="privacyForm.privacy_mode"
-                    type="radio"
-                    name="profile_privacy_mode"
-                    value="private"
-                    class="mt-1 accent-primary-600 cursor-pointer"
-                  />
-                  <span>
-                    <strong :class="themeProfile.headingClass">A. Private (Default)</strong><br />
-                    <span class="text-xs" :class="themeProfile.mutedTextClass">
-                      Only companies where you apply can access the relevant application information
-                      and resume.
+                <div class="p-5 space-y-4" :class="cardClass">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold" :class="themeProfile.headingClass">
+                      Readiness Checklist
+                    </h3>
+                    <span class="text-sm font-extrabold text-primary-600">
+                      {{ profile?.profile_completion_score ?? 0 }}%
                     </span>
-                  </span>
-                </label>
-
-                <label
-                  class="flex items-start gap-2.5 cursor-pointer"
-                  :class="themeProfile.bodyTextClass"
-                >
-                  <input
-                    v-model="privacyForm.privacy_mode"
-                    type="radio"
-                    name="profile_privacy_mode"
-                    value="discoverable"
-                    class="mt-1 accent-primary-600 cursor-pointer"
-                  />
-                  <span>
-                    <strong :class="themeProfile.headingClass"
-                      >B. Discoverable With My Permission</strong
-                    ><br />
-                    <span class="text-xs" :class="themeProfile.mutedTextClass">
-                      Other registered companies can discover your limited professional profile and
-                      request access to your resume.
-                    </span>
-                  </span>
-                </label>
-
-                <label
-                  class="flex items-start gap-2.5 cursor-pointer"
-                  :class="themeProfile.bodyTextClass"
-                >
-                  <input
-                    v-model="privacyForm.privacy_mode"
-                    type="radio"
-                    name="profile_privacy_mode"
-                    value="selected_companies"
-                    class="mt-1 accent-primary-600 cursor-pointer"
-                  />
-                  <span>
-                    <strong :class="themeProfile.headingClass">C. Selected Companies</strong><br />
-                    <span class="text-xs" :class="themeProfile.mutedTextClass">
-                      Select specific verified companies allowed to discover your summary and
-                      request resume access.
-                    </span>
-                  </span>
-                </label>
-              </div>
-
-              <div
-                v-if="privacyForm.privacy_mode === 'selected_companies'"
-                class="p-4 border space-y-2.5"
-                :class="[subPanelClass, themeProfile.dividerClass]"
-              >
-                <p class="text-xs font-semibold" :class="themeProfile.headingClass">
-                  Allowed Verified Companies ({{
-                    privacyForm.selected_discovery_company_ids.length
-                  }}
-                  selected)
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs max-h-44 overflow-y-auto">
-                  <label
-                    v-for="comp in discoverableCompanies"
-                    :key="comp.id"
-                    class="flex items-center gap-2 p-2 border rounded cursor-pointer"
-                    :class="themeProfile.dividerClass"
-                  >
-                    <input
-                      v-model="privacyForm.selected_discovery_company_ids"
-                      type="checkbox"
-                      :value="comp.id"
-                      :class="themeProfile.checkboxClass"
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      class="h-full rounded-full bg-primary-600 transition-all duration-500"
+                      :style="{
+                        width: `${Math.min(100, Number(profile?.profile_completion_score || 0))}%`,
+                      }"
                     />
-                    <span class="truncate" :class="themeProfile.bodyTextClass">{{
-                      comp.name
-                    }}</span>
-                  </label>
+                  </div>
+                  <div class="space-y-2 pt-2">
+                    <button
+                      v-for="chk in checklistItems"
+                      :key="chk.id"
+                      type="button"
+                      class="w-full flex items-center justify-between p-2.5 text-xs border rounded-xl hover:bg-slate-50 cursor-pointer text-left"
+                      :class="themeProfile.dividerClass"
+                      @click="jumpToSection(chk.sectionId)"
+                    >
+                      <span class="font-medium" :class="themeProfile.bodyTextClass">{{
+                        chk.label
+                      }}</span>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        :class="
+                          chk.done ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                        "
+                      >
+                        {{ chk.done ? 'Ready' : 'Add' }}
+                      </span>
+                    </button>
+                  </div>
                 </div>
-                <p
-                  v-if="discoverableCompanies.length === 0"
-                  class="text-xs"
-                  :class="themeProfile.mutedTextClass"
-                >
-                  No verified partner companies are currently listed.
-                </p>
+              </aside>
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT B: DARK THEME — Obsidian Cockpit + Career Timeline + Right Security/Resume Vault
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'dark-theme'">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- Left Main Stack (Career Timeline & Credentials) -->
+              <div class="lg:col-span-8 space-y-6 min-w-0">
+                <ProfileHeadlineSection
+                  :basic-form="basicForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="01 // SUMMARY & PITCH"
+                  @save="saveBasicProfile"
+                />
+                <ProfileCareerSections
+                  section="skills"
+                  visual-variant="bars"
+                  :items="sections.skills"
+                  :form-state="skillForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="02 // SKILL MATRIX"
+                  @add-skill="addSkill"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="employments"
+                  visual-variant="timeline"
+                  :items="sections.employments"
+                  :form-state="empForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="03 // CAREER TIMELINE"
+                  @add-employment="addEmployment"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="educations"
+                  visual-variant="timeline"
+                  :items="sections.educations"
+                  :form-state="eduForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="04 // ACADEMIC LOG"
+                  @add-education="addEducation"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="projects"
+                  :items="sections.projects"
+                  :form-state="projForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="05 // SHIPPED PROJECTS"
+                  @add-project="addProject"
+                  @delete-item="deleteSection"
+                />
+                <ProfileAccomplishmentsSection
+                  :online-profiles="sections.online_profiles"
+                  :languages="sections.languages"
+                  :location-preferences="sections.location_preferences"
+                  :link-form="linkForm"
+                  :lang-form="langForm"
+                  :loc-pref-form="locPrefForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="06 // LINKS & PREFERENCES"
+                  @add-link="addOnlineLink"
+                  @add-language="addLanguage"
+                  @add-location="addLocationPref"
+                  @delete-item="deleteSection"
+                />
+                <ProfileBasicFormSection
+                  :basic-form="basicForm"
+                  :meta="meta"
+                  :states="states"
+                  :cities="cities"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :saving="saving"
+                  eyebrow="07 // IDENTITY & COMPENSATION"
+                  @save="saveBasicProfile"
+                  @country-change="onCountryChange"
+                  @state-change="onStateChange"
+                />
               </div>
+
+              <!-- Right Sticky Dark Vault Dock (Resume Scanner + Privacy + @URL) -->
+              <aside
+                class="lg:col-span-4 space-y-6 lg:sticky lg:top-[calc(var(--portal-hero-header-h,120px)+1rem)] min-w-0"
+              >
+                <ProfileResumeSection
+                  :profile="profile"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :uploading="uploadingResume"
+                  eyebrow="VAULT // RESUME FILE"
+                  @upload="handleResumeFile"
+                  @apply-parsed="applyParsed"
+                />
+                <ProfilePrivacyPublicSections
+                  section="privacy"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="SHIELD // VISIBILITY"
+                  @save-privacy="savePrivacySettings"
+                />
+                <ProfilePrivacyPublicSections
+                  section="public"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="PUBLIC // PORTFOLIO"
+                  @save-public="savePublicSettings"
+                  @respond-shared="respondShared"
+                />
+              </aside>
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT C: CORPORATE THEME — Enterprise HRIS Tabs + Structured Tabular Views
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'corporate-theme'">
+            <CandidateQuickLinksRail
+              :theme-slug="uiProfile.slug"
+              :items="corporateTabs"
+              :active-id="activeCorpTab"
+              variant="tabs"
+              @select="selectCorporateTab"
+            />
+
+            <div v-if="activeCorpTab === 'docs'" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+              <div class="xl:col-span-7">
+                <ProfileResumeSection
+                  :profile="profile"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :uploading="uploadingResume"
+                  eyebrow="HRIS MODULE • DOCUMENT ARCHIVE"
+                  @upload="handleResumeFile"
+                  @apply-parsed="applyParsed"
+                />
+              </div>
+              <div class="xl:col-span-5">
+                <ProfileHeadlineSection
+                  :basic-form="basicForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="EXECUTIVE SUMMARY"
+                  @save="saveBasicProfile"
+                />
+              </div>
+            </div>
+
+            <div v-else-if="activeCorpTab === 'career'" class="space-y-6">
+              <ProfileCareerSections
+                section="skills"
+                visual-variant="bars"
+                :items="sections.skills"
+                :form-state="skillForm"
+                :theme-profile="themeProfile"
+                :card-class="cardClass"
+                :sub-panel-class="subPanelClass"
+                :input-class="inputClass"
+                :primary-btn-class="primaryBtnClass"
+                eyebrow="COMPETENCY REGISTRY"
+                @add-skill="addSkill"
+                @delete-item="deleteSection"
+              />
+              <ProfileCareerSections
+                section="employments"
+                visual-variant="tabular"
+                :items="sections.employments"
+                :form-state="empForm"
+                :theme-profile="themeProfile"
+                :card-class="cardClass"
+                :sub-panel-class="subPanelClass"
+                :input-class="inputClass"
+                :primary-btn-class="primaryBtnClass"
+                eyebrow="EMPLOYMENT LEDGER"
+                @add-employment="addEmployment"
+                @delete-item="deleteSection"
+              />
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <ProfileCareerSections
+                  section="educations"
+                  :items="sections.educations"
+                  :form-state="eduForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="ACADEMIC VERIFICATION"
+                  @add-education="addEducation"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="projects"
+                  :items="sections.projects"
+                  :form-state="projForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="DELIVERABLES"
+                  @add-project="addProject"
+                  @delete-item="deleteSection"
+                />
+              </div>
+            </div>
+
+            <div v-else-if="activeCorpTab === 'identity'" class="space-y-6">
+              <ProfileBasicFormSection
+                :basic-form="basicForm"
+                :meta="meta"
+                :states="states"
+                :cities="cities"
+                :theme-profile="themeProfile"
+                :card-class="cardClass"
+                :input-class="inputClass"
+                :select-class="selectClass"
+                :textarea-class="textareaClass"
+                :primary-btn-class="primaryBtnClass"
+                :saving="saving"
+                eyebrow="MASTER EMPLOYEE RECORD"
+                @save="saveBasicProfile"
+                @country-change="onCountryChange"
+                @state-change="onStateChange"
+              />
+              <ProfileAccomplishmentsSection
+                :online-profiles="sections.online_profiles"
+                :languages="sections.languages"
+                :location-preferences="sections.location_preferences"
+                :link-form="linkForm"
+                :lang-form="langForm"
+                :loc-pref-form="locPrefForm"
+                :theme-profile="themeProfile"
+                :card-class="cardClass"
+                :sub-panel-class="subPanelClass"
+                :input-class="inputClass"
+                :select-class="selectClass"
+                :primary-btn-class="primaryBtnClass"
+                eyebrow="ADDITIONAL RECORDS"
+                @add-link="addOnlineLink"
+                @add-language="addLanguage"
+                @add-location="addLocationPref"
+                @delete-item="deleteSection"
+              />
+            </div>
+
+            <div v-else class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <ProfilePrivacyPublicSections
+                section="privacy"
+                :privacy-form="privacyForm"
+                :public-form="publicForm"
+                :company-allows-sharing-options="companyAllowsSharingOptions"
+                :discoverable-companies="discoverableCompanies"
+                :shared-requests="sharedRequests"
+                :theme-profile="themeProfile"
+                :card-class="cardClass"
+                :sub-panel-class="subPanelClass"
+                :input-class="inputClass"
+                :select-class="selectClass"
+                :primary-btn-class="primaryBtnClass"
+                :outline-btn-class="outlineBtnClass"
+                :saving="saving"
+                eyebrow="COMPLIANCE GOVERNANCE"
+                @save-privacy="savePrivacySettings"
+              />
+              <ProfilePrivacyPublicSections
+                section="public"
+                :privacy-form="privacyForm"
+                :public-form="publicForm"
+                :company-allows-sharing-options="companyAllowsSharingOptions"
+                :discoverable-companies="discoverableCompanies"
+                :shared-requests="sharedRequests"
+                :theme-profile="themeProfile"
+                :card-class="cardClass"
+                :sub-panel-class="subPanelClass"
+                :input-class="inputClass"
+                :select-class="selectClass"
+                :primary-btn-class="primaryBtnClass"
+                :outline-btn-class="outlineBtnClass"
+                :saving="saving"
+                eyebrow="PUBLIC PORTFOLIO SLUG"
+                @save-public="savePublicSettings"
+                @respond-shared="respondShared"
+              />
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT D: BOLD THEME — Brutalist Numbered Strip + Asymmetric Poster Grid
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'bold'">
+            <CandidateQuickLinksRail
+              :theme-slug="uiProfile.slug"
+              :items="quickLinkItems"
+              :active-id="activeSection"
+              variant="blocks"
+              @select="jumpToSection"
+            />
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-7">
+                <ProfileResumeSection
+                  :profile="profile"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :uploading="uploadingResume"
+                  eyebrow="BLOCK // 01 DOCUMENT"
+                  @upload="handleResumeFile"
+                  @apply-parsed="applyParsed"
+                />
+              </div>
+              <div class="lg:col-span-5">
+                <ProfileHeadlineSection
+                  :basic-form="basicForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="BLOCK // 02 PITCH"
+                  @save="saveBasicProfile"
+                />
+              </div>
+              <div class="lg:col-span-5">
+                <ProfileCareerSections
+                  section="skills"
+                  :items="sections.skills"
+                  :form-state="skillForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="BLOCK // 03 SKILLS"
+                  @add-skill="addSkill"
+                  @delete-item="deleteSection"
+                />
+              </div>
+              <div class="lg:col-span-7">
+                <ProfileCareerSections
+                  section="employments"
+                  :items="sections.employments"
+                  :form-state="empForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="BLOCK // 04 EXPERIENCE"
+                  @add-employment="addEmployment"
+                  @delete-item="deleteSection"
+                />
+              </div>
+              <div class="lg:col-span-6">
+                <ProfileCareerSections
+                  section="educations"
+                  :items="sections.educations"
+                  :form-state="eduForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="BLOCK // 05 EDUCATION"
+                  @add-education="addEducation"
+                  @delete-item="deleteSection"
+                />
+              </div>
+              <div class="lg:col-span-6">
+                <ProfileCareerSections
+                  section="projects"
+                  :items="sections.projects"
+                  :form-state="projForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="BLOCK // 06 PROJECTS"
+                  @add-project="addProject"
+                  @delete-item="deleteSection"
+                />
+              </div>
+              <div class="lg:col-span-12">
+                <ProfileAccomplishmentsSection
+                  :online-profiles="sections.online_profiles"
+                  :languages="sections.languages"
+                  :location-preferences="sections.location_preferences"
+                  :link-form="linkForm"
+                  :lang-form="langForm"
+                  :loc-pref-form="locPrefForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="BLOCK // 07 ACCOMPLISHMENTS"
+                  @add-link="addOnlineLink"
+                  @add-language="addLanguage"
+                  @add-location="addLocationPref"
+                  @delete-item="deleteSection"
+                />
+              </div>
+              <div class="lg:col-span-12">
+                <ProfileBasicFormSection
+                  :basic-form="basicForm"
+                  :meta="meta"
+                  :states="states"
+                  :cities="cities"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :saving="saving"
+                  eyebrow="BLOCK // 08 CORE RECORD"
+                  @save="saveBasicProfile"
+                  @country-change="onCountryChange"
+                  @state-change="onStateChange"
+                />
+              </div>
+              <div class="lg:col-span-7">
+                <ProfilePrivacyPublicSections
+                  section="privacy"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="BLOCK // 09 PRIVACY"
+                  @save-privacy="savePrivacySettings"
+                />
+              </div>
+              <div class="lg:col-span-5">
+                <ProfilePrivacyPublicSections
+                  section="public"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="BLOCK // 10 PUBLIC LINK"
+                  @save-public="savePublicSettings"
+                  @respond-shared="respondShared"
+                />
+              </div>
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT E: CLASSIC THEME — Roman Folio Index + Timeline Editorial Ledger
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'classic'">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div
+                class="lg:col-span-4 space-y-5 lg:sticky lg:top-[calc(var(--portal-hero-header-h,120px)+1rem)]"
+              >
+                <CandidateQuickLinksRail
+                  :theme-slug="uiProfile.slug"
+                  :items="quickLinkItems"
+                  :active-id="activeSection"
+                  variant="roman"
+                  @select="jumpToSection"
+                />
+                <div
+                  class="p-5 bg-stone-50 border-2 border-stone-300 rounded-md font-serif space-y-2 text-xs"
+                >
+                  <p class="uppercase tracking-widest text-[10px] font-bold text-stone-500">
+                    Folio Summary
+                  </p>
+                  <p class="text-stone-800">
+                    <strong>Roles Logged:</strong> {{ sections.employments.length }}
+                  </p>
+                  <p class="text-stone-800">
+                    <strong>Qualifications:</strong> {{ sections.educations.length }}
+                  </p>
+                  <p class="text-stone-800">
+                    <strong>Skills Catalogued:</strong> {{ sections.skills.length }}
+                  </p>
+                  <p class="text-stone-800">
+                    <strong>Privacy Standing:</strong> {{ privacyModeBadge }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-8 space-y-6 min-w-0">
+                <ProfileResumeSection
+                  :profile="profile"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :uploading="uploadingResume"
+                  eyebrow="Chapter I"
+                  @upload="handleResumeFile"
+                  @apply-parsed="applyParsed"
+                />
+                <ProfileHeadlineSection
+                  :basic-form="basicForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="Chapter II"
+                  @save="saveBasicProfile"
+                />
+                <ProfileCareerSections
+                  section="skills"
+                  :items="sections.skills"
+                  :form-state="skillForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="Chapter III"
+                  @add-skill="addSkill"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="employments"
+                  visual-variant="timeline"
+                  :items="sections.employments"
+                  :form-state="empForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="Chapter IV • Chronicle"
+                  @add-employment="addEmployment"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="educations"
+                  visual-variant="timeline"
+                  :items="sections.educations"
+                  :form-state="eduForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="Chapter V"
+                  @add-education="addEducation"
+                  @delete-item="deleteSection"
+                />
+                <ProfileCareerSections
+                  section="projects"
+                  :items="sections.projects"
+                  :form-state="projForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="Chapter VI"
+                  @add-project="addProject"
+                  @delete-item="deleteSection"
+                />
+                <ProfileAccomplishmentsSection
+                  :online-profiles="sections.online_profiles"
+                  :languages="sections.languages"
+                  :location-preferences="sections.location_preferences"
+                  :link-form="linkForm"
+                  :lang-form="langForm"
+                  :loc-pref-form="locPrefForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  eyebrow="Chapter VII"
+                  @add-link="addOnlineLink"
+                  @add-language="addLanguage"
+                  @add-location="addLocationPref"
+                  @delete-item="deleteSection"
+                />
+                <ProfileBasicFormSection
+                  :basic-form="basicForm"
+                  :meta="meta"
+                  :states="states"
+                  :cities="cities"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :saving="saving"
+                  eyebrow="Chapter VIII"
+                  @save="saveBasicProfile"
+                  @country-change="onCountryChange"
+                  @state-change="onStateChange"
+                />
+                <ProfilePrivacyPublicSections
+                  section="privacy"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="Chapter IX"
+                  @save-privacy="savePrivacySettings"
+                />
+                <ProfilePrivacyPublicSections
+                  section="public"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  eyebrow="Chapter X"
+                  @save-public="savePublicSettings"
+                  @respond-shared="respondShared"
+                />
+              </div>
+            </div>
+          </template>
+
+          <!-- =================================================================
+               CONCEPT F: LIGHT, PROFESSIONAL, MODERN, CREATIVE
+               - light-theme: Naukri Left Rail + Stacked Cards
+               - professional: Right Rail + Paired Executive Career Grid
+               - modern: Top Pills + 2-Col Bento Grid
+               - creative: Top Pills + Studio Spotlight
+               ================================================================= -->
+          <template v-else>
+            <CandidateQuickLinksRail
+              v-if="railVariant === 'pills'"
+              :theme-slug="uiProfile.slug"
+              :items="quickLinkItems"
+              :active-id="activeSection"
+              variant="pills"
+              @select="jumpToSection"
+            />
+
+            <div :class="workspaceGridClass">
+              <CandidateQuickLinksRail
+                v-if="railVariant !== 'pills'"
+                :theme-slug="uiProfile.slug"
+                :items="quickLinkItems"
+                :active-id="activeSection"
+                :variant="railVariant"
+                :class="railVariant === 'right' ? 'lg:order-2' : 'lg:order-1'"
+                @select="jumpToSection"
+              />
 
               <div
-                class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-3 border-t"
-                :class="[themeProfile.bodyTextClass, themeProfile.dividerClass]"
+                id="profile-sections-start"
+                :class="[
+                  railVariant === 'right'
+                    ? 'lg:order-1'
+                    : railVariant === 'left'
+                      ? 'lg:order-2'
+                      : '',
+                  sectionsContainerClass,
+                ]"
               >
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    v-model="privacyForm.allow_email_reveal"
-                    type="checkbox"
-                    :class="themeProfile.checkboxClass"
-                  />
-                  <span>Allow approved employers to view email</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    v-model="privacyForm.allow_mobile_reveal"
-                    type="checkbox"
-                    :class="themeProfile.checkboxClass"
-                  />
-                  <span>Allow approved employers to view mobile number</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    v-model="privacyForm.allow_resume_download"
-                    type="checkbox"
-                    :class="themeProfile.checkboxClass"
-                  />
-                  <span>Allow approved employers to download resume</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    v-model="privacyForm.notify_on_access_requests"
-                    type="checkbox"
-                    :class="themeProfile.checkboxClass"
-                  />
-                  <span>Notify me when a company requests resume access</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    v-model="privacyForm.notify_on_resume_access"
-                    type="checkbox"
-                    :class="themeProfile.checkboxClass"
-                  />
-                  <span>Notify me when a shared resume preview is viewed</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer text-rose-600 font-medium">
-                  <input
-                    v-model="privacyForm.revoke_existing_permissions"
-                    type="checkbox"
-                    :class="themeProfile.checkboxClass"
-                  />
-                  <span>Also revoke existing active permissions that conflict</span>
-                </label>
-              </div>
-
-              <div class="pt-1">
-                <button
-                  type="button"
-                  :disabled="saving"
-                  class="px-5 py-2.5 text-sm cursor-pointer disabled:opacity-50"
-                  :class="primaryBtnClass"
-                  @click="savePrivacySettings"
+                <!-- Privacy & Resume Readiness Strip -->
+                <div
+                  v-if="railVariant !== 'pills' || activeSection === 'all'"
+                  class="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4"
+                  :class="[statusStripClass, isModernBentoAll ? 'xl:col-span-2' : '']"
                 >
-                  {{ saving ? 'Saving...' : 'Save Privacy Preferences' }}
-                </button>
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <span
+                      class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider shrink-0"
+                      :class="statusBadgeClass"
+                    >
+                      {{ privacyModeBadge }}
+                    </span>
+                    <p
+                      class="text-xs sm:text-sm min-w-0 truncate"
+                      :class="themeProfile.bodyTextClass"
+                    >
+                      {{
+                        profile?.resume_file_name
+                          ? `Resume ready (${profile?.resume_strength_score || 0}/100 strength) — Keep your headline & skills updated.`
+                          : 'Upload your resume to auto-fill skills, headline, and experience in one click.'
+                      }}
+                    </p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 max-w-full">
+                    <button
+                      type="button"
+                      class="px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                      :class="outlineBtnClass"
+                      @click="jumpToSection('privacy')"
+                    >
+                      Privacy Controls
+                    </button>
+                    <NuxtLink
+                      to="/employee/resume-builder"
+                      class="px-4 py-1.5 text-xs font-semibold"
+                      :class="primaryBtnClass"
+                    >
+                      Open Resume Builder
+                    </NuxtLink>
+                  </div>
+                </div>
+
+                <ProfileResumeSection
+                  v-show="isSectionVisible('resume')"
+                  :profile="profile"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :uploading="uploadingResume"
+                  @upload="handleResumeFile"
+                  @apply-parsed="applyParsed"
+                />
+
+                <ProfileHeadlineSection
+                  v-show="isSectionVisible('headline')"
+                  :basic-form="basicForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  @save="saveBasicProfile"
+                />
+
+                <ProfileCareerSections
+                  v-show="isSectionVisible('skills')"
+                  section="skills"
+                  :items="sections.skills"
+                  :form-state="skillForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  @add-skill="addSkill"
+                  @delete-item="deleteSection"
+                />
+
+                <!-- Professional pairs Employment + Education side-by-side cleanly -->
+                <div
+                  v-if="uiProfile.slug === 'professional'"
+                  class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start"
+                >
+                  <ProfileCareerSections
+                    section="employments"
+                    :items="sections.employments"
+                    :form-state="empForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    @add-employment="addEmployment"
+                    @delete-item="deleteSection"
+                  />
+                  <ProfileCareerSections
+                    section="educations"
+                    :items="sections.educations"
+                    :form-state="eduForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    @add-education="addEducation"
+                    @delete-item="deleteSection"
+                  />
+                </div>
+
+                <template v-else>
+                  <ProfileCareerSections
+                    v-show="isSectionVisible('employments')"
+                    section="employments"
+                    :items="sections.employments"
+                    :form-state="empForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    @add-employment="addEmployment"
+                    @delete-item="deleteSection"
+                  />
+                  <ProfileCareerSections
+                    v-show="isSectionVisible('educations')"
+                    section="educations"
+                    :items="sections.educations"
+                    :form-state="eduForm"
+                    :theme-profile="themeProfile"
+                    :card-class="cardClass"
+                    :sub-panel-class="subPanelClass"
+                    :input-class="inputClass"
+                    :primary-btn-class="primaryBtnClass"
+                    @add-education="addEducation"
+                    @delete-item="deleteSection"
+                  />
+                </template>
+
+                <ProfileCareerSections
+                  v-show="isSectionVisible('projects')"
+                  section="projects"
+                  :items="sections.projects"
+                  :form-state="projForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :primary-btn-class="primaryBtnClass"
+                  @add-project="addProject"
+                  @delete-item="deleteSection"
+                />
+
+                <ProfileAccomplishmentsSection
+                  v-show="isSectionVisible('accomplishments')"
+                  :online-profiles="sections.online_profiles"
+                  :languages="sections.languages"
+                  :location-preferences="sections.location_preferences"
+                  :link-form="linkForm"
+                  :lang-form="langForm"
+                  :loc-pref-form="locPrefForm"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :class="isModernBentoAll ? 'xl:col-span-2' : ''"
+                  @add-link="addOnlineLink"
+                  @add-language="addLanguage"
+                  @add-location="addLocationPref"
+                  @delete-item="deleteSection"
+                />
+
+                <ProfileBasicFormSection
+                  v-show="isSectionVisible('basic')"
+                  :basic-form="basicForm"
+                  :meta="meta"
+                  :states="states"
+                  :cities="cities"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :textarea-class="textareaClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :saving="saving"
+                  :class="isModernBentoAll ? 'xl:col-span-2' : ''"
+                  @save="saveBasicProfile"
+                  @country-change="onCountryChange"
+                  @state-change="onStateChange"
+                />
+
+                <ProfilePrivacyPublicSections
+                  v-show="isSectionVisible('privacy')"
+                  section="privacy"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  @save-privacy="savePrivacySettings"
+                />
+
+                <ProfilePrivacyPublicSections
+                  v-show="isSectionVisible('public')"
+                  section="public"
+                  :privacy-form="privacyForm"
+                  :public-form="publicForm"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :discoverable-companies="discoverableCompanies"
+                  :shared-requests="sharedRequests"
+                  :theme-profile="themeProfile"
+                  :card-class="cardClass"
+                  :sub-panel-class="subPanelClass"
+                  :input-class="inputClass"
+                  :select-class="selectClass"
+                  :primary-btn-class="primaryBtnClass"
+                  :outline-btn-class="outlineBtnClass"
+                  :saving="saving"
+                  @save-public="savePublicSettings"
+                  @respond-shared="respondShared"
+                />
               </div>
-            </template>
-          </div>
+            </div>
+          </template>
         </div>
       </template>
-    </PortalWorkspaceShell>
+    </component>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
-import PortalWorkspaceShell from '~/components/website/PortalWorkspaceShell.vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import CandidateProfileHeroCard from '~/components/portal/CandidateProfileHeroCard.vue';
+import CandidateQuickLinksRail, {
+  type QuickLinkSectionItem,
+} from '~/components/portal/CandidateQuickLinksRail.vue';
+import ProfileAccomplishmentsSection from '~/components/portal/profile/ProfileAccomplishmentsSection.vue';
+import ProfileBasicFormSection from '~/components/portal/profile/ProfileBasicFormSection.vue';
+import ProfileCareerSections from '~/components/portal/profile/ProfileCareerSections.vue';
+import ProfileHeadlineSection from '~/components/portal/profile/ProfileHeadlineSection.vue';
+import ProfilePrivacyPublicSections from '~/components/portal/profile/ProfilePrivacyPublicSections.vue';
+import ProfileResumeSection from '~/components/portal/profile/ProfileResumeSection.vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
-import ThemeFileDropzone from '~/components/ui/ThemeFileDropzone.vue';
-import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
-import ThemeTabs, { type ThemeTabItem } from '~/components/ui/ThemeTabs.vue';
 import { portalFetch } from '~/utils/api';
-import { getThemeProfile, normalizeThemeSlug } from '~/utils/themeTokens';
 
-const { company, themeSlug, authSettings } = useThemeConfig();
-const { token, switchProfile } = useEmployeeAuth();
-const uiProfile = computed(() => getThemeProfile(normalizeThemeSlug(themeSlug.value)));
+const { company, authSettings, resolveThemeComponent } = useThemeConfig();
+const { token, employee, fetchEmployee, switchProfile } = useEmployeeAuth();
+const { profile: uiProfile } = useResolvedSectionTheme('employee-dashboard');
+const dashboardLayout = computed(() => resolveThemeComponent('employee-dashboard'));
 
 definePageMeta({
   layout: false,
@@ -1229,17 +1358,26 @@ definePageMeta({
 });
 
 const route = useRoute();
-const activeTab = ref<string>(
-  ['privacy', 'public'].includes(String(route.query.tab || '')) ? 'public' : 'basic',
-);
-const tabItems: ThemeTabItem[] = [
-  { key: 'basic', label: '1. Basic Details & Summary' },
-  { key: 'resume', label: '2. Resume Upload & Auto-Parse' },
-  { key: 'sections', label: '3. Skills, Experience & Education' },
-  { key: 'public', label: '4. Privacy & Public @URL' },
-];
+
+const railVariant = computed<'left' | 'right' | 'pills'>(() => {
+  const slug = uiProfile.value.slug;
+  if (slug === 'professional') return 'right';
+  if (slug === 'creative' || slug === 'modern') return 'pills';
+  return 'left';
+});
+
+const initialSection = computed(() => {
+  const queryTab = String(route.query.tab || route.query.section || '');
+  if (['privacy', 'public', 'resume', 'skills', 'basic'].includes(queryTab)) return queryTab;
+  return railVariant.value === 'pills' ? 'all' : 'resume';
+});
+
+const activeSection = ref<string>(initialSection.value);
+const activeStep = ref<string>('step-docs');
+const activeCorpTab = ref<string>('docs');
 
 const profile = ref<Record<string, any> | null>(null);
+const candidateEmployee = ref<Record<string, any> | null>(null);
 const meta = ref<Record<string, any>>({});
 const sections = reactive<Record<string, Array<Record<string, any>>>>({
   skills: [],
@@ -1249,6 +1387,228 @@ const sections = reactive<Record<string, Array<Record<string, any>>>>({
   languages: [],
   online_profiles: [],
   location_preferences: [],
+});
+
+const latestEmploymentOrg = computed(() => sections.employments?.[0]?.organization_name || null);
+
+const stepperItems: QuickLinkSectionItem[] = [
+  { id: 'step-docs', label: 'Resume & Pitch' },
+  { id: 'step-career', label: 'Skills & Work' },
+  { id: 'step-academic', label: 'Edu & Projects' },
+  { id: 'step-basic', label: 'Career Details' },
+  { id: 'step-privacy', label: 'Privacy & @URL' },
+];
+
+const corporateTabs: QuickLinkSectionItem[] = [
+  { id: 'docs', label: 'Documents & Pitch' },
+  { id: 'career', label: 'Skills & Experience' },
+  { id: 'identity', label: 'Basic & Preferences' },
+  { id: 'governance', label: 'Privacy & Portfolio' },
+];
+
+const currentStepIndex = computed(() =>
+  Math.max(
+    0,
+    stepperItems.findIndex((s) => s.id === activeStep.value),
+  ),
+);
+
+const selectWizardStep = (stepId: string) => {
+  activeStep.value = stepId;
+};
+
+const stepBy = (delta: number) => {
+  const nextIdx = currentStepIndex.value + delta;
+  if (nextIdx >= 0 && nextIdx < stepperItems.length) {
+    activeStep.value = stepperItems[nextIdx].id;
+  }
+};
+
+const selectCorporateTab = (tabId: string) => {
+  activeCorpTab.value = tabId;
+};
+
+const quickLinkItems = computed<QuickLinkSectionItem[]>(() => {
+  const base: QuickLinkSectionItem[] = [
+    {
+      id: 'resume',
+      label: 'Resume',
+      actionLabel: profile.value?.resume_file_name ? 'Update' : 'Add',
+    },
+    {
+      id: 'headline',
+      label: 'Resume headline',
+      actionLabel: basicForm.headline ? undefined : 'Add',
+    },
+    {
+      id: 'skills',
+      label: 'Key skills',
+      actionLabel: sections.skills.length > 0 ? `${sections.skills.length}` : 'Add',
+      badge: sections.skills.length > 0 ? `${sections.skills.length}` : undefined,
+    },
+    {
+      id: 'employments',
+      label: 'Employment',
+      actionLabel: sections.employments.length > 0 ? undefined : 'Add',
+    },
+    {
+      id: 'educations',
+      label: 'Education',
+      actionLabel: sections.educations.length > 0 ? undefined : 'Add',
+    },
+    {
+      id: 'projects',
+      label: 'Projects',
+      actionLabel: sections.projects.length > 0 ? undefined : 'Add',
+    },
+    {
+      id: 'accomplishments',
+      label: 'Accomplishments',
+    },
+    {
+      id: 'basic',
+      label: 'Career profile',
+    },
+    {
+      id: 'privacy',
+      label: 'Profile Privacy',
+    },
+    {
+      id: 'public',
+      label: 'Public @URL',
+    },
+  ];
+
+  if (railVariant.value === 'pills') {
+    return [{ id: 'all', label: 'All Sections' }, ...base];
+  }
+  return base;
+});
+
+const checklistItems = computed(() => [
+  {
+    id: 'c1',
+    label: 'Resume File Uploaded',
+    done: Boolean(profile.value?.resume_file_name),
+    sectionId: 'resume',
+  },
+  { id: 'c2', label: 'Headline & Pitch', done: Boolean(basicForm.headline), sectionId: 'headline' },
+  { id: 'c3', label: 'Key Skills Added', done: sections.skills.length > 0, sectionId: 'skills' },
+  {
+    id: 'c4',
+    label: 'Work / Education',
+    done: sections.employments.length > 0 || sections.educations.length > 0,
+    sectionId: 'employments',
+  },
+  {
+    id: 'c5',
+    label: 'Privacy & Portfolio',
+    done: Boolean(publicForm.public_slug),
+    sectionId: 'privacy',
+  },
+]);
+
+const isModernBentoAll = computed(
+  () => uiProfile.value.slug === 'modern' && activeSection.value === 'all',
+);
+
+const workspaceGridClass = computed(() => {
+  if (railVariant.value === 'pills') return 'space-y-6';
+  if (railVariant.value === 'right') {
+    return 'grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-6 items-start';
+  }
+  return 'grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start';
+});
+
+const sectionsContainerClass = computed(() => {
+  if (isModernBentoAll.value) {
+    return 'grid grid-cols-1 xl:grid-cols-2 gap-6 items-start';
+  }
+  return 'space-y-6 min-w-0';
+});
+
+const isSectionVisible = (sectionId: string) => {
+  if (railVariant.value !== 'pills') return true;
+  return activeSection.value === 'all' || activeSection.value === sectionId;
+};
+
+const getProfileScrollOffset = () => {
+  if (typeof window === 'undefined') return 144;
+  const headerEl = document.querySelector('header');
+  const headerBottom = headerEl ? Math.ceil(headerEl.getBoundingClientRect().bottom) : 120;
+  let stickyRailOffset = 0;
+  if (railVariant.value === 'pills') {
+    const quickLinksBar = document.getElementById('candidate-quick-links-bar');
+    if (quickLinksBar) {
+      const barStyle = window.getComputedStyle(quickLinksBar);
+      if (barStyle.position === 'sticky' || barStyle.position === 'fixed') {
+        stickyRailOffset = Math.ceil(quickLinksBar.getBoundingClientRect().height) + 12;
+      }
+    }
+  }
+  return Math.max(headerBottom, 0) + stickyRailOffset + 16;
+};
+
+const scrollToProfileTarget = (el: HTMLElement | null, keepTopIfVisible = false) => {
+  if (!el || typeof window === 'undefined') return;
+  const safeTop = getProfileScrollOffset();
+  const rect = el.getBoundingClientRect();
+
+  // In single-section filter mode (creative/modern), keep the Hero + sticky Quick Links bar
+  // undisturbed when the selected section card is already cleanly visible below them.
+  if (keepTopIfVisible && rect.top >= safeTop && rect.top <= window.innerHeight - 120) {
+    return;
+  }
+
+  if (Math.abs(rect.top - safeTop) <= 8) return;
+
+  const targetY = Math.max(0, window.scrollY + rect.top - safeTop);
+  window.scrollTo({ top: targetY, behavior: 'smooth' });
+};
+
+const jumpToSection = async (sectionId: string) => {
+  activeSection.value = sectionId;
+  if (uiProfile.value.slug === 'default-theme') {
+    if (['resume', 'headline'].includes(sectionId)) activeStep.value = 'step-docs';
+    else if (['skills', 'employments'].includes(sectionId)) activeStep.value = 'step-career';
+    else if (['educations', 'projects', 'accomplishments'].includes(sectionId))
+      activeStep.value = 'step-academic';
+    else if (sectionId === 'basic') activeStep.value = 'step-basic';
+    else activeStep.value = 'step-privacy';
+  } else if (uiProfile.value.slug === 'corporate-theme') {
+    if (['resume', 'headline'].includes(sectionId)) activeCorpTab.value = 'docs';
+    else if (['skills', 'employments', 'educations', 'projects'].includes(sectionId))
+      activeCorpTab.value = 'career';
+    else if (['basic', 'accomplishments'].includes(sectionId)) activeCorpTab.value = 'identity';
+    else activeCorpTab.value = 'governance';
+  }
+  await nextTick();
+  if (sectionId === 'all') {
+    const startEl = document.getElementById('profile-sections-start');
+    scrollToProfileTarget(startEl, true);
+    return;
+  }
+  const el = document.getElementById(`sec-${sectionId}`);
+  scrollToProfileTarget(el, railVariant.value === 'pills');
+};
+
+const statusStripClass = computed(() => {
+  if (uiProfile.value.slug === 'creative') {
+    return 'bg-gradient-to-r from-primary-50 via-white to-secondary-50 border-2 border-primary-100 rounded-[2rem]';
+  }
+  return 'bg-gradient-to-r from-amber-50/90 via-white to-sky-50/70 border border-amber-200/80 rounded-2xl';
+});
+
+const statusBadgeClass = computed(() => 'bg-amber-100 text-amber-800 rounded-full');
+
+const privacyModeBadge = computed(() => {
+  if (!companyAllowsSharingOptions.value || privacyForm.privacy_mode === 'private') {
+    return 'Private Mode';
+  }
+  if (privacyForm.privacy_mode === 'selected_companies') {
+    return 'Selected Companies';
+  }
+  return 'Discoverable';
 });
 
 const availableProfiles = ref<Array<Record<string, any>>>([]);
@@ -1344,10 +1704,11 @@ const loadMasterList = async (path: string) => {
   }
 };
 
-const hydrateState = async (data: Record<string, any>) => {
+const applyHydrateSync = (data: Record<string, any>) => {
   if (!data) return;
   const emp = data.employee || {};
   const prof = data.profile || {};
+  candidateEmployee.value = emp && Object.keys(emp).length ? emp : employee.value || null;
   profile.value = prof;
   if (data.meta) meta.value = data.meta;
   availableProfiles.value = data.available_profiles || [];
@@ -1402,7 +1763,11 @@ const hydrateState = async (data: Record<string, any>) => {
   sections.languages = data.languages || [];
   sections.online_profiles = data.online_profiles || [];
   sections.location_preferences = data.location_preferences || [];
+};
 
+const hydrateState = async (data: Record<string, any>) => {
+  if (!data) return;
+  applyHydrateSync(data);
   if (basicForm.country_id)
     states.value = await loadMasterList(`/api/master/states/country/${basicForm.country_id}`);
   if (basicForm.state_id)
@@ -1411,9 +1776,10 @@ const hydrateState = async (data: Record<string, any>) => {
 
 const sharedRequests = ref<Array<Record<string, any>>>([]);
 
-const loadProfile = async () => {
+const fetchProfileBundle = async () => {
+  if (!token.value) return null;
   const [res, srRes, privRes, compRes] = await Promise.all([
-    portalFetch<any>('/api/employee/profile', { token: token.value }),
+    portalFetch<any>('/api/employee/profile', { token: token.value }).catch(() => null),
     portalFetch<any>('/api/employee/shared-requests', { token: token.value }).catch(() => ({
       data: [],
     })),
@@ -1424,19 +1790,56 @@ const loadProfile = async () => {
       data: [],
     })),
   ]);
-  await hydrateState(res?.data || {});
-  sharedRequests.value = srRes?.data || [];
-  discoverableCompanies.value = compRes?.data || [];
-  if (privRes?.data) {
-    privacyPolicyEnabledByApi.value = Boolean(privRes.data.company_allows_sharing_options);
-    privacyForm.privacy_mode = privRes.data.privacy_mode || privacyForm.privacy_mode || 'private';
-    privacyForm.sharing_consent = Boolean(privRes.data.sharing_consent);
+  const data = res?.data || null;
+  const prof = data?.profile || null;
+  const [countryStates, stateCities] = await Promise.all([
+    prof?.country_id
+      ? loadMasterList(`/api/master/states/country/${prof.country_id}`)
+      : Promise.resolve([]),
+    prof?.state_id
+      ? loadMasterList(`/api/master/cities/state/${prof.state_id}`)
+      : Promise.resolve([]),
+  ]);
+  return {
+    data,
+    sharedRequests: srRes?.data || [],
+    privacyData: privRes?.data || null,
+    discoverableCompanies: compRes?.data || [],
+    states: countryStates,
+    cities: stateCities,
+  };
+};
+
+const applyBundle = (bundle: Awaited<ReturnType<typeof fetchProfileBundle>>) => {
+  if (!bundle) return;
+  if (bundle.data) {
+    applyHydrateSync(bundle.data);
+  }
+  states.value = bundle.states || [];
+  cities.value = bundle.cities || [];
+  sharedRequests.value = bundle.sharedRequests || [];
+  discoverableCompanies.value = bundle.discoverableCompanies || [];
+  if (bundle.privacyData) {
+    privacyPolicyEnabledByApi.value = Boolean(bundle.privacyData.company_allows_sharing_options);
+    privacyForm.privacy_mode =
+      bundle.privacyData.privacy_mode || privacyForm.privacy_mode || 'private';
+    privacyForm.sharing_consent = Boolean(bundle.privacyData.sharing_consent);
     privacyForm.selected_discovery_company_ids = Array.isArray(
-      privRes.data.selected_discovery_company_ids,
+      bundle.privacyData.selected_discovery_company_ids,
     )
-      ? privRes.data.selected_discovery_company_ids
+      ? bundle.privacyData.selected_discovery_company_ids
       : privacyForm.selected_discovery_company_ids;
   }
+};
+
+const { data: initialBundle } = await useAsyncData('employee-profile-bundle', fetchProfileBundle);
+if (initialBundle.value) {
+  applyBundle(initialBundle.value);
+}
+
+const loadProfile = async () => {
+  const bundle = await fetchProfileBundle();
+  applyBundle(bundle);
 };
 
 const respondShared = async (id: number, status: 'approved' | 'declined') => {
@@ -1667,7 +2070,33 @@ const createSecondary = async () => {
   statusMsg.value = 'Created and activated new candidate profile.';
 };
 
-onMounted(loadProfile);
+onMounted(async () => {
+  if (!employee.value) {
+    await fetchEmployee().catch(() => {});
+  }
+  if (!initialBundle.value?.data) {
+    await loadProfile();
+  }
+  const queryTarget = String(route.query.tab || route.query.section || '');
+  const hashTarget = route.hash.startsWith('#sec-') ? route.hash.replace('#sec-', '') : '';
+  const initialJump = queryTarget || hashTarget;
+  if (
+    [
+      'resume',
+      'headline',
+      'skills',
+      'employments',
+      'educations',
+      'projects',
+      'accomplishments',
+      'basic',
+      'privacy',
+      'public',
+    ].includes(initialJump)
+  ) {
+    await jumpToSection(initialJump);
+  }
+});
 
 useHead({
   title: computed(() => `Candidate Profile - ${company.value?.name || 'Job Portal'}`),

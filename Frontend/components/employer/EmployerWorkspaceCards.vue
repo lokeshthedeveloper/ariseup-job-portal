@@ -1,6 +1,6 @@
 <template>
-  <!-- Mode 1: Hiring Workspace Pulse & Completion -->
   <section v-if="mode === 'pulse'" class="p-6 space-y-4" :class="cardClass">
+    <!-- Mode 1: Hiring Workspace Pulse & Completion -->
     <div class="flex items-center justify-between gap-2">
       <div>
         <h2 class="text-base" :class="profile.headingClass">Hiring Workspace Pulse</h2>
@@ -74,12 +74,12 @@
     </div>
   </section>
 
-  <!-- Mode 2: Spotlight Hero Card (Pillio / PolicyPilot / Bold Poster Accent) -->
   <section
     v-else-if="mode === 'shortcuts'"
     class="p-6 space-y-4"
     :class="profile.spotlightCardClass"
   >
+    <!-- Mode 2: Spotlight Hero Card (Pillio / PolicyPilot / Bold Poster Accent) -->
     <div class="flex items-center justify-between gap-2">
       <div>
         <h2 class="text-base font-bold">{{ headline || 'Recruitment Shortcuts' }}</h2>
@@ -137,8 +137,8 @@
     </NuxtLink>
   </section>
 
-  <!-- Mode 3: Team Roster & Credit Summary (PolicyPilot Performance Card) -->
   <section v-else-if="mode === 'team'" class="p-6 space-y-4" :class="cardClass">
+    <!-- Mode 3: Team Roster & Credit Summary (PolicyPilot Performance Card) -->
     <div class="flex items-center justify-between gap-2">
       <div>
         <h2 class="text-base font-bold" :class="profile.headingClass">
@@ -219,8 +219,8 @@
     </div>
   </section>
 
-  <!-- Mode 4: Compact Current Vacancies List (HirePrice Sidebar Card) -->
   <section v-else-if="mode === 'openings'" class="p-6 space-y-3.5" :class="cardClass">
+    <!-- Mode 4: Compact Current Vacancies List (HirePrice Sidebar Card) -->
     <div class="flex items-center justify-between gap-2">
       <h2 class="text-base font-bold" :class="profile.headingClass">Current Vacancies</h2>
       <ThemeViewAllLink to="/employer/jobs" label="View All" :count="stats?.totalJobs ?? 0" />
@@ -253,8 +253,8 @@
     </div>
   </section>
 
-  <!-- Mode 5: Action Alerts Queue (Pillio Refill Alerts Card) -->
   <section v-else class="p-6 space-y-3.5" :class="cardClass">
+    <!-- Mode 5: Action Alerts Queue (Pillio Refill Alerts Card) -->
     <div class="flex items-center justify-between gap-2">
       <h2 class="text-base font-bold" :class="profile.headingClass">Action Queue</h2>
       <NuxtLink

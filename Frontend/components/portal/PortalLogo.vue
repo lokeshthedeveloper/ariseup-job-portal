@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink to="/" class="inline-flex items-center gap-3 focus:outline-none">
+  <NuxtLink :to="to" class="inline-flex items-center gap-3 focus:outline-none">
     <img v-if="companyLogoUrl" :src="companyLogoUrl" :alt="brandLabel" :class="resolvedImgClass" />
     <div v-else :class="[resolvedBoxClass, badgeClass]">
       <svg
@@ -24,6 +24,10 @@ import { computed } from 'vue';
 import { getLogoSizeTokens, type LogoSize } from '~/utils/themePatterns';
 
 const props = defineProps({
+  to: {
+    type: String,
+    default: '/',
+  },
   headingText: {
     type: String,
     default: '',

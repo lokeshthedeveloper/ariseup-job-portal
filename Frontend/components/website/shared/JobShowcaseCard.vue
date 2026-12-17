@@ -1,10 +1,10 @@
 <template>
-  <!-- 1. BOLD THEME: Neo-brutalist black-bordered ticket card -->
   <NuxtLink
     v-if="normalizedSlug === 'bold'"
     :to="`/jobs/${job.slug}`"
     class="group bg-white border-4 border-slate-950 rounded-none shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition flex flex-col justify-between overflow-hidden h-full"
   >
+    <!-- 1. BOLD THEME: Neo-brutalist black-bordered ticket card -->
     <div
       class="px-5 py-2.5 bg-amber-300 border-b-4 border-slate-950 flex items-center justify-between gap-2 text-xs font-black uppercase tracking-wider text-slate-950"
     >
@@ -91,13 +91,13 @@
     </div>
   </NuxtLink>
 
-  <!-- 2. DARK THEME: Cyber-slate telemetry card with dark terminal header strip -->
   <NuxtLink
     v-else-if="normalizedSlug === 'dark-theme'"
     :to="`/jobs/${job.slug}`"
     class="group rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-primary-400 hover:shadow-xl hover:shadow-primary-500/10 transition flex flex-col justify-between overflow-hidden h-full"
     :class="explicitCardOverride"
   >
+    <!-- 2. DARK THEME: Cyber-slate telemetry card with dark terminal header strip -->
     <div
       class="px-5 py-2.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px] font-mono"
     >
@@ -183,7 +183,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 3. CORPORATE THEME: Seamless requisition ledger cell -->
   <NuxtLink
     v-else-if="normalizedSlug === 'corporate-theme'"
     :to="`/jobs/${job.slug}`"
@@ -196,6 +195,7 @@
       layout === 'compact' ? 'p-4' : 'p-5',
     ]"
   >
+    <!-- 3. CORPORATE THEME: Seamless requisition ledger cell -->
     <div class="space-y-3.5">
       <div
         class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500"
@@ -273,7 +273,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 4. CREATIVE THEME: Gradient Spotlight Banner OR Vibrant Bento Tile -->
   <NuxtLink
     v-else-if="normalizedSlug === 'creative'"
     :to="`/jobs/${job.slug}`"
@@ -286,6 +285,7 @@
       !featuredSpotlight ? (layout === 'compact' ? 'p-4' : 'p-6') : '',
     ]"
   >
+    <!-- 4. CREATIVE THEME: Gradient Spotlight Banner OR Vibrant Bento Tile -->
     <div
       v-if="!featuredSpotlight"
       class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-500 via-secondary-500 to-primary-600"
@@ -421,7 +421,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 5. CLASSIC THEME: Broadsheet Ledger Row (non-slider) OR Editorial Card (slider) -->
   <NuxtLink
     v-else-if="normalizedSlug === 'classic'"
     :to="`/jobs/${job.slug}`"
@@ -432,6 +431,7 @@
         : 'relative rounded-lg bg-white border border-stone-200 hover:border-primary-700 shadow-sm hover:shadow-md flex-col p-6 h-full'
     "
   >
+    <!-- 5. CLASSIC THEME: Broadsheet Ledger Row (non-slider) OR Editorial Card (slider) -->
     <div class="flex items-start gap-4 min-w-0 flex-1">
       <span
         v-if="sheetRow"
@@ -495,7 +495,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 6. LIGHT THEME: Floating Pastel Horizontal Pill Strip (non-slider) OR Capsule Card (slider) -->
   <NuxtLink
     v-else-if="normalizedSlug === 'light-theme'"
     :to="`/jobs/${job.slug}`"
@@ -505,6 +504,7 @@
       explicitCardOverride,
     ]"
   >
+    <!-- 6. LIGHT THEME: Floating Pastel Horizontal Pill Strip (non-slider) OR Capsule Card (slider) -->
     <div class="flex items-center gap-4 min-w-0 flex-1">
       <img
         v-if="job.employer?.logo_url"
@@ -569,7 +569,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 7. MODERN THEME: Crisp horizontal monochrome zinc strip inside 4/8 split or slider -->
   <NuxtLink
     v-else-if="normalizedSlug === 'modern'"
     :to="`/jobs/${job.slug}`"
@@ -579,6 +578,7 @@
       explicitCardOverride,
     ]"
   >
+    <!-- 7. MODERN THEME: Crisp horizontal monochrome zinc strip inside 4/8 split or slider -->
     <div class="flex items-start gap-3.5 min-w-0 flex-1">
       <img
         v-if="job.employer?.logo_url"
@@ -654,7 +654,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 8. PROFESSIONAL THEME: Executive left-accented horizontal dossier row / card -->
   <NuxtLink
     v-else-if="normalizedSlug === 'professional'"
     :to="`/jobs/${job.slug}`"
@@ -664,6 +663,7 @@
       explicitCardOverride,
     ]"
   >
+    <!-- 8. PROFESSIONAL THEME: Executive left-accented horizontal dossier row / card -->
     <div class="flex items-start gap-3.5 min-w-0 flex-1">
       <img
         v-if="job.employer?.logo_url"
@@ -725,7 +725,6 @@
     </div>
   </NuxtLink>
 
-  <!-- 9. DEFAULT THEME: Signature Jobtex card (switches cleanly to horizontal spotlight when 1 item) -->
   <NuxtLink
     v-else
     :to="`/jobs/${job.slug}`"
@@ -737,6 +736,7 @@
       explicitCardOverride,
     ]"
   >
+    <!-- 9. DEFAULT THEME: Signature Jobtex card (switches cleanly to horizontal spotlight when 1 item) -->
     <div class="flex items-start gap-3.5 min-w-0 flex-1">
       <img
         v-if="job.employer?.logo_url"

@@ -1,6 +1,6 @@
 <template>
-  <!-- Panel 1: Main Career Applications, Interviews, Offers & Recommended Jobs -->
   <section v-if="mode === 'workspace'" class="p-6 space-y-6" :class="cardClass">
+    <!-- Panel 1: Main Career Applications, Interviews, Offers & Recommended Jobs -->
     <div
       class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b"
       :class="profile.dividerClass"
@@ -89,7 +89,14 @@
             <strong class="capitalize" :class="profile.headingClass">
               {{ iv.interview_type.replace(/_/g, ' ') }} Interview
             </strong>
-            &bull; {{ new Date(iv.scheduled_at).toLocaleString() }}
+            &bull;
+            {{
+              new Date(iv.scheduled_at).toLocaleString('en-GB', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                timeZone: 'UTC',
+              })
+            }}
             <span class="ml-1 font-semibold capitalize">({{ iv.status }})</span>
           </div>
           <div class="flex items-center gap-2">
@@ -214,8 +221,8 @@
     </div>
   </section>
 
-  <!-- Panel 2: Account Identity Card -->
   <section v-else-if="mode === 'identity'" class="p-6 space-y-5 h-fit" :class="cardClass">
+    <!-- Panel 2: Account Identity Card -->
     <div class="border-b pb-3" :class="profile.dividerClass">
       <p :class="profile.kickerClass">Portal Identity</p>
       <h2 class="text-base mt-1" :class="profile.headingClass">Account Details</h2>
@@ -284,8 +291,8 @@
     </button>
   </section>
 
-  <!-- Panel 3: Career Toolkit Spotlight Card -->
   <section v-else class="p-6 space-y-3.5" :class="profile.spotlightCardClass">
+    <!-- Panel 3: Career Toolkit Spotlight Card -->
     <div class="flex items-center justify-between gap-2">
       <div>
         <h3 class="text-base font-bold">Career Toolkit</h3>

@@ -1,454 +1,330 @@
 <template>
   <NuxtLayout name="theme">
-    <EmployeeDashboardShell :company="employee?.company" :employee="employee">
+    <component
+      :is="dashboardLayout"
+      :company="employee?.company || company"
+      :employee="employee"
+      kicker="Privacy & Access Control"
+      page-title="Resume Sharing, Privacy & Access Requests"
+      page-subtitle="Manage who can discover your profile, upload/retry resume parsing, review access requests with granular permission controls, and revoke shared access anytime."
+    >
       <template #default="{ profile, cardClass }">
         <div class="space-y-6">
-          <div class="p-6 space-y-2" :class="cardClass">
-            <h2 class="text-xl font-bold" :class="profile.headingClass">
-              Resume Sharing, Privacy &amp; Access Requests
-            </h2>
-            <p class="text-sm" :class="profile.mutedTextClass">
-              Manage who can discover your profile, upload/retry resume parsing, review access
-              requests with granular permission controls, and revoke shared access anytime.
-            </p>
-          </div>
-
           <ThemeAlertBanner variant="success" :message="statusMsg" />
           <ThemeAlertBanner variant="error" :message="errorMsg" />
 
-          <!-- Uploaded Resume & Parsing Status -->
-          <div class="p-6 space-y-4" :class="cardClass">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 class="text-base font-bold" :class="profile.headingClass">
-                  My Uploaded Resume &amp; Parser Status
-                </h3>
-                <p class="text-xs mt-0.5" :class="profile.mutedTextClass">
-                  {{ resumeStatus?.original_filename || 'No uploaded resume yet' }}
-                  <span v-if="resumeStatus?.parsing_status" class="ml-2 font-semibold">
-                    &bull; {{ resumeStatus.parsing_status }} (Attempts:
-                    {{ resumeStatus.parsing_attempts ?? 0 }})
-                  </span>
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button
-                  v-if="resumeStatus?.has_resume"
-                  type="button"
-                  class="px-3 py-1.5 text-xs cursor-pointer"
-                  :class="profile.outlineBtnClass"
-                  @click="showOwnPreview = !showOwnPreview"
-                >
-                  {{ showOwnPreview ? 'Hide Preview' : 'Preview My Resume' }}
-                </button>
-                <button
-                  v-if="
-                    resumeStatus?.has_resume &&
-                    ['FAILED', 'RETRYING'].includes(resumeStatus?.parsing_status)
-                  "
-                  type="button"
-                  class="px-3 py-1.5 text-xs cursor-pointer"
-                  :class="profile.primaryBtnClass"
-                  @click="retryParsing"
-                >
-                  Retry Parsing
-                </button>
-              </div>
+          <!-- Trust Posture KPI Bar (Across All Themes) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 space-y-1" :class="cardClass">
+              <span
+                class="block text-[10px] font-bold uppercase tracking-wider"
+                :class="profile.mutedTextClass"
+              >
+                Privacy Posture
+              </span>
+              <strong class="text-sm sm:text-base uppercase" :class="profile.headingClass">
+                {{ privacyPostureLabel }}
+              </strong>
+            </div>
+            <div class="p-4 space-y-1" :class="cardClass">
+              <span
+                class="block text-[10px] font-bold uppercase tracking-wider"
+                :class="profile.mutedTextClass"
+              >
+                Uploaded Resume
+              </span>
+              <strong class="text-sm sm:text-base truncate block" :class="profile.headingClass">
+                {{
+                  resumeStatus?.has_resume
+                    ? resumeStatus?.parsing_status || 'READY'
+                    : 'Not Uploaded'
+                }}
+              </strong>
+            </div>
+            <div class="p-4 space-y-1" :class="cardClass">
+              <span
+                class="block text-[10px] font-bold uppercase tracking-wider"
+                :class="profile.mutedTextClass"
+              >
+                Access Requests
+              </span>
+              <strong class="text-sm sm:text-base" :class="profile.headingClass">
+                {{ accessRequests.length }} Total ({{ pendingRequestCount }} Pending)
+              </strong>
+            </div>
+            <div class="p-4 space-y-1" :class="cardClass">
+              <span
+                class="block text-[10px] font-bold uppercase tracking-wider"
+                :class="profile.mutedTextClass"
+              >
+                Audit Alerts
+              </span>
+              <strong class="text-sm sm:text-base" :class="profile.headingClass">
+                {{ unreadCount }} Unread
+              </strong>
+            </div>
+          </div>
+
+          <!-- =================================================================
+               CONCEPT 1: CORPORATE, BOLD, MODERN — Segmented Governance Console / Tabs
+               ================================================================= -->
+          <template v-if="['corporate-theme', 'bold', 'modern'].includes(uiProfile.slug)">
+            <div class="p-2 sm:p-3 flex flex-wrap gap-2" :class="cardClass">
+              <button
+                v-for="tab in governanceTabs"
+                :key="tab.id"
+                type="button"
+                class="px-4 py-2 text-xs font-bold cursor-pointer transition"
+                :class="activeTab === tab.id ? profile.tabActiveClass : profile.tabInactiveClass"
+                @click="activeTab = tab.id"
+              >
+                {{ tab.label }}
+              </button>
             </div>
 
-            <ResumeUploadField
-              v-model="newResumeFile"
+            <ResumeSharingPanels
+              v-if="activeTab === 'requests'"
+              panel="requests"
+              :theme-profile="profile"
+              :card-class="cardClass"
+              :access-requests="accessRequests"
+              :get-grant-state="getGrantState"
+              :eyebrow="
+                uiProfile.slug === 'bold'
+                  ? 'SHIELD // 01 ACCESS QUEUE'
+                  : '01 • ACCESS REQUESTS LEDGER'
+              "
+              @approve-request="approveRequest"
+              @reject-request="rejectRequest"
+              @revoke-permission="revokePermission"
+            />
+            <ResumeSharingPanels
+              v-else-if="activeTab === 'privacy'"
+              panel="privacy"
+              :privacy-variant="uiProfile.slug === 'modern' ? 'cards-3up' : 'stacked'"
+              :theme-profile="profile"
+              :card-class="cardClass"
+              :company-allows-sharing-options="companyAllowsSharingOptions"
+              :privacy-form="privacyForm"
+              :discoverable-companies="discoverableCompanies"
+              :saving-privacy="savingPrivacy"
+              :eyebrow="
+                uiProfile.slug === 'bold' ? 'SHIELD // 02 POLICY RULES' : '02 • PRIVACY GOVERNANCE'
+              "
+              @save-privacy="savePrivacy"
+              @confirm-deletion="confirmAccountDeletion"
+            />
+            <ResumeSharingPanels
+              v-else-if="activeTab === 'resume'"
+              v-model:new-resume-file="newResumeFile"
+              v-model:show-own-preview="showOwnPreview"
+              panel="resume"
+              :theme-profile="profile"
+              :card-class="cardClass"
+              :auth-token="token"
+              :resume-status="resumeStatus"
               :uploading="uploading"
               :upload-progress="uploadProgress"
-              :parsing-status="resumeStatus?.parsing_status"
-              :parsing-error="resumeStatus?.parsing_error"
+              :eyebrow="
+                uiProfile.slug === 'bold' ? 'SHIELD // 03 DOCUMENT VAULT' : '03 • DOCUMENT & PARSER'
+              "
+              @upload-replacement="uploadReplacementResume"
+              @retry-parsing="retryParsing"
             />
-            <button
-              v-if="newResumeFile"
-              type="button"
-              class="px-4 py-2 text-xs cursor-pointer disabled:opacity-50"
-              :class="profile.primaryBtnClass"
-              :disabled="uploading"
-              @click="uploadReplacementResume"
-            >
-              {{ uploading ? 'Uploading...' : 'Save Replacement Resume' }}
-            </button>
+            <ResumeSharingPanels
+              v-else
+              panel="notifications"
+              :theme-profile="profile"
+              :card-class="cardClass"
+              :notifications="notifications"
+              :unread-count="unreadCount"
+              :eyebrow="
+                uiProfile.slug === 'bold' ? 'SHIELD // 04 AUDIT FEED' : '04 • NOTIFICATION LOG'
+              "
+              @mark-read="markRead"
+            />
+          </template>
 
-            <div
-              v-if="showOwnPreview && resumeStatus?.id"
-              class="pt-3 border-t"
-              :class="profile.dividerClass"
-            >
-              <CandidateResumePreview
-                :preview-url="`/api/candidate/resumes/${resumeStatus.id}/preview`"
-                :auth-token="token"
-                :filename="resumeStatus.original_filename || 'My Resume'"
-                :can-download="false"
-              />
-            </div>
-          </div>
+          <!-- =================================================================
+               CONCEPT 2: CREATIVE — Full-Width 3-Up Interactive Privacy Deck + Dual Studio Panels
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'creative'">
+            <ResumeSharingPanels
+              panel="privacy"
+              privacy-variant="cards-3up"
+              :theme-profile="profile"
+              :card-class="cardClass"
+              :company-allows-sharing-options="companyAllowsSharingOptions"
+              :privacy-form="privacyForm"
+              :discoverable-companies="discoverableCompanies"
+              :saving-privacy="savingPrivacy"
+              eyebrow="Tier Selector Studio"
+              @save-privacy="savePrivacy"
+              @confirm-deletion="confirmAccountDeletion"
+            />
 
-          <!-- Privacy Preferences -->
-          <form class="p-6 space-y-4" :class="cardClass" @submit.prevent="savePrivacy">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-base font-bold" :class="profile.headingClass">
-                Resume &amp; Profile Privacy Controls
-              </h3>
-              <NuxtLink
-                to="/privacy-policy"
-                class="text-xs font-semibold underline text-primary-600 hover:text-primary-700"
-              >
-                Privacy &amp; Policy
-              </NuxtLink>
-            </div>
-
-            <div
-              v-if="!companyAllowsSharingOptions"
-              class="p-4 border rounded-lg space-y-2 text-sm"
-              :class="[profile.subPanelClass, profile.dividerClass]"
-            >
-              <div class="flex items-start gap-2.5">
-                <input
-                  type="radio"
-                  name="resume_sharing_privacy_mode"
-                  value="private"
-                  checked
-                  disabled
-                  class="mt-1"
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div class="xl:col-span-7 space-y-6">
+                <ResumeSharingPanels
+                  panel="requests"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :access-requests="accessRequests"
+                  :get-grant-state="getGrantState"
+                  @approve-request="approveRequest"
+                  @reject-request="rejectRequest"
+                  @revoke-permission="revokePermission"
                 />
-                <span>
-                  <strong :class="profile.headingClass"
-                    >A. Private (Default &mdash; Company Policy)</strong
-                  >
-                  <span class="block text-xs mt-1" :class="profile.mutedTextClass">
-                    Your company policy enforces Private Only profiles. Only companies where you
-                    directly apply can access your application details and resume.
-                  </span>
-                </span>
+              </div>
+              <div class="xl:col-span-5 space-y-6">
+                <ResumeSharingPanels
+                  v-model:new-resume-file="newResumeFile"
+                  v-model:show-own-preview="showOwnPreview"
+                  panel="resume"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :auth-token="token"
+                  :resume-status="resumeStatus"
+                  :uploading="uploading"
+                  :upload-progress="uploadProgress"
+                  @upload-replacement="uploadReplacementResume"
+                  @retry-parsing="retryParsing"
+                />
+                <ResumeSharingPanels
+                  panel="notifications"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :notifications="notifications"
+                  :unread-count="unreadCount"
+                  @mark-read="markRead"
+                />
               </div>
             </div>
+          </template>
 
-            <template v-else>
-              <div
-                v-if="privacyForm.privacy_mode === 'private'"
-                class="p-3 text-xs border border-amber-300 bg-amber-50 text-amber-900 rounded-lg"
-              >
-                Warning: When Private is selected, future cross-tenant searches cannot discover your
-                profile. Existing approved permissions remain active until expiry unless you check
-                "Revoke existing active permissions" below.
+          <!-- =================================================================
+               CONCEPT 3: CLASSIC — Confidentiality Covenant & Dispatch Ledger (4 / 8 Split)
+               ================================================================= -->
+          <template v-else-if="uiProfile.slug === 'classic'">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-5 space-y-6">
+                <ResumeSharingPanels
+                  v-model:new-resume-file="newResumeFile"
+                  v-model:show-own-preview="showOwnPreview"
+                  panel="resume"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :auth-token="token"
+                  :resume-status="resumeStatus"
+                  :uploading="uploading"
+                  :upload-progress="uploadProgress"
+                  eyebrow="Exhibit I • Master Document"
+                  @upload-replacement="uploadReplacementResume"
+                  @retry-parsing="retryParsing"
+                />
+                <ResumeSharingPanels
+                  panel="notifications"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :notifications="notifications"
+                  :unread-count="unreadCount"
+                  eyebrow="Exhibit II • Audit Journal"
+                  @mark-read="markRead"
+                />
               </div>
-
-              <div class="grid gap-3 text-sm">
-                <label
-                  class="flex items-start gap-2.5 cursor-pointer"
-                  :class="profile.bodyTextClass"
-                >
-                  <input
-                    v-model="privacyForm.privacy_mode"
-                    type="radio"
-                    name="resume_sharing_privacy_mode"
-                    value="private"
-                    class="mt-1 accent-primary-600 cursor-pointer"
-                  />
-                  <span>
-                    <strong>A. Private (Default)</strong> &mdash; Only companies where you apply can
-                    view your resume.
-                  </span>
-                </label>
-                <label
-                  class="flex items-start gap-2.5 cursor-pointer"
-                  :class="profile.bodyTextClass"
-                >
-                  <input
-                    v-model="privacyForm.privacy_mode"
-                    type="radio"
-                    name="resume_sharing_privacy_mode"
-                    value="discoverable"
-                    class="mt-1 accent-primary-600 cursor-pointer"
-                  />
-                  <span>
-                    <strong>B. Discoverable With My Permission</strong> &mdash; Verified companies
-                    can find your masked profile and request resume access.
-                  </span>
-                </label>
-                <label
-                  class="flex items-start gap-2.5 cursor-pointer"
-                  :class="profile.bodyTextClass"
-                >
-                  <input
-                    v-model="privacyForm.privacy_mode"
-                    type="radio"
-                    name="resume_sharing_privacy_mode"
-                    value="selected_companies"
-                    class="mt-1 accent-primary-600 cursor-pointer"
-                  />
-                  <span>
-                    <strong>C. Selected Companies</strong> &mdash; Allow only selected verified
-                    companies to discover you and request access.
-                  </span>
-                </label>
-              </div>
-
-              <div
-                v-if="privacyForm.privacy_mode === 'selected_companies'"
-                class="p-3 border space-y-2"
-                :class="[profile.subPanelClass, profile.dividerClass]"
-              >
-                <p class="text-xs font-semibold" :class="profile.headingClass">Allowed Companies</p>
-                <div
-                  class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs max-h-40 overflow-y-auto"
-                >
-                  <label
-                    v-for="comp in discoverableCompanies"
-                    :key="comp.id"
-                    class="flex items-center gap-2 p-1.5 border rounded cursor-pointer"
-                    :class="profile.dividerClass"
-                  >
-                    <input
-                      v-model="privacyForm.selected_discovery_company_ids"
-                      type="checkbox"
-                      :value="comp.id"
-                    />
-                    <span :class="profile.bodyTextClass">{{ comp.name }}</span>
-                  </label>
-                </div>
-              </div>
-
-              <div
-                class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t"
-                :class="profile.dividerClass"
-              >
-                <label
-                  class="flex items-center gap-2 cursor-pointer"
-                  :class="profile.bodyTextClass"
-                >
-                  <input v-model="privacyForm.notify_on_access_requests" type="checkbox" />
-                  Notify me when a company requests access
-                </label>
-                <label
-                  class="flex items-center gap-2 cursor-pointer"
-                  :class="profile.bodyTextClass"
-                >
-                  <input v-model="privacyForm.notify_on_resume_access" type="checkbox" />
-                  Notify me when my resume preview is viewed
-                </label>
-                <label
-                  class="flex items-center gap-2 cursor-pointer sm:col-span-2 text-rose-600 font-medium"
-                >
-                  <input v-model="privacyForm.revoke_existing_permissions" type="checkbox" />
-                  Also revoke existing active permissions that conflict with this privacy change
-                </label>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <button
-                  type="submit"
-                  class="px-4 py-2 text-xs cursor-pointer disabled:opacity-50"
-                  :class="profile.primaryBtnClass"
-                  :disabled="savingPrivacy"
-                >
-                  {{ savingPrivacy ? 'Saving...' : 'Save Privacy Preferences' }}
-                </button>
-                <button
-                  type="button"
-                  class="px-3.5 py-2 text-xs border border-rose-300 text-rose-600 rounded hover:bg-rose-50 cursor-pointer"
-                  @click="confirmAccountDeletion"
-                >
-                  Disable Discovery &amp; Request Account Deletion
-                </button>
-              </div>
-            </template>
-          </form>
-
-          <!-- Incoming Resume Access Requests -->
-          <div class="p-6 space-y-4" :class="cardClass">
-            <h3 class="text-base font-bold" :class="profile.headingClass">
-              Incoming Resume Access Requests ({{ accessRequests.length }})
-            </h3>
-
-            <p v-if="accessRequests.length === 0" class="text-sm" :class="profile.mutedTextClass">
-              No companies have requested resume access yet.
-            </p>
-
-            <div v-else class="space-y-4">
-              <div
-                v-for="req in accessRequests"
-                :key="req.id"
-                class="p-4 border space-y-3"
-                :class="[profile.subPanelClass, profile.dividerClass]"
-              >
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h4 class="text-sm font-bold" :class="profile.headingClass">
-                      {{ req.requesting_company?.name || 'Registered Company' }}
-                    </h4>
-                    <p class="text-xs" :class="profile.mutedTextClass">
-                      {{ req.requesting_company?.city || '' }}
-                      <span v-if="req.job?.title">&bull; Role: {{ req.job.title }}</span>
-                      &bull; Requested {{ new Date(req.created_at).toLocaleString() }}
-                    </p>
-                    <p
-                      v-if="req.request_reason"
-                      class="text-xs mt-1"
-                      :class="profile.bodyTextClass"
-                    >
-                      Reason: {{ req.request_reason }}
-                    </p>
-                  </div>
-                  <ThemeStatusBadge
-                    :label="req.status"
-                    :tone="
-                      req.status === 'APPROVED'
-                        ? 'success'
-                        : req.status === 'PENDING'
-                          ? 'warning'
-                          : 'danger'
-                    "
-                  />
-                </div>
-
-                <!-- Pending: Granular approval toggles + approve/reject -->
-                <div
-                  v-if="req.status === 'PENDING'"
-                  class="space-y-3 pt-2 border-t"
-                  :class="profile.dividerClass"
-                >
-                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                    <label
-                      class="flex items-center gap-1.5 cursor-pointer"
-                      :class="profile.bodyTextClass"
-                    >
-                      <input v-model="getGrantState(req.id).access_profile" type="checkbox" /> Full
-                      Profile
-                    </label>
-                    <label
-                      class="flex items-center gap-1.5 cursor-pointer"
-                      :class="profile.bodyTextClass"
-                    >
-                      <input
-                        v-model="getGrantState(req.id).access_preview_permission"
-                        type="checkbox"
-                      />
-                      Resume Preview
-                    </label>
-                    <label
-                      class="flex items-center gap-1.5 cursor-pointer"
-                      :class="profile.bodyTextClass"
-                    >
-                      <input v-model="getGrantState(req.id).access_email" type="checkbox" /> Email
-                      Address
-                    </label>
-                    <label
-                      class="flex items-center gap-1.5 cursor-pointer"
-                      :class="profile.bodyTextClass"
-                    >
-                      <input v-model="getGrantState(req.id).access_mobile" type="checkbox" /> Mobile
-                      Number
-                    </label>
-                    <label
-                      class="flex items-center gap-1.5 cursor-pointer"
-                      :class="profile.bodyTextClass"
-                    >
-                      <input
-                        v-model="getGrantState(req.id).access_download_permission"
-                        type="checkbox"
-                      />
-                      Allow Download
-                    </label>
-                  </div>
-
-                  <div class="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      class="px-3.5 py-1.5 text-xs cursor-pointer"
-                      :class="profile.primaryBtnClass"
-                      @click="approveRequest(req.id)"
-                    >
-                      Approve Selected Permissions
-                    </button>
-                    <button
-                      type="button"
-                      class="px-3.5 py-1.5 text-xs border border-rose-300 text-rose-600 rounded hover:bg-rose-50 cursor-pointer"
-                      @click="rejectRequest(req.id)"
-                    >
-                      Reject
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Approved: Summary & Revoke button -->
-                <div
-                  v-else-if="req.permission && req.status === 'APPROVED'"
-                  class="space-y-2 pt-2 border-t"
-                  :class="profile.dividerClass"
-                >
-                  <p class="text-xs" :class="profile.mutedTextClass">
-                    Granted:
-                    {{ req.permission.access_profile ? 'Profile ' : '' }}
-                    {{ req.permission.access_preview_permission ? 'Preview ' : '' }}
-                    {{ req.permission.access_email ? 'Email ' : '' }}
-                    {{ req.permission.access_mobile ? 'Mobile ' : '' }}
-                    {{ req.permission.access_download_permission ? 'Download' : '' }}
-                    <span v-if="req.permission.expires_at">
-                      &bull; Expires {{ new Date(req.permission.expires_at).toLocaleString() }}
-                    </span>
-                  </p>
-                  <button
-                    type="button"
-                    class="px-3 py-1 text-xs border border-rose-400 text-rose-600 rounded hover:bg-rose-50 cursor-pointer"
-                    @click="revokePermission(req.permission.id)"
-                  >
-                    Revoke Access Immediately
-                  </button>
-                </div>
+              <div class="lg:col-span-7 space-y-6">
+                <ResumeSharingPanels
+                  panel="privacy"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :privacy-form="privacyForm"
+                  :discoverable-companies="discoverableCompanies"
+                  :saving-privacy="savingPrivacy"
+                  eyebrow="Article I • Confidentiality Terms"
+                  @save-privacy="savePrivacy"
+                  @confirm-deletion="confirmAccountDeletion"
+                />
+                <ResumeSharingPanels
+                  panel="requests"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :access-requests="accessRequests"
+                  :get-grant-state="getGrantState"
+                  eyebrow="Article II • External Access Docket"
+                  @approve-request="approveRequest"
+                  @reject-request="rejectRequest"
+                  @revoke-permission="revokePermission"
+                />
               </div>
             </div>
-          </div>
+          </template>
 
-          <!-- Notifications -->
-          <div class="p-6 space-y-3" :class="cardClass">
-            <h3 class="text-base font-bold" :class="profile.headingClass">
-              Recent Activity &amp; Notifications ({{ unreadCount }} unread)
-            </h3>
-            <p v-if="notifications.length === 0" class="text-sm" :class="profile.mutedTextClass">
-              No notifications yet.
-            </p>
-            <div v-else class="space-y-2">
-              <div
-                v-for="n in notifications"
-                :key="n.id"
-                class="p-3 border flex items-center justify-between gap-2 text-xs"
-                :class="[profile.subPanelClass, profile.dividerClass]"
-              >
-                <div>
-                  <strong :class="profile.headingClass">{{ n.data?.title || 'Update' }}:</strong>
-                  <span class="ml-1" :class="profile.bodyTextClass">{{ n.data?.message }}</span>
-                </div>
-                <button
-                  v-if="!n.read_at"
-                  type="button"
-                  class="px-2 py-1 text-[11px] shrink-0 cursor-pointer"
-                  :class="profile.outlineBtnClass"
-                  @click="markRead(n.id)"
-                >
-                  Mark Read
-                </button>
+          <!-- =================================================================
+               CONCEPT 4: DARK, LIGHT, DEFAULT, PROFESSIONAL
+               - Dark / Light / Default / Professional: Split 7/5 Vault (Controls + Requests Left, Resume Vault + Audit Right)
+               ================================================================= -->
+          <template v-else>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-7 space-y-6">
+                <ResumeSharingPanels
+                  panel="requests"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :access-requests="accessRequests"
+                  :get-grant-state="getGrantState"
+                  @approve-request="approveRequest"
+                  @reject-request="rejectRequest"
+                  @revoke-permission="revokePermission"
+                />
+                <ResumeSharingPanels
+                  panel="privacy"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :company-allows-sharing-options="companyAllowsSharingOptions"
+                  :privacy-form="privacyForm"
+                  :discoverable-companies="discoverableCompanies"
+                  :saving-privacy="savingPrivacy"
+                  @save-privacy="savePrivacy"
+                  @confirm-deletion="confirmAccountDeletion"
+                />
               </div>
+
+              <aside class="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+                <ResumeSharingPanels
+                  v-model:new-resume-file="newResumeFile"
+                  v-model:show-own-preview="showOwnPreview"
+                  panel="resume"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :auth-token="token"
+                  :resume-status="resumeStatus"
+                  :uploading="uploading"
+                  :upload-progress="uploadProgress"
+                  @upload-replacement="uploadReplacementResume"
+                  @retry-parsing="retryParsing"
+                />
+                <ResumeSharingPanels
+                  panel="notifications"
+                  :theme-profile="profile"
+                  :card-class="cardClass"
+                  :notifications="notifications"
+                  :unread-count="unreadCount"
+                  @mark-read="markRead"
+                />
+              </aside>
             </div>
-          </div>
+          </template>
         </div>
       </template>
-    </EmployeeDashboardShell>
+    </component>
   </NuxtLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import CandidateResumePreview from '~/components/portal/CandidateResumePreview.vue';
-import EmployeeDashboardShell from '~/components/portal/EmployeeDashboardShell.vue';
-import ResumeUploadField from '~/components/portal/ResumeUploadField.vue';
+import ResumeSharingPanels from '~/components/portal/sharing/ResumeSharingPanels.vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
-import ThemeStatusBadge from '~/components/ui/ThemeStatusBadge.vue';
 import { portalFetch, uploadWithProgress } from '~/utils/api';
 
 definePageMeta({
@@ -456,8 +332,12 @@ definePageMeta({
   middleware: 'employee-auth',
 });
 
-const { authSettings } = useThemeConfig();
-const { token, employee, fetchEmployee, logout } = useEmployeeAuth();
+const { authSettings, resolveThemeComponent } = useThemeConfig();
+const { token, employee, logout } = useEmployeeAuth();
+const { profile: uiProfile } = useResolvedSectionTheme('employee-dashboard');
+const dashboardLayout = computed(() => resolveThemeComponent('employee-dashboard'));
+
+const activeTab = ref<'requests' | 'privacy' | 'resume' | 'notifications'>('requests');
 const privacyPolicyEnabledByApi = ref<boolean | null>(null);
 const companyAllowsSharingOptions = computed(() => {
   if (privacyPolicyEnabledByApi.value !== null) {
@@ -491,6 +371,27 @@ const privacyForm = reactive({
 });
 
 const grantChoices = reactive<Record<number, Record<string, boolean>>>({});
+
+const pendingRequestCount = computed(
+  () => accessRequests.value.filter((r) => r.status === 'PENDING').length,
+);
+
+const privacyPostureLabel = computed(() => {
+  if (!companyAllowsSharingOptions.value || privacyForm.privacy_mode === 'private') {
+    return 'Locked Private';
+  }
+  if (privacyForm.privacy_mode === 'selected_companies') return 'Selected Partners';
+  return 'Discoverable';
+});
+
+const governanceTabs = computed<
+  Array<{ id: 'requests' | 'privacy' | 'resume' | 'notifications'; label: string }>
+>(() => [
+  { id: 'requests', label: `Access Requests (${accessRequests.value.length})` },
+  { id: 'privacy', label: 'Privacy Controls' },
+  { id: 'resume', label: 'Uploaded Resume' },
+  { id: 'notifications', label: `Audit Alerts (${unreadCount.value})` },
+]);
 
 const getGrantState = (requestId: number) => {
   if (!grantChoices[requestId]) {
@@ -550,7 +451,7 @@ const uploadReplacementResume = async () => {
     });
     statusMsg.value = res?.message || 'Resume updated cleanly.';
     newResumeFile.value = null;
-    await Promise.all([fetchEmployee(true), loadAll()]);
+    await loadAll();
   } catch (err: any) {
     errorMsg.value = err?.data?.message || 'Resume upload failed.';
   } finally {

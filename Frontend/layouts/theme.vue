@@ -2,19 +2,24 @@
   <div
     ref="layoutRootRef"
     class="min-h-screen flex flex-col overflow-x-clip"
-    :class="[`theme-${themeSlug}`, profile.pageBgClass, profile.fontClass]"
+    :class="[`theme-${activeThemeSlug}`, profile.pageBgClass, profile.fontClass]"
     :style="layoutCssVars"
   >
     <div class="flex flex-col min-h-screen">
-      <component :is="headerComponent" v-if="headerComponent" />
-
-      <component :is="navComponent" v-if="navComponent" />
+      <EmployeePortalHeader v-if="workspacePersona === 'employee'" />
+      <EmployerPortalHeader v-else-if="workspacePersona === 'employer'" />
+      <template v-else>
+        <component :is="headerComponent" v-if="headerComponent" />
+        <component :is="navComponent" v-if="navComponent" />
+      </template>
 
       <div
         class="flex-grow flex flex-col lg:flex-row"
         :class="sidebarPosition === 'right' ? 'lg:flex-row-reverse' : ''"
         :style="
-          isDirectHeroOverlay ? { marginTop: 'calc(-1 * var(--portal-hero-header-h, 0px))' } : {}
+          !isWorkspaceRoute && isDirectHeroOverlay
+            ? { marginTop: 'calc(-1 * var(--portal-hero-header-h, 0px))' }
+            : {}
         "
       >
         <component :is="sidebarComponent" v-if="sidebarComponent && !isWorkspaceRoute" />
@@ -31,13 +36,42 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import EmployeePortalHeader from '~/components/portal/EmployeePortalHeader.vue';
+import EmployerPortalHeader from '~/components/portal/EmployerPortalHeader.vue';
 import { useComponentSettings } from '~/composables/useComponentSettings';
 import { useThemeConfig } from '~/composables/useThemeConfig';
+import {
+  isEmployeeWorkspacePath,
+  isEmployerWorkspacePath,
+} from '~/composables/useWorkspaceNavigation';
 import { getEstimatedHeaderHeight, getThemeProfile } from '~/utils/themeTokens';
 
 const { themeSlug, resolveThemeComponent, isComponentVisible } = useThemeConfig();
+const { token: employeeToken } = useEmployeeAuth();
+const { token: employerToken } = useEmployerAuth();
 
-const profile = computed(() => getThemeProfile(themeSlug.value));
+const route = useRoute();
+const workspacePersona = computed<'employee' | 'employer' | null>(() => {
+  const path = route.path || '';
+  if (isEmployerWorkspacePath(path, Boolean(employerToken.value))) {
+    return 'employer';
+  }
+  if (isEmployeeWorkspacePath(path, Boolean(employeeToken.value), Boolean(employerToken.value))) {
+    return 'employee';
+  }
+  return null;
+});
+
+const { resolvedThemeSlug: employeeThemeSlug } = useComponentSettings('employee-dashboard');
+const { resolvedThemeSlug: employerThemeSlug } = useComponentSettings('employer-dashboard');
+
+const activeThemeSlug = computed(() => {
+  if (workspacePersona.value === 'employee') return employeeThemeSlug.value;
+  if (workspacePersona.value === 'employer') return employerThemeSlug.value;
+  return themeSlug.value;
+});
+
+const profile = computed(() => getThemeProfile(activeThemeSlug.value));
 
 const { sidebarPosition: sidebarPosSetting } = useComponentSettings('sidebar');
 const sidebarPosition = computed(() => (sidebarPosSetting.value === 'right' ? 'right' : 'left'));
@@ -108,23 +142,9 @@ const sidebarComponent = computed(() => {
   return resolveThemeComponent('sidebar');
 });
 
-const route = useRoute();
 const isWorkspaceRoute = computed(() => {
   const path = route.path || '';
-  if (
-    path.startsWith('/employer/') &&
-    !path.startsWith('/employer/login') &&
-    !path.startsWith('/employer/register')
-  ) {
-    return true;
-  }
-  if (
-    path === '/employee/dashboard' ||
-    path === '/employee/profile' ||
-    path === '/employee/resume-builder'
-  ) {
-    return true;
-  }
+  if (workspacePersona.value !== null) return true;
   if (
     path.startsWith('/referral/') &&
     !path.startsWith('/referral/login') &&

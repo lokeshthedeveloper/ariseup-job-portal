@@ -1,10 +1,12 @@
-import { computed, defineAsyncComponent } from 'vue';
+import { computed, type Component } from 'vue';
 import type { ThemeConfig, ThemeConfigResponse } from '~/types/theme';
 import { useThemeStore } from '~/stores/theme';
 import { getCurrentHostname, portalFetch } from '~/utils/api';
 import { normalizeThemeSlug, type ThemeSlug } from '~/utils/themeTokens';
 
-const themeComponents = import.meta.glob('~/components/themes/**/*.vue');
+const themeComponents = import.meta.glob<{ default?: Component }>('~/components/themes/**/*.vue', {
+  eager: true,
+});
 
 const componentFileNames: Record<string, string> = {
   header: 'header.vue',
@@ -58,7 +60,8 @@ export const getThemeComponent = (componentPath: string) => {
   );
 
   if (matchedKey) {
-    return defineAsyncComponent(themeComponents[matchedKey] as any);
+    const mod = themeComponents[matchedKey];
+    return mod?.default || (mod as Component) || null;
   }
 
   return null;

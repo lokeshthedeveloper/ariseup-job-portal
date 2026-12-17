@@ -684,6 +684,15 @@ class ProfileController extends Controller
             ->orderByDesc('id')
             ->first();
 
+        $profile->loadMissing([
+            'city:id,name',
+            'state:id,name',
+            'country:id,name',
+            'noticePeriod:id,name',
+            'industry:id,name',
+            'department:id,name',
+        ]);
+
         $payload = [
             'needs_resume_onboarding' => ! $employee->hasUploadedResume(),
             'employee' => [
@@ -693,8 +702,16 @@ class ProfileController extends Controller
                 'last_name' => $employee->last_name,
                 'email' => $employee->email,
                 'mobile_number' => $employee->mobile_number,
+                'email_verified' => (bool) ($employee->email_verified_at || $profile->is_email_verified),
+                'mobile_verified' => (bool) ($employee->phone_verified_at || $employee->mobile_verified_at || $profile->is_mobile_verified),
             ],
             'profile' => array_merge($profile->toArray(), [
+                'city_name' => $profile->city?->name,
+                'state_name' => $profile->state?->name,
+                'country_name' => $profile->country?->name,
+                'notice_period_name' => $profile->noticePeriod?->name,
+                'industry_name' => $profile->industry?->name,
+                'department_name' => $profile->department?->name,
                 'resume_file_url' => $latestResume
                     ? "/api/candidate/resumes/{$latestResume->id}/preview"
                     : null,
