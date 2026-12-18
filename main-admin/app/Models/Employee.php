@@ -41,6 +41,11 @@ class Employee extends Authenticatable
         'terms_accepted_at',
         'is_active',
         'is_premium',
+        'razorpay_customer_id',
+        'stripe_customer_id',
+        'subscription_plan_id',
+        'subscription_status',
+        'subscription_ends_at',
     ];
 
     protected $hidden = [
@@ -55,6 +60,7 @@ class Employee extends Authenticatable
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
+            'subscription_ends_at' => 'datetime',
             'is_active' => 'boolean',
             'is_premium' => 'boolean',
         ];
@@ -122,6 +128,16 @@ class Employee extends Authenticatable
     {
         return $this->hasMany(Resume::class, 'employee_id')
             ->withoutGlobalScope('company_tenant');
+    }
+
+    public function subscriptionPlan(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id');
+    }
+
+    public function subscriptions(): MorphMany
+    {
+        return $this->morphMany(Subscription::class, 'subscriber');
     }
 
     public function privacyConsents(): HasMany

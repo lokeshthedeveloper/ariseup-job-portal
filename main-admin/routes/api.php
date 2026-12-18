@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Portal\ContentController;
 use App\Http\Controllers\Api\Portal\HyperlocalController;
 use App\Http\Controllers\Api\Portal\JobController;
 use App\Http\Controllers\Api\Portal\PublicProfileController;
+use App\Http\Controllers\Api\RazorpayWebhookController;
 use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use Illuminate\Support\Facades\Route;
@@ -110,3 +111,6 @@ require __DIR__.'/master.php';
 
 Route::post('/webhooks/stripe', StripeWebhookController::class)
     ->name('api.webhooks.stripe');
+
+Route::post('/webhooks/razorpay', RazorpayWebhookController::class)
+    ->name('api.webhooks.razorpay');

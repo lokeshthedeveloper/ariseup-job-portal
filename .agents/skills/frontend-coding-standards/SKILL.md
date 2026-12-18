@@ -54,7 +54,7 @@ Frontend/                                  # White-Label Tenant Nuxt 3 + TypeScr
 ├── composables/                           # Shared state & domain composables (useComponentSettings, useResolvedSectionTheme, useThemeConfig, useEmployeeAuth, useEmployerAuth, ...)
 ├── middleware/                            # Persona & RBAC route guards (employee-auth, employer-auth, referral-auth, permission)
 ├── pages/                                 # File-based Nuxt routes grouped by persona & public site:
-│   ├── employee/                          # Candidate pages (login, register, dashboard, profile, resume-builder, resume-sharing, onboarding-resume, oauth-callback)
+│   ├── employee/                          # Candidate pages (login, register, dashboard, profile, resume-builder, resume-sharing, subscription, onboarding-resume, oauth-callback)
 │   ├── employer/                          # Employer pages (login, register, dashboard, profile, candidates, talent-search, team, jobs/)
 │   ├── referral/                          # Referral partner pages (login, register, dashboard, links, earnings)
 │   ├── {seeker,provider,services}/        # Hyperlocal service pages & dashboards

@@ -47,31 +47,33 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
-                  Employer Type *
+                  Account Type *
                 </label>
                 <select
                   v-model="form.company_type"
                   class="w-full px-4 py-2.5 text-sm"
                   :class="selectClass"
                 >
-                  <option value="company">Direct Company</option>
-                  <option value="consultancy">Recruitment Consultancy</option>
+                  <option value="company">Company</option>
+                  <option value="consultancy">Consultancy</option>
+                  <option value="agency">Recruitment Agency</option>
+                  <option value="startup">Startup</option>
+                  <option value="personal">Personal / Individual Recruiter</option>
+                  <option value="institution">Institute / Organization</option>
                 </select>
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1" :class="profile.bodyTextClass">
                   Industry
                 </label>
-                <select
+                <ThemeSearchableSelect
                   v-model="form.industry_id"
-                  class="w-full px-4 py-2.5 text-sm"
-                  :class="selectClass"
-                >
-                  <option :value="null">Select Industry</option>
-                  <option v-for="ind in industries" :key="ind.id" :value="ind.id">
-                    {{ ind.name }}
-                  </option>
-                </select>
+                  :options="industries"
+                  placeholder="Search & select industry..."
+                  empty-label="Select Industry"
+                  :empty-value="null"
+                  :select-class="`w-full px-4 py-2.5 text-sm ${selectClass}`"
+                />
               </div>
             </div>
 
@@ -330,6 +332,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import ThemeOtpInput from '~/components/ui/ThemeOtpInput.vue';
+import ThemeSearchableSelect from '~/components/ui/ThemeSearchableSelect.vue';
 import EmployerAuthShell from '~/components/website/EmployerAuthShell.vue';
 import { getSocialAuthUrl, portalFetch } from '~/utils/api';
 

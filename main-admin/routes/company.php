@@ -60,6 +60,7 @@ Route::prefix('company')->name('company.')->group(function () {
     Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->name('verify.otp.submit');
     Route::post('/verify-both-otps', [AuthController::class, 'verifyBothOtps'])->name('verify.both.otps');
     Route::post('/resend-otp', [AuthController::class, 'resendOtp'])->name('resend.otp');
+    Route::post('/update-verification-contact', [AuthController::class, 'updateVerificationContact'])->name('verification.update-contact');
 
     // Location AJAX Routes (accessible to all)
     Route::get('/get-states/{country_id}', [CompanyController::class, 'getStates'])->name('get-states');
@@ -205,6 +206,7 @@ Route::prefix('company')->name('company.')->group(function () {
             Route::post('subscription/checkout', [CompanyBillingController::class, 'checkoutStripe'])->name('subscription.checkout');
             Route::get('subscription/gateway/{sessionToken}', [CompanyBillingController::class, 'showGateway'])->name('subscription.gateway');
             Route::post('subscription/gateway/{sessionToken}/redirect-stripe', [CompanyBillingController::class, 'redirectToStripe'])->name('subscription.gateway.redirect');
+            Route::post('subscription/gateway/{sessionToken}/verify-razorpay', [CompanyBillingController::class, 'verifyRazorpayGateway'])->name('subscription.gateway.verify-razorpay');
             Route::post('subscription/gateway/{sessionToken}/complete', [CompanyBillingController::class, 'completeGateway'])->name('subscription.gateway.complete');
             Route::get('subscription/gateway/{sessionToken}/verify', [CompanyBillingController::class, 'verifyGatewayReturn'])->name('subscription.gateway.verify');
             Route::post('subscription/change', [CompanyBillingController::class, 'changePlan'])->name('subscription.change');

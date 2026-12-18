@@ -2,18 +2,48 @@
 const API_BASE_URL = window.location.origin + "/company";
 
 // Get CSRF token
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-console.log('CSRF Token:', csrfToken);
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
 
 // Countdown timers
-let emailCountdownInterval;
-let phoneCountdownInterval;
-let emailCountdownSeconds = 60;
-let phoneCountdownSeconds = 60;
+let emailCountdownInterval = null;
+let phoneCountdownInterval = null;
 
-// Initialize on page load
+function syncVerificationFieldsVisibility() {
+    const identifierDisplay = document.getElementById("identifierDisplay");
+    if (identifierDisplay) {
+        identifierDisplay.textContent = [window.userEmail, window.userPhone].filter(Boolean).join(" & ");
+    }
+
+    const emailTargetText = document.getElementById("emailTargetText");
+    if (emailTargetText) emailTargetText.textContent = window.userEmail || "";
+
+    const phoneTargetText = document.getElementById("phoneTargetText");
+    if (phoneTargetText) phoneTargetText.textContent = window.userPhone || "";
+
+    const emailInput = document.getElementById("email_otp");
+    const phoneInput = document.getElementById("phone_otp");
+    const emailGroup = emailInput?.closest(".form-group");
+    const phoneGroup = phoneInput?.closest(".form-group");
+
+    if (window.verificationNeeded && !window.verificationNeeded.email && emailGroup) {
+        emailInput?.removeAttribute("required");
+        emailGroup.style.display = "none";
+    } else if (emailGroup) {
+        emailInput?.setAttribute("required", "required");
+        emailGroup.style.display = "";
+    }
+
+    if ((!window.userPhone || (window.verificationNeeded && !window.verificationNeeded.phone)) && phoneGroup) {
+        phoneInput?.removeAttribute("required");
+        phoneGroup.style.display = "none";
+        if (window.verificationNeeded) window.verificationNeeded.phone = false;
+    } else if (phoneGroup) {
+        phoneInput?.setAttribute("required", "required");
+        phoneGroup.style.display = "";
+    }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
-    // Check if user data is available (allow email-only or email + phone)
     if (!window.userEmail && !window.userPhone) {
         showAlert("User verification details are missing. Redirecting to login...", "error");
         setTimeout(() => {
@@ -22,32 +52,8 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    const identifierDisplay = document.getElementById("identifierDisplay");
-    if (identifierDisplay) {
-        identifierDisplay.textContent = [window.userEmail, window.userPhone].filter(Boolean).join(" & ");
-    }
+    syncVerificationFieldsVisibility();
 
-    const emailGroup = document.getElementById("email_otp")?.closest(".form-group");
-    const phoneGroup = document.getElementById("phone_otp")?.closest(".form-group");
-    if (window.verificationNeeded && !window.verificationNeeded.email && emailGroup) {
-        document.getElementById("email_otp")?.removeAttribute("required");
-        emailGroup.style.display = "none";
-    }
-    if ((!window.userPhone || (window.verificationNeeded && !window.verificationNeeded.phone)) && phoneGroup) {
-        document.getElementById("phone_otp")?.removeAttribute("required");
-        phoneGroup.style.display = "none";
-        if (window.verificationNeeded) window.verificationNeeded.phone = false;
-    }
-
-    // Send OTPs only for unverified methods
-    if (window.verificationNeeded && window.verificationNeeded.email && window.userEmail) {
-        sendOtp('email');
-    }
-    if (window.verificationNeeded && window.verificationNeeded.phone && window.userPhone) {
-        sendOtp('phone');
-    }
-
-    // If both are already verified, redirect to dashboard
     if (window.emailVerified && window.phoneVerified) {
         showAlert("Your account is already verified. Redirecting to dashboard...", "success");
         setTimeout(() => {
@@ -56,33 +62,127 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    // Focus first input that needs verification
-    if (window.verificationNeeded && window.verificationNeeded.email) {
+    // Send initial OTPs only for unverified channels
+    if (window.verificationNeeded?.email && window.userEmail) {
+        sendOtp("email");
+    }
+    if (window.verificationNeeded?.phone && window.userPhone) {
+        sendOtp("phone");
+    }
+
+    if (window.verificationNeeded?.email) {
         document.getElementById("email_otp")?.focus();
-    } else if (window.verificationNeeded && window.verificationNeeded.phone) {
+    } else if (window.verificationNeeded?.phone) {
         document.getElementById("phone_otp")?.focus();
     }
 
-    // Auto-format OTP inputs
-    ['email_otp', 'phone_otp'].forEach(id => {
+    ["email_otp", "phone_otp"].forEach((id) => {
         const input = document.getElementById(id);
         if (input) {
-            input.addEventListener("input", function (e) {
+            input.addEventListener("input", function () {
                 this.value = this.value.replace(/[^0-9]/g, "");
+                clearError(this);
             });
+        }
+    });
+
+    // Inline Change Email / Phone toggle & submit
+    const editBox = document.getElementById("editContactBox");
+    const toggleBtn = document.getElementById("toggleEditContactBtn");
+    const cancelBtn1 = document.getElementById("cancelEditContactBtn");
+    const cancelBtn2 = document.getElementById("cancelEditContactBtn2");
+    const editForm = document.getElementById("editContactForm");
+
+    const toggleBox = (show) => {
+        if (!editBox) return;
+        editBox.classList.toggle("d-none", !show);
+        if (show) {
+            document.getElementById("edit_email")?.focus();
+        }
+    };
+
+    toggleBtn?.addEventListener("click", () => {
+        toggleBox(editBox?.classList.contains("d-none"));
+    });
+    cancelBtn1?.addEventListener("click", () => toggleBox(false));
+    cancelBtn2?.addEventListener("click", () => toggleBox(false));
+
+    editForm?.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const emailVal = (document.getElementById("edit_email")?.value || "").trim();
+        const dialVal = document.getElementById("edit_country_code")?.value || "+91";
+        const phoneRaw = (document.getElementById("edit_phone")?.value || "").replace(/\D/g, "");
+        const fullPhone = dialVal + phoneRaw;
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            showAlert("Please enter a valid email address.", "error");
+            return;
+        }
+        if (phoneRaw.length < 7 || phoneRaw.length > 15) {
+            showAlert("Please enter a valid phone number (7–15 digits).", "error");
+            return;
+        }
+
+        const saveBtn = document.getElementById("saveContactBtn");
+        const origLabel = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Updating...";
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/update-verification-contact`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-CSRF-TOKEN": csrfToken,
+                },
+                body: JSON.stringify({
+                    email: emailVal,
+                    phone: fullPhone,
+                }),
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                const firstErr = data.errors
+                    ? Object.values(data.errors).flat()[0]
+                    : data.message || "Unable to update contact details.";
+                showAlert(firstErr, "error");
+                return;
+            }
+
+            window.userEmail = data.email;
+            window.userPhone = data.phone;
+            window.verificationNeeded = data.verification_needed || window.verificationNeeded;
+            window.emailVerified = !window.verificationNeeded.email;
+            window.phoneVerified = !window.verificationNeeded.phone;
+
+            const emailOtpEl = document.getElementById("email_otp");
+            const phoneOtpEl = document.getElementById("phone_otp");
+            if (data.email_changed && emailOtpEl) emailOtpEl.value = "";
+            if (data.phone_changed && phoneOtpEl) phoneOtpEl.value = "";
+
+            syncVerificationFieldsVisibility();
+            if (window.verificationNeeded.email) startCountdown("email");
+            if (window.verificationNeeded.phone) startCountdown("phone");
+
+            toggleBox(false);
+            showAlert(data.message || "Contact updated & fresh verification codes sent!", "success");
+        } catch (err) {
+            console.error("Update contact error:", err);
+            showAlert("Failed to update contact details. Please try again.", "error");
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = origLabel;
         }
     });
 });
 
 // Send OTP function
 async function sendOtp(type) {
-    const identifier = type === 'email' ? window.userEmail : window.userPhone;
-    const btnId = type === 'email' ? 'resendEmailBtn' : 'resendPhoneBtn';
-    const btn = document.getElementById(btnId);
-    
-    // Don't send if button is disabled (unless it's initial load)
-    // We'll handle initial load separately or just call API directly
-    
+    const identifier = type === "email" ? window.userEmail : window.userPhone;
+    if (!identifier) return;
+
     try {
         const response = await fetch(`${API_BASE_URL}/resend-otp`, {
             method: "POST",
@@ -103,7 +203,7 @@ async function sendOtp(type) {
             showAlert(`${type.charAt(0).toUpperCase() + type.slice(1)} OTP sent successfully!`, "success");
             startCountdown(type);
         } else {
-            showAlert(`Failed to send ${type} OTP: ${data.message}`, "error");
+            showAlert(`Failed to send ${type} OTP: ${data.message || "Unknown error"}`, "error");
         }
     } catch (error) {
         console.error(`Send ${type} OTP error:`, error);
@@ -111,18 +211,17 @@ async function sendOtp(type) {
 }
 
 // Handle OTP form submission
-document.getElementById("otpForm").addEventListener("submit", async function (e) {
+document.getElementById("otpForm")?.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const emailOtpInput = document.getElementById("email_otp");
     const phoneOtpInput = document.getElementById("phone_otp");
-    const emailOtp = emailOtpInput?.value.trim() || '';
-    const phoneOtp = phoneOtpInput?.value.trim() || '';
+    const emailOtp = emailOtpInput?.value.trim() || "";
+    const phoneOtp = phoneOtpInput?.value.trim() || "";
 
-    // Validate OTPs only for methods that need verification
     let isValid = true;
-    
-    if (window.verificationNeeded && window.verificationNeeded.email) {
+
+    if (window.verificationNeeded?.email) {
         if (emailOtp.length !== 6) {
             showError(emailOtpInput, "Please enter a valid 6-digit Email OTP");
             isValid = false;
@@ -131,7 +230,7 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
         }
     }
 
-    if (window.verificationNeeded && window.verificationNeeded.phone) {
+    if (window.verificationNeeded?.phone) {
         if (phoneOtp.length < 4 || phoneOtp.length > 6) {
             showError(phoneOtpInput, "Please enter a valid 4-6 digit Phone OTP");
             isValid = false;
@@ -142,7 +241,6 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
 
     if (!isValid) return;
 
-    // Show loading state
     const verifyBtn = document.getElementById("verifyBtn");
     const originalText = verifyBtn.innerHTML;
     verifyBtn.disabled = true;
@@ -150,27 +248,24 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
     verifyBtn.innerHTML = '<i class="bi bi-hourglass me-2"></i> Verifying...';
 
     try {
-        // Prepare the request data
         const requestData = {
             email: window.userEmail,
             phone: window.userPhone,
         };
 
-        // Add OTPs only if they need verification
-        if (window.verificationNeeded && window.verificationNeeded.email) {
+        if (window.verificationNeeded?.email) {
             requestData.email_otp = emailOtp;
         }
-        if (window.verificationNeeded && window.verificationNeeded.phone) {
+        if (window.verificationNeeded?.phone) {
             requestData.phone_otp = phoneOtp;
         }
 
-        // Send single request to verify both OTPs
         const response = await fetch(`${API_BASE_URL}/verify-both-otps`, {
             method: "POST",
-            headers: { 
-                "Content-Type": "application/json", 
+            headers: {
+                "Content-Type": "application/json",
                 Accept: "application/json",
-                "X-CSRF-TOKEN": csrfToken
+                "X-CSRF-TOKEN": csrfToken,
             },
             body: JSON.stringify(requestData),
         });
@@ -181,7 +276,6 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
             throw new Error(data.message || "Verification failed");
         }
 
-        // Store authentication data
         if (data.token) {
             localStorage.setItem("auth_token", data.token);
             localStorage.setItem("user_data", JSON.stringify(data.company || data.user || null));
@@ -191,8 +285,7 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
 
         setTimeout(() => {
             window.location.href = "/company/dashboard";
-        }, 1500);
-
+        }, 1200);
     } catch (error) {
         console.error("Verification error:", error);
         showAlert(error.message || "An error occurred. Please try again.", "error");
@@ -203,39 +296,46 @@ document.getElementById("otpForm").addEventListener("submit", async function (e)
 });
 
 // Handle resend buttons
-['Email', 'Phone'].forEach(type => {
-    document.getElementById(`resend${type}Btn`).addEventListener("click", function () {
+["Email", "Phone"].forEach((type) => {
+    document.getElementById(`resend${type}Btn`)?.addEventListener("click", function () {
         if (this.disabled) return;
         sendOtp(type.toLowerCase());
     });
 });
 
-// Countdown timer
+// Countdown timer (clears prior interval cleanly)
 function startCountdown(type) {
-    const btnId = type === 'email' ? 'resendEmailBtn' : 'resendPhoneBtn';
-    const spanId = type === 'email' ? 'emailCountdown' : 'phoneCountdown';
+    const btnId = type === "email" ? "resendEmailBtn" : "resendPhoneBtn";
+    const spanId = type === "email" ? "emailCountdown" : "phoneCountdown";
     const btn = document.getElementById(btnId);
     const span = document.getElementById(spanId);
-    
+    if (!btn || !span) return;
+
+    if (type === "email" && emailCountdownInterval) clearInterval(emailCountdownInterval);
+    if (type === "phone" && phoneCountdownInterval) clearInterval(phoneCountdownInterval);
+
     let seconds = 60;
     btn.disabled = true;
     span.textContent = seconds;
 
-    const interval = setInterval(() => {
+    const timer = setInterval(() => {
         seconds--;
         span.textContent = seconds;
 
         if (seconds <= 0) {
-            clearInterval(interval);
+            clearInterval(timer);
             btn.disabled = false;
             span.textContent = "0";
         }
     }, 1000);
+
+    if (type === "email") emailCountdownInterval = timer;
+    else phoneCountdownInterval = timer;
 }
 
-// Show error message
 function showError(input, message) {
     const formGroup = input.closest(".form-group");
+    if (!formGroup) return;
     let errorElement = formGroup.querySelector(".error-message");
     if (!errorElement) {
         errorElement = document.createElement("div");
@@ -246,7 +346,6 @@ function showError(input, message) {
     errorElement.textContent = message;
 }
 
-// Clear error message
 function clearError(input) {
     const formGroup = input.closest(".form-group");
     if (!formGroup) return;
@@ -255,16 +354,16 @@ function clearError(input) {
     if (errorElement) errorElement.textContent = "";
 }
 
-// Show alert message
 function showAlert(message, type = "info") {
     const alertElement = document.getElementById("alertMessage");
     const alertText = document.getElementById("alertText");
     if (!alertElement) return;
-    const bsClass = type === "error"
-        ? "alert-danger"
-        : type === "success"
-            ? "alert-success"
-            : type === "warning"
+    const bsClass =
+        type === "error"
+            ? "alert-danger"
+            : type === "success"
+              ? "alert-success"
+              : type === "warning"
                 ? "alert-warning"
                 : "alert-info";
     alertElement.className = `alert alert-dismissible fade show ${bsClass}`;
@@ -276,16 +375,8 @@ function showAlert(message, type = "info") {
     alertElement.style.display = "block";
     setTimeout(() => {
         alertElement.classList.remove("show");
-        setTimeout(() => { alertElement.style.display = "none"; }, 150);
+        setTimeout(() => {
+            alertElement.style.display = "none";
+        }, 150);
     }, 5000);
 }
-
-// Clear error on input
-['email_otp', 'phone_otp'].forEach(id => {
-    const input = document.getElementById(id);
-    if(input) {
-        input.addEventListener("input", function () {
-            clearError(this);
-        });
-    }
-});

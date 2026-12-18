@@ -28,6 +28,7 @@ use App\Services\FeatureAuthorizationService;
 use App\Services\WalletLedgerService;
 use App\Support\CompanyResolver;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -149,34 +150,87 @@ class CompanyController extends Controller
     public function register(Request $request)
     {
         $initialStep = 1;
+        $pendingCompany = null;
+        $prefillPhoneCode = '+91';
+        $prefillPhoneLocal = '';
+        $prefillLocation = [
+            'country_id' => null,
+            'state_id' => null,
+            'district_id' => null,
+            'city_id' => null,
+        ];
+        $prefillIndustryId = null;
+
+        $countries = Country::where('status', 1)->orderBy('name')->get();
+        $dialCodes = $this->buildDialCodes($countries);
 
         if (Auth::guard('company')->check()) {
             /** @var Company $company */
             $company = Auth::guard('company')->user();
 
-            // Already fully verified → send to dashboard
+            // Already verified → send to dashboard
             if ($company->email_verified_at || $company->phone_verified_at) {
                 return redirect()->route('company.dashboard')
                     ->with('info', 'Your profile is already complete. If you need to make changes, please contact the administrator.');
             }
 
-            // Has a name but not verified → OTP step
-            if ($company->name && ! $company->email_verified_at && ! $company->phone_verified_at) {
+            // Redirect to OTP only when arriving fresh without explicit ?step= navigation
+            if ($company->name && ! $request->has('step')) {
                 return redirect()->route('company.verify-otp');
             }
 
-            $initialStep = 2;
-        }
+            $pendingCompany = $company;
+            $initialStep = $request->has('step')
+                ? max(1, min(2, (int) $request->query('step', 1)))
+                : 2;
 
-        if ($request->has('step')) {
-            $initialStep = (int) $request->step;
+            [$prefillPhoneCode, $prefillPhoneLocal] = $this->splitPhoneNumber($countries, $company->phone);
+
+            $prefillIndustryId = $company->industry_id;
+            if (! $prefillIndustryId && $company->industry) {
+                $prefillIndustryId = Industry::where('name', $company->industry)->value('id');
+            }
+
+            $countryId = is_numeric($company->country)
+                ? (int) $company->country
+                : ($company->country ? Country::where('name', $company->country)->value('id') : null);
+            $stateId = is_numeric($company->state)
+                ? (int) $company->state
+                : ($company->state && $countryId ? State::where('country_id', $countryId)->where('name', $company->state)->value('id') : null);
+            $districtId = is_numeric($company->district)
+                ? (int) $company->district
+                : ($company->district && $stateId ? District::where('state_id', $stateId)->where('name', $company->district)->value('id') : null);
+            $cityId = is_numeric($company->city)
+                ? (int) $company->city
+                : ($company->city && $districtId ? City::where('district_id', $districtId)->where('name', $company->city)->value('id') : null);
+
+            $prefillLocation = [
+                'country_id' => $countryId,
+                'state_id' => $stateId,
+                'district_id' => $districtId,
+                'city_id' => $cityId,
+            ];
+        } elseif ($request->has('step')) {
+            $initialStep = max(1, min(2, (int) $request->query('step', 1)));
         }
 
         $companyId = Auth::guard('company')->id();
-        $countries = Country::where('status', 1)->orderBy('name')->get();
-        $industries = Industry::where('status', 1)->orderBy('name')->get();
+        $industries = Industry::where('status', 1)->orderBy('name')->get(['id', 'name']);
+        $accountTypes = Company::accountTypeMeta();
 
-        return view('company.auth.register', compact('countries', 'industries', 'initialStep', 'companyId'));
+        return view('company.auth.register', compact(
+            'countries',
+            'dialCodes',
+            'industries',
+            'accountTypes',
+            'initialStep',
+            'companyId',
+            'pendingCompany',
+            'prefillPhoneCode',
+            'prefillPhoneLocal',
+            'prefillLocation',
+            'prefillIndustryId'
+        ));
     }
 
     /**
@@ -204,12 +258,19 @@ class CompanyController extends Controller
             'phone' => ! $phoneVerified,
         ]);
 
+        $countries = Country::where('status', 1)->orderBy('name')->get();
+        $dialCodes = $this->buildDialCodes($countries);
+        [$prefillPhoneCode, $prefillPhoneLocal] = $this->splitPhoneNumber($countries, $company->phone);
+
         return view('company.auth.verify-otp', [
             'email' => $company->email,
             'phone' => $company->phone ?? '',
             'emailVerified' => $emailVerified,
             'phoneVerified' => $phoneVerified,
             'verificationNeeded' => $verificationNeeded,
+            'dialCodes' => $dialCodes,
+            'prefillPhoneCode' => $prefillPhoneCode,
+            'prefillPhoneLocal' => $prefillPhoneLocal,
         ]);
     }
 
@@ -220,22 +281,64 @@ class CompanyController extends Controller
     public function getStates($country_id)
     {
         return response()->json(
-            State::where('country_id', $country_id)->where('status', 1)->get()
+            State::where('country_id', $country_id)->where('status', 1)->orderBy('name')->get()
         );
     }
 
     public function getDistricts($state_id)
     {
         return response()->json(
-            District::where('state_id', $state_id)->where('status', 1)->get()
+            District::where('state_id', $state_id)->where('status', 1)->orderBy('name')->get()
         );
     }
 
     public function getCities($district_id)
     {
         return response()->json(
-            City::where('district_id', $district_id)->where('status', 1)->get()
+            City::where('district_id', $district_id)->where('status', 1)->orderBy('name')->get()
         );
+    }
+
+    /**
+     * Build unique dialing-code dropdown options sorted with common codes clearly labeled.
+     *
+     * @param  Collection<int, Country>  $countries
+     * @return Collection<int, array{code: string, label: string, name: string}>
+     */
+    private function buildDialCodes($countries)
+    {
+        return $countries
+            ->filter(fn (Country $c) => ! empty($c->phonecode))
+            ->map(fn (Country $c) => [
+                'code' => '+'.$c->phonecode,
+                'label' => ($c->sortname ?: $c->code).' (+'.$c->phonecode.')',
+                'name' => $c->name,
+            ])
+            ->unique(fn (array $item) => $item['code'].'|'.$item['label'])
+            ->values();
+    }
+
+    /**
+     * Split a stored E.164 phone number back into country dial code and local digits.
+     *
+     * @param  Collection<int, Country>  $countries
+     * @return array{0: string, 1: string}
+     */
+    private function splitPhoneNumber($countries, ?string $rawPhone): array
+    {
+        $clean = preg_replace('/\s+/', '', (string) ($rawPhone ?? '')) ?? '';
+        $matched = $countries
+            ->filter(fn (Country $c) => ! empty($c->phonecode))
+            ->sortByDesc(fn (Country $c) => strlen((string) $c->phonecode))
+            ->first(fn (Country $c) => str_starts_with($clean, '+'.$c->phonecode));
+
+        if ($matched) {
+            $dial = '+'.$matched->phonecode;
+
+            return [$dial, substr($clean, strlen($dial))];
+        }
+
+        return ['+91', ltrim($clean, '+')];
     }
 
     // -------------------------------------------------------------------------
@@ -464,7 +567,9 @@ class CompanyController extends Controller
             'discovery' => PlatformSetting::getBool('candidate_cross_tenant_discovery_enabled', true),
         ];
 
-        return view('company.profile.edit', compact('company', 'tenantSetting', 'globalAuthFlags'));
+        $industries = Industry::where('status', 1)->orderBy('name')->get(['id', 'name']);
+
+        return view('company.profile.edit', compact('company', 'tenantSetting', 'globalAuthFlags', 'industries'));
     }
 
     public function updateProfile(Request $request)
@@ -476,6 +581,10 @@ class CompanyController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
+            'company_type' => 'nullable|'.Company::accountTypesValidationRule(),
+            'industry_id' => 'nullable|exists:industries,id',
+            'website' => 'nullable|url|max:255',
+            'about_us' => 'nullable|string|max:1000',
             'portal_mode' => 'nullable|in:corporate_erp,hyperlocal_services,hybrid',
             'contact_name' => 'nullable|string|max:255',
             'company_email' => 'nullable|email|max:255',
@@ -529,6 +638,20 @@ class CompanyController extends Controller
         }
 
         $company->name = $request->name;
+        if ($request->filled('company_type')) {
+            $company->company_type = $request->input('company_type');
+        }
+        if ($request->has('industry_id')) {
+            $industryId = $request->filled('industry_id') ? (int) $request->input('industry_id') : null;
+            $company->industry_id = $industryId;
+            $company->industry = $industryId ? Industry::whereKey($industryId)->value('name') : null;
+        }
+        if ($request->has('website')) {
+            $company->website = $request->filled('website') ? trim((string) $request->input('website')) : null;
+        }
+        if ($request->has('about_us')) {
+            $company->about_us = $request->filled('about_us') ? trim((string) $request->input('about_us')) : null;
+        }
         $company->contact_name = $request->contact_name;
         $company->company_email = $request->company_email;
         $company->phone = $request->phone;

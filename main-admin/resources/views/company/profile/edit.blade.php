@@ -37,12 +37,46 @@
                 <h6 class="fw-semibold text-uppercase text-muted small mb-3">Basic Information</h6>
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label for="name" class="form-label">Company Name <span class="text-danger">*</span></label>
+                        <label for="name" class="form-label">Account / Organization Name <span class="text-danger">*</span></label>
                         <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
                                name="name" value="{{ old('name', $company->name) }}" required>
                         @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6">
+                        <label for="company_type" class="form-label">Account Type</label>
+                        <select name="company_type" id="company_type" class="form-select @error('company_type') is-invalid @enderror">
+                            @foreach(\App\Models\Company::accountTypeMeta() as $typeKey => $typeMeta)
+                                <option value="{{ $typeKey }}" @selected(old('company_type', $company->company_type ?? 'company') === $typeKey)>{{ $typeMeta['label'] }}</option>
+                            @endforeach
+                        </select>
+                        @error('company_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="industry_id" class="form-label">Industry</label>
+                        @php
+                            $profileIndustryId = old('industry_id', $company->industry_id ?? optional(($industries ?? collect())->firstWhere('name', $company->industry))->id);
+                        @endphp
+                        <x-searchable-select
+                            id="industry_id"
+                            name="industry_id"
+                            :options="$industries ?? []"
+                            :value="$profileIndustryId"
+                            empty-label="Select Industry"
+                            placeholder="Search & select industry..."
+                            :select-class="$errors->has('industry_id') ? 'is-invalid' : ''"
+                        />
+                        @error('industry_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-4">
+                        <label for="website" class="form-label">Website</label>
+                        <input type="url" class="form-control @error('website') is-invalid @enderror" id="website"
+                               name="website" value="{{ old('website', $company->website) }}" placeholder="https://example.com">
+                        @error('website')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-4">
                         <label for="portal_mode" class="form-label">Portal Mode</label>
                         <select name="portal_mode" id="portal_mode" class="form-select @error('portal_mode') is-invalid @enderror">
                             <option value="corporate_erp" @selected(old('portal_mode', $company->portal_mode) === 'corporate_erp')>Corporate ERP (English Only)</option>
@@ -51,6 +85,13 @@
                         </select>
                         @error('portal_mode')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="about_us" class="form-label">About</label>
+                    <textarea class="form-control @error('about_us') is-invalid @enderror" id="about_us" name="about_us" rows="3" maxlength="1000" placeholder="Brief summary (max 1000 characters)">{{ old('about_us', $company->about_us) }}</textarea>
+                    <div class="form-text">Maximum 1000 characters.</div>
+                    @error('about_us')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="row g-3 mb-3 align-items-start">

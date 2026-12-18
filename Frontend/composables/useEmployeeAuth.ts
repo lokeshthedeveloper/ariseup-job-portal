@@ -29,6 +29,8 @@ export interface EmployeeProfile {
   email: string;
   mobile_number: string;
   has_uploaded_resume?: boolean;
+  is_premium?: boolean;
+  subscription_status?: string | null;
   roles?: string[];
   permissions?: string[];
   membership?: EmployeeMembershipSummary | null;

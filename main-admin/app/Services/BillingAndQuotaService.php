@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Exceptions\QuotaExceededException;
 use App\Models\Company;
 use App\Models\CompanyEmployee;
+use App\Models\Employee;
 use App\Models\Employer;
 use App\Models\Invoice;
 use App\Models\JobPosting;
+use App\Models\PaymentGatewayConfig;
 use App\Models\Refund;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
@@ -15,6 +17,7 @@ use App\Models\Transaction;
 use App\Support\CompanyResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -150,6 +153,9 @@ class BillingAndQuotaService
         ?string $stripeSubscriptionId = null,
         ?string $stripeCheckoutSessionId = null,
         array $extraMetadata = [],
+        ?string $razorpayOrderId = null,
+        ?string $razorpayPaymentId = null,
+        ?string $razorpaySubscriptionId = null,
     ): array {
         $result = DB::transaction(function () use (
             $company,
@@ -160,7 +166,10 @@ class BillingAndQuotaService
             $taxRate,
             $stripeSubscriptionId,
             $stripeCheckoutSessionId,
-            $extraMetadata
+            $extraMetadata,
+            $razorpayOrderId,
+            $razorpayPaymentId,
+            $razorpaySubscriptionId
         ) {
             Subscription::query()
                 ->where('subscriber_type', $company->getMorphClass())
@@ -181,8 +190,12 @@ class BillingAndQuotaService
                 'subscriber_id' => $company->id,
                 'plan_id' => $plan->id,
                 'billing_cycle' => $cycle,
+                'gateway' => $gateway,
                 'stripe_subscription_id' => $stripeSubscriptionId,
                 'stripe_checkout_session_id' => $stripeCheckoutSessionId,
+                'razorpay_order_id' => $razorpayOrderId,
+                'razorpay_payment_id' => $razorpayPaymentId,
+                'razorpay_subscription_id' => $razorpaySubscriptionId,
                 'status' => Subscription::STATUS_ACTIVE,
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
@@ -263,6 +276,9 @@ class BillingAndQuotaService
         string $gateway = 'stripe',
         ?string $gatewayTxnId = null,
         ?string $stripeSubscriptionId = null,
+        ?string $razorpayOrderId = null,
+        ?string $razorpayPaymentId = null,
+        ?string $razorpaySubscriptionId = null,
     ): array {
         $previousPlanId = $company->subscription_plan_id;
 
@@ -277,6 +293,9 @@ class BillingAndQuotaService
                 'purpose' => 'subscription_plan_change',
                 'previous_plan_id' => $previousPlanId,
             ],
+            razorpayOrderId: $razorpayOrderId,
+            razorpayPaymentId: $razorpayPaymentId,
+            razorpaySubscriptionId: $razorpaySubscriptionId,
         );
     }
 
@@ -563,6 +582,42 @@ class BillingAndQuotaService
         }
     }
 
+    public function activeSubscriberSubscription(Company $company, Model $subscriber): ?Subscription
+    {
+        return Subscription::query()
+            ->where('company_id', $company->id)
+            ->where('subscriber_type', $subscriber->getMorphClass())
+            ->where('subscriber_id', $subscriber->getKey())
+            ->whereIn('status', [Subscription::STATUS_ACTIVE, Subscription::STATUS_GRACE])
+            ->with('plan')
+            ->latest('id')
+            ->first();
+    }
+
+    public function cancelSubscriberSubscription(Company $company, Model $subscriber, bool $immediate = false): ?Subscription
+    {
+        return DB::transaction(function () use ($company, $subscriber, $immediate) {
+            $active = $this->activeSubscriberSubscription($company, $subscriber);
+            if (! $active) {
+                return null;
+            }
+
+            $active->update([
+                'cancelled_at' => now(),
+                'auto_renew' => false,
+                'status' => $immediate ? Subscription::STATUS_CANCELLED : $active->status,
+            ]);
+
+            if ($immediate && $subscriber instanceof Employee) {
+                $subscriber->forceFill([
+                    'subscription_status' => Subscription::STATUS_CANCELLED,
+                ])->save();
+            }
+
+            return $active->fresh();
+        });
+    }
+
     public function activateSubscriberPackage(
         Company $company,
         Model $subscriber,
@@ -570,15 +625,38 @@ class BillingAndQuotaService
         string $billingCycle = 'monthly',
         string $gateway = 'manual',
         ?string $gatewayTxnId = null,
+        float $taxRate = 0.18,
+        ?string $stripeSubscriptionId = null,
+        ?string $stripeCheckoutSessionId = null,
+        ?string $razorpayOrderId = null,
+        ?string $razorpayPaymentId = null,
+        ?string $razorpaySubscriptionId = null,
+        array $extraMetadata = [],
     ): array {
-        $this->validateSubPackageAgainstCompanyEntitlements($company, $plan->toArray());
+        if ($plan->owner_company_id) {
+            $this->validateSubPackageAgainstCompanyEntitlements($company, $plan->toArray());
+        }
 
-        return DB::transaction(function () use ($company, $subscriber, $plan, $billingCycle, $gateway, $gatewayTxnId) {
+        return DB::transaction(function () use (
+            $company,
+            $subscriber,
+            $plan,
+            $billingCycle,
+            $gateway,
+            $gatewayTxnId,
+            $taxRate,
+            $stripeSubscriptionId,
+            $stripeCheckoutSessionId,
+            $razorpayOrderId,
+            $razorpayPaymentId,
+            $razorpaySubscriptionId,
+            $extraMetadata
+        ) {
             Subscription::query()
                 ->where('company_id', $company->id)
                 ->where('subscriber_type', $subscriber->getMorphClass())
                 ->where('subscriber_id', $subscriber->getKey())
-                ->whereIn('status', [Subscription::STATUS_ACTIVE, Subscription::STATUS_GRACE])
+                ->whereIn('status', [Subscription::STATUS_ACTIVE, Subscription::STATUS_GRACE, Subscription::STATUS_PAST_DUE])
                 ->update(['status' => Subscription::STATUS_CANCELLED, 'cancelled_at' => now()]);
 
             $cycle = in_array($billingCycle, SubscriptionPlan::INTERVALS, true) ? $billingCycle : 'monthly';
@@ -591,14 +669,33 @@ class BillingAndQuotaService
                 'subscriber_id' => $subscriber->getKey(),
                 'plan_id' => $plan->id,
                 'billing_cycle' => $cycle,
+                'gateway' => $gateway,
+                'stripe_subscription_id' => $stripeSubscriptionId,
+                'stripe_checkout_session_id' => $stripeCheckoutSessionId,
+                'razorpay_order_id' => $razorpayOrderId,
+                'razorpay_payment_id' => $razorpayPaymentId,
+                'razorpay_subscription_id' => $razorpaySubscriptionId,
                 'status' => Subscription::STATUS_ACTIVE,
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
+                'auto_renew' => true,
+                'metadata' => array_merge(['plan_slug' => $plan->slug, 'tier' => $plan->tier], $extraMetadata),
                 'entitlement_snapshot' => $plan->entitlementSnapshot(),
             ]);
 
+            if ($subscriber instanceof Employee) {
+                $subscriber->forceFill([
+                    'subscription_plan_id' => $plan->id,
+                    'subscription_status' => Subscription::STATUS_ACTIVE,
+                    'subscription_ends_at' => $endsAt,
+                    'is_premium' => true,
+                ])->save();
+
+                $subscriber->profiles()->update(['is_premium' => true]);
+            }
+
             $subtotal = $plan->priceForInterval($cycle);
-            $taxAmount = round($subtotal * 0.18, 2);
+            $taxAmount = round($subtotal * $taxRate, 2);
             $totalAmount = round($subtotal + $taxAmount, 2);
 
             $transaction = Transaction::create([
@@ -614,8 +711,8 @@ class BillingAndQuotaService
                 'total_amount' => $totalAmount,
                 'currency' => $plan->currency ?: 'INR',
                 'status' => Transaction::STATUS_PAID,
-                'purpose' => 'tenant_sub_package',
-                'payload' => ['plan_name' => $plan->name, 'billing_cycle' => $cycle],
+                'purpose' => $plan->owner_company_id ? 'tenant_sub_package' : ($subscriber instanceof Employee ? 'employee_subscription' : 'subscriber_subscription'),
+                'payload' => array_merge(['plan_name' => $plan->name, 'billing_cycle' => $cycle], $extraMetadata),
                 'paid_at' => now(),
             ]);
 
@@ -627,7 +724,7 @@ class BillingAndQuotaService
                 'billed_to_name' => $subscriber->fullname ?? $subscriber->company_name ?? $subscriber->name ?? 'Subscriber',
                 'billed_to_email' => $subscriber->email ?? null,
                 'line_items' => [[
-                    'description' => "{$plan->name} ({$cycle})",
+                    'description' => "{$plan->name} (".ucfirst($cycle).')',
                     'qty' => 1,
                     'unit_price' => $subtotal,
                     'total' => $subtotal,
@@ -687,8 +784,18 @@ class BillingAndQuotaService
 
     public function verifyRazorpaySignature(string $orderId, string $paymentId, string $signature): bool
     {
-        $secret = (string) config('services.razorpay.secret');
+        $secret = '';
+        if (Schema::hasTable('payment_gateway_configs')) {
+            $cfg = PaymentGatewayConfig::where('provider', 'razorpay')->first();
+            $decrypted = $cfg?->decryptSecretKey();
+            if ($decrypted) {
+                $secret = $decrypted;
+            }
+        }
         if ($secret === '') {
+            $secret = (string) config('services.razorpay.secret');
+        }
+        if ($secret === '' || $orderId === '' || $paymentId === '' || $signature === '') {
             return false;
         }
         $expected = hash_hmac('sha256', "{$orderId}|{$paymentId}", $secret);

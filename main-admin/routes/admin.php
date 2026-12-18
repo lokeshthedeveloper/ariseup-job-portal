@@ -118,6 +118,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:transactions_billing.view,admin')->group(function () {
             Route::get('billing', [BillingController::class, 'index'])->name('billing.index');
             Route::post('billing/gateways/stripe', [BillingController::class, 'saveStripeGateway'])->name('billing.gateways.stripe')->middleware('permission:transactions_billing.refund,admin');
+            Route::post('billing/gateways/razorpay', [BillingController::class, 'saveRazorpayGateway'])->name('billing.gateways.razorpay')->middleware('permission:transactions_billing.refund,admin');
             Route::get('billing/export', [BillingController::class, 'exportCsv'])->name('billing.export')->middleware('permission:transactions_billing.export,admin');
             Route::get('billing/invoices/{invoice}/pdf', [BillingController::class, 'invoicePdf'])->name('billing.invoices.pdf');
             Route::post('billing/transactions/{transaction}/refund', [BillingController::class, 'refund'])->name('billing.refund')->middleware('permission:transactions_billing.refund,admin');

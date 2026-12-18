@@ -480,17 +480,23 @@
             v-if="filterPosition === 'top'"
             class="flex flex-wrap items-center gap-3 text-xs pt-1"
           >
-            <select
-              v-model="filters.industry_id"
-              class="px-3 py-1.5 text-xs outline-none"
-              :class="selectClass"
-              @change="applyFilters(1)"
-            >
-              <option value="">All Industries</option>
-              <option v-for="ind in facets.industries" :key="ind.id" :value="String(ind.id)">
-                {{ ind.name }}
-              </option>
-            </select>
+            <div class="min-w-[200px]">
+              <ThemeSearchableSelect
+                :model-value="filters.industry_id"
+                :options="facets.industries || []"
+                placeholder="All Industries"
+                empty-label="All Industries"
+                empty-value=""
+                :compact="true"
+                :select-class="`px-3 py-1.5 text-xs outline-none ${selectClass}`"
+                @update:model-value="
+                  (val) => {
+                    filters.industry_id = val ? String(val) : '';
+                  }
+                "
+                @change="applyFilters(1)"
+              />
+            </div>
             <select
               v-model="filters.exp_max"
               class="px-3 py-1.5 text-xs outline-none"
@@ -559,17 +565,21 @@
               <label class="block text-xs font-semibold mb-1.5" :class="profile.bodyTextClass">
                 Industry
               </label>
-              <select
-                v-model="filters.industry_id"
-                class="w-full px-3 py-2 text-xs outline-none"
-                :class="selectClass"
+              <ThemeSearchableSelect
+                :model-value="filters.industry_id"
+                :options="facets.industries || []"
+                placeholder="All Industries"
+                empty-label="All Industries"
+                empty-value=""
+                :compact="true"
+                :select-class="`w-full px-3 py-2 text-xs outline-none ${selectClass}`"
+                @update:model-value="
+                  (val) => {
+                    filters.industry_id = val ? String(val) : '';
+                  }
+                "
                 @change="applyFilters(1)"
-              >
-                <option value="">All Industries</option>
-                <option v-for="ind in facets.industries" :key="ind.id" :value="String(ind.id)">
-                  {{ ind.name }}
-                </option>
-              </select>
+              />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1.5" :class="profile.bodyTextClass">
@@ -720,6 +730,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
+import ThemeSearchableSelect from '~/components/ui/ThemeSearchableSelect.vue';
 import { getCurrentHostname, portalFetch } from '~/utils/api';
 import { normalizeThemeSlug } from '~/utils/themeTokens';
 import JobShowcaseCard from './shared/JobShowcaseCard.vue';

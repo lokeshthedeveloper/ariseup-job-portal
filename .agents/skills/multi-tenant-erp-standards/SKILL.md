@@ -102,8 +102,9 @@ Apply and preserve all security controls below — especially when modifying aut
    - Note: `ThemeConfigBuilderService` expects `hero-section` (with `hero` / `slider` compatibility) — keep component slug resolution consistent across seeders, config builder, and Nuxt.
 2. **Feature-Wise RBAC & Subscription Ceilings:**
    - Guard all routes server-side via `FeatureAuthorizationService`, `CheckFeaturePermission` (`permission:<feature.action>,<guard>`), and Blade `@canFeature(...)` (`theme_branding.view`, `theme_branding.edit`, `theme_branding.manage_forms`, etc.). Company sub-packages must pass `validateSubPackageAgainstCompanyEntitlements()`.
-3. **Stripe Billing (`StripeBillingService`, `PaymentGatewayService`, `BillingAndQuotaService`):**
-   - Verified HMAC webhooks (`/api/webhooks/stripe` using `StripeBillingService::verifySignature()` failing closed on missing secret + `>300s` replay), idempotent `stripe_webhook_events` + transaction uniqueness, plus Sandbox fallback when keys are absent.
+3. **Stripe & Razorpay Billing (`StripeBillingService`, `RazorpayBillingService`, `PaymentGatewayService`, `BillingAndQuotaService`):**
+   - Environment feature switches (`STRIPE_ENABLED`, `RAZORPAY_ENABLED` mapped in `config/services.php`) act as platform kill-switches alongside Super Admin `payment_gateway_configs` toggles for both **Company SaaS plans** and **Employee/Candidate subscriptions**.
+   - Verified HMAC webhooks (`/api/webhooks/stripe` using `StripeBillingService::verifySignature()` failing closed on missing secret + `>300s` replay; `/api/webhooks/razorpay` using `RazorpayBillingService::verifyWebhookSignature()`), idempotent `stripe_webhook_events` / `razorpay_webhook_events` + transaction uniqueness, plus Sandbox fallback when keys are absent.
 4. **Wallet Ledger, Unlocks, Jobs, Referrals & Hyperlocal:**
    - `WalletLedgerService`: pessimistic row locking (`lockForUpdate()`) across `subscription`, `purchased`, `reward`, `promotional`, and `allocated` credit buckets.
    - `ResumeSearchAndUnlockService` / `CrossCompanyRewardService`: atomic `scope_hash` single-charge unlock deduplication + reward caps.

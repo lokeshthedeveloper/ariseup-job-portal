@@ -2,7 +2,7 @@
 
 @section('title', 'Subscription & Billing')
 @section('page-title', 'Subscription & Billing')
-@section('page-subtitle', 'Manage your company SaaS plan, Stripe checkout sessions, recruiter sub-packages, and billing invoices.')
+@section('page-subtitle', 'Manage your company SaaS plan, Stripe & Razorpay checkout sessions, recruiter/employee sub-packages, and billing invoices.')
 
 @section('breadcrumbs')
     <li class="breadcrumb-item"><a href="{{ route('company.dashboard') }}">Dashboard</a></li>
@@ -49,18 +49,41 @@
     </div>
 </div>
 
-<div class="alert alert-{{ $stripeConfig['mode'] === 'live' ? 'success' : 'info' }} mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <div class="small">
-        <strong>Stripe Payment Gateway:</strong>
-        @if($stripeConfig['mode'] === 'live')
-            Connected to <strong>Stripe Website Checkout (checkout.stripe.com)</strong>. Clicking <strong>Pay with Stripe</strong> redirects directly to Stripe to activate or switch plans.
-        @else
-            Running in <strong>Built-in Sandbox Test Mode</strong> (set <code>STRIPE_SECRET=sk_test_...</code> in <code>.env</code> or Super Admin &rarr; Billing to redirect directly to <code>checkout.stripe.com</code>).
-        @endif
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="alert alert-{{ $stripeConfig['is_enabled'] ? ($stripeConfig['mode'] === 'live' ? 'success' : 'info') : 'secondary' }} mb-0 h-100 d-flex justify-content-between align-items-center gap-2">
+            <div class="small">
+                <strong>Stripe Payment Gateway:</strong>
+                @if(!$stripeConfig['is_enabled'])
+                    Disabled {{ !$stripeConfig['env_enabled'] ? 'via .env (STRIPE_ENABLED=false)' : 'by Platform Admin' }}.
+                @elseif($stripeConfig['mode'] === 'live')
+                    Connected to <strong>Stripe Website Checkout (checkout.stripe.com)</strong>.
+                @else
+                    Running in <strong>Built-in Sandbox Test Mode</strong> (set <code>STRIPE_SECRET=sk_test_...</code> in <code>.env</code> or Super Admin &rarr; Billing to redirect directly to <code>checkout.stripe.com</code>).
+                @endif
+            </div>
+            <span class="badge bg-{{ $stripeConfig['is_enabled'] ? 'dark' : 'danger' }}">
+                {{ $stripeConfig['is_enabled'] ? strtoupper($stripeConfig['mode']) : 'DISABLED' }}
+            </span>
+        </div>
     </div>
-    <span class="badge bg-{{ $stripeConfig['is_enabled'] ? 'dark' : 'danger' }}">
-        {{ $stripeConfig['is_enabled'] ? strtoupper($stripeConfig['mode']) : 'DISABLED' }}
-    </span>
+    <div class="col-md-6">
+        <div class="alert alert-{{ $razorpayConfig['is_enabled'] ? ($razorpayConfig['mode'] === 'live' ? 'success' : 'info') : 'secondary' }} mb-0 h-100 d-flex justify-content-between align-items-center gap-2">
+            <div class="small">
+                <strong>Razorpay Payment Gateway:</strong>
+                @if(!$razorpayConfig['is_enabled'])
+                    Disabled {{ !$razorpayConfig['env_enabled'] ? 'via .env (RAZORPAY_ENABLED=false)' : 'by Platform Admin' }}.
+                @elseif($razorpayConfig['mode'] === 'live')
+                    Connected to <strong>Razorpay Checkout (UPI / Cards / NetBanking)</strong>.
+                @else
+                    Running in <strong>Built-in Sandbox Test Mode</strong> (set <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in <code>.env</code> or Super Admin &rarr; Billing).
+                @endif
+            </div>
+            <span class="badge bg-{{ $razorpayConfig['is_enabled'] ? 'dark' : 'danger' }}">
+                {{ $razorpayConfig['is_enabled'] ? strtoupper($razorpayConfig['mode']) : 'DISABLED' }}
+            </span>
+        </div>
+    </div>
 </div>
 
 <h5 class="mb-3 fw-semibold">Available Platform Plans</h5>
@@ -94,6 +117,7 @@
                             @csrf
                             <input type="hidden" name="plan_id" value="{{ $plan->id }}">
                             <input type="hidden" name="action_type" value="{{ $actionType }}">
+                            <input type="hidden" name="gateway" value="stripe">
                             <select name="billing_cycle" class="form-select form-select-sm">
                                 <option value="monthly">Monthly ({{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 0) }})</option>
                                 <option value="quarterly">Quarterly ({{ $plan->currency }} {{ number_format($plan->priceForInterval('quarterly'), 0) }})</option>
@@ -107,6 +131,30 @@
                                     Switch Plan with Stripe ({{ ucfirst($stripeConfig['mode']) }})
                                 @else
                                     Activate Plan with Stripe ({{ ucfirst($stripeConfig['mode']) }})
+                                @endif
+                            </button>
+                        </form>
+                    @endif
+
+                    @if($razorpayConfig['is_enabled'])
+                        <form action="{{ route('company.subscription.checkout') }}" method="POST" class="d-grid gap-2 mb-2">
+                            @csrf
+                            <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                            <input type="hidden" name="action_type" value="{{ $actionType }}">
+                            <input type="hidden" name="gateway" value="razorpay">
+                            <select name="billing_cycle" class="form-select form-select-sm">
+                                <option value="monthly">Monthly ({{ $plan->currency }} {{ number_format((float) $plan->price_monthly, 0) }})</option>
+                                <option value="quarterly">Quarterly ({{ $plan->currency }} {{ number_format($plan->priceForInterval('quarterly'), 0) }})</option>
+                                <option value="yearly">Yearly ({{ $plan->currency }} {{ number_format((float) $plan->price_yearly, 0) }})</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                <i class="fa-solid fa-bolt me-1"></i>
+                                @if($isCurrentPlan)
+                                    Renew via Razorpay ({{ ucfirst($razorpayConfig['mode']) }})
+                                @elseif($hasAnyPlan)
+                                    Switch Plan with Razorpay ({{ ucfirst($razorpayConfig['mode']) }})
+                                @else
+                                    Activate Plan with Razorpay ({{ ucfirst($razorpayConfig['mode']) }})
                                 @endif
                             </button>
                         </form>

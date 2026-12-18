@@ -73,7 +73,7 @@ class AuthController extends Controller
             'hostname' => 'nullable|string',
             'fullname' => 'required|string|max:255',
             'company_name' => 'nullable|string|max:255',
-            'company_type' => 'nullable|in:company,consultancy',
+            'company_type' => 'nullable|'.Company::accountTypesValidationRule(),
             'email' => [
                 'required',
                 'string',

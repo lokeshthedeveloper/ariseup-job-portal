@@ -73,12 +73,14 @@ return [
     ],
 
     'razorpay' => [
+        'enabled' => filter_var(env('RAZORPAY_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
         'key' => env('RAZORPAY_KEY_ID'),
         'secret' => env('RAZORPAY_KEY_SECRET'),
         'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
 
     'stripe' => [
+        'enabled' => filter_var(env('STRIPE_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),

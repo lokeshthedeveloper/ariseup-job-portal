@@ -30,28 +30,52 @@ class LocationSeeder extends Seeder
 
         // Enable foreign key checks
         Schema::enableForeignKeyConstraints();
+
+        if (DB::getDriverName() === 'pgsql') {
+            foreach (['countries', 'states', 'districts', 'cities'] as $table) {
+                DB::statement(
+                    "SELECT setval(pg_get_serial_sequence('{$table}', 'id'), COALESCE((SELECT MAX(id) FROM {$table}), 1), true)"
+                );
+            }
+        }
     }
 
-    private function importCsv($path, $table)
+    private function importCsv(string $path, string $table): void
     {
-        if (! file_exists($path)) {
-            $this->command->error("File not found: $path");
+        $resolvedPath = str_starts_with($path, '/') ? $path : base_path($path);
+
+        if (! file_exists($resolvedPath)) {
+            $this->command?->error("File not found: $resolvedPath");
 
             return;
         }
 
-        $file = fopen($path, 'r');
-        $headers = fgetcsv($file); // Read headers
+        $file = fopen($resolvedPath, 'r');
+        $headers = fgetcsv($file);
+
+        if (! $headers) {
+            fclose($file);
+
+            return;
+        }
+
+        $headers = array_map(
+            fn ($header) => trim((string) preg_replace('/[\x00-\x1F\x7F\xEF\xBB\xBF]/', '', (string) $header)),
+            $headers
+        );
 
         $data = [];
-        $chunkSize = 1000;
+        $chunkSize = 150;
+        $now = now();
 
         while (($row = fgetcsv($file)) !== false) {
-            $rowData = array_combine($headers, $row);
+            if (count($row) !== count($headers)) {
+                continue;
+            }
 
-            // Add timestamps
-            $rowData['created_at'] = now();
-            $rowData['updated_at'] = now();
+            $rowData = array_combine($headers, $row);
+            $rowData['created_at'] = $now;
+            $rowData['updated_at'] = $now;
 
             $data[] = $rowData;
 
@@ -66,7 +90,7 @@ class LocationSeeder extends Seeder
         }
 
         fclose($file);
-        $this->command->info("Imported $table from $path");
+        $this->command?->info("Imported $table from $path");
     }
 
     private function insertNewRows($table, $data)

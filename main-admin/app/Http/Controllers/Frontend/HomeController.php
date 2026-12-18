@@ -86,6 +86,7 @@ class HomeController extends Controller
         $plans = Schema::hasTable('subscription_plans')
             ? SubscriptionPlan::platform()
                 ->active()
+                ->whereIn('target_role', ['company', 'consultancy'])
                 ->orderBy('sort_order')
                 ->orderBy('price_monthly')
                 ->take(3)

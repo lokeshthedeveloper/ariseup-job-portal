@@ -23,14 +23,14 @@
                        value="{{ request('search') }}">
             </div>
             <div class="col-md-3">
-                <select name="industry_id" class="form-select">
-                    <option value="">All Industries</option>
-                    @foreach($industries as $industry)
-                        <option value="{{ $industry->id }}" {{ request('industry_id') == $industry->id ? 'selected' : '' }}>
-                            {{ $industry->name }}
-                        </option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="filter_industry_id"
+                    name="industry_id"
+                    :options="$industries"
+                    :value="request('industry_id')"
+                    empty-label="All Industries"
+                    placeholder="All Industries"
+                />
             </div>
             <div class="col-md-2">
                 <select name="status" class="form-select">

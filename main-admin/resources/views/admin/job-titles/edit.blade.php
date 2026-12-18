@@ -38,17 +38,18 @@
 
                     <div class="mb-3">
                         <label for="industry_id" class="form-label">Industry <span class="text-danger">*</span></label>
-                        <select class="form-select @error('industry_id') is-invalid @enderror"
-                                id="industry_id" name="industry_id" required>
-                            <option value="">Select Industry</option>
-                            @foreach($industries as $industry)
-                                <option value="{{ $industry->id }}" {{ old('industry_id', $jobTitle->industry_id) == $industry->id ? 'selected' : '' }}>
-                                    {{ $industry->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="industry_id"
+                            name="industry_id"
+                            :options="$industries"
+                            :value="old('industry_id', $jobTitle->industry_id)"
+                            empty-label="Select Industry"
+                            placeholder="Search & select industry..."
+                            :required="true"
+                            :select-class="$errors->has('industry_id') ? 'is-invalid' : ''"
+                        />
                         @error('industry_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
 

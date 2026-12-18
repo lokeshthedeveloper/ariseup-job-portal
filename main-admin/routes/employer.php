@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Employee\DashboardController as EmployeeDashboardCo
 use App\Http\Controllers\Api\Employee\ProfileController as EmployeeProfileController;
 use App\Http\Controllers\Api\Employee\ResumeBuilderController as EmployeeResumeBuilderController;
 use App\Http\Controllers\Api\Employee\SavedJobAndAlertController;
+use App\Http\Controllers\Api\Employee\SubscriptionController as EmployeeSubscriptionController;
 use App\Http\Controllers\Api\Employer\AtsController as EmployerAtsController;
 use App\Http\Controllers\Api\Employer\AuthController;
 use App\Http\Controllers\Api\Employer\DashboardController as EmployerDashboardController;
@@ -86,6 +87,12 @@ Route::prefix('employee')
 
             Route::get('/resume-service-orders', [ContentController::class, 'employeeOrders'])->name('resume-orders');
             Route::post('/resume-services/{serviceId}/order', [ContentController::class, 'createResumeOrder'])->name('resume-orders.store');
+
+            Route::get('/subscription', [EmployeeSubscriptionController::class, 'index'])->name('subscription.index');
+            Route::post('/subscription/checkout', [EmployeeSubscriptionController::class, 'checkout'])->name('subscription.checkout');
+            Route::post('/subscription/verify', [EmployeeSubscriptionController::class, 'verify'])->name('subscription.verify');
+            Route::post('/subscription/cancel', [EmployeeSubscriptionController::class, 'cancel'])->name('subscription.cancel');
+            Route::get('/subscription/invoices/{invoiceId}/pdf', [EmployeeSubscriptionController::class, 'downloadInvoicePdf'])->name('subscription.invoices.pdf');
         });
     });
 

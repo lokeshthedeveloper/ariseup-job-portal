@@ -30,6 +30,13 @@
         >
           Resume Builder
         </NuxtLink>
+        <NuxtLink
+          to="/employee/subscription"
+          class="px-3 py-1.5 text-xs"
+          :class="profile.outlineBtnClass"
+        >
+          Subscription
+        </NuxtLink>
         <NuxtLink to="/chat" class="px-3 py-1.5 text-xs" :class="profile.outlineBtnClass">
           Messages
         </NuxtLink>

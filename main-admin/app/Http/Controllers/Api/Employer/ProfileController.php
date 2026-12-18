@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Employer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\Employer;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -40,7 +41,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'fullname' => 'required|string|max:255',
             'company_name' => 'nullable|string|max:255',
-            'company_type' => 'required|in:company,consultancy',
+            'company_type' => 'required|'.Company::accountTypesValidationRule(),
             'mobile_number' => 'required|string|max:20',
             'website' => 'nullable|url|max:255',
             'description' => 'nullable|string|max:5000',

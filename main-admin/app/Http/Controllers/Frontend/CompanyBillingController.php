@@ -25,10 +25,15 @@ class CompanyBillingController extends Controller
 
         $usage = $billingService->companyUsageSummary($company);
         $activeSubscription = $billingService->activeCompanySubscription($company);
-        $platformPlans = SubscriptionPlan::platform()->active()->orderBy('sort_order')->get();
+        $platformPlans = SubscriptionPlan::platform()
+            ->active()
+            ->whereIn('target_role', ['company', 'consultancy'])
+            ->orderBy('sort_order')
+            ->get();
         $subPackages = SubscriptionPlan::where('owner_company_id', $company->id)->orderBy('sort_order')->orderByDesc('id')->get();
         $invoices = Invoice::where('company_id', $company->id)->latest('id')->paginate(12);
         $stripeConfig = $paymentGateway->getStripeConfig();
+        $razorpayConfig = $paymentGateway->getRazorpayConfig();
         $stripeConfigured = $stripeConfig['live_configured'];
 
         return view('company.billing.subscription', compact(
@@ -39,6 +44,7 @@ class CompanyBillingController extends Controller
             'subPackages',
             'invoices',
             'stripeConfig',
+            'razorpayConfig',
             'stripeConfigured'
         ));
     }
@@ -55,15 +61,18 @@ class CompanyBillingController extends Controller
             'gateway_txn_id' => 'nullable|string|max:140',
         ]);
 
-        $plan = SubscriptionPlan::platform()->active()->findOrFail((int) $validated['plan_id']);
+        $plan = SubscriptionPlan::platform()
+            ->active()
+            ->whereIn('target_role', ['company', 'consultancy'])
+            ->findOrFail((int) $validated['plan_id']);
         $gateway = $validated['gateway'] ?? 'manual';
 
-        if ($gateway === 'stripe') {
+        if (in_array($gateway, ['stripe', 'razorpay'], true)) {
             $actionType = ($company->subscription_plan_id && (int) $company->subscription_plan_id !== (int) $plan->id)
                 ? 'switch'
                 : 'activate';
 
-            return $this->startStripeGatewayCheckout($paymentGateway, $company, $plan, $validated['billing_cycle'], $actionType);
+            return $this->startGatewayCheckout($paymentGateway, $company, $plan, $validated['billing_cycle'], $actionType, $gateway);
         }
 
         $bundle = $billingService->assignPlanToCompany(
@@ -91,13 +100,18 @@ class CompanyBillingController extends Controller
             'plan_id' => 'required|exists:subscription_plans,id',
             'billing_cycle' => 'required|in:'.implode(',', SubscriptionPlan::INTERVALS),
             'action_type' => 'nullable|in:activate,switch',
+            'gateway' => 'nullable|in:stripe,razorpay',
         ]);
 
-        $plan = SubscriptionPlan::platform()->active()->findOrFail((int) $validated['plan_id']);
+        $plan = SubscriptionPlan::platform()
+            ->active()
+            ->whereIn('target_role', ['company', 'consultancy'])
+            ->findOrFail((int) $validated['plan_id']);
         $actionType = $validated['action_type']
             ?? (($company->subscription_plan_id && (int) $company->subscription_plan_id !== (int) $plan->id) ? 'switch' : 'activate');
+        $gateway = $validated['gateway'] ?? 'stripe';
 
-        return $this->startStripeGatewayCheckout($paymentGateway, $company, $plan, $validated['billing_cycle'], $actionType);
+        return $this->startGatewayCheckout($paymentGateway, $company, $plan, $validated['billing_cycle'], $actionType, $gateway);
     }
 
     public function showGateway(string $sessionToken, PaymentGatewayService $paymentGateway)
@@ -107,12 +121,17 @@ class CompanyBillingController extends Controller
 
         $session = PaymentCheckoutSession::where('session_token', $sessionToken)
             ->where('company_id', $company->id)
+            ->where(function ($q) use ($company) {
+                $q->whereNull('subscriber_type')
+                    ->orWhere('subscriber_type', $company->getMorphClass());
+            })
             ->with('plan')
             ->firstOrFail();
 
         $stripeConfig = $paymentGateway->getStripeConfig();
+        $razorpayConfig = $paymentGateway->getRazorpayConfig();
 
-        return view('company.billing.gateway', compact('company', 'session', 'stripeConfig'));
+        return view('company.billing.gateway', compact('company', 'session', 'stripeConfig', 'razorpayConfig'));
     }
 
     public function completeGateway(Request $request, string $sessionToken, PaymentGatewayService $paymentGateway)
@@ -126,8 +145,10 @@ class CompanyBillingController extends Controller
 
         $validated = $request->validate([
             'outcome' => 'required|in:paid,failed,cancelled',
-            'card_last4' => 'nullable|string|max:4',
+            'card_last4' => 'nullable|string|max:24',
         ]);
+
+        $gatewayLabel = ucfirst($session->gateway ?: 'stripe');
 
         try {
             $result = $paymentGateway->processSandboxOutcome($session, $validated['outcome'], $validated['card_last4'] ?? '4242');
@@ -139,7 +160,7 @@ class CompanyBillingController extends Controller
             $planName = $session->plan?->name ?? 'Subscription Plan';
             $invoiceNum = $result['invoice']->invoice_number ?? ($result['checkout_session']->payload['invoice_number'] ?? '');
 
-            ActivityLog::record('company.subscription.stripe_checkout', CompanyPortalContext::user(), $session, $company->id, [
+            ActivityLog::record("company.subscription.{$session->gateway}_checkout", CompanyPortalContext::user(), $session, $company->id, [
                 'plan' => $planName,
                 'action_type' => $session->action_type,
                 'invoice' => $invoiceNum,
@@ -147,16 +168,62 @@ class CompanyBillingController extends Controller
             ], $request);
 
             return redirect()->route('company.subscription.index')
-                ->with('success', 'Stripe checkout completed! '.($session->action_type === 'switch' ? 'Switched to' : 'Activated')." {$planName}. Invoice {$invoiceNum} generated.");
+                ->with('success', "{$gatewayLabel} checkout completed! ".($session->action_type === 'switch' ? 'Switched to' : 'Activated')." {$planName}. Invoice {$invoiceNum} generated.");
         }
 
         if ($result['status'] === 'failed') {
             return redirect()->route('company.subscription.index')
-                ->with('error', 'Simulated Stripe card decline recorded. No plan changes were applied.');
+                ->with('error', "Simulated {$gatewayLabel} payment failure recorded. No plan changes were applied.");
         }
 
         return redirect()->route('company.subscription.index')
-            ->with('error', 'Stripe checkout was cancelled before payment completion.');
+            ->with('error', "{$gatewayLabel} checkout was cancelled before payment completion.");
+    }
+
+    public function verifyRazorpayGateway(Request $request, string $sessionToken, PaymentGatewayService $paymentGateway)
+    {
+        $company = CompanyPortalContext::company();
+        abort_if(! $company, 403);
+
+        $session = PaymentCheckoutSession::where('session_token', $sessionToken)
+            ->where('company_id', $company->id)
+            ->where('gateway', 'razorpay')
+            ->with('plan')
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'razorpay_order_id' => 'required|string|max:140',
+            'razorpay_payment_id' => 'required|string|max:140',
+            'razorpay_signature' => 'required|string|max:255',
+        ]);
+
+        try {
+            $result = $paymentGateway->completeRazorpayPayment(
+                $session,
+                $validated['razorpay_order_id'],
+                $validated['razorpay_payment_id'],
+                $validated['razorpay_signature'],
+            );
+
+            if (($result['status'] ?? null) === 'completed') {
+                $planName = $session->plan?->name ?? 'Subscription Plan';
+                $invoiceNum = $result['invoice']->invoice_number ?? ($result['checkout_session']->payload['invoice_number'] ?? '');
+
+                ActivityLog::record('company.subscription.razorpay_verified', CompanyPortalContext::user(), $session, $company->id, [
+                    'plan' => $planName,
+                    'action_type' => $session->action_type,
+                    'invoice' => $invoiceNum,
+                ], $request);
+
+                return redirect()->route('company.subscription.index')
+                    ->with('success', 'Razorpay payment confirmed! '.($session->action_type === 'switch' ? 'Switched to' : 'Activated')." {$planName}.".($invoiceNum ? " Invoice {$invoiceNum} generated." : ''));
+            }
+        } catch (RuntimeException $e) {
+            return redirect()->route('company.subscription.index')->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('company.subscription.index')
+            ->with('error', 'Unable to verify Razorpay payment.');
     }
 
     public function redirectToStripe(string $sessionToken, PaymentGatewayService $paymentGateway)
@@ -223,12 +290,16 @@ class CompanyBillingController extends Controller
         $validated = $request->validate([
             'plan_id' => 'required|exists:subscription_plans,id',
             'billing_cycle' => 'required|in:'.implode(',', SubscriptionPlan::INTERVALS),
-            'gateway' => 'nullable|in:manual,stripe',
+            'gateway' => 'nullable|in:manual,stripe,razorpay',
         ]);
 
-        $plan = SubscriptionPlan::platform()->active()->findOrFail((int) $validated['plan_id']);
-        if (($validated['gateway'] ?? 'manual') === 'stripe') {
-            return $this->startStripeGatewayCheckout($paymentGateway, $company, $plan, $validated['billing_cycle'], 'switch');
+        $plan = SubscriptionPlan::platform()
+            ->active()
+            ->whereIn('target_role', ['company', 'consultancy'])
+            ->findOrFail((int) $validated['plan_id']);
+        $gateway = $validated['gateway'] ?? 'manual';
+        if (in_array($gateway, ['stripe', 'razorpay'], true)) {
+            return $this->startGatewayCheckout($paymentGateway, $company, $plan, $validated['billing_cycle'], 'switch', $gateway);
         }
 
         $bundle = $billingService->upgradeOrDowngradeCompanyPlan($company, $plan, $validated['billing_cycle'], 'manual');
@@ -241,12 +312,13 @@ class CompanyBillingController extends Controller
         return back()->with('success', "Switched subscription to {$plan->name} ({$validated['billing_cycle']}).");
     }
 
-    private function startStripeGatewayCheckout(
+    private function startGatewayCheckout(
         PaymentGatewayService $paymentGateway,
         $company,
         SubscriptionPlan $plan,
         string $cycle,
         string $actionType,
+        string $gateway = 'stripe',
     ) {
         try {
             $result = $paymentGateway->initiateSubscriptionCheckout(
@@ -254,7 +326,8 @@ class CompanyBillingController extends Controller
                 plan: $plan,
                 billingCycle: $cycle,
                 actionType: $actionType,
-                cancelUrl: route('company.subscription.index').'?stripe=cancelled',
+                cancelUrl: route('company.subscription.index')."?{$gateway}=cancelled",
+                gateway: $gateway,
             );
 
             return redirect()->away($result['redirect_url']);

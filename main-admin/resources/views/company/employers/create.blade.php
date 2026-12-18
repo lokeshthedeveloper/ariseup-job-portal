@@ -37,10 +37,11 @@
                         @error('company_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Employer Type <span class="text-danger">*</span></label>
+                        <label class="form-label">Account Type <span class="text-danger">*</span></label>
                         <select name="company_type" class="form-select @error('company_type') is-invalid @enderror">
-                            <option value="company" {{ old('company_type') === 'company' ? 'selected' : '' }}>Direct Company</option>
-                            <option value="consultancy" {{ old('company_type') === 'consultancy' ? 'selected' : '' }}>Client Consultancy</option>
+                            @foreach(\App\Models\Company::accountTypeMeta() as $typeKey => $typeMeta)
+                                <option value="{{ $typeKey }}" {{ old('company_type', 'company') === $typeKey ? 'selected' : '' }}>{{ $typeMeta['label'] }}</option>
+                            @endforeach
                         </select>
                         @error('company_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
@@ -61,12 +62,16 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Industry</label>
-                        <select name="industry_id" class="form-select @error('industry_id') is-invalid @enderror">
-                            <option value="">-- Select Industry --</option>
-                            @foreach($industries as $ind)
-                                <option value="{{ $ind->id }}" {{ (string) old('industry_id') === (string) $ind->id ? 'selected' : '' }}>{{ $ind->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select
+                            id="employer_industry_id"
+                            name="industry_id"
+                            :options="$industries"
+                            :value="old('industry_id')"
+                            empty-label="Select Industry"
+                            placeholder="Search & select industry..."
+                            :select-class="$errors->has('industry_id') ? 'is-invalid' : ''"
+                        />
+                        @error('industry_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Website URL</label>

@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\CompanyFeatureOverride;
 use App\Models\Domain;
 use App\Models\Feature;
+use App\Models\Industry;
 use App\Models\SubscriptionPlan;
 use App\Services\FeatureAuthorizationService;
 use App\Support\CompanyResolver;
@@ -47,7 +48,9 @@ class CompanyController extends Controller
 
     public function create()
     {
-        return view('admin.companies.create');
+        $industries = Industry::where('status', 1)->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.companies.create', compact('industries'));
     }
 
     public function store(Request $request)
@@ -58,18 +61,19 @@ class CompanyController extends Controller
             'email' => 'required|email|max:255|unique:companies,email',
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
-            'company_type' => 'nullable|in:company,consultancy',
+            'company_type' => 'nullable|'.Company::accountTypesValidationRule(),
             'portal_mode' => 'nullable|in:corporate_erp,hyperlocal_services,hybrid',
             'identity_mode' => 'nullable|in:network_profile,strict_isolated',
             'subdomain' => 'nullable|string|max:255|unique:companies,subdomain',
             'approval_status' => 'nullable|in:pending,approved,rejected,suspended',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'description' => 'nullable|string',
+            'industry_id' => 'nullable|exists:industries,id',
             'industry' => 'nullable|string|max:255',
             'company_size' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
             'website' => 'nullable|url|max:255',
-            'about_us' => 'nullable|string',
+            'about_us' => 'nullable|string|max:1000',
             'open_positions_note' => 'nullable|string',
             'employee_benefits' => 'nullable|string',
             'work_culture' => 'nullable|string',
@@ -92,6 +96,9 @@ class CompanyController extends Controller
         $validated['allow_sub_admin_management'] = $request->boolean('allow_sub_admin_management', true);
         $validated['max_sub_admins'] = $request->filled('max_sub_admins') ? (int) $request->input('max_sub_admins') : null;
         $validated['company_type'] = $request->input('company_type', 'company');
+        if ($request->filled('industry_id')) {
+            $validated['industry'] = Industry::whereKey((int) $request->input('industry_id'))->value('name') ?: ($validated['industry'] ?? null);
+        }
         $validated['portal_mode'] = $request->input('portal_mode', Company::PORTAL_MODE_CORPORATE);
         $validated['identity_mode'] = $request->input('identity_mode', Company::IDENTITY_MODE_NETWORK);
         $validated['allow_multiple_profiles_per_contact'] = $request->boolean('allow_multiple_profiles_per_contact');
@@ -137,14 +144,20 @@ class CompanyController extends Controller
         $featureOverrides = CompanyFeatureOverride::where('company_id', $company->id)
             ->pluck('is_enabled', 'feature_id')
             ->all();
-        $platformPlans = SubscriptionPlan::platform()->active()->orderBy('sort_order')->get();
+        $platformPlans = SubscriptionPlan::platform()
+            ->active()
+            ->whereIn('target_role', ['company', 'consultancy'])
+            ->orderBy('sort_order')
+            ->get();
 
         return view('admin.companies.show', compact('company', 'companyFeatures', 'featureOverrides', 'platformPlans'));
     }
 
     public function edit(Company $company)
     {
-        return view('admin.companies.edit', compact('company'));
+        $industries = Industry::where('status', 1)->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.companies.edit', compact('company', 'industries'));
     }
 
     public function update(Request $request, Company $company)
@@ -157,18 +170,19 @@ class CompanyController extends Controller
             'email' => 'required|email|max:255|unique:companies,email,'.$company->id,
             'password' => 'nullable|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
-            'company_type' => 'nullable|in:company,consultancy',
+            'company_type' => 'nullable|'.Company::accountTypesValidationRule(),
             'portal_mode' => 'nullable|in:corporate_erp,hyperlocal_services,hybrid',
             'identity_mode' => 'nullable|in:network_profile,strict_isolated',
             'subdomain' => 'nullable|string|max:255|unique:companies,subdomain,'.$company->id,
             'approval_status' => 'nullable|in:pending,approved,rejected,suspended',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'description' => 'nullable|string',
+            'industry_id' => 'nullable|exists:industries,id',
             'industry' => 'nullable|string|max:255',
             'company_size' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
             'website' => 'nullable|url|max:255',
-            'about_us' => 'nullable|string',
+            'about_us' => 'nullable|string|max:1000',
             'open_positions_note' => 'nullable|string',
             'employee_benefits' => 'nullable|string',
             'work_culture' => 'nullable|string',
@@ -193,6 +207,11 @@ class CompanyController extends Controller
         $validated['allow_sub_admin_management'] = $request->boolean('allow_sub_admin_management', true);
         $validated['max_sub_admins'] = $request->filled('max_sub_admins') ? (int) $request->input('max_sub_admins') : null;
         $validated['company_type'] = $request->input('company_type', $company->company_type ?? 'company');
+        if ($request->filled('industry_id')) {
+            $validated['industry'] = Industry::whereKey((int) $request->input('industry_id'))->value('name') ?: ($validated['industry'] ?? $company->industry);
+        } elseif ($request->has('industry_id') && ! $request->filled('industry_id')) {
+            $validated['industry_id'] = null;
+        }
         $validated['portal_mode'] = $request->input('portal_mode', $company->portal_mode ?? Company::PORTAL_MODE_CORPORATE);
         $validated['identity_mode'] = $request->input('identity_mode', $company->identity_mode ?? Company::IDENTITY_MODE_NETWORK);
         $validated['allow_multiple_profiles_per_contact'] = $request->boolean('allow_multiple_profiles_per_contact');

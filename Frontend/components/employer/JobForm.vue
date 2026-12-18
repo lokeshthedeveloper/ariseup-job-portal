@@ -411,16 +411,14 @@
               <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
                 >Industry</label
               >
-              <select
+              <ThemeSearchableSelect
                 v-model="form.industry_id"
-                class="w-full px-3 py-2 text-sm"
-                :class="selectClass"
-              >
-                <option :value="null">Any Industry</option>
-                <option v-for="ind in meta.industries || []" :key="ind.id" :value="ind.id">
-                  {{ ind.name }}
-                </option>
-              </select>
+                :options="meta.industries || []"
+                placeholder="Search & select industry..."
+                empty-label="Any Industry"
+                :empty-value="null"
+                :select-class="`w-full px-3 py-2 text-sm ${selectClass}`"
+              />
             </div>
             <div>
               <label class="block text-xs font-bold mb-1" :class="profile.bodyTextClass"
@@ -790,6 +788,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue';
 import ThemeAlertBanner from '~/components/ui/ThemeAlertBanner.vue';
+import ThemeSearchableSelect from '~/components/ui/ThemeSearchableSelect.vue';
 import { portalFetch } from '~/utils/api';
 
 const {

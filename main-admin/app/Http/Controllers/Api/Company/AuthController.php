@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -31,16 +32,37 @@ class AuthController extends Controller
     }
 
     /**
-     * Step 1: Register Contact & Auth Details
-     * Creates the Company record with auth fields only.
+     * Step 1: Register or update pending Contact & Auth Details before Step 2.
      */
     public function registerStep1(Request $request)
     {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email', ''))),
+            'phone' => trim((string) $request->input('phone', '')),
+        ]);
+
+        /** @var Company|null $authedCompany */
+        $authedCompany = Auth::guard('company')->user();
+        if ($authedCompany && ($authedCompany->email_verified_at !== null || $authedCompany->phone_verified_at !== null)) {
+            return response()->json(['success' => false, 'message' => 'Your company registration is already verified.'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'contact_name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:companies,email',
-            'password' => 'required|string|min:8|confirmed',
-            'phone' => 'required|string|max:20|unique:companies,phone',
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('companies', 'email')->ignore($authedCompany?->id),
+            ],
+            'password' => ($authedCompany ? 'nullable' : 'required').'|string|min:8|confirmed',
+            'phone' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('companies', 'phone')->ignore($authedCompany?->id),
+            ],
             'terms_accepted' => 'sometimes|accepted',
         ]);
 
@@ -49,6 +71,25 @@ class AuthController extends Controller
         }
 
         try {
+            if ($authedCompany) {
+                $updates = [
+                    'contact_name' => $request->contact_name,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'terms_accepted_at' => $authedCompany->terms_accepted_at ?? now(),
+                ];
+                if ($request->filled('password')) {
+                    $updates['password'] = $request->password;
+                }
+                $authedCompany->update($updates);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Contact details updated successfully.',
+                    'company_id' => $authedCompany->id,
+                ], 200);
+            }
+
             $company = Company::create([
                 'contact_name' => $request->contact_name,
                 'email' => $request->email,
@@ -72,28 +113,32 @@ class AuthController extends Controller
     }
 
     /**
-     * Step 2: Register Company Details
-     * Fills in company profile fields on the existing Company record.
+     * Step 2: Register Account Details on the pending Company record.
      */
     public function registerStep2(Request $request)
     {
+        $request->merge([
+            'website' => trim((string) $request->input('website', '')) ?: null,
+            'about_us' => trim((string) $request->input('about_us', '')) ?: null,
+        ]);
+
         $validator = Validator::make($request->all(), [
             'company_id' => 'required|exists:companies,id',
             'name' => 'required|string|max:255',
-            'company_type' => 'required|in:company,consultancy',
+            'company_type' => 'required|'.Company::accountTypesValidationRule(),
             'logo' => 'nullable|string',
             'description' => 'nullable|string',
             'industry_id' => 'nullable|exists:industries,id',
             'industry' => 'nullable|string|max:255',
-            'company_size' => 'nullable|string',
+            'company_size' => 'nullable|string|max:60',
             'country' => 'required|exists:countries,id',
             'state' => 'required|exists:states,id',
             'district' => 'required|exists:districts,id',
             'city' => 'required|exists:cities,id',
-            'website' => 'nullable|string',
+            'website' => 'nullable|url|max:255',
             'social_media_links' => 'nullable|json',
             'job_categories' => 'nullable|json',
-            'about_us' => 'nullable|string',
+            'about_us' => 'nullable|string|max:1000',
             'open_positions_note' => 'nullable|string',
             'contact_info' => 'nullable|json',
             'employee_benefits' => 'nullable|string',
@@ -120,7 +165,9 @@ class AuthController extends Controller
 
             $authedCompanyId = Auth::guard('company')->id();
             if (($authedCompanyId !== null && (int) $authedCompanyId !== (int) $company->id)
-                || ($authedCompanyId === null && ($company->email_verified_at !== null || $company->phone_verified_at !== null || $company->name))) {
+                || $company->email_verified_at !== null
+                || $company->phone_verified_at !== null
+                || ($authedCompanyId === null && $company->name)) {
                 return response()->json(['success' => false, 'message' => 'Unauthorized company registration session.'], 403);
             }
 
@@ -212,9 +259,20 @@ class AuthController extends Controller
                 );
             }
 
+            if ($authedCompanyId !== null) {
+                Auth::guard('company')->setUser($company->fresh());
+            }
+
+            session([
+                'verification_needed' => [
+                    'email' => $company->email_verified_at === null,
+                    'phone' => $company->phone_verified_at === null,
+                ],
+            ]);
+
             return response()->json([
                 'success' => true,
-                'message' => 'Company details registered successfully.',
+                'message' => 'Account details registered successfully.',
                 'company_id' => $company->id,
             ], 201);
         } catch (\Exception $e) {
@@ -233,7 +291,7 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'required|string|max:20',
             'name' => 'required|string|max:255',
-            'company_type' => 'required|in:company,consultancy',
+            'company_type' => 'required|'.Company::accountTypesValidationRule(),
             'verification_method' => 'required|in:email,phone',
             'terms_accepted' => 'sometimes|accepted',
         ]);
@@ -333,9 +391,10 @@ class AuthController extends Controller
         }
 
         /** @var Company|null $company */
-        $company = Company::where('email', $request->email)->first();
+        $email = strtolower(trim((string) $request->email));
+        $company = Company::where('email', $email)->first() ?: Auth::guard('company')->user();
 
-        if (! $company) {
+        if (! $company || strtolower((string) $company->email) !== $email) {
             return response()->json(['success' => false, 'message' => 'Company not found'], 404);
         }
 
@@ -343,9 +402,12 @@ class AuthController extends Controller
         $hasError = false;
 
         if ($request->email_otp) {
-            $res = $this->otpService->verify($request->email, 'email', $request->email_otp);
+            $res = $this->otpService->verify($email, 'email', $request->email_otp);
             if ($res['success']) {
-                $company->update(['email_verified_at' => now()]);
+                $company->update([
+                    'email_verified_at' => now(),
+                    'email_verified' => true,
+                ]);
                 $results['email'] = 'Email verified successfully';
             } else {
                 $hasError = true;
@@ -354,7 +416,8 @@ class AuthController extends Controller
         }
 
         if ($request->phone_otp) {
-            $res = $this->otpService->verify($request->phone, 'phone', $request->phone_otp);
+            $phone = trim((string) ($request->phone ?: $company->phone));
+            $res = $this->otpService->verify($phone, 'phone', $request->phone_otp);
             if ($res['success']) {
                 $company->update(['phone_verified_at' => now()]);
                 $results['phone'] = 'Phone verified successfully';
@@ -381,6 +444,97 @@ class AuthController extends Controller
             'results' => $results,
             'company' => $company,
             'token' => $token,
+        ]);
+    }
+
+    /**
+     * Allow updating email and/or phone during OTP verification and re-issue OTPs.
+     */
+    public function updateVerificationContact(Request $request)
+    {
+        /** @var Company|null $company */
+        $company = Auth::guard('company')->user();
+        if (! $company) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration session expired. Please log in or register again.',
+            ], 401);
+        }
+
+        if ($company->email_verified_at !== null && $company->phone_verified_at !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Your email and phone are already verified.',
+            ], 422);
+        }
+
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email', ''))),
+            'phone' => trim((string) $request->input('phone', '')),
+        ]);
+
+        $validator = Validator::make($request->all(), [
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('companies', 'email')->ignore($company->id),
+            ],
+            'phone' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('companies', 'phone')->ignore($company->id),
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        $newEmail = $request->email;
+        $newPhone = $request->phone;
+        $emailChanged = $newEmail !== strtolower((string) $company->email);
+        $phoneChanged = $newPhone !== trim((string) $company->phone);
+
+        $updates = [];
+        if ($emailChanged) {
+            $updates['email'] = $newEmail;
+            $updates['email_verified_at'] = null;
+            $updates['email_verified'] = false;
+        }
+        if ($phoneChanged) {
+            $updates['phone'] = $newPhone;
+            $updates['phone_verified_at'] = null;
+        }
+
+        if (! empty($updates)) {
+            $company->update($updates);
+            $company->refresh();
+        }
+
+        if ($emailChanged || $company->email_verified_at === null) {
+            $this->otpService->generateAndSend($company->email, 'email');
+        }
+        if ($phoneChanged || $company->phone_verified_at === null) {
+            $this->otpService->generateAndSend($company->phone, 'phone');
+        }
+
+        $verificationNeeded = [
+            'email' => $company->email_verified_at === null,
+            'phone' => $company->phone_verified_at === null,
+        ];
+        session(['verification_needed' => $verificationNeeded]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Contact details updated and fresh verification codes sent.',
+            'email' => $company->email,
+            'phone' => $company->phone,
+            'email_changed' => $emailChanged,
+            'phone_changed' => $phoneChanged,
+            'verification_needed' => $verificationNeeded,
         ]);
     }
 

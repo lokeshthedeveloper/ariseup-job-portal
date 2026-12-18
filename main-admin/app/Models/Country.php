@@ -23,7 +23,9 @@ class Country extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'sortname',
         'name',
+        'phonecode',
         'code',
         'status',
     ];
@@ -34,6 +36,7 @@ class Country extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'phonecode' => 'integer',
         'status' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',

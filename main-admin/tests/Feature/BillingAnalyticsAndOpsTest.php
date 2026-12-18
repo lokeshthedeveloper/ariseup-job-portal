@@ -182,7 +182,7 @@ class BillingAnalyticsAndOpsTest extends TestCase
             ->post(route('company.subscription.subscribe'), [
                 'plan_id' => $starter->id,
                 'billing_cycle' => 'yearly',
-                'gateway' => 'razorpay',
+                'gateway' => 'manual',
             ])
             ->assertRedirect();
 

@@ -227,12 +227,14 @@
             <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label">Industry</label>
-                    <select name="industry_id" class="form-select">
-                        <option value="">-- Select --</option>
-                        @foreach($industries as $ind)
-                            <option value="{{ $ind->id }}" {{ (string) old('industry_id', $job?->industry_id) === (string) $ind->id ? 'selected' : '' }}>{{ $ind->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select
+                        id="job_industry_id"
+                        name="industry_id"
+                        :options="$industries"
+                        :value="old('industry_id', $job?->industry_id)"
+                        empty-label="Any Industry"
+                        placeholder="Search & select industry..."
+                    />
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Department</label>

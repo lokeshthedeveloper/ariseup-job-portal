@@ -31,11 +31,22 @@ class BillingController extends Controller
         ];
 
         $stripeConfig = $paymentGateway->getStripeConfig();
+        $razorpayConfig = $paymentGateway->getRazorpayConfig();
 
-        return view('admin.billing.index', compact('transactions', 'summary', 'stripeConfig'));
+        return view('admin.billing.index', compact('transactions', 'summary', 'stripeConfig', 'razorpayConfig'));
     }
 
     public function saveStripeGateway(Request $request, PaymentGatewayService $paymentGateway)
+    {
+        return $this->saveGateway($request, 'stripe', $paymentGateway);
+    }
+
+    public function saveRazorpayGateway(Request $request, PaymentGatewayService $paymentGateway)
+    {
+        return $this->saveGateway($request, 'razorpay', $paymentGateway);
+    }
+
+    private function saveGateway(Request $request, string $provider, PaymentGatewayService $paymentGateway)
     {
         $validated = $request->validate([
             'mode' => 'required|in:sandbox,live',
@@ -46,11 +57,19 @@ class BillingController extends Controller
             'tax_rate_pct' => 'required|numeric|min:0|max:50',
         ]);
 
-        if ($validated['mode'] === 'live' && empty($validated['secret_key']) && empty($paymentGateway->getStripeConfig()['secret_key'])) {
-            return back()->with('error', 'Provide a Stripe Secret Key (`sk_live_...` or `sk_test_...`) before switching to Live mode.');
+        $current = $paymentGateway->getGatewayConfig($provider);
+        $hasSecret = ! empty($validated['secret_key']) || ! empty($current['secret_key']);
+        $hasPublic = ! empty($validated['public_key']) || ! empty($current['public_key']);
+
+        if ($validated['mode'] === 'live' && (! $hasSecret || ($provider === 'razorpay' && ! $hasPublic))) {
+            $hint = $provider === 'razorpay'
+                ? 'Provide Razorpay Key ID (`rzp_...`) and Key Secret before switching to Live mode.'
+                : 'Provide a Stripe Secret Key (`sk_live_...` or `sk_test_...`) before switching to Live mode.';
+
+            return back()->with('error', $hint);
         }
 
-        $paymentGateway->saveStripeConfig([
+        $paymentGateway->saveGatewayConfig($provider, [
             'mode' => $validated['mode'],
             'is_enabled' => $request->boolean('is_enabled'),
             'public_key' => $validated['public_key'] ?? null,
@@ -61,12 +80,12 @@ class BillingController extends Controller
             'clear_keys' => $request->boolean('clear_keys'),
         ], Auth::guard('admin')->id());
 
-        ActivityLog::record('admin.gateway.stripe.updated', Auth::guard('admin')->user(), null, null, [
+        ActivityLog::record("admin.gateway.{$provider}.updated", Auth::guard('admin')->user(), null, null, [
             'mode' => $validated['mode'],
             'is_enabled' => $request->boolean('is_enabled'),
         ], $request);
 
-        return back()->with('success', 'Stripe payment gateway settings saved cleanly.');
+        return back()->with('success', ucfirst($provider).' payment gateway settings saved cleanly.');
     }
 
     public function invoicePdf(Invoice $invoice, DocumentExportService $exportService)

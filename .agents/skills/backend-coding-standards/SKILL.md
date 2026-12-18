@@ -84,7 +84,7 @@ main-admin/
   - **Company Admin Portal:** Web controllers in `Controllers/Frontend/Company*`, Blade views in `resources/views/company/<module>/`, routes in `routes/company.php`, Vite widgets in `resources/js/components/company/`, Company APIs in `Controllers/Api/Company/`.
   - **Super Admin Portal:** Web controllers in `Controllers/Admin/`, Blade views in `resources/views/admin/<module>/`, routes in `routes/admin.php`, Admin APIs in `Controllers/Api/Admin/`.
   - **Services:** Place **all** domain, locking, payment, parsing, and sharing logic in `app/Services/` (one focused service per domain); never embed business logic directly in controllers or views.
-  - **Common / Shared:** Cross-persona controllers live in `Controllers/Api/{Portal,Master,ChatController,StripeWebhookController}` and `Controllers/Auth/`; shared utilities, traits, helpers, and models live in `app/Support/`, `app/Helpers/`, `app/Exceptions/`, and `app/Models/`.
+  - **Common / Shared:** Cross-persona controllers live in `Controllers/Api/{Portal,Master,ChatController,StripeWebhookController,RazorpayWebhookController}` and `Controllers/Auth/`; shared utilities, traits, helpers, and models live in `app/Support/`, `app/Helpers/`, `app/Exceptions/`, and `app/Models/`.
 
 ---
 
@@ -100,7 +100,7 @@ Keep code strictly separated across layers inside `main-admin/app/`:
    - Always validate array payloads **explicitly** with nested key/type rules — never store unvalidated nested JSON arrays (`header_config`, `footer_config`, settings) directly to DB.
    - Validate uploaded files by MIME/extension AND magic-byte inspection (`ResumeDocumentService::validateUploadedFile()`), avoiding dangerous inline formats (`.svg`, `.html`) on public disks.
 3. **Services (`app/Services/`):**
-   - Hold all transactional, cross-model, locking, external API (`ResumeReaderMsClient`, `StripeBillingService`), and notification logic.
+   - Hold all transactional, cross-model, locking, external API (`ResumeReaderMsClient`, `StripeBillingService`, `RazorpayBillingService`), and notification logic.
    - Wrap multi-step state mutations in `DB::transaction(function () { ... })` and acquire pessimistic row locks (`lockForUpdate()`) on quota, billing, ledger, and counter updates.
 4. **Models & Traits (`app/Models/`, `app/Support/Traits/`):**
    - Apply `BelongsToCompany` on tenant-scoped models so global scope `company_tenant` filters by active `TenantContext` automatically; bypass deliberately only with `->withoutGlobalScope('company_tenant')` (`scopeWithoutCompanyScope()` / `scopeForCompany($companyId)`) in verified global/shared queries.
@@ -141,7 +141,7 @@ Keep code strictly separated across layers inside `main-admin/app/`:
 2. **Middleware & Authorization:**
    - Mount explicit middleware groups on every route (`resolve_tenant:required`, `auth:sanctum`, `tenant_token:<employee|employer|referral>`, `permission:<feature.action>,<guard>`, `admin`, `is_company`, `company.verified`).
    - Re-verify record ownership (`company_id`, `employee_id`, `employer_id`) inside controllers/services even behind Sanctum middleware (prevent IDORs).
-   - Keep `bootstrap/app.php` CSRF exclusions minimal, inspect webhooks with HMAC verification (`StripeBillingService::verifySignature()`), validate `oauth_state:{nonce}` when `Socialite->stateless()` is used, and whitelist any OAuth `redirect_to` domain.
+   - Keep `bootstrap/app.php` CSRF exclusions minimal, inspect webhooks with HMAC verification (`StripeBillingService::verifySignature()`, `RazorpayBillingService::verifyWebhookSignature()`), validate `oauth_state:{nonce}` when `Socialite->stateless()` is used, and whitelist any OAuth `redirect_to` domain.
 3. **PHPUnit Testing (`main-admin/tests/Feature/`):**
    - Use `RefreshDatabase` with `:memory:` SQLite config (`phpunit.xml`).
    - Every bug fix or feature change requires regression coverage in `tests/Feature/` verifying both happy path AND tenant isolation / RBAC denial / validation edge cases.

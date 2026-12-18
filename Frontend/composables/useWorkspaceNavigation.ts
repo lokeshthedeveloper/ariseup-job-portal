@@ -9,6 +9,7 @@ const EMPLOYEE_ONLY_PATHS = [
   '/employee/profile',
   '/employee/resume-builder',
   '/employee/resume-sharing',
+  '/employee/subscription',
   '/employee/onboarding-resume',
 ];
 
@@ -54,6 +55,7 @@ export const getEmployeeWorkspaceLinks = (
     { label: 'My Profile', short: 'PR', to: '/employee/profile' },
     { label: 'Resume Builder', short: 'RB', to: '/employee/resume-builder' },
     { label: 'Resume Sharing & Privacy', short: 'RS', to: '/employee/resume-sharing' },
+    { label: 'Subscription & Billing', short: 'SB', to: '/employee/subscription' },
     { label: 'Browse Jobs', short: 'JB', to: '/jobs' },
     { label: 'Messages', short: 'CH', to: '/chat' },
   ];

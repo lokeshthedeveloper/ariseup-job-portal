@@ -85,11 +85,21 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label for="industry" class="form-label">Industry</label>
-                        <input type="text" class="form-control @error('industry') is-invalid @enderror" id="industry"
-                            name="industry" value="{{ old('industry', $company->industry) }}">
-                        @error('industry')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                        <label for="industry_id" class="form-label">Industry</label>
+                        @php
+                            $selectedIndustryId = old('industry_id', $company->industry_id ?? optional(($industries ?? collect())->firstWhere('name', $company->industry))->id);
+                        @endphp
+                        <x-searchable-select
+                            id="industry_id"
+                            name="industry_id"
+                            :options="$industries ?? []"
+                            :value="$selectedIndustryId"
+                            empty-label="Select Industry"
+                            placeholder="Search & select industry..."
+                            :select-class="$errors->has('industry_id') ? 'is-invalid' : ''"
+                        />
+                        @error('industry_id')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -148,10 +158,11 @@
                     </div>
 
                     <div class="col-md-4 mb-3">
-                        <label for="company_type" class="form-label">Company Type</label>
+                        <label for="company_type" class="form-label">Account Type</label>
                         <select class="form-select" id="company_type" name="company_type">
-                            <option value="company" {{ old('company_type', $company->company_type) === 'company' ? 'selected' : '' }}>Company</option>
-                            <option value="consultancy" {{ old('company_type', $company->company_type) === 'consultancy' ? 'selected' : '' }}>Consultancy</option>
+                            @foreach(\App\Models\Company::accountTypeMeta() as $typeKey => $typeMeta)
+                                <option value="{{ $typeKey }}" {{ old('company_type', $company->company_type ?? 'company') === $typeKey ? 'selected' : '' }}>{{ $typeMeta['label'] }}</option>
+                            @endforeach
                         </select>
                     </div>
 

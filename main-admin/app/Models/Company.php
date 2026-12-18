@@ -39,6 +39,84 @@ class Company extends Authenticatable
 
     public const IDENTITY_MODE_STRICT = 'strict_isolated';
 
+    /**
+     * Supported portal account types stored on companies.company_type & employers.company_type.
+     *
+     * @var array<int, string>
+     */
+    public const ACCOUNT_TYPES = [
+        'company',
+        'consultancy',
+        'agency',
+        'startup',
+        'personal',
+        'institution',
+    ];
+
+    /**
+     * UI metadata (labels, placeholders) keyed by account type slug.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function accountTypeMeta(): array
+    {
+        return [
+            'company' => [
+                'label' => 'Company',
+                'name_label' => 'Company Name',
+                'name_placeholder' => 'Enter your company name',
+                'size_label' => 'Company Size',
+                'about_label' => 'About Company',
+                'about_placeholder' => 'Brief description of your company (max 1000 characters)',
+            ],
+            'consultancy' => [
+                'label' => 'Consultancy',
+                'name_label' => 'Consultancy Name',
+                'name_placeholder' => 'Enter your consultancy name',
+                'size_label' => 'Consultancy Size',
+                'about_label' => 'About Consultancy',
+                'about_placeholder' => 'Brief description of your consultancy (max 1000 characters)',
+            ],
+            'agency' => [
+                'label' => 'Recruitment Agency',
+                'name_label' => 'Agency Name',
+                'name_placeholder' => 'Enter your recruitment agency name',
+                'size_label' => 'Agency Size',
+                'about_label' => 'About Agency',
+                'about_placeholder' => 'Brief description of your agency (max 1000 characters)',
+            ],
+            'startup' => [
+                'label' => 'Startup',
+                'name_label' => 'Startup Name',
+                'name_placeholder' => 'Enter your startup name',
+                'size_label' => 'Team Size',
+                'about_label' => 'About Startup',
+                'about_placeholder' => 'Brief description of your startup (max 1000 characters)',
+            ],
+            'personal' => [
+                'label' => 'Personal / Individual Recruiter',
+                'name_label' => 'Account / Brand Name',
+                'name_placeholder' => 'Enter your personal or recruiter brand name',
+                'size_label' => 'Team Size',
+                'about_label' => 'About You',
+                'about_placeholder' => 'Tell candidates about yourself or the roles you hire for (max 1000 characters)',
+            ],
+            'institution' => [
+                'label' => 'Institute / Organization',
+                'name_label' => 'Organization Name',
+                'name_placeholder' => 'Enter your institute or organization name',
+                'size_label' => 'Organization Size',
+                'about_label' => 'About Organization',
+                'about_placeholder' => 'Brief description of your organization (max 1000 characters)',
+            ],
+        ];
+    }
+
+    public static function accountTypesValidationRule(): string
+    {
+        return 'in:'.implode(',', self::ACCOUNT_TYPES);
+    }
+
     protected $attributes = [
         'allow_subdomain_access' => true,
         'allow_company_subdomain' => true,

@@ -61,7 +61,7 @@ class CompanyEmployerController extends Controller
         $validated = $request->validate([
             'fullname' => 'required|string|max:255',
             'company_name' => 'required|string|max:255',
-            'company_type' => 'required|in:company,consultancy',
+            'company_type' => 'required|'.Company::accountTypesValidationRule(),
             'email' => [
                 'required',
                 'email',

@@ -156,16 +156,14 @@
         <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
           >Industry</label
         >
-        <select
+        <ThemeSearchableSelect
           v-model="internalForm.industry_id"
-          class="w-full px-3 py-2.5 text-sm"
-          :class="selectClass"
-        >
-          <option :value="null">Select Industry</option>
-          <option v-for="ind in meta.industries || []" :key="ind.id" :value="ind.id">
-            {{ ind.name }}
-          </option>
-        </select>
+          :options="meta.industries || []"
+          placeholder="Search & select industry..."
+          empty-label="Select Industry"
+          :empty-value="null"
+          :select-class="`w-full px-3 py-2.5 text-sm ${selectClass}`"
+        />
       </div>
       <div>
         <label class="block text-xs font-bold mb-1" :class="themeProfile.bodyTextClass"
@@ -268,6 +266,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import ThemeSearchableSelect from '~/components/ui/ThemeSearchableSelect.vue';
 import type { ThemeVisualProfile } from '~/utils/themeTokens';
 
 const props = defineProps<{

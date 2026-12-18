@@ -275,18 +275,35 @@ class StripeBillingService
             return ['company_id' => $company->id, 'already_recorded' => true];
         }
 
-        if ($plan->owner_company_id && ! empty($metadata['subscriber_type']) && ! empty($metadata['subscriber_id'])) {
+        if (
+            ! empty($metadata['subscriber_type'])
+            && ! empty($metadata['subscriber_id'])
+            && $metadata['subscriber_type'] !== $company->getMorphClass()
+        ) {
             $subscriberClass = $metadata['subscriber_type'];
             $subscriber = class_exists($subscriberClass) ? $subscriberClass::find((int) $metadata['subscriber_id']) : null;
             if ($subscriber) {
                 $bundle = $this->billingService->activateSubscriberPackage(
-                    $company,
-                    $subscriber,
-                    $plan,
-                    $interval,
-                    'stripe',
-                    $txnId ?: null
+                    company: $company,
+                    subscriber: $subscriber,
+                    plan: $plan,
+                    billingCycle: $interval,
+                    gateway: 'stripe',
+                    gatewayTxnId: $txnId ?: null,
+                    taxRate: (float) ($trackedSession?->payload['tax_rate'] ?? 0.18),
+                    stripeSubscriptionId: $stripeSubId,
+                    stripeCheckoutSessionId: $sessionId,
                 );
+
+                $trackedSession?->update([
+                    'external_session_id' => $sessionId ?: $trackedSession->external_session_id,
+                    'status' => PaymentCheckoutSession::STATUS_COMPLETED,
+                    'completed_at' => now(),
+                    'payload' => array_merge((array) $trackedSession->payload, [
+                        'invoice_number' => $bundle['invoice']->invoice_number,
+                        'subscription_id' => $bundle['subscription']->id,
+                    ]),
+                ]);
 
                 return ['company_id' => $company->id, 'subscription_id' => $bundle['subscription']->id];
             }

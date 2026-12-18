@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class PaymentCheckoutSession extends Model
 {
@@ -18,6 +19,8 @@ class PaymentCheckoutSession extends Model
     protected $fillable = [
         'session_token',
         'company_id',
+        'subscriber_type',
+        'subscriber_id',
         'subscription_plan_id',
         'billing_cycle',
         'action_type',
@@ -28,6 +31,8 @@ class PaymentCheckoutSession extends Model
         'total_amount',
         'currency',
         'external_session_id',
+        'razorpay_order_id',
+        'razorpay_payment_id',
         'status',
         'completed_at',
         'payload',
@@ -44,6 +49,11 @@ class PaymentCheckoutSession extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function subscriber(): MorphTo
+    {
+        return $this->morphTo();
     }
 
     public function plan(): BelongsTo

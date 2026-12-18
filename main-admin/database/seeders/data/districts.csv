@@ -718,3 +718,609 @@ id,name,state_id,status
 717,Puruliya,36,1
 718,South Twenty Four Parganas,36,1
 719,Uttar Dinajpur,36,1
+720,Leh,37,1
+721,Kargil,37,1
+722,Kabul District,38,1
+723,Tirana County District,39,1
+724,Algiers Province District,40,1
+725,Andorra la Vella District,41,1
+726,Luanda Province District,42,1
+727,The Valley District,43,1
+728,Antarctica District,44,1
+729,Saint John District,45,1
+730,Autonomous City of Buenos Aires,46,1
+731,La Plata,46,1
+732,Capital Cordoba,47,1
+733,Rosario,48,1
+734,Yerevan District,49,1
+735,Oranjestad District,50,1
+736,Canberra,51,1
+737,Greater Sydney,52,1
+738,Newcastle,52,1
+739,Darwin,53,1
+740,Brisbane Region,54,1
+741,Gold Coast,54,1
+742,Adelaide,55,1
+743,Hobart,56,1
+744,Greater Melbourne,57,1
+745,Geelong,57,1
+746,Perth,58,1
+747,Innere Stadt,59,1
+748,Graz,60,1
+749,Linz,61,1
+750,Salzburg City,62,1
+751,Baku District,63,1
+752,New Providence District,64,1
+753,Manama District,65,1
+754,Muharraq District,66,1
+755,Budaiya District,67,1
+756,Riffa District,68,1
+757,Dhaka District,69,1
+758,Chattogram District,70,1
+759,Sylhet District,71,1
+760,Rajshahi District,72,1
+761,Saint Michael District,73,1
+762,Minsk Region District,74,1
+763,Brussels District,75,1
+764,Antwerp,76,1
+765,East Flanders,76,1
+766,Liege,77,1
+767,Belize District District,78,1
+768,Littoral District,79,1
+769,Pembroke District,80,1
+770,Thimphu District,81,1
+771,Paro District,82,1
+772,La Paz Department District,83,1
+773,Sarajevo Canton District,84,1
+774,South-East District District,85,1
+775,Bouvet Island District,86,1
+776,Sao Paulo Metro,87,1
+777,Rio Metro,88,1
+778,Belo Horizonte,89,1
+779,Curitiba,90,1
+780,Brasilia District,91,1
+781,Diego Garcia District,92,1
+782,Brunei-Muara District,93,1
+783,Sofia City District,94,1
+784,Centre Region District,95,1
+785,Bujumbura District,96,1
+786,Phnom Penh District,97,1
+787,Centre Region CM District,98,1
+788,Calgary Division,99,1
+789,Edmonton Division,99,1
+790,Metro Vancouver,100,1
+791,Capital,100,1
+792,Winnipeg Region,101,1
+793,Saint John County,102,1
+794,Avalon,103,1
+795,North Slave,104,1
+796,Halifax County,105,1
+797,Qikiqtaaluk,106,1
+798,Toronto Division,107,1
+799,Ottawa Division,107,1
+800,Peel,107,1
+801,Waterloo,107,1
+802,Queens County PEI,108,1
+803,Montreal,109,1
+804,Capitale-Nationale,109,1
+805,Saskatoon Division,110,1
+806,Regina Division,110,1
+807,Yukon Territory,111,1
+808,Praia District,112,1
+809,Bonaire District,113,1
+810,Grand Cayman District,114,1
+811,Bangui District,115,1
+812,N Djamena District,116,1
+813,Santiago Province,117,1
+814,Valparaiso Province,118,1
+815,Chaoyang District,119,1
+816,Pudong New Area,120,1
+817,Shenzhen,121,1
+818,Guangzhou,121,1
+819,Hangzhou,122,1
+820,Nanjing,123,1
+821,Chengdu,124,1
+822,Christmas Island District,125,1
+823,Cocos Islands District,126,1
+824,Capital District Bogota,127,1
+825,Medellin,128,1
+826,Cali,129,1
+827,Grande Comore District,130,1
+828,Kinshasa District,131,1
+829,Brazzaville District,132,1
+830,Rarotonga District,133,1
+831,San Jose Province District,134,1
+832,Zagreb District,135,1
+833,Havana Province District,136,1
+834,Willemstad District,137,1
+835,Nicosia District District,138,1
+836,Prague City,139,1
+837,Brno,140,1
+838,Ostrava,141,1
+839,Copenhagen Municipality,142,1
+840,Aarhus Municipality,143,1
+841,Odense Municipality,144,1
+842,Djibouti City District,145,1
+843,Saint George DM District,146,1
+844,Distrito Nacional District,147,1
+845,Dili District,148,1
+846,Pichincha District,149,1
+847,New Cairo,150,1
+848,Giza District,151,1
+849,Alexandria District,152,1
+850,San Salvador Department District,153,1
+851,Bioko Norte District,154,1
+852,Central Region ER District,155,1
+853,Harju County District,156,1
+854,Hhohho Region District,157,1
+855,Addis Ababa District,158,1
+856,East Falkland District,159,1
+857,Streymoy District,160,1
+858,Central Division District,161,1
+859,Helsinki,162,1
+860,Tampere,163,1
+861,Turku,164,1
+862,Paris Department,165,1
+863,Hauts-de-Seine,165,1
+864,Rhone,166,1
+865,Isere,166,1
+866,Bouches-du-Rhone,167,1
+867,Alpes-Maritimes,167,1
+868,Haute-Garonne,168,1
+869,Gironde,169,1
+870,Bas-Rhin,170,1
+871,Nord,171,1
+872,Loire-Atlantique,172,1
+873,Cayenne District,173,1
+874,Windward Islands District,174,1
+875,Kerguelen Islands District,175,1
+876,Estuaire District,176,1
+877,Banjul District,177,1
+878,Tbilisi District,178,1
+879,Stuttgart Region,179,1
+880,Karlsruhe,179,1
+881,Upper Bavaria,180,1
+882,Middle Franconia,180,1
+883,Berlin Mitte,181,1
+884,Potsdam District,182,1
+885,Bremen City,183,1
+886,Hamburg City,184,1
+887,Darmstadt Region,185,1
+888,Hanover Region,186,1
+889,Rostock District,187,1
+890,Cologne Region,188,1
+891,Dusseldorf Region,188,1
+892,Mainz District,189,1
+893,Saarbrucken District,190,1
+894,Dresden District,191,1
+895,Magdeburg District,192,1
+896,Kiel District,193,1
+897,Erfurt District,194,1
+898,Greater Accra District,195,1
+899,Gibraltar District,196,1
+900,Attica District,197,1
+901,Sermersooq District,198,1
+902,Saint George GD District,199,1
+903,Basse-Terre District,200,1
+904,Hagatna District,201,1
+905,Guatemala Department District,202,1
+906,St Peter Port District,203,1
+907,Conakry District,204,1
+908,Bissau District,205,1
+909,Demerara-Mahaica District,206,1
+910,Ouest District,207,1
+911,Heard Island District,208,1
+912,Francisco Morazan District,209,1
+913,Central and Western,210,1
+914,Yau Tsim Mong,211,1
+915,Sha Tin,212,1
+916,Budapest District,213,1
+917,Capital Region IS District,214,1
+918,Central Jakarta,215,1
+919,South Jakarta,215,1
+920,Bandung Regency,216,1
+921,Surabaya,217,1
+922,Badung,218,1
+923,Semarang,219,1
+924,Tehran Province District,220,1
+925,Baghdad Governorate District,221,1
+926,County Dublin,222,1
+927,County Cork,223,1
+928,County Limerick,223,1
+929,County Galway,224,1
+930,Douglas District,225,1
+931,Tel Aviv-Yafo,226,1
+932,Jerusalem Municipality,227,1
+933,Haifa Municipality,228,1
+934,Petah Tikva,229,1
+935,Milan,230,1
+936,Rome,231,1
+937,Turin,232,1
+938,Bologna,233,1
+939,Naples,234,1
+940,Venice,235,1
+941,Abidjan District,236,1
+942,Surrey County JM District,237,1
+943,Chiyoda,238,1
+944,Osaka City,239,1
+945,Yokohama City,240,1
+946,Nagoya City,241,1
+947,Fukuoka City,242,1
+948,Kyoto City,243,1
+949,Sapporo City,244,1
+950,Saint Helier District,245,1
+951,Amman Governorate District,246,1
+952,Astana District,247,1
+953,Westlands,248,1
+954,Mombasa Island,249,1
+955,Kisumu Central,250,1
+956,Gilbert Islands District,251,1
+957,Kuwait City Governorate,252,1
+958,Hawalli Governorate,253,1
+959,Al Ahmadi Governorate,254,1
+960,Al Farwaniyah Governorate,255,1
+961,Bishkek District,256,1
+962,Vientiane Prefecture District,257,1
+963,Riga District,258,1
+964,Beirut Governorate District,259,1
+965,Maseru District District,260,1
+966,Montserrado District,261,1
+967,Tripoli District District,262,1
+968,Oberland District,263,1
+969,Vilnius County District,264,1
+970,Luxembourg District District,265,1
+971,Macau Peninsula District,266,1
+972,Analamanga District,267,1
+973,Central Region MW District,268,1
+974,WP Kuala Lumpur,269,1
+975,Petaling,270,1
+976,Northeast Penang,271,1
+977,Johor Bahru District,272,1
+978,Kota Kinabalu District,273,1
+979,Kuching Division,274,1
+980,Male City,275,1
+981,Addu Atoll,276,1
+982,Bamako District,277,1
+983,Northern Harbour District,278,1
+984,Majuro District,279,1
+985,Fort-de-France District,280,1
+986,Nouakchott District,281,1
+987,Port Louis District,282,1
+988,Mamoudzou District,283,1
+989,Cuauhtemoc,284,1
+990,Monterrey,285,1
+991,Guadalajara,286,1
+992,Santiago de Queretaro,287,1
+993,Pohnpei District,288,1
+994,Chisinau District,289,1
+995,Monaco District,290,1
+996,Ulaanbaatar District,291,1
+997,Podgorica District,292,1
+998,Saint Peter MS District,293,1
+999,Casablanca,294,1
+1000,Rabat,295,1
+1001,Marrakesh,296,1
+1002,Maputo District,297,1
+1003,Yangon Region District,298,1
+1004,Khomas Region District,299,1
+1005,Yaren District District,300,1
+1006,Kathmandu District,301,1
+1007,Kaski District,302,1
+1008,Morang District,303,1
+1009,Amsterdam Municipality,304,1
+1010,Rotterdam,305,1
+1011,Eindhoven,306,1
+1012,Utrecht Municipality,307,1
+1013,South Province NC District,308,1
+1014,Auckland District,309,1
+1015,Wellington City,310,1
+1016,Christchurch City,311,1
+1017,Hamilton City,312,1
+1018,Managua Department District,313,1
+1019,Niamey District,314,1
+1020,Lagos Island,315,1
+1021,Abuja Municipal,316,1
+1022,Port Harcourt,317,1
+1023,Alofi District,318,1
+1024,Norfolk Island District,319,1
+1025,Pyongyang District,320,1
+1026,Skopje Region District,321,1
+1027,Saipan District,322,1
+1028,Oslo Municipality,323,1
+1029,Bergen,324,1
+1030,Trondheim,325,1
+1031,Stavanger,326,1
+1032,Muscat Governorate,327,1
+1033,Salalah District,328,1
+1034,Sohar District,329,1
+1035,Nizwa District,330,1
+1036,Lahore District,331,1
+1037,Rawalpindi District,331,1
+1038,Karachi South,332,1
+1039,Hyderabad PK,332,1
+1040,Islamabad District,333,1
+1041,Peshawar District,334,1
+1042,Koror District,335,1
+1043,Ramallah District,336,1
+1044,Panama Province District,337,1
+1045,National Capital District District,338,1
+1046,Asuncion District,339,1
+1047,Lima District,340,1
+1048,NCR Manila,341,1
+1049,Cebu Province,342,1
+1050,Davao del Sur,343,1
+1051,Laguna,344,1
+1052,Pitcairn District,345,1
+1053,Warsaw,346,1
+1054,Krakow,347,1
+1055,Wroclaw,348,1
+1056,Gdansk,349,1
+1057,Lisbon District,350,1
+1058,Porto District,351,1
+1059,Braga District,352,1
+1060,Faro District,353,1
+1061,San Juan District,354,1
+1062,Ad Dawhah,355,1
+1063,Al Rayyan District,356,1
+1064,Al Wakrah District,357,1
+1065,Al Khor District,358,1
+1066,Bucharest District,359,1
+1067,Central Moscow,360,1
+1068,Saint Petersburg City,361,1
+1069,Novosibirsk,362,1
+1070,Kazan,363,1
+1071,Kigali District,364,1
+1072,Saint-Denis District,365,1
+1073,Eastern District District,366,1
+1074,Tuamasaga District,367,1
+1075,San Marino District,368,1
+1076,Agua Grande District,369,1
+1077,Riyadh District,370,1
+1078,Al Kharj,370,1
+1079,Jeddah Governorate,371,1
+1080,Makkah Governorate,371,1
+1081,Dammam Governorate,372,1
+1082,Khobar Governorate,372,1
+1083,Jubail,372,1
+1084,Madinah Governorate,373,1
+1085,Abha Governorate,374,1
+1086,Tabuk Governorate,375,1
+1087,Buraidah,376,1
+1088,Dakar Region District,377,1
+1089,Belgrade District,378,1
+1090,Mahe District,379,1
+1091,Western Area SL District,380,1
+1092,Central Area,381,1
+1093,Changi District,382,1
+1094,Woodlands District,383,1
+1095,Jurong District,384,1
+1096,Bratislava Region District,385,1
+1097,Central Slovenia District,386,1
+1098,Honiara District,387,1
+1099,Banaadir District,388,1
+1100,City of Johannesburg,389,1
+1101,City of Tshwane,389,1
+1102,City of Cape Town,390,1
+1103,eThekwini,391,1
+1104,South Georgia District,392,1
+1105,Gangnam District,393,1
+1106,Suwon,394,1
+1107,Haeundae District,395,1
+1108,Yeonsu District,396,1
+1109,Suseong District,397,1
+1110,Central Equatoria District,398,1
+1111,Madrid Province,399,1
+1112,Barcelona Province,400,1
+1113,Valencia Province,401,1
+1114,Seville Province,402,1
+1115,Biscay,403,1
+1116,Colombo District,404,1
+1117,Kandy District,405,1
+1118,Galle District,406,1
+1119,Gustavia District,407,1
+1120,Saint Helena District,408,1
+1121,Saint George Basseterre District,409,1
+1122,Castries Quarter District,410,1
+1123,Philipsburg District,411,1
+1124,Marigot District,412,1
+1125,Saint-Pierre District,413,1
+1126,Saint George VC District,414,1
+1127,Khartoum State District,415,1
+1128,Paramaribo District,416,1
+1129,Svalbard District,417,1
+1130,Stockholm Municipality,418,1
+1131,Gothenburg,419,1
+1132,Malmo,420,1
+1133,Zurich District,421,1
+1134,Geneva Canton,422,1
+1135,Basel District,423,1
+1136,Bern-Mittelland,424,1
+1137,Lausanne District,425,1
+1138,Damascus Governorate District,426,1
+1139,Xinyi District,427,1
+1140,Banqiao District,428,1
+1141,East District Hsinchu,429,1
+1142,Xitun District,430,1
+1143,Lingya District,431,1
+1144,Dushanbe District,432,1
+1145,Dar es Salaam District,433,1
+1146,Phra Nakhon,434,1
+1147,Mueang Chiang Mai,435,1
+1148,Bang Lamung,436,1
+1149,Mueang Phuket,437,1
+1150,Maritime Region TG District,438,1
+1151,Fakaofo District,439,1
+1152,Tongatapu District,440,1
+1153,Port of Spain District,441,1
+1154,Tunis Governorate District,442,1
+1155,Besiktas,443,1
+1156,Cankaya,444,1
+1157,Konak,445,1
+1158,Ashgabat District,446,1
+1159,Grand Turk District,447,1
+1160,Funafuti District,448,1
+1161,Central Region UG District,449,1
+1162,Kyiv City,450,1
+1163,Lviv Raion,451,1
+1164,Kharkiv Raion,452,1
+1165,Odesa Raion,453,1
+1166,Abu Dhabi Municipality,454,1
+1167,Al Ain,454,1
+1168,Ajman Municipality,455,1
+1169,Dubai Municipality,456,1
+1170,Fujairah Municipality,457,1
+1171,RAK Municipality,458,1
+1172,Sharjah Municipality,459,1
+1173,UAQ Municipality,460,1
+1174,Greater London,461,1
+1175,Greater Manchester,461,1
+1176,West Midlands,461,1
+1177,West Yorkshire,461,1
+1178,Merseyside,461,1
+1179,Bristol,461,1
+1180,Cambridgeshire,461,1
+1181,Oxfordshire,461,1
+1182,Edinburgh,462,1
+1183,Glasgow City,462,1
+1184,Aberdeen City,462,1
+1185,Cardiff,463,1
+1186,Swansea,463,1
+1187,Belfast,464,1
+1188,Derry City,464,1
+1189,Jefferson County,465,1
+1190,Mobile County,465,1
+1191,Madison County,465,1
+1192,Anchorage Borough,466,1
+1193,Fairbanks North Star,466,1
+1194,Maricopa County,467,1
+1195,Pima County,467,1
+1196,Pulaski County,468,1
+1197,Benton County,468,1
+1198,Los Angeles County,469,1
+1199,Santa Clara County,469,1
+1200,San Francisco County,469,1
+1201,San Diego County,469,1
+1202,Sacramento County,469,1
+1203,Denver County,470,1
+1204,Boulder County,470,1
+1205,El Paso County,470,1
+1206,Hartford County,471,1
+1207,Fairfield County,471,1
+1208,New Haven County,471,1
+1209,New Castle County,472,1
+1210,Kent County,472,1
+1211,Washington District,473,1
+1212,Miami-Dade County,474,1
+1213,Orange County,474,1
+1214,Hillsborough County,474,1
+1215,Duval County,474,1
+1216,Fulton County,475,1
+1217,Chatham County,475,1
+1218,Honolulu County,476,1
+1219,Maui County,476,1
+1220,Ada County,477,1
+1221,Canyon County,477,1
+1222,Cook County,478,1
+1223,Sangamon County,478,1
+1224,Marion County,479,1
+1225,Allen County,479,1
+1226,Polk County,480,1
+1227,Linn County,480,1
+1228,Sedgwick County,481,1
+1229,Johnson County,481,1
+1230,Jefferson County KY,482,1
+1231,Fayette County,482,1
+1232,Orleans Parish,483,1
+1233,East Baton Rouge,483,1
+1234,Cumberland County,484,1
+1235,Kennebec County,484,1
+1236,Baltimore City,485,1
+1237,Montgomery County,485,1
+1238,Suffolk County,486,1
+1239,Middlesex County,486,1
+1240,Wayne County,487,1
+1241,Kent County MI,487,1
+1242,Washtenaw County,487,1
+1243,Hennepin County,488,1
+1244,Ramsey County,488,1
+1245,Hinds County,489,1
+1246,Harrison County,489,1
+1247,St. Louis City,490,1
+1248,Jackson County MO,490,1
+1249,Yellowstone County,491,1
+1250,Missoula County,491,1
+1251,Douglas County,492,1
+1252,Lancaster County,492,1
+1253,Clark County,493,1
+1254,Washoe County,493,1
+1255,Hillsborough County NH,494,1
+1256,Merrimack County,494,1
+1257,Essex County,495,1
+1258,Hudson County,495,1
+1259,Mercer County,495,1
+1260,Bernalillo County,496,1
+1261,Santa Fe County,496,1
+1262,New York County,497,1
+1263,Kings County,497,1
+1264,Erie County,497,1
+1265,Albany County,497,1
+1266,Mecklenburg County,498,1
+1267,Wake County,498,1
+1268,Durham County,498,1
+1269,Cass County,499,1
+1270,Burleigh County,499,1
+1271,Franklin County,500,1
+1272,Cuyahoga County,500,1
+1273,Hamilton County,500,1
+1274,Oklahoma County,501,1
+1275,Tulsa County,501,1
+1276,Multnomah County,502,1
+1277,Lane County,502,1
+1278,Philadelphia County,503,1
+1279,Allegheny County,503,1
+1280,Dauphin County,503,1
+1281,Providence County,504,1
+1282,Kent County RI,504,1
+1283,Charleston County,505,1
+1284,Richland County,505,1
+1285,Minnehaha County,506,1
+1286,Hughes County,506,1
+1287,Davidson County,507,1
+1288,Shelby County,507,1
+1289,Travis County,508,1
+1290,Dallas County,508,1
+1291,Harris County,508,1
+1292,Bexar County,508,1
+1293,Salt Lake County,509,1
+1294,Utah County,509,1
+1295,Chittenden County,510,1
+1296,Washington County VT,510,1
+1297,Fairfax County,511,1
+1298,Arlington County,511,1
+1299,Richmond City,511,1
+1300,King County,512,1
+1301,Spokane County,512,1
+1302,Kanawha County,513,1
+1303,Monongalia County,513,1
+1304,Milwaukee County,514,1
+1305,Dane County,514,1
+1306,Laramie County,515,1
+1307,Natrona County,515,1
+1308,Montevideo District,516,1
+1309,Midway Atoll District,517,1
+1310,Tashkent District,518,1
+1311,Shefa Province District,519,1
+1312,Vatican City District,520,1
+1313,Capital District VE District,521,1
+1314,Ba Dinh,522,1
+1315,District 1,523,1
+1316,Hai Chau,524,1
+1317,Hong Bang,525,1
+1318,Tortola District,526,1
+1319,Saint Thomas District,527,1
+1320,Uvea District,528,1
+1321,Laayoune District,529,1
+1322,Amanat Al Asimah District,530,1
+1323,Lusaka Province District,531,1
+1324,Harare Province District,532,1
+1325,Mariehamn District,533,1
