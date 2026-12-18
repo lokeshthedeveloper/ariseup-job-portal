@@ -97,7 +97,7 @@ definePageMeta({
 
 const route = useRoute();
 const { company, resolveThemeComponent } = useThemeConfig();
-const { setSessionToken, verifySocialLink, loading, authError } = useEmployeeAuth();
+const { exchangeSocialCode, verifySocialLink, loading, authError } = useEmployeeAuth();
 const { profile, inputClass, buttonClass, errorBannerClass } =
   useResolvedSectionTheme('employee-login');
 
@@ -112,7 +112,7 @@ const linkForm = reactive({
 });
 
 onMounted(async () => {
-  const oauthToken = typeof route.query.oauth_token === 'string' ? route.query.oauth_token : '';
+  const oauthCode = typeof route.query.oauth_code === 'string' ? route.query.oauth_code : '';
   const needsResume = route.query.needs_resume_onboarding === '1';
   const reqLink = route.query.requires_account_linking === '1';
   const lToken = typeof route.query.linking_token === 'string' ? route.query.linking_token : '';
@@ -125,18 +125,23 @@ onMounted(async () => {
     return;
   }
 
-  if (oauthError && !oauthToken) {
+  if (oauthError && !oauthCode) {
     errorMsg.value = oauthError;
     return;
   }
 
-  if (oauthToken) {
-    await setSessionToken(oauthToken);
-    if (needsResume) {
-      await navigateTo('/employee/onboarding-resume');
-      return;
+  if (oauthCode) {
+    try {
+      const res = await exchangeSocialCode(oauthCode);
+      if (res?.data?.needs_resume_onboarding ?? needsResume) {
+        await navigateTo('/employee/onboarding-resume');
+        return;
+      }
+      await navigateTo('/employee/dashboard');
+    } catch (err: any) {
+      errorMsg.value =
+        err?.data?.message || authError.value || 'Social sign-in expired. Please try again.';
     }
-    await navigateTo('/employee/dashboard');
   }
 });
 

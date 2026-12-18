@@ -13,31 +13,51 @@
     />
     <div :class="[containerClass, 'relative z-10']">
       <div
-        class="max-w-4xl mx-auto bg-gradient-to-br from-sky-50 via-white to-rose-50/70 border border-sky-100 rounded-[2.5rem] p-8 md:p-14 text-center space-y-6 shadow-xs"
-        :class="[cardVariantOverrideClass, cardFrameClass]"
+        class="max-w-4xl mx-auto rounded-[2.5rem] p-8 md:p-14 text-center space-y-6"
+        :class="[
+          hasSurfaceOverride
+            ? cardIsDark
+              ? 'text-white'
+              : 'text-slate-800'
+            : 'bg-gradient-to-br from-sky-50 via-white to-rose-50/70 border border-sky-100 shadow-xs',
+          cardVariantOverrideClass,
+          cardFrameClass,
+        ]"
         :style="cardSurfaceStyle"
       >
         <div class="inline-flex flex-wrap items-center justify-center gap-2">
           <span
-            class="px-3.5 py-1 rounded-full bg-white border border-sky-100 text-xs font-semibold text-primary-600"
+            class="px-3.5 py-1 rounded-full text-xs font-semibold"
+            :class="
+              cardIsDark
+                ? 'bg-white/15 border border-white/20 text-white'
+                : 'bg-white border border-sky-100 text-primary-600'
+            "
           >
             For Candidates
           </span>
           <span
-            class="px-3.5 py-1 rounded-full bg-white border border-rose-100 text-xs font-semibold text-slate-600"
+            class="px-3.5 py-1 rounded-full text-xs font-semibold"
+            :class="
+              cardIsDark
+                ? 'bg-white/15 border border-white/20 text-white'
+                : 'bg-white border border-rose-100 text-slate-600'
+            "
           >
             For Employers
           </span>
         </div>
 
         <h2
-          class="text-3xl md:text-4xl font-semibold text-slate-800 max-w-xl mx-auto"
+          class="text-3xl md:text-4xl font-semibold max-w-xl mx-auto"
+          :class="cardIsDark ? 'text-white' : 'text-slate-800'"
           :style="headingStyle"
         >
           {{ headingText }}
         </h2>
         <p
-          class="text-base text-slate-500 max-w-xl mx-auto leading-relaxed"
+          class="text-base max-w-xl mx-auto leading-relaxed"
+          :class="cardIsDark ? 'text-white/80' : 'text-slate-500'"
           :style="subheadingStyle"
         >
           {{ subheadingText }}
@@ -92,6 +112,10 @@ const {
   buttonStyleVariant,
   sectionImageUrl,
   sectionImageSize,
+  cardLayout,
+  cardBgColor,
+  cardBgIsDark,
+  customBgIsDark,
   cardSurfaceStyle,
   cardFrameClass,
   cardVariantOverrideClass,
@@ -100,6 +124,22 @@ const {
   subheading_text: 'Set up your saved profile or invite your hiring team in minutes.',
   button_text: 'Join Now',
   secondary_button_text: 'Browse Roles',
+});
+
+const hasSurfaceOverride = computed(
+  () =>
+    cardLayout.value === 'open' ||
+    Boolean(cardBgColor.value) ||
+    Boolean(cardVariantOverrideClass.value),
+);
+const cardIsDark = computed(() => {
+  if (cardLayout.value === 'open') return customBgIsDark.value;
+  if (!hasSurfaceOverride.value) return false;
+  if (cardBgIsDark.value !== null) return cardBgIsDark.value;
+  return (
+    cardVariantOverrideClass.value.includes('bg-slate-9') ||
+    cardVariantOverrideClass.value.includes('bg-zinc-9')
+  );
 });
 
 const { activeSession } = usePortalNavigation();

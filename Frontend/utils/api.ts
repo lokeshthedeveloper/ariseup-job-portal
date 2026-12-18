@@ -10,9 +10,11 @@ export function getCurrentHostname(): string {
 
   if (import.meta.client) {
     try {
-      const q = new URLSearchParams(window.location.search).get('preview_host');
-      if (q && q.trim()) {
-        return q.trim().split(':')[0];
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('preview_token')?.trim();
+      const q = params.get('preview_host')?.trim();
+      if (token && q) {
+        return q.split(':')[0];
       }
     } catch {
       // ignore URL error

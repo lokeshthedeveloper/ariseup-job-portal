@@ -331,14 +331,30 @@ export function useThemeBuilderState(props, options = {}) {
     }
   };
 
+  const getPreviewTargetOrigin = () => {
+    const rawUrl = previewIframeSrc.value || props.previewBaseUrl || '';
+    if (rawUrl) {
+      try {
+        const origin = new URL(rawUrl, window.location.origin).origin;
+        if (origin && origin !== 'null') {
+          return origin;
+        }
+      } catch {
+        // Fallback to same-origin when URL parsing fails
+      }
+    }
+    return window.location.origin;
+  };
+
   const pushPreviewDraft = () => {
     if (!previewIframeRef.value?.contentWindow) return;
+    const targetOrigin = getPreviewTargetOrigin();
     previewIframeRef.value.contentWindow.postMessage(
       {
         type: 'DEMO_PORTAL_THEME_PREVIEW',
         config: toPlainClone(buildLivePreviewConfigObject()),
       },
-      '*',
+      targetOrigin,
     );
   };
 
@@ -357,7 +373,7 @@ export function useThemeBuilderState(props, options = {}) {
         type: 'DEMO_PORTAL_NAVIGATE',
         path: previewRoute.value,
       },
-      '*',
+      getPreviewTargetOrigin(),
     );
   };
 
@@ -368,7 +384,7 @@ export function useThemeBuilderState(props, options = {}) {
         type: 'DEMO_PORTAL_FOCUS_COMPONENT',
         slug,
       },
-      '*',
+      getPreviewTargetOrigin(),
     );
   };
 
@@ -407,6 +423,9 @@ export function useThemeBuilderState(props, options = {}) {
 
   const handleIframeMessage = (event) => {
     if (!event?.data || typeof event.data !== 'object') return;
+    if (event.origin !== getPreviewTargetOrigin()) {
+      return;
+    }
     if (
       previewIframeRef.value?.contentWindow &&
       event.source !== previewIframeRef.value.contentWindow
@@ -698,6 +717,16 @@ export function useThemeBuilderState(props, options = {}) {
     if (event?.target) event.target.value = '';
   };
 
+  const getSavedSectionImage = (componentId) => {
+    if (!lastSavedSnapshot.value) return '';
+    try {
+      const snap = JSON.parse(lastSavedSnapshot.value);
+      return snap?.componentSettings?.[componentId]?.section_image || '';
+    } catch {
+      return '';
+    }
+  };
+
   const uploadingSectionImageId = ref(null);
 
   const onSectionImageSelected = async (componentId, event) => {
@@ -712,7 +741,7 @@ export function useThemeBuilderState(props, options = {}) {
       formData.append('image', file);
       formData.append('component_id', String(componentId));
       const existingPath = internalComponentSettings.value[componentId].section_image || '';
-      if (existingPath) {
+      if (existingPath && existingPath !== getSavedSectionImage(componentId)) {
         formData.append('old_path', existingPath);
       }
       const response = await api.post(props.sectionImageUploadUrl, formData, {
@@ -733,8 +762,9 @@ export function useThemeBuilderState(props, options = {}) {
   const clearSectionImage = async (componentId) => {
     if (!props.canEdit || !internalComponentSettings.value[componentId]) return;
     const current = internalComponentSettings.value[componentId].section_image || '';
+    const savedImage = getSavedSectionImage(componentId);
     internalComponentSettings.value[componentId].section_image = '';
-    if (current && props.sectionImageDeleteUrl) {
+    if (current && current !== savedImage && props.sectionImageDeleteUrl) {
       try {
         await api.delete(props.sectionImageDeleteUrl, {
           data: { path: current },

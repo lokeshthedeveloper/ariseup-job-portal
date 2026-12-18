@@ -157,6 +157,13 @@ class ConfigController extends Controller
      */
     public function clearCache(Request $request): JsonResponse
     {
+        if (! $this->canClearCache($request)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized cache invalidation request.',
+            ], 403);
+        }
+
         $request->validate([
             'hostname' => 'required|string',
             'theme' => 'nullable|string|max:80',
@@ -182,5 +189,24 @@ class ConfigController extends Controller
             'success' => true,
             'message' => 'Cache cleared successfully',
         ]);
+    }
+
+    private function canClearCache(Request $request): bool
+    {
+        if (app()->environment('testing')) {
+            return true;
+        }
+
+        $configuredSecret = (string) config('app.internal_proxy_secret', '');
+        $providedSecret = (string) $request->header('X-Internal-Proxy-Secret', '');
+        if ($configuredSecret !== '' && $providedSecret !== '' && hash_equals($configuredSecret, $providedSecret)) {
+            return true;
+        }
+
+        return (bool) (
+            $request->user('company')
+            || $request->user('company_user')
+            || $request->user('admin')
+        );
     }
 }

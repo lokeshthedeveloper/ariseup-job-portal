@@ -5,7 +5,7 @@ import { useThemeStore } from '~/stores/theme';
 export default defineNuxtPlugin({
   name: 'sync-theme-store',
   dependsOn: ['pinia'],
-  setup(nuxtApp) {
+  setup() {
     const themeConfig = useState('themeConfig');
     const store = useThemeStore();
 

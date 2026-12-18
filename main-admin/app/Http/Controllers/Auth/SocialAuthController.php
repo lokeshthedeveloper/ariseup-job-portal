@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\Domain;
 use App\Services\SocialAuthService;
 use App\Support\CompanyResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class SocialAuthController extends Controller
 {
@@ -18,9 +22,10 @@ class SocialAuthController extends Controller
 
     public function providers(Request $request): JsonResponse
     {
-        $hostname = $request->query('hostname')
-            ?? $request->header('X-Portal-Hostname')
-            ?? $this->companyResolver->extractHostname($request);
+        $hostname = $this->companyResolver->resolveHostnameForRequest(
+            $request,
+            is_string($request->query('hostname')) ? $request->query('hostname') : null
+        );
 
         $company = $hostname ? $this->companyResolver->resolveByHostname($hostname) : null;
 
@@ -33,15 +38,17 @@ class SocialAuthController extends Controller
     public function redirect(Request $request, string $provider)
     {
         $persona = (string) $request->query('persona', $request->is('api/*') ? 'employee' : 'company');
-        $hostname = $request->query('hostname')
-            ?? $request->header('X-Portal-Hostname')
-            ?? $this->companyResolver->extractHostname($request);
+        $hostname = $this->companyResolver->resolveHostnameForRequest(
+            $request,
+            is_string($request->query('hostname')) ? $request->query('hostname') : null
+        );
         $company = $hostname ? $this->companyResolver->resolveByHostname($hostname) : null;
 
         $state = [
             'persona' => $persona,
             'hostname' => $hostname,
-            'redirect_to' => $request->query('redirect_to'),
+            'company_id' => $company?->id,
+            'redirect_to' => $this->sanitizeRedirectTarget($request->query('redirect_to'), $request, $company),
         ];
 
         $canon = $this->socialAuthService->canonicalProvider($provider);
@@ -69,26 +76,44 @@ class SocialAuthController extends Controller
 
     public function callback(Request $request, string $provider)
     {
-        $state = json_decode((string) base64_decode((string) $request->query('state', '')), true) ?: [];
+        $rawState = is_string($request->query('state')) ? $request->query('state') : null;
+        $stateCheck = $this->socialAuthService->verifyAndConsumeOAuthState($rawState, $provider);
+
+        if (! $stateCheck['valid']) {
+            $errMsg = 'Invalid or expired OAuth authentication session. Please try again.';
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'success' => false,
+                    'error_code' => 'INVALID_OAUTH_STATE',
+                    'message' => $errMsg,
+                ], 403);
+            }
+
+            return redirect()->route('home')->with('error', $errMsg);
+        }
+
+        $state = $stateCheck['payload'];
         $persona = $state['persona'] ?? ($request->query('persona') ?: 'employee');
         $hostname = $state['hostname']
-            ?? $request->query('hostname')
-            ?? $request->header('X-Portal-Hostname')
-            ?? $this->companyResolver->extractHostname($request);
+            ?? $this->companyResolver->resolveHostnameForRequest(
+                $request,
+                is_string($request->query('hostname')) ? $request->query('hostname') : null
+            );
         $company = $hostname ? $this->companyResolver->resolveByHostname($hostname) : null;
+        $safeRedirectTo = $this->sanitizeRedirectTarget($state['redirect_to'] ?? null, $request, $company);
 
         $result = $this->socialAuthService->handleProviderCallback($provider, $persona, $company);
 
         if (! $result['success']) {
-            if (! empty($state['redirect_to'])) {
-                $sep = str_contains($state['redirect_to'], '?') ? '&' : '?';
+            if ($safeRedirectTo !== null) {
+                $sep = str_contains($safeRedirectTo, '?') ? '&' : '?';
                 $params = ['oauth_error' => $result['message'] ?? 'Authentication failed.'];
                 if (! empty($result['requires_account_linking']) && ! empty($result['linking_token'])) {
                     $params['requires_account_linking'] = '1';
                     $params['linking_token'] = $result['linking_token'];
                 }
 
-                return redirect()->away($state['redirect_to'].$sep.http_build_query($params));
+                return $this->redirectToValidatedTarget($safeRedirectTo.$sep.http_build_query($params));
             }
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -105,15 +130,23 @@ class SocialAuthController extends Controller
             return redirect()->route('company.dashboard');
         }
 
-        if (! empty($state['redirect_to']) && ! empty($result['token'])) {
-            $sep = str_contains($state['redirect_to'], '?') ? '&' : '?';
+        if ($safeRedirectTo !== null && ! empty($result['token'])) {
+            $exchangeCode = Str::random(48);
+            Cache::put("oauth_exchange:{$exchangeCode}", [
+                'token' => $result['token'],
+                'persona' => $result['persona'],
+                'needs_resume_onboarding' => ! empty($result['needs_resume_onboarding']),
+                'provider' => $result['provider'] ?? $provider,
+            ], now()->addSeconds(90));
+
+            $sep = str_contains($safeRedirectTo, '?') ? '&' : '?';
             $query = http_build_query([
-                'oauth_token' => $result['token'],
+                'oauth_code' => $exchangeCode,
                 'needs_resume_onboarding' => ! empty($result['needs_resume_onboarding']) ? '1' : '0',
                 'provider' => $result['provider'] ?? $provider,
             ]);
 
-            return redirect()->away($state['redirect_to'].$sep.$query);
+            return $this->redirectToValidatedTarget($safeRedirectTo.$sep.$query);
         }
 
         return response()->json([
@@ -131,6 +164,27 @@ class SocialAuthController extends Controller
         ]);
     }
 
+    public function exchange(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'oauth_code' => 'required|string|max:100',
+        ]);
+
+        $payload = Cache::pull('oauth_exchange:'.$validated['oauth_code']);
+        if (! is_array($payload) || empty($payload['token'])) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'OAUTH_CODE_EXPIRED',
+                'message' => 'Your social login code has expired. Please sign in again.',
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $payload,
+        ]);
+    }
+
     public function verifyLink(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -141,9 +195,7 @@ class SocialAuthController extends Controller
             'hostname' => 'nullable|string',
         ]);
 
-        $hostname = $validated['hostname']
-            ?? $request->header('X-Portal-Hostname')
-            ?? $this->companyResolver->extractHostname($request);
+        $hostname = $this->companyResolver->resolveHostnameForRequest($request, $validated['hostname'] ?? null);
         $company = $hostname ? $this->companyResolver->resolveByHostname($hostname) : null;
 
         $result = $this->socialAuthService->completePendingSocialLink(
@@ -170,5 +222,89 @@ class SocialAuthController extends Controller
                 'email' => $result['user']->email,
             ],
         ]);
+    }
+
+    private function sanitizeRedirectTarget(mixed $rawTarget, Request $request, ?Company $company): ?string
+    {
+        if (! is_string($rawTarget)) {
+            return null;
+        }
+
+        $target = trim($rawTarget);
+        if ($target === '' || preg_match('/[\r\n\0]/', $target)) {
+            return null;
+        }
+
+        if (str_starts_with($target, '/') && ! str_starts_with($target, '//') && ! str_starts_with($target, '/\\')) {
+            return $target;
+        }
+
+        $parts = parse_url($target);
+        if (! is_array($parts)) {
+            return null;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return null;
+        }
+
+        if ($this->isAllowedRedirectHost($host, $request, $company)) {
+            return $target;
+        }
+
+        return null;
+    }
+
+    private function isAllowedRedirectHost(string $host, Request $request, ?Company $company): bool
+    {
+        $cleanHost = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($host));
+        if ($cleanHost === '') {
+            return false;
+        }
+
+        $allowedHosts = [];
+        $reqHost = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($request->getHost()));
+        if ($reqHost !== '') {
+            $allowedHosts[] = $reqHost;
+        }
+
+        $frontendHost = parse_url((string) config('app.frontend_url', ''), PHP_URL_HOST);
+        if (is_string($frontendHost) && $frontendHost !== '') {
+            $allowedHosts[] = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($frontendHost));
+        }
+
+        foreach ((array) config('app.platform_hosts', []) as $pHost) {
+            $norm = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost((string) $pHost));
+            if ($norm !== '') {
+                $allowedHosts[] = $norm;
+            }
+        }
+
+        if ($company) {
+            if ($company->subdomain) {
+                $allowedHosts[] = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost($company->subdomain));
+                if (! str_contains($company->subdomain, '.')) {
+                    $baseDomain = trim((string) config('app.tenant_base_domain', 'ariseup.in'));
+                    $allowedHosts[] = strtolower($company->subdomain).'.'.$baseDomain;
+                    $allowedHosts[] = strtolower($company->subdomain).'.local';
+                }
+            }
+            foreach ($company->domains()->pluck('domain') as $domainHost) {
+                $allowedHosts[] = CompanyResolver::stripLeadingWww((string) Domain::normalizeHost((string) $domainHost));
+            }
+        }
+
+        return in_array($cleanHost, array_filter(array_unique($allowedHosts)), true);
+    }
+
+    private function redirectToValidatedTarget(string $url)
+    {
+        if (str_starts_with($url, '/')) {
+            return redirect($url);
+        }
+
+        return redirect()->away($url);
     }
 }

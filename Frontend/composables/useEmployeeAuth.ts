@@ -348,6 +348,36 @@ export const useEmployeeAuth = () => {
     return await fetchEmployee(true);
   };
 
+  const exchangeSocialCode = async (oauthCode: string) => {
+    loading.value = true;
+    authError.value = null;
+    try {
+      const response = await portalFetch<{
+        success: boolean;
+        message?: string;
+        data?: {
+          token: string;
+          persona?: string;
+          needs_resume_onboarding?: boolean;
+          provider?: string;
+        };
+      }>('/api/auth/social/exchange', {
+        method: 'POST',
+        body: { oauth_code: oauthCode },
+      });
+      if (response.data?.token) {
+        token.value = response.data.token;
+        await fetchEmployee(true);
+      }
+      return response;
+    } catch (error: any) {
+      authError.value = error?.data?.message || 'Unable to complete social sign-in.';
+      throw error;
+    } finally {
+      loading.value = false;
+    }
+  };
+
   const logout = async () => {
     try {
       if (token.value) {
@@ -378,6 +408,7 @@ export const useEmployeeAuth = () => {
     switchProfile,
     verifySocialLink,
     setSessionToken,
+    exchangeSocialCode,
     logout,
     clearSession,
   };

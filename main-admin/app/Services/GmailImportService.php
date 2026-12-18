@@ -52,7 +52,7 @@ class GmailImportService
 
     public function getOAuthUrl(Company $company, string $redirectUri, string $state): string
     {
-        $clientId = (string) config('services.google.client_id', env('GOOGLE_CLIENT_ID', ''));
+        $clientId = (string) config('services.google.client_id', '');
         if ($clientId === '') {
             throw new InvalidArgumentException('Google OAuth client_id is not configured in services.google.');
         }
@@ -369,8 +369,17 @@ class GmailImportService
                     continue;
                 }
 
-                $storagePath = "resumes/imports/{$company->id}/".Str::uuid().'_'.basename((string) ($item->resume_filename ?: 'resume.pdf'));
-                Storage::disk('public')->put($storagePath, $binary);
+                $rawFilename = basename((string) ($item->resume_filename ?: 'resume.pdf'));
+                $ext = strtolower(pathinfo($rawFilename, PATHINFO_EXTENSION));
+                if (! in_array($ext, ['pdf', 'doc', 'docx', 'txt'], true)) {
+                    $item->update(['status' => 'failed', 'error_message' => 'Unsupported or unsafe attachment file extension.']);
+
+                    continue;
+                }
+
+                $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $rawFilename) ?: 'resume.'.$ext;
+                $storagePath = "resumes/imports/{$company->id}/".Str::uuid().'_'.$safeName;
+                Storage::disk('local')->put($storagePath, $binary);
 
                 $parsed = $this->resumeParser->parseFromStorage($storagePath, (string) $item->resume_filename);
 

@@ -50,7 +50,7 @@
 
     <!-- Error State -->
     <div
-      v-else-if="error"
+      v-else-if="error || themeError"
       class="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100"
     >
       <div
@@ -69,7 +69,7 @@
           </svg>
         </div>
         <h2 class="text-2xl font-bold text-slate-900 mb-2">{{ portalErrorTitle }}</h2>
-        <p class="text-slate-600 mb-4">{{ error?.message || error }}</p>
+        <p class="text-slate-600 mb-4">{{ error?.message || error || themeError }}</p>
       </div>
     </div>
 
@@ -91,11 +91,14 @@ import { getFontStylesheetUrl } from '~/utils/themeTokens';
 const route = useRoute();
 const router = useRouter();
 const themeConfig = useState<any>('themeConfig');
+const themeError = useState<string | null>('themeError', () => null);
 const themeErrorCode = useState<string | null>('themeErrorCode', () => null);
 const { applyLivePreviewDraft, isPreviewMode } = useThemeConfig();
 
 const portalErrorTitle = computed(() => {
   switch (themeErrorCode.value) {
+    case 'PREVIEW_EXPIRED':
+      return 'Preview Session Expired';
     case 'PORTAL_PENDING':
       return 'Portal Pending Approval';
     case 'PORTAL_DOMAIN_PENDING':
@@ -162,13 +165,48 @@ useHead(() => {
   };
 });
 
-const isPreviewSessionActive = () =>
-  isPreviewMode.value || typeof route.query.preview_token === 'string';
+const getTrustedParentOrigins = (): Set<string> => {
+  const origins = new Set<string>();
+  if (typeof window === 'undefined') return origins;
+  if (window.location?.origin) {
+    origins.add(window.location.origin);
+  }
+  if (typeof document !== 'undefined' && document.referrer) {
+    try {
+      const refOrigin = new URL(document.referrer).origin;
+      if (refOrigin && refOrigin !== 'null') {
+        origins.add(refOrigin);
+      }
+    } catch {
+      // ignore invalid referrer
+    }
+  }
+  return origins;
+};
+
+const getPostMessageTargetOrigin = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  if (typeof document !== 'undefined' && document.referrer) {
+    try {
+      const refOrigin = new URL(document.referrer).origin;
+      if (refOrigin && refOrigin !== 'null') {
+        return refOrigin;
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return window.location?.origin || null;
+};
+
+const isPreviewSessionActive = () => Boolean(isPreviewMode.value);
 
 const postPreviewToParent = (payload: Record<string, any>) => {
   if (typeof window === 'undefined' || window.parent === window) return;
   if (!isPreviewSessionActive()) return;
-  window.parent.postMessage(payload, '*');
+  const targetOrigin = getPostMessageTargetOrigin();
+  if (!targetOrigin) return;
+  window.parent.postMessage(payload, targetOrigin);
 };
 
 const focusPreviewSection = (slug: string) => {
@@ -199,6 +237,8 @@ const focusPreviewSection = (slug: string) => {
 
 const handlePreviewMessage = async (event: MessageEvent) => {
   if (!isPreviewSessionActive()) return;
+  if (typeof window !== 'undefined' && event.source !== window.parent) return;
+  if (!getTrustedParentOrigins().has(event.origin)) return;
   const payload = event.data;
   if (!payload || typeof payload !== 'object') return;
 

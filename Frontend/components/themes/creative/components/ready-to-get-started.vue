@@ -1,7 +1,7 @@
 <template>
   <section
     v-if="isVisible"
-    class="bg-white text-white relative overflow-hidden"
+    class="bg-white text-slate-900 relative overflow-hidden"
     :class="[getSectionSpacingClass(spacing), sectionFrameClass]"
     :style="containerStyle"
   >
@@ -13,8 +13,16 @@
     />
     <div :class="[containerClass, 'relative z-10']">
       <div
-        class="bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 rounded-[2.5rem] p-8 md:p-12 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-        :class="[cardVariantOverrideClass, cardFrameClass]"
+        class="rounded-[2.5rem] p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+        :class="[
+          hasSurfaceOverride
+            ? cardIsDark
+              ? 'text-white'
+              : 'text-slate-900'
+            : 'bg-gradient-to-br from-primary-600 via-secondary-600 to-slate-900 text-white shadow-2xl',
+          cardVariantOverrideClass,
+          cardFrameClass,
+        ]"
         :style="cardSurfaceStyle"
       >
         <div
@@ -22,16 +30,28 @@
           :class="alignment === 'center' ? 'text-center lg:col-span-12' : 'text-left'"
         >
           <span
-            class="inline-block px-4 py-1 rounded-full bg-white/15 text-xs font-extrabold uppercase tracking-wider text-white"
+            class="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"
+            :class="
+              cardIsDark
+                ? 'bg-white/15 text-white'
+                : 'bg-primary-50 border border-primary-200 text-primary-700'
+            "
           >
             Join the Studio Network
           </span>
-          <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight" :style="headingStyle">
+          <h2
+            class="text-3xl md:text-5xl font-extrabold tracking-tight"
+            :class="cardIsDark ? 'text-white' : 'text-slate-950'"
+            :style="headingStyle"
+          >
             {{ headingText }}
           </h2>
           <p
-            class="text-base md:text-lg text-white/85 leading-relaxed max-w-xl"
-            :class="alignment === 'center' ? 'mx-auto' : ''"
+            class="text-base md:text-lg leading-relaxed max-w-xl"
+            :class="[
+              cardIsDark ? 'text-white/85' : 'text-slate-600',
+              alignment === 'center' ? 'mx-auto' : '',
+            ]"
             :style="subheadingStyle"
           >
             {{ subheadingText }}
@@ -92,6 +112,10 @@ const {
   spacing,
   sectionImageUrl,
   sectionImageSize,
+  cardLayout,
+  cardBgColor,
+  cardBgIsDark,
+  customBgIsDark,
   cardSurfaceStyle,
   cardFrameClass,
   cardVariantOverrideClass,
@@ -101,6 +125,22 @@ const {
     'Showcase your craft, follow interviews cleanly, and connect with hiring managers.',
   button_text: 'Get Started Free',
   secondary_button_text: 'Explore Roles',
+});
+
+const hasSurfaceOverride = computed(
+  () =>
+    cardLayout.value === 'open' ||
+    Boolean(cardBgColor.value) ||
+    Boolean(cardVariantOverrideClass.value),
+);
+const cardIsDark = computed(() => {
+  if (cardLayout.value === 'open') return customBgIsDark.value;
+  if (!hasSurfaceOverride.value) return true;
+  if (cardBgIsDark.value !== null) return cardBgIsDark.value;
+  return (
+    cardVariantOverrideClass.value.includes('bg-slate-9') ||
+    cardVariantOverrideClass.value.includes('bg-zinc-9')
+  );
 });
 
 const { activeSession } = usePortalNavigation();

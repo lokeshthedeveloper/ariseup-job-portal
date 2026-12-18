@@ -380,9 +380,10 @@ class ResumeImportExportService
                 if ($resumeContent !== null || $item->resume_storage_path) {
                     $path = $item->resume_storage_path;
                     if (! $path && $resumeContent !== null) {
-                        $filename = basename($item->resume_filename ?: 'resume.txt');
-                        $path = "resumes/imports/{$company->id}/".Str::uuid().'_'.$filename;
-                        Storage::disk('public')->put($path, $resumeContent);
+                        $rawFilename = basename($item->resume_filename ?: 'resume.txt');
+                        $safeFilename = preg_replace('/[^A-Za-z0-9._-]/', '_', $rawFilename) ?: 'resume.txt';
+                        $path = "resumes/imports/{$company->id}/".Str::uuid().'_'.$safeFilename;
+                        Storage::disk('local')->put($path, $resumeContent);
                     }
                     if ($path) {
                         $ext = strtolower(pathinfo((string) ($item->resume_filename ?: $path), PATHINFO_EXTENSION)) ?: 'pdf';

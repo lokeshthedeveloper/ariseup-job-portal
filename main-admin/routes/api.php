@@ -33,6 +33,7 @@ Route::prefix('auth')->name('api.auth.')->group(function () {
     Route::get('/providers', [SocialAuthController::class, 'providers'])->name('providers');
     Route::get('/{provider}/redirect', [SocialAuthController::class, 'redirect'])->name('social.redirect');
     Route::get('/{provider}/callback', [SocialAuthController::class, 'callback'])->name('social.callback');
+    Route::post('/social/exchange', [SocialAuthController::class, 'exchange'])->name('social.exchange');
     Route::post('/social/verify-link', [SocialAuthController::class, 'verifyLink'])->name('social.verify-link');
 });
 
@@ -93,6 +94,7 @@ Route::prefix('portal')->middleware('resolve_tenant:required')->group(function (
     Route::get('/jobs/{slug}', [JobController::class, 'show']);
     Route::get('/companies', [JobController::class, 'companies']);
     Route::get('/profiles/{slug}', [PublicProfileController::class, 'show']);
+    Route::get('/profiles/{slug}/resume', [PublicProfileController::class, 'downloadResume']);
 
     Route::prefix('services')->group(function () {
         Route::get('/overview', [HyperlocalController::class, 'overview']);

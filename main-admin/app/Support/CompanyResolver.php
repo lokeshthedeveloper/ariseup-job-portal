@@ -39,8 +39,12 @@ class CompanyResolver
 
         $configuredSecret = (string) config('app.internal_proxy_secret', '');
         $providedSecret = (string) $request->header('X-Internal-Proxy-Secret', '');
-        if ($configuredSecret !== '' && $providedSecret !== '' && hash_equals($configuredSecret, $providedSecret)) {
-            return true;
+        if ($configuredSecret !== '') {
+            return $providedSecret !== '' && hash_equals($configuredSecret, $providedSecret);
+        }
+
+        if (! app()->environment(['local', 'development'])) {
+            return false;
         }
 
         if (! $requestHost) {

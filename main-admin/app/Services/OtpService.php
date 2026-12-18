@@ -6,6 +6,7 @@ use App\Models\Otp;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Twilio\Rest\Client;
 
 class OtpService
 {
@@ -131,16 +132,26 @@ class OtpService
     protected function sendPhoneOtp(string $phone, string $otpCode): void
     {
         try {
-            // TODO: Integrate with SMS provider (Twilio, etc.)
-            // For now, just log the OTP
-            Log::info("SMS OTP for {$phone}: {$otpCode}");
+            $twilioSid = (string) config('services.twilio.sid', '');
+            $twilioToken = (string) config('services.twilio.token', '');
+            $twilioFrom = (string) config('services.twilio.from', '');
 
-            // Example Twilio integration (commented out):
-            // $twilio = new \Twilio\Rest\Client(config('services.twilio.sid'), config('services.twilio.token'));
-            // $twilio->messages->create($phone, [
-            //     'from' => config('services.twilio.from'),
-            //     'body' => "Your OTP code is: {$otpCode}. Valid for 10 minutes."
-            // ]);
+            if ($twilioSid !== '' && $twilioToken !== '' && $twilioFrom !== '' && class_exists('\Twilio\Rest\Client')) {
+                $twilio = new Client($twilioSid, $twilioToken);
+                $twilio->messages->create($phone, [
+                    'from' => $twilioFrom,
+                    'body' => "Your OTP code is: {$otpCode}. Valid for 10 minutes.",
+                ]);
+
+                return;
+            }
+
+            if (app()->environment(['local', 'testing'])) {
+                Log::info("DEV SMS OTP for {$phone}: {$otpCode}");
+            } else {
+                $masked = strlen($phone) > 4 ? str_repeat('*', strlen($phone) - 4).substr($phone, -4) : '****';
+                Log::warning("SMS provider is not configured; OTP could not be dispatched to {$masked}");
+            }
         } catch (\Exception $e) {
             Log::error('Failed to send phone OTP: '.$e->getMessage());
         }

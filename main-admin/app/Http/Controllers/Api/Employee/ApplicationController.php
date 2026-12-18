@@ -273,13 +273,23 @@ class ApplicationController extends Controller
             ->with(['jobApplication.jobPosting', 'jobApplication.employee'])
             ->findOrFail($id);
 
-        $bytes = ($offer->pdf_path && Storage::disk('public')->exists($offer->pdf_path))
-            ? (string) Storage::disk('public')->get($offer->pdf_path)
-            : $this->exportService->buildOfferPdf($offer, $offer->jobApplication);
+        $bytes = null;
+        if ($offer->pdf_path) {
+            if (Storage::disk('local')->exists($offer->pdf_path)) {
+                $bytes = (string) Storage::disk('local')->get($offer->pdf_path);
+            } elseif (Storage::disk('public')->exists($offer->pdf_path)) {
+                $bytes = (string) Storage::disk('public')->get($offer->pdf_path);
+            }
+        }
+        if ($bytes === null) {
+            $bytes = $this->exportService->buildOfferPdf($offer, $offer->jobApplication);
+        }
 
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="offer-letter-'.$offer->id.'.pdf"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

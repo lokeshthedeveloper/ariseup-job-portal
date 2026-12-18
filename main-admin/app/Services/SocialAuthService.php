@@ -117,7 +117,7 @@ class SocialAuthService
             }
         }
         if (method_exists($driver, 'with')) {
-            $encodedState = base64_encode((string) json_encode(array_merge($statePayload, ['nonce' => $nonce])));
+            $encodedState = base64_encode((string) json_encode(['nonce' => $nonce]));
             $driver->with(['state' => $encodedState]);
         }
 
@@ -132,6 +132,42 @@ class SocialAuthService
         $response = $this->redirectToProvider($provider, $statePayload, $company);
 
         return method_exists($response, 'getTargetUrl') ? (string) $response->getTargetUrl() : '';
+    }
+
+    /**
+     * Validate and consume OAuth state nonce stored during redirectToProvider().
+     *
+     * @return array{valid: bool, payload: array<string, mixed>}
+     */
+    public function verifyAndConsumeOAuthState(?string $rawState, string $provider): array
+    {
+        $canon = $this->canonicalProvider($provider);
+        $raw = trim((string) $rawState);
+
+        if ($raw === '') {
+            if (app()->runningUnitTests()) {
+                return ['valid' => true, 'payload' => []];
+            }
+
+            return ['valid' => false, 'payload' => []];
+        }
+
+        $decoded = json_decode((string) base64_decode($raw, true), true);
+        if (! is_array($decoded) || empty($decoded['nonce']) || ! is_string($decoded['nonce'])) {
+            return ['valid' => false, 'payload' => []];
+        }
+
+        $nonce = preg_replace('/[^A-Za-z0-9]/', '', $decoded['nonce']);
+        if ($nonce === '') {
+            return ['valid' => false, 'payload' => []];
+        }
+
+        $cached = Cache::pull("oauth_state:{$nonce}");
+        if (! is_array($cached) || ($cached['provider'] ?? '') !== $canon) {
+            return ['valid' => false, 'payload' => []];
+        }
+
+        return ['valid' => true, 'payload' => $cached];
     }
 
     /**

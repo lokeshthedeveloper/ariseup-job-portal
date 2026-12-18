@@ -10,6 +10,7 @@ use App\Models\Domain;
 use App\Models\Education;
 use App\Models\Employee;
 use App\Models\EmployeeEducation;
+use App\Models\EmployeeProfile;
 use App\Models\EmployeeSkill;
 use App\Models\Employer;
 use App\Models\MergeEducationHistory;
@@ -22,6 +23,7 @@ use App\Models\SkillCategory;
 use App\Models\SocialAccount;
 use App\Services\DataNormalizationService;
 use App\Services\FeatureAuthorizationService;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
@@ -805,6 +807,165 @@ class GlobalCandidateResumeSharingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.company_allows_sharing_options', true)
             ->assertJsonPath('data.privacy_mode', 'selected_companies');
+    }
+
+    public function test_social_login_uses_single_use_exchange_code_rejects_open_redirects_and_public_profile_resume_streams_cleanly(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $this->seed(RbacSeeder::class);
+
+        [$tenantA] = $this->createTenant('Exchange Portal', 'social-ex.test');
+
+        $googleUserA = new SocialiteUser;
+        $googleUserA->map([
+            'id' => 'g-uid-ex-1',
+            'name' => 'Asha Verma',
+            'email' => 'asha-ex@social-ex.test',
+        ]);
+        $googleUserA->token = 'g-token-1';
+
+        $googleUserB = new SocialiteUser;
+        $googleUserB->map([
+            'id' => 'g-uid-ex-2',
+            'name' => 'Rohan Seth',
+            'email' => 'rohan-ex@social-ex.test',
+        ]);
+        $googleUserB->token = 'g-token-2';
+
+        $driverFake = new class([$googleUserA, $googleUserB])
+        {
+            public array $capturedStates = [];
+
+            private int $userIndex = 0;
+
+            public function __construct(private array $users) {}
+
+            public function redirectUrl(string $url): static
+            {
+                return $this;
+            }
+
+            public function with(array $params): static
+            {
+                $this->capturedStates[] = (string) ($params['state'] ?? '');
+
+                return $this;
+            }
+
+            public function redirect()
+            {
+                $latest = end($this->capturedStates) ?: '';
+
+                return redirect('https://accounts.google.com/o/oauth2/auth?state='.urlencode($latest));
+            }
+
+            public function user(): SocialiteUser
+            {
+                return $this->users[$this->userIndex++];
+            }
+        };
+
+        Socialite::shouldReceive('driver')->with('google')->times(4)->andReturn($driverFake);
+
+        // 1. Disallowed external redirect_to is stripped -> callback returns JSON instead of redirecting off-site
+        $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->getJson('/api/auth/google/redirect?persona=employee&mode=url&redirect_to=https://evil.example/phish')
+            ->assertOk();
+
+        $stateA = (string) ($driverFake->capturedStates[0] ?? '');
+        $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->getJson('/api/auth/google/callback?persona=employee&state='.urlencode($stateA))
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        // Reusing a consumed or forged OAuth state nonce is rejected
+        $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->getJson('/api/auth/google/callback?persona=employee&state='.urlencode($stateA))
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'INVALID_OAUTH_STATE');
+
+        // 2. Valid relative redirect_to emits single-use oauth_code (never oauth_token) -> exchangeable once
+        $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->getJson('/api/auth/google/redirect?persona=employee&mode=url&redirect_to=/employee/oauth-callback')
+            ->assertOk();
+
+        $stateB = (string) ($driverFake->capturedStates[1] ?? '');
+        $callbackRes = $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->get('/api/auth/google/callback?persona=employee&state='.urlencode($stateB));
+
+        $callbackRes->assertRedirect();
+        $location = (string) $callbackRes->headers->get('Location');
+        $this->assertSame('/employee/oauth-callback', parse_url($location, PHP_URL_PATH));
+        $this->assertStringContainsString('oauth_code=', $location);
+        $this->assertStringNotContainsString('oauth_token=', $location);
+
+        $query = [];
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        $oauthCode = (string) ($query['oauth_code'] ?? '');
+        $this->assertNotSame('', $oauthCode);
+
+        $exchangeRes = $this->postJson('/api/auth/social/exchange', ['oauth_code' => $oauthCode])
+            ->assertOk()
+            ->assertJsonPath('data.persona', 'employee');
+        $this->assertNotEmpty($exchangeRes->json('data.token'));
+
+        // Replaying the same exchange code fails cleanly
+        $this->postJson('/api/auth/social/exchange', ['oauth_code' => $oauthCode])
+            ->assertStatus(422)
+            ->assertJsonPath('error_code', 'OAUTH_CODE_EXPIRED');
+
+        // 3. Public profile resume streams cleanly from private local disk and blocks when visibility turns private
+        $emp = Employee::query()->create([
+            'company_id' => $tenantA->id,
+            'fullname' => 'Priya Nair',
+            'email' => 'priya@social-ex.test',
+            'password' => Hash::make('Secret@123'),
+            'mobile_number' => '+919855556666',
+            'is_active' => true,
+        ]);
+
+        $resumePath = 'resumes/priya-nair-cv.pdf';
+        Storage::disk('local')->put($resumePath, '%PDF-1.4 Priya Nair Test Resume');
+
+        $profile = EmployeeProfile::query()->create([
+            'employee_id' => $emp->id,
+            'company_id' => $tenantA->id,
+            'headline' => 'Staff Engineer',
+            'public_slug' => 'priya-nair',
+            'is_public_profile' => true,
+            'profile_visibility' => 'public',
+            'public_privacy_settings' => ['show_resume_download' => true],
+            'resume_file_name' => 'priya-nair-cv.pdf',
+            'resume_file_path' => $resumePath,
+        ]);
+
+        CompanyEmployee::query()->create([
+            'company_id' => $tenantA->id,
+            'employee_id' => $emp->id,
+            'employee_profile_id' => $profile->id,
+            'employee_code' => 'EMP-PRIYA-01',
+            'public_slug' => 'priya-nair',
+            'profile_visibility' => 'public',
+            'status' => CompanyEmployee::STATUS_ACTIVE,
+            'approval_status' => CompanyEmployee::APPROVAL_APPROVED,
+        ]);
+
+        $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->getJson('/api/portal/profiles/priya-nair')
+            ->assertOk()
+            ->assertJsonPath('data.resume_download_url', '/api/portal/profiles/priya-nair/resume');
+
+        $dlRes = $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->get('/api/portal/profiles/priya-nair/resume');
+        $dlRes->assertOk();
+        $dlRes->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('private', (string) $dlRes->headers->get('Cache-Control'));
+
+        $profile->update(['profile_visibility' => 'private']);
+        $this->withHeaders(['X-Portal-Hostname' => 'social-ex.test'])
+            ->getJson('/api/portal/profiles/priya-nair/resume')
+            ->assertStatus(403);
     }
 
     private function asTenantHeaders(array $headers): static

@@ -23,8 +23,8 @@
       </div>
       <button
         type="button"
-        @click="reset"
         class="text-emerald-700 hover:text-emerald-900 font-semibold text-xs"
+        @click="reset"
       >
         Dismiss
       </button>
@@ -63,14 +63,14 @@
       </div>
       <button
         type="button"
-        @click="reset"
         class="text-red-700 hover:text-red-900 font-semibold text-xs"
+        @click="reset"
       >
         Dismiss
       </button>
     </div>
 
-    <form @submit.prevent="submitForm" class="space-y-6">
+    <form class="space-y-6" @submit.prevent="submitForm">
       <!-- Role Metadata -->
       <div
         v-if="!hideRoleMetadata"
@@ -188,8 +188,8 @@
         >
           <button
             type="button"
-            @click="toggleGroup(group.name)"
             class="w-full px-5 py-3.5 bg-slate-50 hover:bg-slate-100 border-b border-slate-200 flex items-center justify-between text-left transition-all duration-200"
+            @click="toggleGroup(group.name)"
           >
             <div class="flex items-center gap-3">
               <span class="text-sm font-bold text-slate-800">{{ group.name }}</span>
@@ -253,8 +253,8 @@
                       !readOnly && !isFeatureDisabled(feature.key) && feature.permissions.length > 0
                     "
                     type="button"
-                    @click="toggleFeatureRow(feature)"
                     class="px-2.5 py-1 rounded text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-slate-600 transition-all duration-200"
+                    @click="toggleFeatureRow(feature)"
                   >
                     {{ isFeatureAllSelected(feature) ? 'Unselect All' : 'Enable All' }}
                   </button>
@@ -276,8 +276,8 @@
                       :value="perm.id"
                       :checked="internalPermissionIds.includes(perm.id)"
                       :disabled="readOnly || isFeatureDisabled(feature.key)"
-                      @change="togglePermission(perm.id, feature.key)"
                       class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                      @change="togglePermission(perm.id, feature.key)"
                     />
                     <span>{{ perm.label }}</span>
                   </label>
@@ -347,7 +347,6 @@ import api from '../../utils/api';
 const props = defineProps({
   features: {
     type: Array,
-    required: true,
     default: () => [],
   },
   selectedPermissionIds: {

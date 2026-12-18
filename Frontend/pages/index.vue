@@ -46,12 +46,7 @@ import JobsListingSection from '~/components/website/JobsListingSection.vue';
 
 const { company, resolveThemeComponent, isComponentVisible } = useThemeConfig();
 
-const showHeroSection = computed(
-  () =>
-    isComponentVisible('hero-section', true) &&
-    isComponentVisible('hero', true) &&
-    isComponentVisible('slider', true),
-);
+const showHeroSection = computed(() => isComponentVisible('hero-section', true));
 
 const heroComponent = computed(() => resolveThemeComponent('hero-section'));
 const bannerComponent = computed(() => resolveThemeComponent('banner-with-search-job-form'));

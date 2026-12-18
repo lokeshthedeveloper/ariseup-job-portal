@@ -14,12 +14,14 @@ use App\Services\ThemeConfigBuilderService;
 use App\Support\CompanyResolver;
 use App\Support\MediaUrl;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CompanyThemeController extends Controller
 {
@@ -230,6 +232,7 @@ class CompanyThemeController extends Controller
 
             $hasComponents = $request->exists('components');
             $hasSettings = $request->exists('component_settings');
+            $replacedSectionPaths = [];
 
             if ($hasComponents || $hasSettings) {
                 $componentsInput = is_array($validated['components'] ?? null) ? $validated['components'] : [];
@@ -280,7 +283,15 @@ class CompanyThemeController extends Controller
 
                         $rawSettings = $settingsInput[$componentId] ?? $settingsInput[(string) $cid] ?? null;
                         if ($rawSettings !== null && is_array($rawSettings)) {
-                            $settingsJson = json_encode($this->sanitizeComponentSettings($rawSettings));
+                            $cleanSettings = $this->sanitizeComponentSettings($rawSettings);
+                            $settingsJson = json_encode($cleanSettings);
+
+                            $oldDecoded = $existingRow?->settings ? json_decode((string) $existingRow->settings, true) : null;
+                            $oldImg = is_array($oldDecoded) ? (string) ($oldDecoded['section_image'] ?? '') : '';
+                            $newImg = (string) ($cleanSettings['section_image'] ?? '');
+                            if ($oldImg !== '' && $oldImg !== $newImg) {
+                                $replacedSectionPaths[] = $oldImg;
+                            }
                         } else {
                             $settingsJson = $existingRow?->settings ?? null;
                         }
@@ -300,6 +311,7 @@ class CompanyThemeController extends Controller
             }
 
             DB::commit();
+            $this->deleteUnreferencedSectionImages($company, $replacedSectionPaths);
             $this->clearThemeCache($company);
 
             if ($request->wantsJson()) {
@@ -326,11 +338,23 @@ class CompanyThemeController extends Controller
         }
     }
 
-    public function createPreviewToken(Request $request, ThemeConfigBuilderService $configBuilder)
+    public function createPreviewToken(Request $request, ThemeConfigBuilderService $configBuilder, FeatureAuthorizationService $authService)
     {
         $company = CompanyPortalContext::company();
         if (! $company) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $actor = CompanyPortalContext::user();
+        if (
+            $request->has('registration_form_config')
+            && $actor instanceof CompanyUser
+            && ! $authService->actorCan($actor, 'theme_branding.manage_forms', $company->id)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You do not have permission to preview registration form customizations.',
+            ], 403);
         }
 
         $validated = $this->validateThemeRequest($request);
@@ -371,6 +395,7 @@ class CompanyThemeController extends Controller
         $request->validate([
             'favicon' => 'required|image|mimes:png,ico,jpg,jpeg,svg|max:1024',
         ]);
+        $this->assertSafeUploadedAsset($request->file('favicon'), 'favicon');
 
         $setting = TenantSetting::firstOrCreate(['company_id' => $company->id]);
 
@@ -422,6 +447,7 @@ class CompanyThemeController extends Controller
         $request->validate([
             'logo' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ]);
+        $this->assertSafeUploadedAsset($request->file('logo'), 'logo');
 
         if ($company->logo && ! str_starts_with($company->logo, 'uploads/') && ! str_starts_with($company->logo, 'http')) {
             Storage::disk('public')->delete($company->logo);
@@ -523,11 +549,17 @@ class CompanyThemeController extends Controller
             'old_path' => ['nullable', 'string', 'max:500'],
         ]);
 
+        // Only delete an immediately replaced temporary upload if it is NOT referenced by a saved DB section row
+        // (saved images stay intact until update() persists so "Revert Changes" never creates 404s).
         $sectionPrefix = 'tenants/'.$company->id.'/sections/';
         $oldPath = (string) $request->input('old_path', '');
         if ($oldPath !== '') {
             $normalizedOld = ltrim(preg_replace('/^\/?storage\//', '', trim($oldPath)) ?? '', '/');
-            if (str_starts_with($normalizedOld, $sectionPrefix) && ! str_contains($normalizedOld, '..')) {
+            if (
+                str_starts_with($normalizedOld, $sectionPrefix)
+                && ! str_contains($normalizedOld, '..')
+                && ! $this->isSectionImageSavedInDb($company->id, $normalizedOld)
+            ) {
                 Storage::disk('public')->delete($normalizedOld);
             }
         }
@@ -564,7 +596,7 @@ class CompanyThemeController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Section image removed.',
+            'message' => 'Section image removed from draft.',
         ]);
     }
 
@@ -583,12 +615,29 @@ class CompanyThemeController extends Controller
             'component_settings.*' => 'nullable|array',
             'logo_size' => 'nullable|in:small,medium,large',
             'home_banner_pattern' => 'nullable|in:auto,mesh-glow,silk-sweep,layered-ocean,dual-crest,auroral-ribbons,fluid-blobs,pearl-crest,duotone-rings,solid-minimal,floating-bubbles,hover-spotlight,parallax-waves,orbital-bokeh,prism-beams,nordic-chevrons,spiral-vortex,thin-flow,spider-web,leaf-waves,tidal-lines,prisma-fold,geometric-grid,diagonal-stripes,dot-matrix,topographic-waves',
-            'font_family' => 'nullable|string|max:80',
+            'font_family' => ['nullable', 'string', 'max:80', 'regex:/^[a-zA-Z0-9\s\-]+$/'],
             'layout_structure' => 'nullable|in:default,corporate,modern,startup,full,fluid,wide,boxed,standard,contained,narrow,compact',
             'header_config' => 'nullable|array',
+            'header_config.show_employer_menu' => 'nullable|boolean',
+            'header_config.show_referral_menu' => 'nullable|boolean',
+            'header_config.sticky_header' => 'nullable|boolean',
+            'header_config.nav_items' => 'nullable|array',
+            'header_config.nav_items.*.label' => 'required_with:header_config.nav_items|string|max:120',
+            'header_config.nav_items.*.url' => 'required_with:header_config.nav_items|string|max:255',
+            'header_config.nav_items.*.visible' => 'nullable|boolean',
             'footer_config' => 'nullable|array',
+            'footer_config.tagline' => 'nullable|string|max:300',
+            'footer_config.copyright_text' => 'nullable|string|max:300',
             'registration_form_config' => 'nullable|array',
+            'registration_form_config.show_profile_label' => 'nullable|boolean',
+            'registration_form_config.show_social_login' => 'nullable|boolean',
+            'registration_form_config.consent_note' => 'nullable|string|max:1000',
+            'registration_form_config.employee_fields' => 'nullable|array',
+            'registration_form_config.employee_fields.*' => 'string|max:80',
+            'registration_form_config.employer_fields' => 'nullable|array',
+            'registration_form_config.employer_fields.*' => 'string|max:80',
             'theme_page_mappings' => 'nullable|array',
+            'theme_page_mappings.*' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9_.-]+$/i'],
         ]);
     }
 
@@ -734,6 +783,57 @@ class CompanyThemeController extends Controller
             'show_shortcuts',
         ];
 
+        $colorKeys = [
+            'bg_color',
+            'text_color',
+            'heading_color',
+            'subheading_color',
+            'button_bg_color',
+            'button_text_color',
+            'link_color',
+            'border_color',
+            'card_bg_color',
+            'card_border_color',
+        ];
+
+        $enumTokenKeys = [
+            'logo_alignment',
+            'header_height',
+            'nav_position',
+            'button_style',
+            'border_shadow',
+            'column_layout',
+            'orientation',
+            'active_link_style',
+            'hover_style',
+            'font_size',
+            'item_spacing',
+            'mobile_menu_style',
+            'text_alignment',
+            'content_width',
+            'media_position',
+            'section_height',
+            'search_position',
+            'input_style',
+            'search_layout',
+            'form_layout',
+            'card_style',
+            'sidebar_position',
+            'stats_layout',
+            'nav_style',
+            'columns',
+            'icon_layout',
+            'layout_mode',
+            'author_layout',
+            'alignment',
+            'spacing',
+            'filter_position',
+            'position',
+            'sidebar_width',
+            'logo_size',
+            'banner_pattern',
+        ];
+
         $clean = [];
         foreach ($allowedKeys as $key) {
             if (! array_key_exists($key, $raw)) {
@@ -753,8 +853,11 @@ class CompanyThemeController extends Controller
                 $clean[$key] = filter_var($val, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $val;
             } elseif (is_string($val)) {
                 $trimmed = mb_substr(trim($val), 0, 500);
-                if (in_array($key, ['bg_color', 'border_color', 'card_bg_color', 'card_border_color'], true) && strtolower($trimmed) === 'transparent') {
-                    $clean[$key] = 'transparent';
+                if (in_array($key, $colorKeys, true)) {
+                    $clean[$key] = $this->sanitizeCssColor(
+                        $trimmed,
+                        in_array($key, ['bg_color', 'border_color', 'card_bg_color', 'card_border_color'], true)
+                    );
                 } elseif ($key === 'font_family') {
                     $safeFont = trim((string) preg_replace('/[^a-zA-Z0-9\s\-]/', '', $trimmed));
                     $clean[$key] = mb_substr($safeFont, 0, 100);
@@ -802,7 +905,7 @@ class CompanyThemeController extends Controller
                     if (
                         $trimmed === ''
                         || preg_match('/^(javascript|data|vbscript):/i', $trimmed)
-                        || preg_match('/[<>"\'`;{}]/', $trimmed)
+                        || preg_match('/[<>"\'`;{}\\\\(\)\r\n\t\x00-\x1F\x7F]/', $trimmed)
                     ) {
                         $clean[$key] = '';
                     } else {
@@ -816,8 +919,10 @@ class CompanyThemeController extends Controller
                     $clean[$key] = in_array(strtolower($trimmed), ['cover', 'contain'], true)
                         ? strtolower($trimmed)
                         : '';
+                } elseif (in_array($key, $enumTokenKeys, true)) {
+                    $clean[$key] = preg_match('/^[a-z0-9_-]{1,64}$/i', $trimmed) ? $trimmed : '';
                 } else {
-                    $clean[$key] = $trimmed;
+                    $clean[$key] = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $trimmed) ?? '';
                 }
             } elseif (
                 is_int($val)
@@ -831,6 +936,104 @@ class CompanyThemeController extends Controller
         }
 
         return $clean;
+    }
+
+    private function sanitizeCssColor(string $value, bool $allowTransparent = false): string
+    {
+        if ($value === '') {
+            return '';
+        }
+
+        $lower = strtolower($value);
+        if ($allowTransparent && $lower === 'transparent') {
+            return 'transparent';
+        }
+
+        if (preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value)) {
+            return $value;
+        }
+
+        if (preg_match('/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i', $value)) {
+            return $value;
+        }
+
+        if (
+            preg_match('/^(?:linear|radial)-gradient\(\s*[#a-z0-9\s,.%()-]+\)$/i', $value)
+            && ! preg_match('/(?:url|expression|javascript|vbscript|data)\s*\(/i', $value)
+        ) {
+            return $value;
+        }
+
+        return '';
+    }
+
+    private function assertSafeUploadedAsset(?UploadedFile $file, string $field): void
+    {
+        if (! $file) {
+            return;
+        }
+
+        $ext = strtolower((string) ($file->getClientOriginalExtension() ?: $file->extension()));
+        $mime = strtolower((string) $file->getMimeType());
+        if ($ext !== 'svg' && ! str_contains($mime, 'svg')) {
+            return;
+        }
+
+        $raw = (string) @file_get_contents($file->getRealPath() ?: '');
+        $trimmed = trim($raw);
+        if (
+            $trimmed === ''
+            || ! preg_match('/<svg\b/i', $trimmed)
+            || preg_match('/<\s*(?:script|foreignObject|iframe|object|embed|meta)\b/i', $trimmed)
+            || preg_match('/\bon[a-z]+\s*=/i', $trimmed)
+            || preg_match('/(?:javascript|vbscript|data\s*:\s*text\/html)/i', $trimmed)
+        ) {
+            throw ValidationException::withMessages([
+                $field => ['The uploaded SVG contains unsafe scripts or invalid markup.'],
+            ]);
+        }
+    }
+
+    private function isSectionImageSavedInDb(int $companyId, string $normalizedPath): bool
+    {
+        $rows = DB::table('company_selected_components')
+            ->where('company_id', $companyId)
+            ->pluck('settings');
+
+        foreach ($rows as $settingsJson) {
+            $decoded = $settingsJson ? json_decode((string) $settingsJson, true) : null;
+            $savedImg = is_array($decoded) ? (string) ($decoded['section_image'] ?? '') : '';
+            if ($savedImg === '') {
+                continue;
+            }
+            $savedNorm = ltrim(preg_replace('/^\/?storage\//', '', trim($savedImg)) ?? '', '/');
+            if ($savedNorm === $normalizedPath) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Delete section images removed/replaced during save once no saved component row references them.
+     *
+     * @param  array<int, string>  $candidateUrls
+     */
+    private function deleteUnreferencedSectionImages(Company $company, array $candidateUrls): void
+    {
+        $sectionPrefix = 'tenants/'.$company->id.'/sections/';
+        foreach (array_unique($candidateUrls) as $rawUrl) {
+            $normalized = ltrim(preg_replace('/^\/?storage\//', '', trim($rawUrl)) ?? '', '/');
+            if (
+                $normalized !== ''
+                && str_starts_with($normalized, $sectionPrefix)
+                && ! str_contains($normalized, '..')
+                && ! $this->isSectionImageSavedInDb($company->id, $normalized)
+            ) {
+                Storage::disk('public')->delete($normalized);
+            }
+        }
     }
 
     private function clearThemeCache(Company $company): void

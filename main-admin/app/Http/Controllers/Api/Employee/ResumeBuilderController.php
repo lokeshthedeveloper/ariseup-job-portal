@@ -232,7 +232,7 @@ class ResumeBuilderController extends Controller
         $bytes = $this->exportService->buildPdf($resume, $employee, $profile);
 
         $path = "exports/{$company->id}/resume-{$resume->id}-v{$resume->version_number}.pdf";
-        Storage::disk('public')->put($path, $bytes);
+        Storage::disk('local')->put($path, $bytes);
         $resume->update(['pdf_path' => $path]);
         $resume->increment('downloads_count');
 
@@ -259,7 +259,7 @@ class ResumeBuilderController extends Controller
         $bytes = $this->exportService->buildDocx($resume, $employee, $profile);
 
         $path = "exports/{$company->id}/resume-{$resume->id}-v{$resume->version_number}.docx";
-        Storage::disk('public')->put($path, $bytes);
+        Storage::disk('local')->put($path, $bytes);
         $resume->update(['docx_path' => $path]);
         $resume->increment('downloads_count');
 

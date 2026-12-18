@@ -17,8 +17,8 @@ class SecurityHeadersMiddleware
             $response->headers->set('Pragma', 'no-cache', true);
         }
 
-        // Only append security headers when not already injected by Nginx reverse proxy
-        if (! $request->server('HTTP_X_REAL_IP')) {
+        // Only append fallback security headers when request did not arrive via a trusted reverse proxy
+        if (! $request->isFromTrustedProxy()) {
             $response->headers->set('X-Content-Type-Options', 'nosniff', false);
             $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin', false);
             $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)', false);

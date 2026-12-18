@@ -9,9 +9,9 @@ const app = createApp({});
 
 app.use(VueQueryPlugin);
 
-app.component('theme-selection', ThemeSelection);
-app.component('website-builder', WebsiteBuilder);
-app.component('role-permission-matrix', RolePermissionMatrix);
+app.component('ThemeSelection', ThemeSelection);
+app.component('WebsiteBuilder', WebsiteBuilder);
+app.component('RolePermissionMatrix', RolePermissionMatrix);
 
 if (document.getElementById('app')) {
   app.mount('#app');

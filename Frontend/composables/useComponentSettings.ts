@@ -213,9 +213,6 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     }
     if (borderRadius.value) {
       style.borderRadius = borderRadius.value;
-      if (borderRadius.value !== '0px') {
-        style.overflow = 'hidden';
-      }
     }
     return style;
   });
@@ -378,11 +375,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
     if (!headerVis || nonEmpty(headerRaw?.bg_color).toLowerCase() !== 'transparent') {
       return false;
     }
-    return (
-      isComponentVisible('hero-section', true) &&
-      isComponentVisible('hero', true) &&
-      isComponentVisible('slider', true)
-    );
+    return isComponentVisible('hero-section', true);
   });
 
   const isDirectHeroOverlay = computed<boolean>(() => {
@@ -632,7 +625,7 @@ export function useComponentSettings(slug: string, defaults: ComponentDefaults =
       themeSlug: resolvedThemeSlug.value,
       primaryColor: primaryColor.value,
       secondaryColor: secondaryColor.value,
-      customBgColor: bgColor.value,
+      customBgColor: hasCustomBg.value ? bgColor.value : '',
     });
     return {
       ...base,

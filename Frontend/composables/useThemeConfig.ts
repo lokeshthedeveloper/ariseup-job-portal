@@ -128,6 +128,13 @@ export const useThemeConfig = () => {
           }
           return previewRes.data;
         }
+
+        isPreviewMode.value = false;
+        previewCompanyHost.value = null;
+        errorCode.value = 'PREVIEW_EXPIRED';
+        error.value =
+          previewRes.message || 'Theme preview session expired. Refresh from Company Dashboard.';
+        return null;
       }
 
       isPreviewMode.value = false;
@@ -170,8 +177,10 @@ export const useThemeConfig = () => {
       error.value = response.message || 'Failed to load theme configuration';
       return null;
     } catch (err: any) {
+      isPreviewMode.value = false;
+      previewCompanyHost.value = null;
       const errorMessage = err.data?.message || err.message || 'Error fetching theme configuration';
-      errorCode.value = err.data?.error_code || null;
+      errorCode.value = err.data?.error_code || (previewToken ? 'PREVIEW_EXPIRED' : null);
       error.value = errorMessage;
       throw new Error(errorMessage, { cause: err });
     } finally {

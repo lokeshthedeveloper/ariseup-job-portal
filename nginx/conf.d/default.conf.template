@@ -58,7 +58,7 @@ server {
     include /etc/nginx/conf.d/ssl-params.conf;
 
     set $effective_tenant_host $http_host;
-    set $effective_portal_hostname $sanitized_portal_header;
+    set $effective_portal_hostname $http_host;
     set $effective_internal_secret "";
 
     # Health & ACME must remain reachable before any HTTPS redirect
@@ -114,6 +114,14 @@ server {
         expires 30d;
         add_header Cache-Control "public, max-age=2592000" always;
         add_header X-Content-Type-Options "nosniff" always;
+
+        location ~* \.(?:svg|html?|xml)$ {
+            expires 30d;
+            add_header Cache-Control "public, max-age=2592000" always;
+            add_header X-Content-Type-Options "nosniff" always;
+            add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox" always;
+            try_files $uri =404;
+        }
 
         location ~* \.(?:php|phtml|phar|cgi|pl|py|sh)$ {
             deny all;

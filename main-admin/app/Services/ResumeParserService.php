@@ -9,9 +9,12 @@ class ResumeParserService
 {
     public function parseFromStorage(string $storagePath, string $originalName = ''): array
     {
-        $content = Storage::disk('public')->exists($storagePath)
-            ? (string) Storage::disk('public')->get($storagePath)
-            : '';
+        $content = '';
+        if (Storage::disk('local')->exists($storagePath)) {
+            $content = (string) Storage::disk('local')->get($storagePath);
+        } elseif (Storage::disk('public')->exists($storagePath)) {
+            $content = (string) Storage::disk('public')->get($storagePath);
+        }
 
         $ext = strtolower(pathinfo($originalName ?: $storagePath, PATHINFO_EXTENSION));
         $text = match ($ext) {

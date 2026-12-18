@@ -223,7 +223,7 @@ class AtsWorkflowService
 
         $pdfBytes = $this->exportService->buildOfferPdf($offer, $application);
         $pdfPath = "offers/{$application->company_id}/offer-{$offer->id}.pdf";
-        Storage::disk('public')->put($pdfPath, $pdfBytes);
+        Storage::disk('local')->put($pdfPath, $pdfBytes);
         $offer->update(['pdf_path' => $pdfPath]);
 
         if ($sendNow) {

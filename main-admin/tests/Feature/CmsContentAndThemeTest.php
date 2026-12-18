@@ -663,7 +663,7 @@ class CmsContentAndThemeTest extends TestCase
 
         // 5. Production environment ignores URL/request theme override completely
         $this->app->detectEnvironment(fn () => 'production');
-        $this->postJson('/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'classic'])
+        $this->postJson('http://url-theme.local/api/company/config', ['hostname' => 'url-theme.local', 'theme' => 'classic'])
             ->assertOk()
             ->assertJsonPath('data.theme.slug', 'default-theme')
             ->assertJsonPath('data.components.header.theme_slug', 'default-theme');
@@ -1054,5 +1054,110 @@ class CmsContentAndThemeTest extends TestCase
             ->deleteJson(route('company.theme.section-image.delete'), ['path' => $secondUrl])
             ->assertOk();
         Storage::disk('public')->assertMissing($secondPath);
+    }
+
+    public function test_theme_security_guards_svg_sanitization_and_cache_clear_authorization(): void
+    {
+        Storage::fake('public');
+        $this->seed(ComponentSeeder::class);
+
+        $heroComponent = Component::where('slug', 'hero-section')->firstOrFail();
+        $tenantA = $this->createVerifiedTenant('Guard Alpha', 'guard-alpha.local');
+
+        // 1. Malicious SVG with script/event handler is rejected by asset safety check
+        $badSvg = UploadedFile::fake()->createWithContent(
+            'bad-logo.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script></svg>'
+        );
+        $this->actingAs($tenantA, 'company')
+            ->postJson(route('company.theme.logo'), ['logo' => $badSvg])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('logo');
+
+        // 2. Upload initial section image, persist it, and verify unsafe CSS values are stripped
+        $firstRes = $this->actingAs($tenantA, 'company')
+            ->postJson(route('company.theme.section-image'), [
+                'image' => UploadedFile::fake()->image('hero-first.png', 160, 90),
+            ])
+            ->assertOk();
+        $firstUrl = (string) $firstRes->json('section_image_url');
+        $firstPath = (string) $firstRes->json('storage_path');
+
+        $this->actingAs($tenantA, 'company')
+            ->putJson(route('company.theme.update'), [
+                'component_settings' => [
+                    $heroComponent->id => [
+                        'bg_color' => 'red;background:url(javascript:alert(1))',
+                        'card_bg_color' => 'expression(alert(1))',
+                        'text_color' => '#1e293b',
+                        'border_color' => 'rgb(15, 23, 42)',
+                        'section_image' => $firstUrl,
+                    ],
+                ],
+            ])
+            ->assertOk();
+
+        $config = $this->postJson('/api/company/config', ['hostname' => 'guard-alpha.local'])->assertOk();
+        $config->assertJsonPath('data.components.hero-section.settings.bg_color', '');
+        $config->assertJsonPath('data.components.hero-section.settings.card_bg_color', '');
+        $config->assertJsonPath('data.components.hero-section.settings.text_color', '#1e293b');
+        $config->assertJsonPath('data.components.hero-section.settings.border_color', 'rgb(15, 23, 42)');
+        $config->assertJsonPath('data.components.hero-section.settings.section_image', $firstUrl);
+
+        // 3. Replacing a DB-saved section image keeps the saved image until update() commits
+        $secondRes = $this->actingAs($tenantA, 'company')
+            ->postJson(route('company.theme.section-image'), [
+                'image' => UploadedFile::fake()->image('hero-second.png', 160, 90),
+                'old_path' => $firstUrl,
+            ])
+            ->assertOk();
+        $secondUrl = (string) $secondRes->json('section_image_url');
+        $secondPath = (string) $secondRes->json('storage_path');
+
+        Storage::disk('public')->assertExists($firstPath);
+        Storage::disk('public')->assertExists($secondPath);
+
+        $this->actingAs($tenantA, 'company')
+            ->putJson(route('company.theme.update'), [
+                'component_settings' => [
+                    $heroComponent->id => [
+                        'section_image' => $secondUrl,
+                    ],
+                ],
+            ])
+            ->assertOk();
+
+        Storage::disk('public')->assertMissing($firstPath);
+        Storage::disk('public')->assertExists($secondPath);
+
+        // 4. Cache invalidation endpoint enforces proxy secret or authenticated company session outside testing env
+        auth('company')->logout();
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+
+        config()->set('app.internal_proxy_secret', 'proxy-secret-xyz');
+        $originalEnv = app()->environment();
+        $this->app->detectEnvironment(fn () => 'production');
+        try {
+            $this->postJson('http://guard-alpha.local/api/company/config/clear-cache', ['hostname' => 'guard-alpha.local'])
+                ->assertStatus(403);
+
+            $this->withHeaders(['X-Internal-Proxy-Secret' => 'wrong-secret'])
+                ->postJson('http://guard-alpha.local/api/company/config/clear-cache', ['hostname' => 'guard-alpha.local'])
+                ->assertStatus(403);
+
+            $this->withHeaders([
+                'X-Internal-Proxy-Secret' => 'proxy-secret-xyz',
+                'X-Portal-Hostname' => 'guard-alpha.local',
+            ])
+                ->postJson('/api/company/config/clear-cache', ['hostname' => 'guard-alpha.local'])
+                ->assertOk();
+
+            $this->actingAs($tenantA, 'company')
+                ->postJson('http://guard-alpha.local/api/company/config/clear-cache', ['hostname' => 'guard-alpha.local'])
+                ->assertOk();
+        } finally {
+            $this->app->detectEnvironment(fn () => $originalEnv);
+        }
     }
 }

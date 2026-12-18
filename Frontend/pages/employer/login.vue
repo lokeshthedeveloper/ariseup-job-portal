@@ -113,7 +113,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import EmployerAuthShell from '~/components/website/EmployerAuthShell.vue';
-import { getSocialAuthUrl } from '~/utils/api';
+import { getSocialAuthUrl, portalFetch } from '~/utils/api';
 
 const { company, registrationFormConfig } = useThemeConfig();
 const { token, login, fetchEmployer, loading } = useEmployerAuth();
@@ -144,11 +144,26 @@ onMounted(async () => {
   if (typeof route.query.oauth_error === 'string') {
     errorMsg.value = route.query.oauth_error;
   }
-  if (typeof route.query.oauth_token === 'string' && route.query.oauth_token) {
-    token.value = route.query.oauth_token;
-    const loaded = await fetchEmployer(true);
-    if (loaded) {
-      await navigateTo('/employer/dashboard');
+  const oauthCode = typeof route.query.oauth_code === 'string' ? route.query.oauth_code : '';
+  if (oauthCode) {
+    try {
+      const res = await portalFetch<{
+        success: boolean;
+        message?: string;
+        data?: { token: string };
+      }>('/api/auth/social/exchange', {
+        method: 'POST',
+        body: { oauth_code: oauthCode },
+      });
+      if (res?.data?.token) {
+        token.value = res.data.token;
+        const loaded = await fetchEmployer(true);
+        if (loaded) {
+          await navigateTo('/employer/dashboard');
+        }
+      }
+    } catch (err: any) {
+      errorMsg.value = err?.data?.message || 'Social sign-in expired. Please try again.';
     }
   }
 });

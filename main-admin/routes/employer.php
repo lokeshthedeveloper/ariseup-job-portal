@@ -30,22 +30,6 @@ Route::prefix('employee')
     ->name('api.employee.')
     ->middleware('resolve_tenant:required')
     ->group(function () {
-        Route::get('/debug', function () {
-            return response()->json([
-                'success' => true,
-                'message' => 'Employee API routes are loaded.',
-                'routes' => [
-                    'send_otp' => '/api/employee/send-otp',
-                    'register' => '/api/employee/register',
-                    'login' => '/api/employee/login',
-                    'switch_profile' => '/api/employee/switch-profile',
-                    'me' => '/api/employee/me',
-                    'dashboard' => '/api/employee/dashboard',
-                    'logout' => '/api/employee/logout',
-                ],
-            ]);
-        })->name('debug');
-
         Route::post('/send-otp', [EmployeeAuthController::class, 'sendOtp'])->name('send-otp');
         Route::post('/register', [EmployeeAuthController::class, 'register'])->name('register');
         Route::post('/login', [EmployeeAuthController::class, 'login'])->name('login');
