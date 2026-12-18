@@ -1,113 +1,103 @@
 ---
 name: vue-component-standards
 description: >
-  Coding, styling, data-fetching, RBAC, and linting standards for Vue 3
-  components across both surfaces in demo-portal: (1) Frontend/ Nuxt 3 SSR +
-  TypeScript white-label portal, and (2) main-admin/resources/js/ Admin/Company
-  Vite Vue 3 widgets (such as ThemeSelection.vue and RolePermissionMatrix.vue).
+  Coding, typing, styling, multi-theme resolution, Website Builder widgets,
+  data-fetching, RBAC, security, and linting standards for Vue 3 components
+  across both surfaces in demo-portal: (1) Frontend/ Nuxt 3 SSR + TypeScript
+  white-label portal, and (2) main-admin/resources/js/ Admin/Company Vite
+  Vue 3 widgets (ThemeSelection.vue, WebsiteBuilder.vue,
+  ComponentStyleControls.vue, RolePermissionMatrix.vue).
 ---
 
 # Demo Portal — Vue 3 & Nuxt 3 Component Standards
 
-`demo-portal` has two Vue 3 surfaces. Apply the shared rules across both and follow the transport/typing conventions specific to each surface.
+`demo-portal` maintains two distinct Vue 3 surfaces. Apply universal security and formatting rules across both, and strictly follow the surface-specific transport, builder, theme-resolution, and SSR conventions below.
 
 ---
 
 ## 1. Universal Rules (Both `Frontend/` & `main-admin/resources/js/`)
 
-1. **Component Structure:** Always place `<template>` first, `<script setup>` (or `<script setup lang="ts">` in Nuxt) at the bottom.
-2. **Styling:** Never use `<style>` or `<style scoped>` blocks. Style exclusively with Tailwind CSS utility classes.
-3. **Design System (Modern Classic):**
-   - Standard Tailwind palette (`slate`, `indigo`, `emerald`, `amber`, `red`) or CSS theme palette variables in Nuxt themes—avoid heavy gradients or glassmorphism unless matching an existing creative theme.
-   - Crisp surfaces (`rounded-md`, `rounded-lg`, or `rounded-xl`, subtle borders `border-slate-200`, `shadow-sm`).
-   - Accessible focus rings (`focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2`), clean transitions (`transition-all duration-200`), lightweight inline SVGs.
-4. **Forms & Reactive State:**
-   - Bind submissions via `@submit.prevent="handler"` on `<form>`.
-   - Shadow mutable copies of props using an `internal*` prefix (`internalName`, `internalSelectedIds`) and sync safely via `onMounted` / `watch`.
-   - Always render explicit loading (`disabled`, spinner), empty, error, and success states cleanly.
-5. **Security & Code Integrity:**
-   - Never use `v-html` on untrusted user input or inject inline scripts/evals (`Function`, `eval`).
-   - Follow ESLint + Prettier formatting (`npm run lint` and `npm run format:check` in both workspaces).
+1. **Component Ordering:** Place `<template>` first, `<script setup>` (or `<script setup lang="ts">` in Nuxt) second. Keep components focused; extract reusable panels cleanly instead of 1,500-line monoliths.
+2. **Styling:** **Never** add `<style>` or `<style scoped>` blocks. Use Tailwind CSS utility classes + CSS custom properties (`--color-primary-*`, `--portal-font-*`, `.section-width-*`, `.section-boxed-frame`).
+3. **Forms, Reactive State & Modals:**
+   - Bind forms with `@submit.prevent="handler"`.
+   - Prefix local mutable copies of props with `internal*` and snapshot cleanly (`takeSnapshot()` / `hasUnsavedChanges`) when supporting Revert/Discard flows.
+   - Always render explicit loading (`disabled`, spinner), empty, error, and success states.
+4. **Security & Code Hygiene (CRITICAL):**
+   - **Never** use `v-html`, `eval()`, `new Function()`, or unescaped CSS `url(...)` / `<style>` string interpolation from user/tenant settings.
+   - **Never** leave `overflow: hidden` on layout headers, navbars, or sticky ancestors (clips dropdowns and breaks `position: sticky`).
+   - Validate exact `event.origin` and `event.source` on every `window.addEventListener('message', ...)` listener and never pass `'*'` as `postMessage` `targetOrigin`.
+   - Keep both workspaces clean of unused imports/arguments/components and ESLint warnings.
 
 ---
 
 ## 2. Admin / Company Vite Widgets (`main-admin/resources/js/components/`)
 
-Reference implementations: `ThemeSelection.vue`, `RolePermissionMatrix.vue`.
+Reference modules: `company/theme/WebsiteBuilder.vue`, `company/theme/ThemeSelection.vue`, `company/theme/ComponentStyleControls.vue`, `company/theme/useThemeBuilderState.js`, `company/theme/themeSchemaConfig.js`, and `rbac/RolePermissionMatrix.vue`.
 
-- **Script & Props:** Use `<script setup>` with explicit `defineProps` (`type`, `default` / `required: true`) and `defineEmits`.
-- **HTTP Client:** Import the centralized Axios client from `../../utils/api` (`resources/js/utils/api.js`) which handles CSRF headers automatically.
-- **Mutations (`@tanstack/vue-query`):** Always wrap writes (`PUT`, `POST`, `DELETE`) in `useMutation` and drive UI alerts/disabled states from `isPending`, `isSuccess`, `isError`, `error`, and `reset()`:
-
-```javascript
-const { isPending, isError, isSuccess, error, mutate, reset } = useMutation({
-  mutationFn: async (payload) => {
-    const response = await api.put(props.submitUrl, payload);
-    return response.data;
-  },
-  onSuccess: () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => reset(), 5000);
-  },
-});
-```
-
-- **Dev / Build Workflow:** Use `npm run dev` (or `composer dev`) during active Laravel Blade/Vite work; run `npm run lint`, `npm run format:check`, and `npm run build` before finalizing.
+- **Script & State Architecture:**
+  - Use `<script setup>` with shared props/constants (`THEME_BUILDER_PROPS`) and shared state composables (`useThemeBuilderState`) when extending both `ThemeSelection.vue` (settings view) and `WebsiteBuilder.vue` (split-screen real-time builder).
+  - Register components in `main-admin/resources/js/app.js` using consistent PascalCase / component naming discipline, follow `vue/attributes-order`, and avoid `required: true` alongside `default` on optional props (`RolePermissionMatrix.vue`).
+- **HTTP Client & Mutations:**
+  - Always import the centralized CSRF-aware Axios instance from `../../../utils/api` (`resources/js/utils/api.js`).
+  - Wrap all `POST`, `PUT`, `DELETE` calls in TanStack Vue Query `useMutation` (`isPending`, `isSuccess`, `isError`, `error`, `reset()`). Never bypass `api` with raw `fetch`.
+- **Builder Schema & File Lifecycles:**
+  - Define component schemas, structural controls, inner card controls, typography/border fields, and page routes once in `themeSchemaConfig.js` — never hardcode duplicate option lists inside multiple Vue files.
+  - Only push preview drafts via structured config objects matching `ThemeConfigBuilderService` expectations (`DEMO_PORTAL_THEME_PREVIEW`), and avoid destructive disk deletion on upload/clear prior to `Save Changes` (`put /company/theme`) so `confirmRevert` never points to a deleted `404` URL.
+- **Dev / Build Workflow:** Use `npm run dev` (via `docker-compose.dev.yml` `laravel-vite` or local `composer dev`); verify `npm run lint`, `npm run format:check`, and `npm run build` before finishing.
 
 ---
 
 ## 3. White-Label Tenant Nuxt 3 Portal (`Frontend/`)
 
-Reference implementations: `Frontend/utils/api.ts`, `Frontend/composables/*`, `Frontend/stores/*`, `Frontend/components/portal/*`.
+Reference modules: `Frontend/utils/api.ts`, `Frontend/utils/themeTokens.ts`, `Frontend/utils/themePatterns.ts`, `Frontend/composables/*`, `Frontend/components/portal/*`, `Frontend/components/website/*`, `Frontend/layouts/theme.vue`, `Frontend/types/theme.ts`.
 
 ### Script, Typing & SSR Safety
-- Always use `<script setup lang="ts">`, typed `defineProps<Props>()` / `withDefaults()`, and TypeScript interfaces from `Frontend/types/`.
-- Keep code SSR-safe: use `useState` / Pinia stores for shared SSR state and guard `window`, `document`, or `localStorage` inside `import.meta.client` or `onMounted`.
 
-### Tenant-Aware API Calls (`portalFetch`)
-- **NEVER** call raw `fetch('http://localhost:8000/...')` or bypass hostname headers.
-- Always use `portalFetch` (`~/utils/api.ts`), which resolves SSR vs CSR `runtimeConfig.apiUrl` / `runtimeConfig.public.apiUrl`, injects `X-Portal-Hostname` (`getCurrentHostname()`), and attaches `Authorization: Bearer <token>`:
+- Always use `<script setup lang="ts">`, typed `defineProps<Props>()` / `withDefaults()`, and interfaces from `Frontend/types/`.
+- Keep composables & plugins SSR-safe: store shared state in `useState` / Pinia (`stores/theme.ts`, `stores/auth.ts`), guard `window`/`document`/`ResizeObserver`/`localStorage` with `import.meta.client` or `onMounted`, and clean up every listener/observer in `onBeforeUnmount`.
+- Avoid FOUC / hydration mismatch on page reload (`features.inlineStyles: true` in `nuxt.config.ts`).
 
-```typescript
-const data = await portalFetch<{ success: boolean; data: JobPosting[] }>('/api/portal/jobs', {
-  method: 'GET',
-  query: filters,
-  token: authStore.token,
-});
-```
+### Multi-Theme, Multi-Layout & Card Rendering Rules
 
-### RBAC, Feature Ceilings & Auth Guards
-- Check feature flags and permissions with `usePermissions()` (`hasFeature('module')`, `can('module.action')`) backed by `enabled_features[]` in `useThemeStore()` and `permissions[]` in `useAuthStore()`.
-- Protect authenticated and feature-gated pages with Nuxt route middleware (`Frontend/middleware/permission.ts` and persona auth middleware).
-- Remember: frontend guards improve UX; backend `CheckFeaturePermission` middleware & record ownership policies remain authoritative.
+- **Theme-Aware Shared Sections:** Use `useResolvedSectionTheme(slug, defaults)` (`composables/useResolvedSectionTheme.ts`) for shared public/portal sections (`website/*.vue`), and `useComponentSettings(slug, defaults)` for per-theme `themes/<slug>/components/*.vue`.
+- **Responsive Section Widths:** Always apply `sectionFrameClass` on the root `<section>` and `containerClass` on inner layout wrappers (`section-width-full|fluid|wide|boxed|standard|contained|narrow|compact`).
+- **Inner Card & Contrast Safety:**
+  - Use `cardSurfaceStyle`, `cardFrameClass`, `cardVariantOverrideClass`, and `getShowcaseCardClass()`.
+  - Always select dark vs light inner card text using `heroCardIsDark` (never infer card text color solely from `bannerAppearance.isDarkSurface`).
+  - Clear Tailwind `bg-gradient-to-*` (`background-image`) when a user switches `card_style` or chooses `card_layout === 'open'`, and hide inner `<PortalHeroPatternLayer>` in `open` mode.
+  - Strip `'transparent'` before passing `bgColor` into `buildHomeBannerAppearance()`.
+- **Separate Workspace Headers (`WorkspaceHeader.vue`):** Authenticated Employee (`/employee/*`) and Employer (`/employer/*`) routes switch from public `header`/`navigation`/`sidebar` chrome to top persona workspace headers (`EmployeePortalHeader.vue`, `EmployerPortalHeader.vue`) driven by `useWorkspaceNavigation.ts` while inheriting the dashboard theme profile (`employee-dashboard` / `employer-dashboard`).
 
-### Implementation-Plan Domain UI Requirements
-1. **Multi-Company & Multi-Profile Candidate Auth (`employee/login.vue`, `employee/register.vue`, `employee/dashboard.vue`):**
-   - Handle `409 ACCOUNT_EXISTS_VERIFY_OWNERSHIP` by prompting for existing password or Email/Mobile OTP before linking `company_employee`.
-   - Never display other companies' names on existing-account prompts.
-   - Surface `pending | approved | rejected | suspended` membership states clearly; when `allow_multiple_profiles_per_contact` is enabled, render the Profile Selector + Switcher and `+ Create New Profile`.
-2. **Talent Search, Privacy & Single-Charge Resume Unlocks (`employer/talent-search.vue`, `employer/candidates.vue`):**
-   - Clearly separate **Internal Search** (current tenant pool) vs **Talent Network Search** (cross-company badge, source company shown only when permitted by privacy rules).
-   - Display masked contact details before unlock and reveal unlocked contact fields cleanly without charging twice; show wallet credit costs and remaining company/allocated recruiter balances clearly.
-3. **Unified Jobs & 6 Engagement Models (`employer/jobs/*`, `jobs/[slug].vue`):**
-   - Support Self-Managed, Company-Assisted, Fixed Interview Package, Fixed Hiring Package, Success-Fee Recruitment, and Referral Campaign options cleanly alongside full job fields and screening questions.
-4. **Referral Partner Portal (`referral/*`):**
-   - Display active referral package quota, KYC gate, attribution period, available referral campaigns/links (`?ref=`), commission ledger, UPI/payout settings, and payout history.
-5. **Corporate English-Only vs. Hyperlocal Bilingual:**
-   - Keep corporate pages strictly English-only.
-   - Use `useHyperlocalLocale()` (`en`/`hi`) strictly on Hyperlocal Services routes (`/services*`, `/seeker/dashboard`, `/provider/dashboard`) when enabled by `portal_mode`.
+### Same-Origin Tenant-Aware Transport (`~/utils/api.ts`)
+
+- **NEVER** hardcode central API hostnames or call raw `fetch('http://localhost:8000/...')`.
+- Always use helpers from `Frontend/utils/api.ts`:
+  - `portalFetch<T>()` — standard JSON API calls with `X-Portal-Hostname` (`getCurrentHostname()`), `X-Internal-Proxy-Secret` on SSR (`import.meta.server`), `Authorization: Bearer <token>`, and `credentials: 'same-origin'`.
+  - `portalBlobFetch()` — authenticated PDF/DOCX/ICS blob downloads (never direct `/storage/` links for private candidate documents).
+  - `uploadWithProgress()` — resumable upload UI with progress callbacks.
+  - `getSocialAuthUrl()` — social OAuth redirects preserving tenant hostname.
+- **Security Note on `preview_host` & Preview Tokens:** Restrict client-side `?preview_host=` overrides (`getCurrentHostname`) strictly to active validated preview sessions, and handle expired `preview_token` responses (`PREVIEW_EXPIRED`) visibly instead of silently showing the live published portal.
+
+### RBAC & Domain Feature Rules
+
+- Gate UI links/actions via `usePermissions()` (`hasFeature()`, `can()`) and Nuxt middleware (`Frontend/middleware/permission.ts`, `employee-auth.ts`, `employer-auth.ts`, `referral-auth.ts`). Treat frontend guards as UX only — Laravel backend RBAC & `EnsureTokenMatchesTenant` remain authoritative.
+- **Candidate Onboarding, Privacy & Resume Flow (`employee/login.vue`, `employee/register.vue`, `employee/profile.vue`, `employee/resume-builder.vue`, `employee/resume-sharing.vue`, `employee/onboarding-resume.vue`):**
+  - Handle `409` ownership verification cleanly (password / Email or Phone OTP) without leaking other tenants' names.
+  - Support `SocialAuthButtons.vue` + `/employee/oauth-callback` (`needs_resume_onboarding` -> mandatory resume upload).
+  - Use `ProfileCareerSections.vue`, `CandidateProfileHeroCard.vue`, `CandidateQuickLinksRail.vue`, `ResumeUploadField.vue`, `ResumePaperPreview.vue`, and `ResumeSharingPanels.vue` with `private | discoverable | selected_companies` privacy selectors + separate consent records (`PortalPrivacyPolicyContent.vue`).
+- **Employer ATS, Talent Search & Unified Jobs (`employer/*`, `jobs/[slug].vue`):** Support 6 engagement models, masked-before-unlock Network Search vs Internal Search, atomic single-charge unlocks, ATS pipeline stages/offers/interviews, and multi-channel candidate imports.
+- **Corporate English-Only vs Hyperlocal Bilingual:** Keep `corporate_erp` strictly English-only; mount `useHyperlocalLocale()` (`en`/`hi`) only on `/services*`, `/seeker/dashboard`, `/provider/dashboard` when `portal_mode` is `hyperlocal_services` or `hybrid`.
 
 ---
 
-## 4. Lint, Format & Verification Workflow
-
-Before completing any Vue / TypeScript / Nuxt change:
+## 4. Verification Commands
 
 - **Frontend (`Frontend/`):**
   ```bash
   npm --prefix Frontend run lint
   npm --prefix Frontend run format:check
-  ./Frontend/node_modules/.bin/tsc -p Frontend/.nuxt/tsconfig.json --noEmit
+  cd Frontend && ./node_modules/.bin/tsc --noEmit
   npm --prefix Frontend run build
   ```
 - **Admin Vite JS/Vue (`main-admin/`):**
@@ -115,4 +105,8 @@ Before completing any Vue / TypeScript / Nuxt change:
   npm --prefix main-admin run lint
   npm --prefix main-admin run format:check
   npm --prefix main-admin run build
+  ```
+- **Repo Integrity:**
+  ```bash
+  ./scripts/verify-repo-integrity.sh
   ```
